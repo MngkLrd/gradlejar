@@ -5,6 +5,14 @@
     "worldlogic:dark_conifer_taiga",
     "worldlogic:continental_taiga",
     "worldlogic:boreal_peatland",
-    "worldlogic:forest_tundra"
+    "worldlogic:forest_tundra",
+    "minecraft:taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:swamp",
+    "minecraft:forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:grove"
   ]
 }
