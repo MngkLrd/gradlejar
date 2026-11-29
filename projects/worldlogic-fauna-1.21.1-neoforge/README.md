@@ -23,3 +23,7 @@ Badger, wolverine, musk ox, lemming, blue wildebeest and spotted hyena: six orig
 
 ## Species-specific routine animation iteration
 All 17 species have individual idle/rest cycles. Ground-feeding species receive forage poses, opt-in parental guard/escort species receive alert poses, and rivalry-enabled species receive ritual display cycles. Original 67 additive loops plus 12 existing accepted-hit clips; native gait remains model-side. Core v1 rev1 selects and synchronizes them (stacked Core PR #290), so the prior rev0 binary is insufficient. No independent behavior selector or animation timeline. Standing rest, not full lying/sleeping; actual ground contact and all graphical motion still require review. Static source and scenario checks are not a successful NeoForge build. No release JAR.
+
+
+## Recumbent rest iteration
+17 standing REST loops replaced by individual lying poses with four articulated legs, full-model support, head/tail tuning and breathing. Core animation capability v1 rev2 (PR #290) is required. The clip enters over 16 ticks, holds through the loop and blends up when Core's actual REST mode ends; urgent motion/injury cancels REST without holding AI. Eyes and hitboxes unchanged. Source geometry review is separate from pending NeoForge compilation and real client QA.
