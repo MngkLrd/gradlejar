@@ -70,7 +70,8 @@ public final class WildHerds {
    if(a instanceof Animal animal&&(a.isLeashed()||a.hasCustomName()||a.isPersistenceRequired()))markManaged(animal);
    if(!eligible(a))return false;
    var scores=FaunaBehavior.scores(a,l,0,0,false);
-   if(scores.food()>55||scores.rest()>55)return false;
+   // Rest and hunger goals have the same MOVE flag. High needs take precedence.
+   if(scores.rest()>55)return false;
    long now=l.getGameTime();if(next<0){next=now+a.getRandom().nextInt(40);return false;}if(now<next)return false;next=now+p.interval()+a.getRandom().nextInt(30);
    // Limit to a local, already loaded, same-species neighbourhood.
    var nearby=l.getEntitiesOfClass(PathfinderMob.class,a.getBoundingBox().inflate(p.radius(),5,p.radius()),b->b!=a&&b.getType()==a.getType()&&eligible(b));
@@ -79,9 +80,12 @@ public final class WildHerds {
    var bond=FaunaSocial.relation(a,FaunaSocial.BOND);
    if(bond.isPresent())for(var other:nearby)if(other.getUUID().equals(bond.get())&&a.distanceToSqr(other)<=p.radius()*p.radius()){following=other;break;}
    if(following!=a){
+    var utility=FaunaBehavior.scores(a,l,a.distanceTo(following),0,bond.isPresent());
+    if(utility.food()>Math.max(35,utility.social())&&FaunaBehavior.settings(a).groundForaging())return false;
     if(!follow(a,following)){destination=null;return true;}
     destination=following.position();
    }else{
+    // Leader may guide a hungry group to new pasture when nearby grass is depleted.
     // Leaders feed/rest in place, or walk to a nearby natural land target.
     // Hungry animals prefer grass; the existing AnimalCare tick owns satiety.
     if(a.getRandom().nextInt(FaunaRuntime.hunger(a)<40?3:5)==0){following=null;return false;}
@@ -97,7 +101,7 @@ public final class WildHerds {
      BlockPos q=BlockPos.containing(v);
      if(!l.getFluidState(q).isEmpty())continue;
      if(best==null)best=v;
-     if(FaunaRuntime.hunger(a)<40||l.getBlockState(q.below()).is(Blocks.GRASS_BLOCK)){best=v;break;}
+     if(FaunaRuntime.hunger(a)<40||FaunaBehavior.groundFood(a,l,q.below())){best=v;break;}
     }
     destination=best;following=null;
    }

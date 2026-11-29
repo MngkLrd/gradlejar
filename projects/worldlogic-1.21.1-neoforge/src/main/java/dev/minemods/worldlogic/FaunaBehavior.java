@@ -35,7 +35,7 @@ public final class FaunaBehavior {
   boolean ground=m.getType()==EntityType.COW||m.getType()==EntityType.SHEEP||m.getType()==EntityType.PIG||m.getType()==EntityType.CHICKEN||p.diet()==Diet.HERBIVORE;
   return new BehaviorProfile(m.getType()==EntityType.FOX?Activity.NIGHT:m.getType()==EntityType.WOLF?Activity.ANY:Activity.DAY,ground,p.diet()==Diet.HERBIVORE,p.social()==Social.SOLITARY?48:64,14);
  }
- static boolean groundFood(PathfinderMob m,ServerLevel l,BlockPos ground){return settings(m).groundForaging()&&l.hasChunkAt(ground)&&l.getBlockState(ground).is(Blocks.GRASS_BLOCK);}
+ static boolean groundFood(PathfinderMob m,ServerLevel l,BlockPos ground){return settings(m).groundForaging()&&FaunaForage.available(l,ground)>0;}
  static boolean resting(PathfinderMob m,ServerLevel l){
   long t=Math.floorMod(l.getDayTime(),24000L);boolean night=t>=13000&&t<23000;
   var p=settings(m);return FaunaRuntime.hunger(m)<55&&(p.activity()==Activity.DAY&&night||p.activity()==Activity.NIGHT&&!night);
@@ -158,7 +158,10 @@ public final class FaunaBehavior {
    if(food!=null&&consume(m,food)){food=null;until=m.level().getGameTime();return;}
    if(m.tickCount%20==0&&m.level() instanceof ServerLevel l&&m.getNavigation().isDone()){
     if(chosen==Mode.REST&&!l.canSeeSky(m.blockPosition()))FaunaSocial.remember(m,FaunaSocial.SHELTER,m.blockPosition());
-    if(chosen==Mode.FORAGE&&food==null&&groundFood(m,l,m.getOnPos()))FaunaSocial.remember(m,FaunaSocial.PASTURE,m.blockPosition());
+    if(chosen==Mode.FORAGE&&food==null){
+     if(groundFood(m,l,m.getOnPos()))FaunaSocial.remember(m,FaunaSocial.PASTURE,m.blockPosition());
+     else until=l.getGameTime(); // depleted or obstructed: reevaluate rather than stand on exhausted pasture
+    }
    }
   }
   @Override public void stop(){m.getNavigation().stop();food=null;dest=null;stopMode(m,chosen);chosen=Mode.IDLE;}

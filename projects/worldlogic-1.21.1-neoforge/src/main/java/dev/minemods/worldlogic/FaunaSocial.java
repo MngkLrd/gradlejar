@@ -26,10 +26,16 @@ public final class FaunaSocial{
  static int fatigue(PathfinderMob m){return Math.max(0,Math.min(100,m.getPersistentData().getInt(REST)));}
  static void tick(PathfinderMob m){
   var n=m.getPersistentData();init(m);
-  boolean rest=FaunaBehavior.currentMode(m)==Mode.REST&&m.getNavigation().isDone()&&m.onGround();
-  int change=rest?-5:m.getTarget()!=null||FaunaBehavior.currentMode(m)==Mode.FLEE?3:1;
-  n.putInt(REST,Math.max(0,Math.min(100,fatigue(m)+change)));
   FaunaRuntime.elapse(n,BOND_TIME,200);if(n.getLong(BOND_TIME)<=0)n.remove(BOND);
+ }
+ // Fixed-point 0..1000 internal debt preserves short resting bouts instead of sampling one instant per 10s.
+ static void restTick(PathfinderMob m){
+  if(FaunaRuntime.managed(m))return;
+  var n=m.getPersistentData();String key=REST+"_tenths";
+  int value=n.contains(key)?n.getInt(key):fatigue(m)*10;
+  boolean rest=FaunaBehavior.currentMode(m)==Mode.REST&&m.getNavigation().isDone()&&m.onGround();
+  int change=rest?-8:m.getTarget()!=null||FaunaBehavior.currentMode(m)==Mode.FLEE?3:1;
+  value=Math.max(0,Math.min(1000,value+change));n.putInt(key,value);n.putInt(REST,value/10);
  }
  static Optional<UUID> relation(PathfinderMob m,String key){var n=m.getPersistentData();return n.hasUUID(key)?Optional.of(n.getUUID(key)):Optional.empty();}
  static boolean related(PathfinderMob a,PathfinderMob b){

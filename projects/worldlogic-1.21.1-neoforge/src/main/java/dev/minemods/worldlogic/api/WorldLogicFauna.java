@@ -51,6 +51,7 @@ public final class WorldLogicFauna {
   void registerBehavior(ResourceLocation species,BehaviorProfile profile);
   Optional<BehaviorSnapshot> behavior(PathfinderMob animal);
   Optional<IndividualSnapshot> individual(PathfinderMob animal);
+  OptionalInt forageReserve(ServerLevel level,BlockPos ground);
   Optional<Profile> profile(ResourceLocation species);
   Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer);
   Optional<Habitat> habitat(ServerLevel level,BlockPos pos,ResourceLocation species);
@@ -63,6 +64,7 @@ public final class WorldLogicFauna {
   public void registerBehavior(ResourceLocation species,BehaviorProfile profile){dev.minemods.worldlogic.FaunaBehavior.register(species,profile);}
   public Optional<BehaviorSnapshot> behavior(PathfinderMob animal){return dev.minemods.worldlogic.FaunaBehavior.snapshot(animal);}
   public Optional<IndividualSnapshot> individual(PathfinderMob animal){return dev.minemods.worldlogic.FaunaSocial.snapshot(animal);}
+  public OptionalInt forageReserve(ServerLevel level,BlockPos ground){return FaunaRuntime.forageReserve(level,ground);}
   public Optional<Population> population(ServerLevel level,BlockPos pos,ResourceLocation species){return FaunaRuntime.population(level,pos,species);}
   public Optional<Profile> profile(ResourceLocation species){return FaunaRuntime.profile(species);}
   public Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer){return FaunaRuntime.snapshot(animal,observer);}
