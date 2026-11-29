@@ -57,6 +57,9 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         if(tailMid!=null)bones.put("tail_mid",tailMid);
         if(tailTip!=null)bones.put("tail_tip",tailTip);
         rig=Map.copyOf(bones);
+        // Fail early for a misspelled/absent authored bone instead of silently losing motion.
+        dev.minemods.worldlogic.fauna.animation.FaunaRoutineClips.forSpecies(p.path()).values().forEach(clip->
+            clip.tracks().forEach(track->{if(!rig.containsKey(track.bone()))throw new IllegalStateException("Missing routine bone "+p.id()+"/"+track.bone());}));
     }
     public static LayerDefinition createLayer(FaunaSpecies.Profile p) {
         return switch(p.path()){case "red_deer" -> red_deer();case "brown_bear" -> brown_bear();case "wild_boar" -> wild_boar();case "lynx" -> lynx();case "red_squirrel" -> red_squirrel();case "moose" -> moose();case "european_bison" -> european_bison();case "african_wild_dog" -> african_wild_dog();case "reindeer" -> reindeer();case "saiga" -> saiga();case "snow_leopard" -> snow_leopard();case "badger" -> badger();case "wolverine" -> wolverine();case "musk_ox" -> musk_ox();case "lemming" -> lemming();case "wildebeest" -> wildebeest();case "spotted_hyena" -> spotted_hyena();default -> throw new IllegalArgumentException(p.id());};
