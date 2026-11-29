@@ -41,6 +41,8 @@ public final class FractureMath {
         int budget=(int)((long)vanilla*(ore?4:3)/2);
         int preferred=soil?(toolSpeed>=6?2:toolSpeed>=4?3:4):hits(toolSpeed,hardness,ore);
         int count=Math.max(1,Math.min(preferred,1+budget/4));
+        // Shovels preserve a visible layer even for fast soil, without extending the original budget.
+        if(soil&&budget>=2)count=Math.max(2,count);
         return new Timing(vanilla,budget,count);
     }
     public static int acceptedIndex(State old,Timing t){
@@ -54,6 +56,9 @@ public final class FractureMath {
         return strike(old,hits,face,u,v,ore,seed,StrikePhysics.contact(1,1,Double.NaN,Double.NaN));
     }
     public static Plan strike(State old,int hits,int face,int u,int v,boolean ore,int seed,StrikePhysics.Contact contact){
+        return strike(old,hits,face,u,v,ore,seed,contact,NotchGeometry.Fabric.DEFAULT);
+    }
+    public static Plan strike(State old,int hits,int face,int u,int v,boolean ore,int seed,StrikePhysics.Contact contact,NotchGeometry.Fabric fabric){
         if(hits<1||hits>9||face<0||face>5||(!ore&&old.extracted()!=0))
             throw new IllegalArgumentException("Invalid strike");
         int step=(COMPLETE+hits-1)/hits;
@@ -70,7 +75,7 @@ public final class FractureMath {
         int before=depth(old.key(),face);
         int after=Math.min(MAX_DEPTH,before+increment);
         int key=(old.key()&~(15<<(face*4)))|(after<<(face*4));
-        String geometry=done?old.geometryKey():NotchGeometry.carve(old.geometryKey(),face,u,v,increment,seed^old.work(),contact);
+        String geometry=done?old.geometryKey():fabric==NotchGeometry.Fabric.SOIL?NotchGeometry.layer(old.geometryKey(),work):NotchGeometry.carve(old.geometryKey(),face,u,v,increment,seed^old.work(),contact,fabric);
         return new Plan(work,old.extracted()+units,key,units,done,geometry);
     }
 }

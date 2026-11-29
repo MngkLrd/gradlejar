@@ -9,15 +9,15 @@
       "type": "patchouli:spotlight",
       "item": "minecraft:iron_shovel",
       "link_recipe": true,
-      "text": "You can chip compact soil too. A shovel speeds it up; bare hands work when needed. Vanilla and Core compact soils are supported. Sand, gravel and farmland keep normal rules for now."
+      "text": "Shovels remove horizontal soil layers. Bare hands and other tools mine intact soil normally. Finish an already chipped layer with a shovel. Sand, gravel and farmland are unchanged."
     },
     {
       "type": "patchouli:text",
-      "text": "Soil does not yield ore or hand out loot for each poke. The final break gives the source block's normal loot, such as dirt or clay. Fast shovels can finish in one hit."
+      "text": "Loot arrives only at the end. Shovel time still targets 1.5× normal digging time. Fast shovels remove layers at short intervals."
     },
     {
       "type": "patchouli:text",
-      "text": "The target is 1.5× normal digging time; the hit count depends on hardness and tool. If you plan to excavate half a continent bare-handed, congratulations on opening a gym."
+      "text": "Aim at the remaining soil as the surface drops. Dirt has not invented automatic feeding yet."
     },
     {
       "type": "patchouli:empty",

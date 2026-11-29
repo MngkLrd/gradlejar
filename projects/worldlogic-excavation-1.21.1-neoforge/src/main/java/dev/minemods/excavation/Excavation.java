@@ -110,15 +110,19 @@ public final class Excavation {
         event.accept(COPPER_NUGGET.get());
     }
     static boolean target(BlockState state){return Catalog.spec(state)!=null;}
+    static boolean intercept(BlockState state,ItemStack tool){
+        var spec=Catalog.spec(state);
+        return spec!=null&&(!spec.soil()||state.getBlock() instanceof ChipBlock||tool.is(ItemTags.SHOVELS));
+    }
     private static boolean allowed(Permit permit,net.minecraft.world.entity.player.Player p,BlockPos pos){
         return permit!=null&&permit.player()==p&&permit.pos().equals(pos);
     }
     private static void guardClick(PlayerInteractEvent.LeftClickBlock event){
-        if(event.getEntity().isCreative()||event.getEntity().isSpectator()||!target(event.getLevel().getBlockState(event.getPos())))return;
+        if(event.getEntity().isCreative()||event.getEntity().isSpectator()||!intercept(event.getLevel().getBlockState(event.getPos()),event.getEntity().getMainHandItem()))return;
         if(!allowed(CLICK.get(),event.getEntity(),event.getPos()))event.setCanceled(true);
     }
     private static void guardBreak(BlockEvent.BreakEvent event){
-        if(event.getPlayer().isCreative()||event.getPlayer().isSpectator()||!target(event.getState()))return;
+        if(event.getPlayer().isCreative()||event.getPlayer().isSpectator()||!intercept(event.getState(),event.getPlayer().getMainHandItem()))return;
         if(!allowed(BREAK.get(),event.getPlayer(),event.getPos()))event.setCanceled(true);
     }
     private static void guardFinalDrops(BlockDropsEvent event){
@@ -149,7 +153,7 @@ public final class Excavation {
     private static boolean suitable(Catalog.Spec spec,BlockState original,ItemStack tool){
         if(original.isAir()||!original.is(spec.soil()?BlockTags.MINEABLE_WITH_SHOVEL:BlockTags.MINEABLE_WITH_PICKAXE))return false;
         // Hands and non-shovel tools retain the slow vanilla soil path, avoiding a progression dead end.
-        return (spec.soil()||tool.is(ItemTags.PICKAXES))&&(!original.requiresCorrectToolForDrops()||tool.isCorrectToolForDrops(original));
+        return (spec.soil()?tool.is(ItemTags.SHOVELS):tool.is(ItemTags.PICKAXES))&&(!original.requiresCorrectToolForDrops()||tool.isCorrectToolForDrops(original));
     }
     private static ExcavationApi.Result reject(ExcavationApi.Status status,ServerLevel l,BlockPos pos){
         return new ExcavationApi.Result(status,0,inspect(l,pos));
@@ -218,7 +222,8 @@ public final class Excavation {
             old=p.read();
         }else old=new FractureMath.State(0,0,0);
         var contact=contact(core,player,tool,inspected,face);
-        var plan=FractureMath.strike(old,required,face.ordinal(),u,v,spec.ore(),pos.hashCode(),contact.shape());
+        var fabric=spec.soil()?NotchGeometry.Fabric.SOIL:RockFabric.from(inspected);
+        var plan=FractureMath.strike(old,required,face.ordinal(),u,v,spec.ore(),pos.hashCode(),contact.shape(),fabric);
         var permit=new Permit(player,pos.immutable());
         CLICK.set(permit);
         boolean permitted;
@@ -264,8 +269,7 @@ public final class Excavation {
         player.swing(InteractionHand.MAIN_HAND,true);
         if(!spec.soil()&&!(player instanceof net.neoforged.neoforge.common.util.FakePlayer))
             StrikeNetwork.animate(player,Math.max(4,Math.min(7,gap)));
-        level.playSound(null,pos,original.getSoundType().getHitSound(),SoundSource.BLOCKS,1,.85f+level.random.nextFloat()*.2f);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,original),location.x,location.y,location.z,8,.12,.12,.12,.08);
+        MiningEffects.emit(level,pos,location,face,original,spec,fabric,plan.complete());
         return new ExcavationApi.Result(plan.complete()?ExcavationApi.Status.BROKEN:ExcavationApi.Status.ACCEPTED,plan.units(),inspect(level,pos));
     }
     private static int texel(double local){return Math.max(0,Math.min(15,(int)Math.floor(local*16)));}

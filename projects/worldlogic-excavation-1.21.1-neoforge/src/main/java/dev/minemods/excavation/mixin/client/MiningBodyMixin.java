@@ -27,6 +27,12 @@ public abstract class MiningBodyMixin{
         main.yRot=main.yRot*(1-w)+sign*p.yaw()*rad*w;
         main.zRot=main.zRot*(1-w)+sign*p.roll()*rad*w;
         body.yRot+=sign*p.yaw()*rad*.25f*w;
-        if(player.getOffhandItem().isEmpty())off.xRot+=-.20f*w;
+        if(player.getOffhandItem().isEmpty()){
+            var grip=dev.minemods.excavation.MiningMotion.support(p);
+            main.yRot+=sign*.28f*w;
+            off.xRot=off.xRot*(1-w)+grip.pitch()*rad*w;
+            off.yRot=off.yRot*(1-w)-sign*grip.yaw()*rad*w;
+            off.zRot=off.zRot*(1-w)-sign*grip.roll()*rad*w;
+        }
     }
 }

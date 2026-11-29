@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "WorldLogic Excavation 0.4.0: physical contact, motion and field guide",
+  "name": "WorldLogic Excavation 0.5.0 — material shapes, shovel layers, mineral clusters and dual grip",
   "coverage": [
     {
       "id": "wrong-tier",
@@ -841,7 +841,7 @@
     {
       "id": "soil-bare-hands",
       "kind": "mechanic",
-      "subject": "Bare hands remain valid for slow soil excavation.",
+      "subject": "Bare hand native digging, no layer proxy or excavation debit",
       "checks": [
         {
           "backend": "server",
@@ -912,6 +912,61 @@
         {
           "backend": "server",
           "name": "guide-resources"
+        }
+      ]
+    },
+    {
+      "id": "limestone-shape",
+      "kind": "mechanic",
+      "subject": "Core host material identity selects distinct persisted chip shape and registered native audio events",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "limestone-shape"
+        }
+      ]
+    },
+    {
+      "id": "granite-shape",
+      "kind": "mechanic",
+      "subject": "Core host material identity selects distinct persisted chip shape and registered native audio events",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "granite-shape"
+        }
+      ]
+    },
+    {
+      "id": "slate-shape",
+      "kind": "mechanic",
+      "subject": "Core host material identity selects distinct persisted chip shape and registered native audio events",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "slate-shape"
+        }
+      ]
+    },
+    {
+      "id": "tuff-shape",
+      "kind": "mechanic",
+      "subject": "Core host material identity selects distinct persisted chip shape and registered native audio events",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "tuff-shape"
+        }
+      ]
+    },
+    {
+      "id": "mineral-and-grip",
+      "kind": "mechanic",
+      "subject": "Stable visual mineral clusters and support-grip curve",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "mineral-and-grip"
         }
       ]
     }
@@ -1753,6 +1808,56 @@
       "expect": "Excavation QA PASS guide",
       "assertion": true,
       "name": "guide-resources"
+    },
+    {
+      "command": "setblock 1020 200 1044 worldlogic:limestone",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1020 200 1044 fabric_scalloped",
+      "expect": "Excavation QA PASS fabric_scalloped",
+      "assertion": true,
+      "name": "limestone-shape"
+    },
+    {
+      "command": "setblock 1026 200 1044 minecraft:granite",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1026 200 1044 fabric_angular",
+      "expect": "Excavation QA PASS fabric_angular",
+      "assertion": true,
+      "name": "granite-shape"
+    },
+    {
+      "command": "setblock 1032 200 1044 worldlogic:slate",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1032 200 1044 fabric_laminated",
+      "expect": "Excavation QA PASS fabric_laminated",
+      "assertion": true,
+      "name": "slate-shape"
+    },
+    {
+      "command": "setblock 1038 200 1044 worldlogic:volcanic_tuff",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1038 200 1044 fabric_crumbly",
+      "expect": "Excavation QA PASS fabric_crumbly",
+      "assertion": true,
+      "name": "tuff-shape"
+    },
+    {
+      "command": "setblock 1044 200 1044 minecraft:coal_ore",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1044 200 1044 inclusions",
+      "expect": "Excavation QA PASS inclusions",
+      "assertion": true,
+      "name": "mineral-and-grip"
     }
   ]
 }

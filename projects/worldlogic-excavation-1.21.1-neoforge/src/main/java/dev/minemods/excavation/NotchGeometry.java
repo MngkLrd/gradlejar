@@ -3,6 +3,8 @@ import java.util.*;
 /** Same 16px voxel solid drives collision and visible boundary rectangles.
  * Face numbering deliberately matches DOWN, UP, NORTH, SOUTH, WEST, EAST. */
 public final class NotchGeometry {
+    // New stamps set bit 19; the previous 5-hex-digit stamps retain their exact old shape.
+    public enum Fabric { DEFAULT, ANGULAR, SCALLOPED, LAMINATED, CRUMBLY, GLASSY, SOIL }
     public record Box(int x0,int y0,int z0,int x1,int y1,int z1){}
     public record Face(int side,Box box,boolean exterior){}
     public record Geometry(List<Box> boxes,List<Face> faces,int remaining){}
@@ -16,7 +18,9 @@ public final class NotchGeometry {
         for(int i=0;i<key.length();i++)if(Character.digit(key.charAt(i),16)<0)return false;
         for(int i=6;i<key.length();i+=5){
             int stamp=Integer.parseInt(key.substring(i,i+5),16);
-            if((stamp&7)>5||((stamp>>>11)&31)==0||((stamp>>>11)&31)>16||((stamp>>>16)&7)==0||(stamp>>>19)!=0)return false;
+            int depth=(stamp>>>11)&31,mode=(stamp>>>16)&7;
+            if((stamp&7)>5||depth<1||depth>16||((stamp>>>19)==0?mode==0:mode>=Fabric.values().length))return false;
+            if((stamp>>>19)==1&&mode==Fabric.SOIL.ordinal()&&((stamp&7)!=1||depth>15))return false;
         }
         return true;
     }
@@ -66,10 +70,26 @@ public final class NotchGeometry {
         for(int i=6;i<encoded.length();i+=5){
             int stamp=Integer.parseInt(encoded.substring(i,i+5),16);
             int face=stamp&7,u=(stamp>>>3)&15,v=(stamp>>>7)&15,depth=(stamp>>>11)&31,radius=(stamp>>>16)&7;
-            for(int d=0;d<depth;d++)for(int a=Math.max(0,u-radius);a<=Math.min(15,u+radius);a++)for(int b=Math.max(0,v-radius);b<=Math.min(15,v+radius);b++){
+            boolean modern=(stamp>>>19)==1;
+            Fabric fabric=modern?Fabric.values()[radius]:Fabric.DEFAULT;
+            if(fabric==Fabric.SOIL){
+                for(int d=0;d<depth;d++)for(int a=0;a<16;a++)for(int b=0;b<16;b++)solid[column(1,a,b,d)]=false;
+                continue;
+            }
+            if(modern)radius=3+Math.floorMod(stamp^(stamp>>>7),2);
+            int spread=fabric==Fabric.LAMINATED?Math.min(8,radius+3):radius+1;
+            for(int d=0;d<depth;d++)for(int a=Math.max(0,u-spread);a<=Math.min(15,u+spread);a++)for(int b=Math.max(0,v-spread);b<=Math.min(15,v+spread);b++){
                 int dx=Math.abs(a-u),dy=Math.abs(b-v),r=Math.max(1,radius-(d*2/depth));
                 int edge=((a*31+b*17+stamp)>>>1)&3;
-                if((dx==0&&dy==0)||(dx<=r&&dy<=r&&dx+dy<=r+1+(edge==0?1:0)))solid[column(face,a,b,d)]=false;
+                boolean remove=!modern?dx<=r&&dy<=r&&dx+dy<=r+1+(edge==0?1:0):switch(fabric){
+                    case ANGULAR->dx<=r+1&&dy<=r&&dx+dy<=r+1+(edge==0?2:0);
+                    case SCALLOPED->dx*dx+dy*dy<=r*r+edge;
+                    case LAMINATED->face<2?dx<=r+2&&dy<=Math.max(1,r-1):dx<=r+3&&dy<=Math.max(0,r/2);
+                    case CRUMBLY->dx<=r+1&&dy<=r+1&&dx+dy<=r+2+(edge==0?1:0);
+                    case GLASSY->dx*dx+dy*dy<=r*r+1&&dx+dy<=r+1;
+                    default->dx<=r&&dy<=r&&dx+dy<=r+1+(edge==0?1:0);
+                };
+                if((dx==0&&dy==0)||remove)solid[column(face,a,b,d)]=false;
             }
         }
         return solid;
@@ -81,6 +101,9 @@ public final class NotchGeometry {
         return carve(encoded,face,aimU,aimV,strength,seed,StrikePhysics.contact(1,1,Double.NaN,Double.NaN));
     }
     public static String carve(String encoded,int face,int aimU,int aimV,int strength,int seed,StrikePhysics.Contact contact){
+        return carve(encoded,face,aimU,aimV,strength,seed,contact,Fabric.DEFAULT);
+    }
+    public static String carve(String encoded,int face,int aimU,int aimV,int strength,int seed,StrikePhysics.Contact contact,Fabric fabric){
         if(!valid(encoded)||face<0||face>5||encoded.length()>=46)throw new IllegalArgumentException("Invalid carve");
         boolean[] voxels=solid(encoded);
         int u=Math.max(0,Math.min(15,aimU)),v=Math.max(0,Math.min(15,aimV));
@@ -103,6 +126,19 @@ public final class NotchGeometry {
         int depth=Math.min(14,bestD+Math.max(1,(int)Math.round((strength+1+Math.floorMod(hash>>>4,3))*contact.penetrationScale())));
         int radius=Math.max(1,Math.min(5,(int)Math.round((2+Math.floorMod(hash>>>8,3))*contact.shoulderScale())));
         int stamp=face|(bestU<<3)|(bestV<<7)|(depth<<11)|(radius<<16);
+        if(fabric!=Fabric.DEFAULT&&fabric!=Fabric.SOIL)stamp=face|(bestU<<3)|(bestV<<7)|(depth<<11)|(fabric.ordinal()<<16)|(1<<19);
+        return encoded+String.format(java.util.Locale.ROOT,"%05x",stamp);
+    }
+    /** Horizontal layers, top to bottom, even when struck from a side. Retains earlier legacy cuts. */
+    public static String layer(String encoded,int work){
+        if(!valid(encoded)||encoded.length()>=46)throw new IllegalArgumentException("Invalid layer");
+        int prior=0;
+        for(int i=6;i<encoded.length();i+=5){
+            int stamp=Integer.parseInt(encoded.substring(i,i+5),16);
+            if((stamp>>>19)==1&&((stamp>>>16)&7)==Fabric.SOIL.ordinal())prior=Math.max(prior,(stamp>>>11)&31);
+        }
+        int depth=Math.min(15,Math.max(prior+1,work*16/FractureMath.COMPLETE));
+        int stamp=1|(depth<<11)|(Fabric.SOIL.ordinal()<<16)|(1<<19);
         return encoded+String.format(java.util.Locale.ROOT,"%05x",stamp);
     }
     private static boolean cut(int depth,int u,int v,int distance){

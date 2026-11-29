@@ -36,7 +36,7 @@ public final class FractureMathCheck {
             check(timing.targetTicks()<=2L*timing.vanillaTicks(),"hard cap");
             int elapsed=0;
             for(int n=1;n<timing.hits();n++){
-                int gap=timing.gapAfter(n);check(gap>=4,"manual cadence");elapsed+=gap;
+                int gap=timing.gapAfter(n);check(gap>=(soil?1:4),"manual cadence");elapsed+=gap;
             }
             check(timing.hits()==1||elapsed==timing.targetTicks(),"exact schedule");
             if(timing.hits()==1){
@@ -75,6 +75,15 @@ public final class FractureMathCheck {
         }
         check(MiningMotion.sample(0).weight()==0&&MiningMotion.sample(1).weight()==0,"pose endpoints");
         System.out.println("EXCAVATION_CONTACT_MOTION_PASS: "+contactCases+" contact and animation samples");
+        var normal=StrikePhysics.contact(1,1,7,5);
+        var a=NotchGeometry.carve("000000",2,7,8,2,123,normal,NotchGeometry.Fabric.ANGULAR);
+        var b=NotchGeometry.carve("000000",2,7,8,2,123,normal,NotchGeometry.Fabric.SCALLOPED);
+        var c=NotchGeometry.carve("000000",2,7,8,2,123,normal,NotchGeometry.Fabric.LAMINATED);
+        check(!NotchGeometry.get(a).boxes().equals(NotchGeometry.get(b).boxes())&&!NotchGeometry.get(b).boxes().equals(NotchGeometry.get(c).boxes()),"Different physical shapes");
+        String layer=NotchGeometry.layer("000000",60);
+        check(NotchGeometry.get(layer).remaining()==256*11,"Five top layers");
+        check(NotchGeometry.get(NotchGeometry.layer(layer,120)).remaining()==256*6,"Ten top layers");
+        System.out.println("EXCAVATION_FABRIC_LAYER_PASS");
         check(NotchGeometry.cacheSize()<=128,"bounded cache");
         System.out.println("EXCAVATION_MATH_PASS: 1024 mixed-tool sequences, 90 directional geometries, conserved reserve and bounded cache");
     }

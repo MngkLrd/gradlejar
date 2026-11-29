@@ -10,3 +10,5 @@ Reference: TreeChopper 0.9.1 branch worldlogic-treechopper-0.5.0 @ 3249de4 (Tree
 0.3.0: irregular position-dependent chips on all six faces, old saves migrated, hold attack or click, two torches from small coal fragment and stick. Exact Core 1.5.3 retained.
 
 0.4.0: Core-derived contact-angle/hardness/fatigue chip shapes, short one-handed mining pose in first/third person, bilingual Patchouli entries and native chapter, generated geometry preview, live timing command. No client screenshot or graphical QA claim.
+
+0.5.0: differentiated material chip shapes, shovel-only soil layers, host dust and source chips, native impact/crack audio, revealed mineral clusters, two-handed pose (empty offhand). #279 pending directional fabric contract. No time multiplier change.

@@ -103,6 +103,32 @@ final class ExcavationQA {
         ItemStack tool=name.equals("hands")?ItemStack.EMPTY:new ItemStack(spec.soil()?(name.equals("soilfast")?Items.DIAMOND_SHOVEL:Items.IRON_SHOVEL):name.equals("bad")?Items.WOODEN_PICKAXE:name.equals("iron")||name.equals("switch")?Items.IRON_PICKAXE:Items.DIAMOND_PICKAXE);
         fake.setItemSlot(EquipmentSlot.MAINHAND,tool);Excavation.qaReset(fake);clear(fake);
         if(name.equals("integration")){integration(l,pos,fake,state,tool,api);return;}
+        if(name.equals("hands")){
+            check(!Excavation.intercept(state,tool)&&api.timing(fake,pos).isEmpty(),"Bare hand must keep vanilla soil path");
+            check(api.strike(fake,pos).status()==ExcavationApi.Status.WRONG_TOOL&&l.getBlockState(pos).equals(state),"No hand layer");
+            check(fake.gameMode.destroyBlock(pos)&&l.getBlockState(pos).isAir(),"Bare hand native final break");
+            return;
+        }
+        if(name.startsWith("fabric_")){
+            var core=dev.minemods.worldlogic.api.WorldLogicCapabilities.find(dev.minemods.worldlogic.api.WorldLogicExcavation.KEY,1).orElseThrow();
+            var target=core.inspectOriginal(l,pos,state,tool).orElseThrow();
+            var expected=NotchGeometry.Fabric.valueOf(name.substring(7).toUpperCase(java.util.Locale.ROOT));
+            check(RockFabric.from(target)==expected,"Core material fabric selection");
+            check(MiningEffects.sound(expected,false)!=null&&MiningEffects.sound(expected,true)!=null,"Native audio event");
+            fake.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.WOODEN_PICKAXE));
+            if(state.requiresCorrectToolForDrops()&&!fake.getMainHandItem().isCorrectToolForDrops(state))fake.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
+            var result=api.strike(fake,pos);
+            var key=result.remaining().orElseThrow().geometryKey();
+            int stamp=Integer.parseInt(key.substring(6,11),16);
+            check((stamp>>>19)==1&&((stamp>>>16)&7)==expected.ordinal(),"Persisted distinct shape");
+            return;
+        }
+        if(name.equals("inclusions")){
+            int visible=0;for(int x=0;x<16;x++)for(int y=0;y<16;y++)for(int z=0;z<16;z++)if(InclusionPattern.visible(x,y,z,0x459ad3))visible++;
+            check(visible>0&&visible<4096,"Bounded spatial mineral clusters");
+            check(MiningMotion.support(MiningMotion.sample(.45f)).weight()==1,"Support grip follows strike");
+            return;
+        }
         if(name.equals("dynamic")){
             fake.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
             aim(fake,pos,false);fake.setPos(pos.getX()+.20,fake.getY(),fake.getZ());
@@ -167,6 +193,7 @@ final class ExcavationQA {
         int total=0,work=0,used=0;String key="000000";
         for(int i=0;i<9;i++){
             Excavation.qaReset(fake);aim(fake,pos,name.equals("switch")&&(i&1)==1);
+            if(spec.soil())fake.setPos(fake.getX(),pos.getY()+.03125-fake.getEyeHeight(),fake.getZ());
             if(name.equals("switch")&&i==1){tool=new ItemStack(Items.DIAMOND_PICKAXE);fake.setItemSlot(EquipmentSlot.MAINHAND,tool);}
             int beforeDamage=tool.getDamageValue();
             var result=api.strike(fake,pos);
@@ -198,6 +225,11 @@ final class ExcavationQA {
             check(snapshot.work()>work&&!snapshot.geometryKey().equals(key),"No progressive notch");
             check(NotchGeometry.get(snapshot.geometryKey()).remaining()<NotchGeometry.get(key).remaining(),"Notch has no physical volume change");
             check(l.getBlockState(pos).getBlock() instanceof ChipBlock&&l.getBlockEntity(pos) instanceof ChipProgress,"Missing persistent chip");
+            if(spec.soil()){
+                var geometry=NotchGeometry.get(snapshot.geometryKey());
+                check(geometry.boxes().size()==1&&geometry.remaining()%256==0,"Shovel removes horizontal layers");
+                check(!Excavation.intercept(state,ItemStack.EMPTY)&&Excavation.intercept(l.getBlockState(pos),ItemStack.EMPTY),"Unfinished soil protected against bypass");
+            }
             if(spec.ore())check(snapshot.remainingOreUnits()==9-total,"API reserve mismatch");
             else check(drops(l,pos).isEmpty(),"Stone dropped early");
             if(i==0){

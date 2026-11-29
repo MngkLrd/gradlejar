@@ -34,23 +34,23 @@ public final class ChipModel {
             event.register((s,l,p,t)->t==0?(l!=null&&p!=null?BiomeColors.getAverageGrassColor(l,p):GrassColor.getDefaultColor()):-1,Catalog.CHIPS.get(spec.key()).get());
     }
     private static final class Loader implements IGeometryLoader<Geometry>{
-        @Override public Geometry read(JsonObject json,JsonDeserializationContext context){return new Geometry(json.has("core_mineral")&&json.get("core_mineral").getAsBoolean(),json.has("tint_top")&&json.get("tint_top").getAsBoolean());}
+        @Override public Geometry read(JsonObject json,JsonDeserializationContext context){return new Geometry(json.has("core_mineral")&&json.get("core_mineral").getAsBoolean(),json.has("tint_top")&&json.get("tint_top").getAsBoolean(),json.has("ore")&&json.get("ore").getAsBoolean());}
     }
-    private record Geometry(boolean coreMineral,boolean tintTop) implements IUnbakedGeometry<Geometry>{
+    private record Geometry(boolean coreMineral,boolean tintTop,boolean ore) implements IUnbakedGeometry<Geometry>{
         @Override public BakedModel bake(IGeometryBakingContext context,ModelBaker baker,Function<Material,TextureAtlasSprite> sprites,ModelState state,ItemOverrides overrides){
-            return new Rock(sprites.apply(context.getMaterial("surface")),sprites.apply(context.getMaterial("host")),sprites.apply(context.getMaterial("mineral")),sprites.apply(context.getMaterial("top")),sprites.apply(context.getMaterial("bottom")),coreMineral,tintTop,state,overrides);
+            return new Rock(sprites.apply(context.getMaterial("surface")),sprites.apply(context.getMaterial("host")),sprites.apply(context.getMaterial("mineral")),sprites.apply(context.getMaterial("top")),sprites.apply(context.getMaterial("bottom")),coreMineral,tintTop,ore,state,overrides);
         }
     }
     private record Mesh(List<BakedQuad> inner,List<List<BakedQuad>> sides){}
     private static final class Rock implements IDynamicBakedModel {
         private final TextureAtlasSprite surface,host,mineral,top,bottom;
-        private final boolean coreMineral,tintTop;
+        private final boolean coreMineral,tintTop,ore;
         private final ModelState state;
         private final ItemOverrides overrides;
         private final FaceBakery bakery=new FaceBakery();
         private final Map<String,Mesh> cache=new LinkedHashMap<>(8,.75f,true);
-        Rock(TextureAtlasSprite surface,TextureAtlasSprite host,TextureAtlasSprite mineral,TextureAtlasSprite top,TextureAtlasSprite bottom,boolean coreMineral,boolean tintTop,ModelState state,ItemOverrides overrides){
-            this.surface=surface;this.host=host;this.mineral=mineral;this.top=top;this.bottom=bottom;this.coreMineral=coreMineral;this.tintTop=tintTop;this.state=state;this.overrides=overrides;
+        Rock(TextureAtlasSprite surface,TextureAtlasSprite host,TextureAtlasSprite mineral,TextureAtlasSprite top,TextureAtlasSprite bottom,boolean coreMineral,boolean tintTop,boolean ore,ModelState state,ItemOverrides overrides){
+            this.surface=surface;this.host=host;this.mineral=mineral;this.top=top;this.bottom=bottom;this.coreMineral=coreMineral;this.tintTop=tintTop;this.ore=ore;this.state=state;this.overrides=overrides;
         }
         @Override public boolean useAmbientOcclusion(){return true;}
         @Override public boolean isGui3d(){return true;}
@@ -71,11 +71,31 @@ public final class ChipModel {
                 List<BakedQuad> out=f.exterior()?sides.get(f.side()):inner;
                 TextureAtlasSprite sprite=!f.exterior()?host:d==Direction.UP?top:d==Direction.DOWN?bottom:surface;
                 face(out,f.box(),d,sprite,0,false,f.exterior()&&d==Direction.UP&&tintTop?0:-1);
-                if(coreMineral)fleck(out,f.box(),d);
+                if(coreMineral&&f.exterior())fleck(out,f.box(),d);
+                if(ore&&!f.exterior())inclusions(out,f.box(),d);
             }
             found=new Mesh(List.copyOf(inner),sides.stream().map(List::copyOf).toList());
             cache.put(key,found);if(cache.size()>16)cache.remove(cache.keySet().iterator().next());
             return found;
+        }
+        private void inclusions(List<BakedQuad> out,NotchGeometry.Box b,Direction d){
+            int u0=d.getAxis()==Direction.Axis.X?b.z0():b.x0(),u1=d.getAxis()==Direction.Axis.X?b.z1():b.x1();
+            int v0=d.getAxis()==Direction.Axis.Y?b.z0():b.y0(),v1=d.getAxis()==Direction.Axis.Y?b.z1():b.y1();
+            int plane=d.getAxis()==Direction.Axis.X?b.x0():d.getAxis()==Direction.Axis.Y?b.y0():b.z0();
+            int inside=Math.max(0,Math.min(15,plane-(d.getAxisDirection()==Direction.AxisDirection.POSITIVE?1:0)));
+            for(int u=u0;u<u1;){
+                int ue=Math.min(u1,((u/3)+1)*3);
+                for(int v=v0;v<v1;){
+                    int ve=Math.min(v1,((v/3)+1)*3);
+                    int x=d.getAxis()==Direction.Axis.X?inside:u,y=d.getAxis()==Direction.Axis.Y?inside:v,z=d.getAxis()==Direction.Axis.Z?inside:d.getAxis()==Direction.Axis.X?u:v;
+                    if(InclusionPattern.visible(x,y,z,0x459ad3)){
+                        var patch=d.getAxis()==Direction.Axis.X?new NotchGeometry.Box(plane,v,u,plane,ve,ue):d.getAxis()==Direction.Axis.Y?new NotchGeometry.Box(u,plane,v,ue,plane,ve):new NotchGeometry.Box(u,v,plane,ue,ve,plane);
+                        face(out,patch,d,mineral,.018f,coreMineral,-1);
+                    }
+                    v=ve;
+                }
+                u=ue;
+            }
         }
         private void fleck(List<BakedQuad> out,NotchGeometry.Box b,Direction d){
             int u0=d.getAxis()==Direction.Axis.X?b.z0():b.x0();

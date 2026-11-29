@@ -12,7 +12,7 @@ tasks.register('generateExcavationAssets') {
   data.specs.each { s ->
    def id='chipped_'+s.source.replace(':','_')
    write("${asset}/blockstates/${id}.json",[variants:['':[model:"${ns}:block/${id}"]]])
-   write("${asset}/models/block/${id}.json",[parent:'minecraft:block/block',loader:"${ns}:chip",core_mineral:s.coreMineral,tint_top:s.tintTop,textures:[particle:s.texture,surface:s.texture,host:s.host,mineral:s.mineral,top:s.top,bottom:s.bottom]])
+   write("${asset}/models/block/${id}.json",[parent:'minecraft:block/block',loader:"${ns}:chip",core_mineral:s.coreMineral,ore:!s.family.isEmpty(),tint_top:s.tintTop,textures:[particle:s.texture,surface:s.texture,host:s.host,mineral:s.mineral,top:s.top,bottom:s.bottom]])
    write("${datap}/loot_table/blocks/${id}.json",[type:'minecraft:block',pools:[]])
    (s.soil?shovel:pickaxe).add("${ns}:${id}")
    en["block.${ns}.${id}"]="Chipped "+s.en;ru["block.${ns}.${id}"]="Скол: "+s.ru

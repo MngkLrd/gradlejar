@@ -22,7 +22,7 @@ public final class StrikeClient {
             &&!mc.player.isCreative()&&!mc.player.isSpectator()&&!mc.player.isUsingItem();
     }
     private static BlockHitResult target(Minecraft mc){
-        if(!(mc.hitResult instanceof BlockHitResult hit)||hit.getType()!=HitResult.Type.BLOCK||!Excavation.target(mc.level.getBlockState(hit.getBlockPos())))return null;
+        if(!(mc.hitResult instanceof BlockHitResult hit)||hit.getType()!=HitResult.Type.BLOCK||!Excavation.intercept(mc.level.getBlockState(hit.getBlockPos()),mc.player.getMainHandItem()))return null;
         return hit;
     }
     private static void request(Minecraft mc,BlockHitResult hit){

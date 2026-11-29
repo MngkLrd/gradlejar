@@ -7,7 +7,7 @@
     "ru": "Горное дело: Excavation",
     "en": "Mining: Excavation"
   },
-  "source": "WorldLogic Excavation 0.4.0, Core 1.5.3",
+  "source": "WorldLogic Excavation 0.5.0, Core 1.5.3",
   "pages": [
     {
       "id": "overview",
@@ -25,13 +25,15 @@
           "Поздравляем! Тебе досталась работа каменщика без страховки, профсоюза и обеденного перерыва. Но зато у тебя есть кирка. Наведи её на камень и нажми ЛКМ. Можно держать кнопку: удары повторяются сами.",
           "Не удивляйся, когда блок не исчезнет сразу. Ты выбиваешь реальные кусочки породы. Целься в разные места, обходи блок, работай с боков. Повреждения сохраняются. Оставшийся объём отвечает и за вид, и за столкновения.",
           "Схема показывает реальные рассчитанные формы сколов: 0 — целый блок, 1–3 — последовательные удары. Это иллюстрация геометрии, а не фотография из игры.",
-          "Сильный прямой удар обычно глубже, косой снимает более широкую кромку. Свойства инструмента, породы и усталость меняют форму выемки. Кирка — не лазер, а камень — не сахарная вата."
+          "Сильный прямой удар обычно глубже, косой снимает более широкую кромку. Свойства инструмента, породы и усталость меняют форму выемки. Кирка — не лазер, а камень — не сахарная вата.",
+          "Гранит даёт угловатые сколы, известняк — округлые, сланец — тонкие пластинки, пористые породы крошатся. Свободная вторая рука помогает держать кирку. Если в ней щит или факел, хват остаётся одноручным."
         ],
         "en": [
           "Congratulations! You've landed a quarry job without insurance, a union, or a lunch break. But you have a pickaxe. Aim at rock and press LMB. Hold the button to keep striking.",
           "The block won't vanish immediately. You're chipping actual rock. Aim at different spots or walk around it. Damage persists. The remaining shape determines both appearance and collision.",
           "The diagram shows calculated chip shapes: 0 is intact; 1–3 are successive blows. It's a geometry illustration, not an in-game screenshot.",
-          "A straight blow generally cuts deeper; a glancing blow chips a wider shoulder. Tool and rock properties and fatigue affect the cut. A pickaxe is not a laser."
+          "A straight blow generally cuts deeper; a glancing blow chips a wider shoulder. Tool and rock properties and fatigue affect the cut. A pickaxe is not a laser.",
+          "Granite chips angularly, limestone scallops, slate flakes in sheets, and porous rocks crumble. An empty offhand supports the pickaxe; a held shield or torch keeps the one-handed grip."
         ]
       }
     },
@@ -109,13 +111,15 @@
           "Руда выдаёт фрагменты во время работы. Малый = 1 единица, средний = 4, крупный = 9. У блока всего 9 единиц; ни Fortune, ни хитрые манипуляции не создадут новые залежи. Обычный камень выдаёт один блок только в конце.",
           "Четыре малых фрагмента складываются в средний. Два средних и один малый, либо девять малых, дают крупный. Железо, золото и медь: плавь фрагменты в самородки или слиток. Для других минералов используй их фактические рецепты.",
           "Гематит и магнетит идут в железо, малахит — в медь. Остальные семь минералов Core сохраняются как образцы до появления металлургии. Не каждый блестящий камешек — повод открывать плавильный завод.",
-          "Темно? Не жди, пока соберёшь целый уголь. Один малый фрагмент угля и палка дают два факела. Поздравляем, первый шаг к цивилизации стоит дешевле похорон."
+          "Темно? Не жди, пока соберёшь целый уголь. Один малый фрагмент угля и палка дают два факела. Поздравляем, первый шаг к цивилизации стоит дешевле похорон.",
+          "Новые поверхности обнажают минеральные включения. Это подсказка о составе, а не новый запас руды."
         ],
         "en": [
           "Ore yields fragments as you work. Small = 1 unit, medium = 4, large = 9. One block contains nine units; Fortune and clever manipulation cannot create extra ore. Ordinary stone drops one block only at the end.",
           "Four small fragments make a medium. Two medium plus one small, or nine small, make a large. Smelt iron, gold and copper fragments into nuggets or an ingot. Other minerals use their actual recipes.",
           "Hematite and magnetite produce iron, malachite produces copper. Seven other Core minerals stay as specimens until metallurgy exists. Not every shiny rock needs a smelter.",
-          "Dark? Don't wait for a whole coal item. One small coal fragment and a stick make two torches. Congratulations: civilization costs less than a funeral."
+          "Dark? Don't wait for a whole coal item. One small coal fragment and a stick make two torches. Congratulations: civilization costs less than a funeral.",
+          "Fresh surfaces reveal mineral clusters. They show composition, not extra ore reserves."
         ]
       }
     },
@@ -133,14 +137,14 @@
       ],
       "body": {
         "ru": [
-          "Грунт тоже можно вынимать по частям. Лопата ускоряет работу; при необходимости копай руками. Компактные грунты Core и ванили поддерживаются. Песок, гравий и пашня пока работают по обычным правилам.",
-          "Земля не выдаёт руду и не раздаёт ресурсы за каждый тычок. В конце получишь обычную добычу исходного блока: землю, глину и так далее. Быстрые лопаты иногда справляются одним ударом.",
-          "Время целится в ×1,5 обычной добычи, а число ударов зависит от твёрдости и инструмента. Если ты решил выкопать полконтинента голыми руками, поздравляем с открытием фитнес-клуба."
+          "Лопата снимает грунт горизонтальными слоями. Голыми руками и другими инструментами целый грунт добывается как обычно. Уже начатый слой заканчивай лопатой. Песок, гравий и пашня не менялись.",
+          "Ресурсы получишь только в конце: никаких бесплатных гор земли за каждый удар. Для лопаты цель по времени прежняя: ×1,5 обычной добычи. Быстрые лопаты снимают слой за короткий интервал.",
+          "Смотри на оставшийся грунт: после снятия верхнего слоя прицел нужно опустить. Земля ещё не изобрела автоматическую подачу."
         ],
         "en": [
-          "You can chip compact soil too. A shovel speeds it up; bare hands work when needed. Vanilla and Core compact soils are supported. Sand, gravel and farmland keep normal rules for now.",
-          "Soil does not yield ore or hand out loot for each poke. The final break gives the source block's normal loot, such as dirt or clay. Fast shovels can finish in one hit.",
-          "The target is 1.5× normal digging time; the hit count depends on hardness and tool. If you plan to excavate half a continent bare-handed, congratulations on opening a gym."
+          "Shovels remove horizontal soil layers. Bare hands and other tools mine intact soil normally. Finish an already chipped layer with a shovel. Sand, gravel and farmland are unchanged.",
+          "Loot arrives only at the end. Shovel time still targets 1.5× normal digging time. Fast shovels remove layers at short intervals.",
+          "Aim at the remaining soil as the surface drops. Dirt has not invented automatic feeding yet."
         ]
       }
     }

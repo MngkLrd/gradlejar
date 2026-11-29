@@ -184,6 +184,30 @@
         "worldlogic:survival_physics"
       ],
       "integration_review": "Contact uses actual Core material profiles and exertion modifier; game-calibrated notch geometry, unchanged authoritative timing. Accepted mining-only pose payload and bilingual guide resources."
+    },
+    {
+      "id": "material_fabric_shovel_layers",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/RockFabric.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/NotchGeometry.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/MiningEffects.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/InclusionPattern.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipModel.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/MiningMotion.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningHandMixin.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningBodyMixin.java"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Core host identity and porosity select visual fabric; #279 requests directional descriptors. Shovel-only horizontal layers, native non-shovel soil path; timing budgets retained. Stable decorative ore clusters and native sound/particle selection, dual grip only with empty offhand."
     }
   ],
   "tests": [
@@ -239,6 +263,16 @@
         "worldlogic:excavation",
         "worldlogic:material_properties",
         "worldlogic:survival_physics"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.fabric_layers_inclusions",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:excavation",
+        "worldlogic:material_properties"
       ],
       "ref": "tools/qa/scenarios/worldlogic-excavation.json",
       "status": "implemented"
