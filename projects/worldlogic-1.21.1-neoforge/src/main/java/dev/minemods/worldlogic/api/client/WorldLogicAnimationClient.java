@@ -9,6 +9,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
 import dev.minemods.worldlogic.api.WorldLogicAnimations;
 import net.minecraft.world.entity.animal.Wolf;
@@ -28,7 +31,7 @@ public final class WorldLogicAnimationClient{
  private static final Set<EntityType<?>> REPORTED=Collections.newSetFromMap(new IdentityHashMap<>());
  private static final boolean EXTERNAL_CEM=ModList.get().isLoaded("entity_model_features")||ModList.get().isLoaded("optifine");
  private static final Scope EMPTY=new Scope();
- private static final Map<LivingEntity,Transition> TRANSITIONS=new WeakHashMap<>();
+ private static final Map<LivingEntity,Map<ResourceLocation,Transition>> TRANSITIONS=new WeakHashMap<>();
  private static final ResourceLocation PLAYER_IDLE=ResourceLocation.fromNamespaceAndPath("worldlogic","player/idle");
  private static final ResourceLocation PLAYER_WALK=ResourceLocation.fromNamespaceAndPath("worldlogic","player/walk");
  private static final ResourceLocation PLAYER_RUN=ResourceLocation.fromNamespaceAndPath("worldlogic","player/run");
@@ -39,11 +42,13 @@ public final class WorldLogicAnimationClient{
   long tick=-1,airborneAt=-1,jumpAt=-1,landedAt=-1;
   Vec3 position,velocity=Vec3.ZERO;
   float yaw,pitch,roll,twist,previousPitch,previousRoll,previousTwist,lastVertical,previousVertical,landingStrength;
-  boolean wasOnGround;
+  ItemStack mainStack=ItemStack.EMPTY,offStack=ItemStack.EMPTY;
+  long mainSwapAt=-1,offSwapAt=-1;
+  boolean wasOnGround,handsInitialized;
  }
  private record Inertia(float pitch,float roll,float twist){}
  private static final class Transition{Playback current,previous;long lastTick,changed,previousAt;float previousWeight,currentWeight;}
- private record ActionBlend(Playback current,Playback previous,float incomingWeight,float previousWeight,float previousElapsed,float previousRemaining,float actionWeight){}
+ private record ActionBlend(Playback current,Playback previous,float incomingWeight,float previousWeight,float previousElapsed,float previousRemaining){}
  public static void registerRig(EntityType<?> type,Function<EntityModel<?>,Map<String,ModelPart>> binder){
   Objects.requireNonNull(type);Objects.requireNonNull(binder);if(RIGS.putIfAbsent(type,binder)!=null)throw new IllegalArgumentException("Duplicate rig "+type);
  }
@@ -52,25 +57,35 @@ public final class WorldLogicAnimationClient{
   void restore(ModelPart b){b.x=x;b.y=y;b.z=z;b.xRot=rx;b.yRot=ry;b.zRot=rz;b.xScale=sx;b.yScale=sy;b.zScale=sz;}
  }
  public static final class Scope implements AutoCloseable{
-  private final IdentityHashMap<ModelPart,Saved> saved=new IdentityHashMap<>();
-  private void apply(ModelPart b,Pose p,float weight){
-   if(b==null||weight<=0)return;saved.computeIfAbsent(b,Saved::capture);
-   b.x+=p.x()*weight;b.y+=p.y()*weight;b.z+=p.z()*weight;
-   b.xRot+=p.rx()*weight;b.yRot+=p.ry()*weight;b.zRot+=p.rz()*weight;
-   b.xScale*=Math.max(.05f,1+p.sx()*weight);b.yScale*=Math.max(.05f,1+p.sy()*weight);b.zScale*=Math.max(.05f,1+p.sz()*weight);
+   private final IdentityHashMap<ModelPart,Saved> saved=new IdentityHashMap<>();
+   private final IdentityHashMap<ModelPart,List<PoseLayer>> layers=new IdentityHashMap<>();
+   private void apply(ModelPart b,Pose p,float weight){apply(b,p,weight,0,BlendMode.ADDITIVE);}
+   private void apply(ModelPart b,Pose p,float weight,int priority,BlendMode mode){
+    if(b==null||weight<=0)return;
+    layers.computeIfAbsent(b,k->new ArrayList<>()).add(new PoseLayer(p,Math.max(0,Math.min(1,weight)),priority,mode));
+   }
+   private void flush(){
+    if(layers.isEmpty())return;
+    layers.forEach((b,contributions)->{
+     saved.computeIfAbsent(b,Saved::capture);
+     Pose p=WorldLogicAnimations.mix(Pose.ZERO,contributions);
+     b.x+=p.x();b.y+=p.y();b.z+=p.z();b.xRot+=p.rx();b.yRot+=p.ry();b.zRot+=p.rz();
+     b.xScale*=Math.max(.05f,1+p.sx());b.yScale*=Math.max(.05f,1+p.sy());b.zScale*=Math.max(.05f,1+p.sz());
+    });
+    layers.clear();
+   }
+   @Override public void close(){saved.forEach((b,s)->s.restore(b));saved.clear();layers.clear();}
   }
-  @Override public void close(){saved.forEach((b,s)->s.restore(b));saved.clear();}
- }
- /** Explicit bridge for item/hand/block or special renderers. No global entity state required. */
+  /** Explicit bridge for item/hand/block or special renderers. No global entity state required. */
  public static Scope applyClip(Map<String,ModelPart> rig,Clip clip,float elapsed,float remaining,float layerWeight){
-  var scope=new Scope();if(!Float.isFinite(elapsed)||!Float.isFinite(remaining)||!Float.isFinite(layerWeight))return scope;
-  apply(scope,rig,clip,elapsed,remaining,Math.max(0,Math.min(1,layerWeight)));return scope;
- }
- private static void apply(Scope scope,Map<String,ModelPart> rig,Clip clip,float elapsed,float remaining,float weight){
-  float t=clip.time(elapsed),w=clip.weight(elapsed,remaining)*weight;
-  for(var track:clip.tracks())scope.apply(rig.get(track.bone()),track.sample(t,clip.loop()),w);
- }
- private static Map<String,ModelPart> nativeRig(EntityModel<?> model){
+   var scope=new Scope();if(!Float.isFinite(elapsed)||!Float.isFinite(remaining)||!Float.isFinite(layerWeight))return scope;
+   apply(scope,rig,clip,elapsed,remaining,Math.max(0,Math.min(1,layerWeight)),0);scope.flush();return scope;
+  }
+  private static void apply(Scope scope,Map<String,ModelPart> rig,Clip clip,float elapsed,float remaining,float weight,int layerPriority){
+   float t=clip.time(elapsed),w=clip.weight(elapsed,remaining)*weight;
+   for(var track:clip.tracks())scope.apply(rig.get(track.bone()),track.sample(t,clip.loop()),w*track.weight(),layerPriority+track.priority(),track.blendMode());
+  }
+  private static Map<String,ModelPart> nativeRig(EntityModel<?> model){
   if(model instanceof PlayerModel<?> m)return Map.of("head",m.head,"body",m.body,"left_arm",m.leftArm,"right_arm",m.rightArm,"left_leg",m.leftLeg,"right_leg",m.rightLeg);
   if(EXTERNAL_CEM)return Map.of();
   if(model instanceof QuadrupedAnimationAccess m)return Map.of("head",m.worldlogic$head(),"body",m.worldlogic$body(),"right_hind_leg",m.worldlogic$rightHind(),"left_hind_leg",m.worldlogic$leftHind(),"right_front_leg",m.worldlogic$rightFront(),"left_front_leg",m.worldlogic$leftFront());
@@ -79,13 +94,13 @@ public final class WorldLogicAnimationClient{
  }
  /** Sample the same active clip for custom item/hand renderers without a model binding. */
  public static Optional<Pose> sample(LivingEntity e,String bone,float partial){
-  if(!Float.isFinite(partial))return Optional.empty();partial=clamp(partial,0,1);
-  var playback=AnimationRuntime.playback(e);
-  if(e instanceof Player player)return samplePlayerMotion(player,bone,partial,playback);
-  var action=transition(e,playback,partial);Pose pose=sampleActions(action,bone,partial);
-  return pose.equals(Pose.ZERO)?Optional.empty():Optional.of(pose);
- }
- /** Opt-in root support for a recumbent rig in standard 24px-foot-plane model space.
+   if(!Float.isFinite(partial))return Optional.empty();partial=clamp(partial,0,1);
+   var actions=transitions(e,AnimationRuntime.playbacks(e),partial);
+   if(e instanceof Player player)return samplePlayerMotion(player,bone,partial,actions);
+   Pose pose=sampleActions(actions,bone,partial);
+   return pose.equals(Pose.ZERO)?Optional.empty():Optional.of(pose);
+  }
+  /** Opt-in root support for a recumbent rig in standard 24px-foot-plane model space.
   * One transformed-box maximum per cuboid, only while a ground_root track contributes.
   * This is render-only; never moves the entity, alters its hitbox or samples the world. */
  private static void ground(Scope scope,Map<String,ModelPart> rig,LivingEntity entity){
@@ -100,7 +115,7 @@ public final class WorldLogicAnimationClient{
    float value=m.m01()*x+m.m11()*y+m.m21()*z+16f*m.m31();
    if(Float.isFinite(value))bottom[0]=Math.max(bottom[0],value);
   });
-  if(Float.isFinite(bottom[0]))scope.apply(root,new Pose(0,Math.max(-16f,Math.min(16f,24f-bottom[0])),0,0,0,0,0,0,0),1);
+  if(Float.isFinite(bottom[0])){scope.apply(root,new Pose(0,Math.max(-16f,Math.min(16f,24f-bottom[0])),0,0,0,0,0,0,0),1,100,BlendMode.ADDITIVE);scope.flush();}
  }
  private static boolean groundedClip(Clip clip){return clip.tracks().stream().anyMatch(t->t.bone().equals("ground_root"));}
  private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
@@ -108,66 +123,66 @@ public final class WorldLogicAnimationClient{
  private static float clamp(float v,float min,float max){return Math.max(min,Math.min(max,v));}
  private static float mix(float a,float b,float t){return a+(b-a)*t;}
  private static float wrapDegrees(float value){value%=360;if(value>=180)value-=360;if(value< -180)value+=360;return value;}
- private static ActionBlend transition(LivingEntity e,Optional<Playback> playback,float partial){
-  long now=e.level().getGameTime();var next=playback.orElse(null);var state=TRANSITIONS.computeIfAbsent(e,k->new Transition());
-  boolean change=!Objects.equals(state.current==null?null:state.current.token(),next==null?null:next.token());
-  if(change){
-   state.previous=state.current;state.previousAt=state.lastTick;state.changed=now;
-   state.previousWeight=state.current==null?0:state.currentWeight;
+ private static List<ActionBlend> transitions(LivingEntity e,List<Playback> playbacks,float partial){
+   long now=e.level().getGameTime();
+   Map<ResourceLocation,Playback> incoming=new HashMap<>();for(var p:playbacks)if(p.remainingTicks()>0)incoming.put(p.channel(),p);
+   var states=TRANSITIONS.computeIfAbsent(e,k->new HashMap<>());
+   Set<ResourceLocation> channels=new HashSet<>(states.keySet());channels.addAll(incoming.keySet());
+   List<ActionBlend> result=new ArrayList<>();
+   for(var channel:channels){
+    var state=states.computeIfAbsent(channel,k->new Transition());var next=incoming.get(channel);
+    boolean change=!Objects.equals(state.current==null?null:state.current.token(),next==null?null:next.token());
+    if(change){state.previous=state.current;state.previousAt=state.lastTick;state.changed=now;state.previousWeight=state.current==null?0:state.currentWeight;}
+    state.current=next;
+    float duration=5;Clip oldClip=state.previous==null?null:AnimationRuntime.clip(state.previous.clip()).orElse(null);
+    boolean oldGrounded=oldClip!=null&&groundedClip(oldClip);
+    if(oldGrounded&&e.onGround()&&!e.isInWater()&&e.hurtTime==0&&e.getDeltaMovement().horizontalDistanceSqr()<=.0025)duration=Math.max(5,Math.min(12,oldClip.fadeOutTicks()));
+    float progress=smooth(Math.max(0,now-state.changed+partial)/duration);
+    float previousDt=Math.max(0,now-state.previousAt)+partial;
+    float previousElapsed=state.previous==null?0:state.previous.elapsedTicks()+previousDt;
+    float previousRemaining=state.previous==null?0:state.previous.remainingTicks()-previousDt;
+    float previousWeight=state.previous==null?0:(1-progress)*state.previousWeight;
+    if(state.previous==null||oldClip==null||previousRemaining<=0||oldGrounded&&(!e.onGround()||e.isInWater())){state.previous=null;previousWeight=0;}
+    float incomingWeight=next==null?0:progress;
+    Clip nextClip=next==null?null:AnimationRuntime.clip(next.clip()).orElse(null);
+    if(nextClip!=null&&groundedClip(nextClip)&&(!e.onGround()||e.isInWater()))incomingWeight=0;
+    state.currentWeight=incomingWeight;state.lastTick=now;
+    if(state.previous!=null||state.current!=null)result.add(new ActionBlend(next,state.previous,incomingWeight,previousWeight,previousElapsed,previousRemaining));
+    else states.remove(channel);
+   }
+   if(states.isEmpty())TRANSITIONS.remove(e);
+   return List.copyOf(result);
   }
-  state.current=next;
-  float duration=5;Clip oldClip=state.previous==null?null:AnimationRuntime.clip(state.previous.clip()).orElse(null);
-  boolean oldGrounded=oldClip!=null&&groundedClip(oldClip);
-  if(oldGrounded&&e.onGround()&&!e.isInWater()&&e.hurtTime==0&&e.getDeltaMovement().horizontalDistanceSqr()<=.0025)
-   duration=Math.max(5,Math.min(12,oldClip.fadeOutTicks()));
-  float progress=smooth(Math.max(0,now-state.changed+partial)/duration);
-  float previousDt=Math.max(0,now-state.previousAt)+partial;
-  float previousElapsed=state.previous==null?0:state.previous.elapsedTicks()+previousDt;
-  float previousRemaining=state.previous==null?0:state.previous.remainingTicks()-previousDt;
-  float previousWeight=state.previous==null?0:(1-progress)*state.previousWeight;
-  if(state.previous==null||oldClip==null||previousRemaining<=0||oldGrounded&&(!e.onGround()||e.isInWater())){
-   state.previous=null;previousWeight=0;
+  private static void appendClipLayers(List<PoseLayer> layers,Playback playback,float elapsed,float remaining,float transitionWeight,String bone){
+   if(playback==null||transitionWeight<=0)return;
+   var clip=AnimationRuntime.clip(playback.clip()).orElse(null);if(clip==null)return;
+   float t=clip.time(elapsed),envelope=clip.weight(elapsed,remaining)*transitionWeight;
+   for(var track:clip.tracks())if(track.bone().equals(bone)){
+    float weight=envelope*track.weight();if(weight>0)layers.add(new PoseLayer(track.sample(t,clip.loop()),weight,playback.priority()+track.priority(),track.blendMode()));
+   }
   }
-  float incomingWeight=next==null?0:progress;
-  Clip nextClip=next==null?null:AnimationRuntime.clip(next.clip()).orElse(null);
-  if(nextClip!=null&&groundedClip(nextClip)&&(!e.onGround()||e.isInWater()))incomingWeight=0;
-  state.currentWeight=incomingWeight;state.lastTick=now;
-  float oldEffective=state.previous==null?0:previousWeight*oldClip.weight(previousElapsed,previousRemaining);
-  float newEffective=nextClip==null?0:incomingWeight*nextClip.weight(next.elapsedTicks()+partial,next.remainingTicks()-partial);
-  float actionWeight=clamp(oldEffective+newEffective,0,1);
-  if(next==null&&state.previous==null)TRANSITIONS.remove(e);
-  return new ActionBlend(next,state.previous,incomingWeight,previousWeight,previousElapsed,previousRemaining,actionWeight);
- }
- private static Pose sampleTrack(Clip clip,String bone,float elapsed,float remaining,float layerWeight){
-  if(layerWeight<=0)return Pose.ZERO;float weight=clip.weight(elapsed,remaining)*layerWeight;
-  for(var track:clip.tracks())if(track.bone().equals(bone))return Pose.ZERO.lerp(track.sample(clip.time(elapsed),clip.loop()),weight);
-  return Pose.ZERO;
- }
- private static Pose sampleActions(ActionBlend action,String bone,float partial){
-  Pose result=Pose.ZERO;
-  if(action.previous()!=null){
-   var clip=AnimationRuntime.clip(action.previous().clip()).orElse(null);
-   if(clip!=null)result=add(result,sampleTrack(clip,bone,action.previousElapsed(),action.previousRemaining(),action.previousWeight()),1);
+  private static void appendActionLayers(List<PoseLayer> layers,List<ActionBlend> actions,String bone,float partial){
+   for(var action:actions){
+    appendClipLayers(layers,action.previous(),action.previousElapsed(),action.previousRemaining(),action.previousWeight(),bone);
+    appendClipLayers(layers,action.current(),action.current()==null?0:action.current().elapsedTicks()+partial,action.current()==null?0:action.current().remainingTicks()-partial,action.incomingWeight(),bone);
+   }
   }
-  if(action.current()!=null){
-   var clip=AnimationRuntime.clip(action.current().clip()).orElse(null);
-   if(clip!=null)result=add(result,sampleTrack(clip,bone,action.current().elapsedTicks()+partial,action.current().remainingTicks()-partial,action.incomingWeight()),1);
+  private static Pose sampleActions(List<ActionBlend> actions,String bone,float partial){
+   List<PoseLayer> layers=new ArrayList<>();appendActionLayers(layers,actions,bone,partial);return WorldLogicAnimations.mix(Pose.ZERO,layers);
   }
-  return result;
- }
- private static void applyActions(Scope scope,Map<String,ModelPart> rig,LivingEntity e,ActionBlend action,float partial){
-  if(action.previous()!=null&&action.previousWeight()>0){
-   var clip=AnimationRuntime.clip(action.previous().clip()).orElse(null);
-   if(clip!=null&&(!groundedClip(clip)||e.onGround()&&!e.isInWater()))
-    apply(scope,rig,clip,action.previousElapsed(),action.previousRemaining(),action.previousWeight());
+  private static void applyActions(Scope scope,Map<String,ModelPart> rig,LivingEntity e,List<ActionBlend> actions,float partial){
+   for(var action:actions){
+    if(action.previous()!=null&&action.previousWeight()>0){
+     var clip=AnimationRuntime.clip(action.previous().clip()).orElse(null);
+     if(clip!=null&&(!groundedClip(clip)||e.onGround()&&!e.isInWater()))apply(scope,rig,clip,action.previousElapsed(),action.previousRemaining(),action.previousWeight(),action.previous().priority());
+    }
+    if(action.current()!=null&&action.incomingWeight()>0){
+     var clip=AnimationRuntime.clip(action.current().clip()).orElse(null);
+     if(clip!=null&&(!groundedClip(clip)||e.onGround()&&!e.isInWater()))apply(scope,rig,clip,action.current().elapsedTicks()+partial,action.current().remainingTicks()-partial,action.incomingWeight(),action.current().priority());
+    }
+   }
   }
-  if(action.current()!=null&&action.incomingWeight()>0){
-   var clip=AnimationRuntime.clip(action.current().clip()).orElse(null);
-   if(clip!=null&&(!groundedClip(clip)||e.onGround()&&!e.isInWater()))
-    apply(scope,rig,clip,action.current().elapsedTicks()+partial,action.current().remainingTicks()-partial,action.incomingWeight());
-  }
- }
- private static boolean playerMotionEligible(Player p){
+  private static boolean playerMotionEligible(Player p){
   return p.isAlive()&&p.onGround()&&!p.isSleeping()&&!p.isPassenger()&&!p.isFallFlying()&&!p.isInWater()&&!p.isInLava()&&!p.onClimbable()&&!TreeDescentSync.clientGripping(p);
  }
  private static boolean playerAirEligible(Player p){
@@ -196,6 +211,11 @@ public final class WorldLogicAnimationClient{
     state.pitch*=.55f;state.roll*=.55f;state.twist*=.55f;state.velocity=Vec3.ZERO;
    }
    state.position=position;state.yaw=p.getYRot();state.tick=p.tickCount;state.lastVertical=(float)p.getDeltaMovement().y;state.wasOnGround=grounded;
+    if(!state.handsInitialized){state.mainStack=p.getMainHandItem().copy();state.offStack=p.getOffhandItem().copy();state.handsInitialized=true;}
+    else{
+     if(!ItemStack.isSameItemSameComponents(state.mainStack,p.getMainHandItem())){state.mainSwapAt=p.tickCount;state.mainStack=p.getMainHandItem().copy();}
+     if(!ItemStack.isSameItemSameComponents(state.offStack,p.getOffhandItem())){state.offSwapAt=p.tickCount;state.offStack=p.getOffhandItem().copy();}
+    }
   }
   return state;
  }
@@ -281,24 +301,110 @@ public final class WorldLogicAnimationClient{
   float weight=landingWeight(p,partial)*strength;if(weight<=0)return;
   for(String bone:List.of("body","head","left_arm","right_arm","left_leg","right_leg"))scope.apply(rig.get(bone),landingPose(p,bone,partial),weight);
  }
- private static Optional<Pose> samplePlayerMotion(Player p,String bone,float partial,Optional<Playback> playback){
-  ActionBlend actions=transition(p,playback,partial);float strength=1-actions.actionWeight();Pose pose=Pose.ZERO;
-  if(p.hurtTime==0&&playerMotionEligible(p)){
-   pose=add(pose,playerLocomotionPose(p,bone,partial),strength);
-   if(bone.equals("main_hand")||bone.equals("off_hand")){
-    float move=playerMove(p,partial);Inertia i=inertia(p,partial);float side=bone.equals("main_hand")?1:-1;
-    Pose lag=new Pose(0,0,0,i.pitch()*.32f,i.twist()*.50f,i.roll()*.30f*side,0,0,0);
-    pose=add(pose,lag,Math.min(1,move+.15f)*strength);
-   }
-   if(p.isCrouching())pose=add(pose,crouchPose(bone),.7f*strength);
-   pose=add(pose,landingPose(p,bone,partial),strength*landingWeight(p,partial));
-  }else if(p.hurtTime==0&&playerAirEligible(p)){
-   pose=add(pose,airPose(p,bone,partial),airWeight(p,partial)*strength);
+ private static String handBone(InteractionHand hand){return hand==InteractionHand.MAIN_HAND?"main_hand":"off_hand";}
+  private static String armBone(Player p,InteractionHand hand){
+   boolean main=hand==InteractionHand.MAIN_HAND,left=(p.getMainArm()==HumanoidArm.LEFT)==main;return left?"left_arm":"right_arm";
   }
-  pose=add(pose,sampleActions(actions,bone,partial),1);
-  return pose.equals(Pose.ZERO)?Optional.empty():Optional.of(pose);
- }
- private static void animalAmbient(Scope scope,Map<String,ModelPart> rig,LivingEntity e,float age,float seed,float move,float phase,float strength){
+  private static void addUsePose(List<PoseLayer> layers,Player p,String bone,float partial){
+   if(!p.isUsingItem()||p.getUseItem().isEmpty())return;
+   UseAnim use=p.getUseItem().getUseAnimation();InteractionHand hand=p.getUsedItemHand();String arm=armBone(p,hand),held=handBone(hand);
+   float side=hand==InteractionHand.MAIN_HAND?1:-1,elapsed=p.getTicksUsingItem()+partial,pulse=(float)Math.sin(elapsed*.55f);
+   switch(use){
+    case EAT,DRINK->{
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.32f-.045f*pulse,0,side*.10f),1,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.14f-.03f*pulse,0,side*.05f),1,61,BlendMode.ADDITIVE));
+     if(bone.equals("head"))layers.add(new PoseLayer(rot(.025f,0,0),1,55,BlendMode.ADDITIVE));
+     if(bone.equals("body"))layers.add(new PoseLayer(rot(.012f,0,0),1,55,BlendMode.ADDITIVE));
+    }
+    case BLOCK->{
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.48f,0,side*.12f),1,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.08f,0,side*.04f),1,61,BlendMode.ADDITIVE));
+     if(bone.equals("body"))layers.add(new PoseLayer(rot(0,side*.035f,0),1,55,BlendMode.ADDITIVE));
+    }
+    case BOW,SPEAR,CROSSBOW->{
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.64f,0,side*.08f),1,60,BlendMode.OVERRIDE));
+     String support=arm.equals("left_arm")?"right_arm":"left_arm";
+     if(bone.equals(support))layers.add(new PoseLayer(rot(-.74f,0,-side*.08f),1,60,BlendMode.OVERRIDE));
+     if(bone.equals("body"))layers.add(new PoseLayer(rot(-.02f,0,side*.05f),1,55,BlendMode.ADDITIVE));
+     if(bone.equals("head"))layers.add(new PoseLayer(rot(-.012f,0,0),1,55,BlendMode.ADDITIVE));
+    }
+    case SPYGLASS,TOOT_HORN->{
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.72f,0,side*.10f),1,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.18f,0,side*.05f),1,61,BlendMode.ADDITIVE));
+     if(bone.equals("head"))layers.add(new PoseLayer(rot(-.035f,0,0),1,55,BlendMode.ADDITIVE));
+    }
+    case BRUSH->{
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.38f-.08f*(float)Math.sin(elapsed*.7f),0,side*.06f),1,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.10f,0,side*.03f),1,61,BlendMode.ADDITIVE));
+    }
+    default->{}
+   }
+  }
+  private static void addMapPose(List<PoseLayer> layers,Player p,String bone){
+   if(!p.getMainHandItem().is(Items.FILLED_MAP)&&!p.getOffhandItem().is(Items.FILLED_MAP))return;
+   if(bone.equals("left_arm"))layers.add(new PoseLayer(rot(-.42f,0,.22f),1,50,BlendMode.OVERRIDE));
+   if(bone.equals("right_arm"))layers.add(new PoseLayer(rot(-.42f,0,-.22f),1,50,BlendMode.OVERRIDE));
+   if(bone.equals("head"))layers.add(new PoseLayer(rot(.03f,0,0),1,45,BlendMode.ADDITIVE));
+   if(bone.equals("body"))layers.add(new PoseLayer(rot(.015f,0,0),1,45,BlendMode.ADDITIVE));
+   if(bone.equals("main_hand"))layers.add(new PoseLayer(rot(-.10f,0,.04f),1,51,BlendMode.ADDITIVE));
+   if(bone.equals("off_hand"))layers.add(new PoseLayer(rot(-.10f,0,-.04f),1,51,BlendMode.ADDITIVE));
+  }
+  private static void addCrawlPose(List<PoseLayer> layers,String bone){
+   switch(bone){
+    case "body"->layers.add(new PoseLayer(rot(.14f,0,0),1,45,BlendMode.OVERRIDE));
+    case "head"->layers.add(new PoseLayer(rot(-.045f,0,0),1,46,BlendMode.ADDITIVE));
+    case "left_arm"->layers.add(new PoseLayer(rot(-.16f,0,.06f),1,45,BlendMode.ADDITIVE));
+    case "right_arm"->layers.add(new PoseLayer(rot(-.16f,0,-.06f),1,45,BlendMode.ADDITIVE));
+    default->{}
+   }
+  }
+  private static void addAttackPose(List<PoseLayer> layers,Player p,String bone,float partial){
+   float swing=p.getAttackAnim(partial);if(swing<=0)return;float side=p.getMainArm()==HumanoidArm.LEFT?-1:1;
+   if(bone.equals("body"))layers.add(new PoseLayer(rot(0,side*.045f*swing,0),swing,35,BlendMode.ADDITIVE));
+   if(bone.equals("head"))layers.add(new PoseLayer(rot(0,-side*.018f*swing,0),swing,35,BlendMode.ADDITIVE));
+  }
+  private static void addSwapPose(List<PoseLayer> layers,Player p,String bone,float partial){
+   var s=motion(p);float main=s.mainSwapAt<0?0:1-smooth((p.tickCount-s.mainSwapAt+partial)/8f);
+   float off=s.offSwapAt<0?0:1-smooth((p.tickCount-s.offSwapAt+partial)/8f);
+   if(bone.equals("main_hand")&&main>0)layers.add(new PoseLayer(rot(-.12f,0,.06f),main,65,BlendMode.ADDITIVE));
+   if(bone.equals("off_hand")&&off>0)layers.add(new PoseLayer(rot(-.12f,0,-.06f),off,65,BlendMode.ADDITIVE));
+   if(bone.equals(armBone(p,InteractionHand.MAIN_HAND))&&main>0)layers.add(new PoseLayer(rot(-.10f,0,.05f),main,64,BlendMode.ADDITIVE));
+   if(bone.equals(armBone(p,InteractionHand.OFF_HAND))&&off>0)layers.add(new PoseLayer(rot(-.10f,0,-.05f),off,64,BlendMode.ADDITIVE));
+  }
+  private static Optional<Pose> samplePlayerMotion(Player p,String bone,float partial,List<ActionBlend> actions){
+   List<PoseLayer> layers=new ArrayList<>();boolean crawling=p.getPose()==net.minecraft.world.entity.Pose.SWIMMING&&!p.isInWater();
+   if(p.hurtTime==0){
+    if(playerMotionEligible(p)&&!crawling){
+     layers.add(new PoseLayer(playerLocomotionPose(p,bone,partial),1,10,BlendMode.ADDITIVE));
+     if(bone.equals("body")||bone.equals("head")||bone.equals("left_arm")||bone.equals("right_arm")||bone.equals("main_hand")||bone.equals("off_hand")){
+      float move=playerMove(p,partial);Inertia i=inertia(p,partial);
+      Pose lag=switch(bone){
+       case "body"->new Pose(0,0,0,i.pitch(),i.twist(),i.roll(),0,0,0);
+       case "head"->new Pose(0,0,0,-i.pitch()*.38f,-i.twist()*.68f,-i.roll()*.42f,0,0,0);
+       case "left_arm"->rot(0,0,i.roll()*.10f);
+       case "right_arm"->rot(0,0,-i.roll()*.10f);
+       case "main_hand"->new Pose(0,0,0,i.pitch()*.32f,i.twist()*.50f,i.roll()*.30f,0,0,0);
+       case "off_hand"->new Pose(0,0,0,i.pitch()*.32f,i.twist()*.50f,-i.roll()*.30f,0,0,0);
+       default->Pose.ZERO;
+      };
+      layers.add(new PoseLayer(lag,Math.min(1,move+.15f),20,BlendMode.ADDITIVE));
+     }
+     if(p.isCrouching())layers.add(new PoseLayer(crouchPose(bone),.7f,30,BlendMode.ADDITIVE));
+     float landing=landingWeight(p,partial);if(landing>0)layers.add(new PoseLayer(landingPose(p,bone,partial),landing,45,BlendMode.OVERRIDE));
+    }else if(playerAirEligible(p)){
+     float air=airWeight(p,partial);if(air>0)layers.add(new PoseLayer(airPose(p,bone,partial),air,40,BlendMode.OVERRIDE));
+    }
+    if(crawling)addCrawlPose(layers,bone);
+    addMapPose(layers,p,bone);
+    addUsePose(layers,p,bone,partial);
+    addAttackPose(layers,p,bone,partial);
+    addSwapPose(layers,p,bone,partial);
+   }
+   appendActionLayers(layers,actions,bone,partial);
+   Pose result=WorldLogicAnimations.mix(Pose.ZERO,layers);
+   return result.equals(Pose.ZERO)?Optional.empty():Optional.of(result);
+  }
+  private static void animalAmbient(Scope scope,Map<String,ModelPart> rig,LivingEntity e,float age,float seed,float move,float phase,float strength){
   float calm=1-move;
   float breath=((float)Math.sin(age*.085f+seed)*.006f+(float)Math.sin(age*.17f+seed*1.7f)*.0015f)*calm;
   float bob=(float)Math.sin(phase*(Math.PI*4)+seed)*.075f*move;
@@ -322,53 +428,34 @@ public final class WorldLogicAnimationClient{
  }
  /** Called once after vanilla setupAnim. No persistent modification of renderer model parts. */
  public static Scope render(LivingEntity e,EntityModel<?> model,float partial){
-  if(!e.isAlive()||e instanceof Player p&&TreeDescentSync.clientGripping(p))return EMPTY;
-  var binder=RIGS.get(e.getType());Map<String,ModelPart> rig;
-  try{rig=binder==null?(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft")?nativeRig(model):Map.of()):Objects.requireNonNull(binder.apply(model));}
-  catch(RuntimeException ex){if(REPORTED.add(e.getType()))org.slf4j.LoggerFactory.getLogger("WorldLogic").warn("Animation rig binding failed for {}",e.getType(),ex);return EMPTY;}
-  if(rig.isEmpty())return EMPTY;
-  var scope=new Scope();float age=e.tickCount+partial,seed=(e.getUUID().getLeastSignificantBits()&1023)*.031f;
-  float move=clamp(e.walkAnimation.speed(partial),0,1),phase=WorldLogicAnimations.locomotionPhase(e.walkAnimation.position(partial));
-  var playback=AnimationRuntime.playback(e);var actions=transition(e,playback,partial);
-  if(e instanceof Player player){
-   float strength=1-actions.actionWeight();
-   if(playerMotionEligible(player)&&player.hurtTime==0){
-    float playerMove=playerMove(player,partial);var weights=WorldLogicAnimations.locomotionWeights(PLAYER_PROFILE,playerMove);
-    float idlePhase=agePhase(age,seed,PLAYER_IDLE_TICKS);
-    motionLoop(scope,rig,PLAYER_IDLE,idlePhase,(1-weights.total())*strength);
-    motionLoop(scope,rig,PLAYER_WALK,WorldLogicAnimations.locomotionPhase(player.walkAnimation.position(partial)),weights.walk()*strength);
-    motionLoop(scope,rig,PLAYER_RUN,WorldLogicAnimations.locomotionPhase(player.walkAnimation.position(partial)),weights.run()*strength);
-    Inertia lag=inertia(player,partial);
-    scope.apply(rig.get("body"),new Pose(0,0,0,lag.pitch(),lag.twist(),lag.roll(),0,0,0),strength);
-    scope.apply(rig.get("head"),new Pose(0,0,0,-lag.pitch()*.38f,-lag.twist()*.68f,-lag.roll()*.42f,0,0,0),strength);
-    scope.apply(rig.get("left_arm"),new Pose(0,0,0,0,0,lag.roll()*.10f,0,0,0),strength);
-    scope.apply(rig.get("right_arm"),new Pose(0,0,0,0,0,-lag.roll()*.10f,0,0,0),strength);
-    if(player.isCrouching()){
-     scope.apply(rig.get("body"),crouchPose("body"),.7f*strength);
-     scope.apply(rig.get("head"),crouchPose("head"),.7f*strength);
-     scope.apply(rig.get("left_arm"),crouchPose("left_arm"),.7f*strength);
-     scope.apply(rig.get("right_arm"),crouchPose("right_arm"),.7f*strength);
+   if(!e.isAlive()||e instanceof Player p&&TreeDescentSync.clientGripping(p))return EMPTY;
+   var binder=RIGS.get(e.getType());Map<String,ModelPart> rig;
+   try{rig=binder==null?(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft")?nativeRig(model):Map.of()):Objects.requireNonNull(binder.apply(model));}
+   catch(RuntimeException ex){if(REPORTED.add(e.getType()))org.slf4j.LoggerFactory.getLogger("WorldLogic").warn("Animation rig binding failed for {}",e.getType(),ex);return EMPTY;}
+   if(rig.isEmpty())return EMPTY;
+   var scope=new Scope();float age=e.tickCount+partial,seed=(e.getUUID().getLeastSignificantBits()&1023)*.031f;
+   float move=clamp(e.walkAnimation.speed(partial),0,1),phase=WorldLogicAnimations.locomotionPhase(e.walkAnimation.position(partial));
+   var actions=transitions(e,AnimationRuntime.playbacks(e),partial);
+   if(e instanceof Player player){
+    for(var entry:rig.entrySet())samplePlayerMotion(player,entry.getKey(),partial,actions).ifPresent(pose->scope.apply(entry.getValue(),pose,1,0,BlendMode.ADDITIVE));
+   }else if(e.hurtTime==0&&!e.isInWater()&&e.onGround()&&!(e instanceof Wolf w&&w.isInSittingPose())){
+    float strength=1;
+    var locomotion=AnimationRuntime.locomotion(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
+    if(locomotion.isPresent()){
+     var profile=locomotion.get();var weights=WorldLogicAnimations.locomotionWeights(profile,move);
+     motionLoop(scope,rig,profile.walk(),phase,weights.walk()*strength);
+     if(profile.run().isPresent())motionLoop(scope,rig,profile.run().get(),phase,weights.run()*strength);
+     strength*=1-weights.total();
     }
-    applyLandingPose(scope,rig,player,partial,strength);
-   }else if(playerAirEligible(player)&&player.hurtTime==0)applyAirPose(scope,rig,player,partial,strength);
-  }else if(e.hurtTime==0&&!e.isInWater()&&e.onGround()&&!(e instanceof Wolf w&&w.isInSittingPose())){
-   float strength=playback.isPresent()?.25f:1;
-   var locomotion=AnimationRuntime.locomotion(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
-   if(locomotion.isPresent()&&playback.map(a->a.priority()==0).orElse(true)){
-    var profile=locomotion.get();var weights=WorldLogicAnimations.locomotionWeights(profile,move);
-    motionLoop(scope,rig,profile.walk(),phase,weights.walk()*strength);
-    if(profile.run().isPresent())motionLoop(scope,rig,profile.run().get(),phase,weights.run()*strength);
-    strength*=1-weights.total();
+    animalAmbient(scope,rig,e,age,seed,move,phase,strength);
    }
-   animalAmbient(scope,rig,e,age,seed,move,phase,strength);
+   if(!(e instanceof Player))applyActions(scope,rig,e,actions,partial);
+   scope.flush();ground(scope,rig,e);
+   if(!scope.saved.isEmpty()&&model instanceof PlayerModel<?> m){copy(scope,m.leftSleeve,m.leftArm);copy(scope,m.rightSleeve,m.rightArm);copy(scope,m.leftPants,m.leftLeg);copy(scope,m.rightPants,m.rightLeg);copy(scope,m.jacket,m.body);copy(scope,m.hat,m.head);}
+   return scope;
   }
-  applyActions(scope,rig,e,actions,partial);
-  ground(scope,rig,e);
-  if(!scope.saved.isEmpty()&&model instanceof PlayerModel<?> m){copy(scope,m.leftSleeve,m.leftArm);copy(scope,m.rightSleeve,m.rightArm);copy(scope,m.leftPants,m.leftLeg);copy(scope,m.rightPants,m.rightLeg);copy(scope,m.jacket,m.body);copy(scope,m.hat,m.head);}
-  return scope;
- }
- private static void motionLoop(Scope scope,Map<String,ModelPart> rig,ResourceLocation id,float phase,float weight){
-  if(weight<=0)return;AnimationRuntime.clip(id).ifPresent(clip->{float tick=clip.time(phase*clip.lengthTicks());for(var track:clip.tracks())scope.apply(rig.get(track.bone()),track.sample(tick,clip.loop()),weight);});
- }
- private static void copy(Scope scope,ModelPart target,ModelPart source){scope.saved.computeIfAbsent(target,Saved::capture);target.copyFrom(source);}
+  private static void motionLoop(Scope scope,Map<String,ModelPart> rig,ResourceLocation id,float phase,float weight){
+   if(weight<=0)return;AnimationRuntime.clip(id).ifPresent(clip->{float tick=clip.time(phase*clip.lengthTicks());for(var track:clip.tracks())scope.apply(rig.get(track.bone()),track.sample(tick,clip.loop()),weight*track.weight(),track.priority(),track.blendMode());});
+  }
+  private static void copy(Scope scope,ModelPart target,ModelPart source){scope.saved.computeIfAbsent(target,Saved::capture);target.copyFrom(source);}
 }
