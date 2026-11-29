@@ -74,7 +74,7 @@ public final class AnimationRuntime{
   if(!server(e))return Optional.empty();long now=e.level().getGameTime();var a=ACTIVE.get(e);
   return a==null||a.end<=now?Optional.empty():Optional.of(new Playback(a.id,a.token,a.priority,Math.max(0,now-a.start),a.end-now));
  }
- private static boolean stationaryRest(PathfinderMob m){
+ static boolean stationaryRest(PathfinderMob m){
   return m.onGround()&&!m.isInWater()&&m.hurtTime==0&&m.getTarget()==null&&m.getNavigation().isDone()&&m.getDeltaMovement().horizontalDistanceSqr()<=.0025;
  }
  private static boolean isRest(PathfinderMob m,Action a){
