@@ -16,10 +16,10 @@ final class FaunaChecks{
    for(int x=1;x<=14;x++)for(int z=3;z<=10;z++)for(int y=110;y<=113;y++){
     var pos=new net.minecraft.core.BlockPos(x,y,z);saved.put(pos,l.getBlockState(pos));l.setBlock(pos,y==110?net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState():net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2|16);
    }
-   a.setUUID(new UUID(20,2));b.setUUID(new UUID(20,1));a.moveTo(2.5,111,6.5,0,0);b.moveTo(11.5,111,6.5,0,0);
+   a.setUUID(new UUID(20,2));b.setUUID(new UUID(20,1));a.moveTo(2.5,111,6.5,0,0);b.moveTo(11.5,111,6.5,0,0);a.setOnGround(true);b.setOnGround(true);
    require(l.addFreshEntity(a)&&l.addFreshEntity(b),"live herd insertion");
    var goal=new WildHerds.HerdGoal(a);goal.next=0;
-   require(goal.canUse()&&goal.following==b,"actual loaded group leader selection");goal.start();
+   long oldTime=l.getDayTime();try{l.setDayTime(6000);require(goal.canUse()&&goal.following==b,"actual loaded group leader selection");}finally{l.setDayTime(oldTime);}goal.start();
    require(!a.getNavigation().isDone(),"actual navigable follower path");goal.stop();
    require(FaunaRuntime.birth(l,a,profile),"actual live offspring spawn");
    var children=l.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,a.getBoundingBox().inflate(3),c->c!=a&&c!=b&&c.isBaby()&&c.getPersistentData().getBoolean("worldlogic_fauna_wild_birth"));
@@ -50,6 +50,10 @@ final class FaunaChecks{
   require(!FaunaRuntime.canHunt(wolf,sheep),"sated predator");
   wolf.getPersistentData().putInt("worldlogic_hunger",60);require(FaunaRuntime.canHunt(wolf,sheep),"hungry explicit prey");
   require(!FaunaRuntime.canHunt(wolf,a),"unlisted prey");
+  require(!FaunaBehavior.settings(wolf).groundForaging()&&FaunaBehavior.settings(a).groundForaging(),"species-specific ground diet");
+  var fox=EntityType.FOX.create(l);require(fox!=null&&!FaunaBehavior.settings(fox).groundForaging()&&FaunaBehavior.settings(fox).activity()==WorldLogicFauna.Activity.NIGHT,"fox cannot graze");
+  var behavior=api.behavior(a).orElseThrow();require(behavior.profile().groundForaging(),"behavior API reflects authoritative settings");
+  FaunaBehavior.remember(a,wolf.position(),l.getGameTime(),100);require(FaunaBehavior.frightened(a,l.getGameTime())&&!FaunaBehavior.frightened(a,l.getGameTime()+100),"bounded danger memory");
   require(api.habitat(l,new net.minecraft.core.BlockPos(29000000,80,29000000),ResourceLocation.withDefaultNamespace("cow")).isEmpty(),"no force-loaded habitat lookup");
   var unknown=api.population(l,new net.minecraft.core.BlockPos(29000000,80,29000000),ResourceLocation.withDefaultNamespace("cow")).orElseThrow();
   require(!unknown.fullyLoaded()&&unknown.wild()==-1&&unknown.managed()==-1,"unknown population is not zero");

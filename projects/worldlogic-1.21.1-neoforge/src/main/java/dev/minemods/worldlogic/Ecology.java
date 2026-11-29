@@ -27,7 +27,11 @@ public final class Ecology {
    if(count>=13&&l.random.nextFloat()<Rules.chance("ecology",.15)){e.setResult(net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.Result.DO_NOT_GROW);return;}}
   if(Rules.on("flood_stress")){int wet=0;for(net.minecraft.core.Direction d:net.minecraft.core.Direction.Plane.HORIZONTAL)if(l.getFluidState(p.relative(d)).is(net.minecraft.tags.FluidTags.WATER))wet++;var data=WorldState.get(l);long k=p.asLong(),now=l.getGameTime();if(wet>=2||l.getFluidState(p.above()).is(net.minecraft.tags.FluidTags.WATER)){if(data.flood.size()<32768||data.flood.containsKey(k)){data.flood.put(k,now+1200);data.setDirty();}}long until=data.flood.getOrDefault(k,0L);if(until>now&&l.random.nextFloat()<Rules.chance("ecology",.5)*Math.min(1,(until-now)/1200.0))e.setResult(net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.Result.DO_NOT_GROW);else if(until>0&&until<=now){data.flood.remove(k);data.setDirty();}}
  }
- public static void hurt(LivingIncomingDamageEvent e){if(!Rules.on("herd_panic")||!(e.getEntity() instanceof Animal animal)||!(animal.level() instanceof ServerLevel l))return;
+ public static void hurt(LivingIncomingDamageEvent e){
+  if(e.getEntity() instanceof PathfinderMob m&&m.level() instanceof ServerLevel level&&FaunaRuntime.active(level)&&FaunaRuntime.profile(m)!=null&&!FaunaRuntime.managed(m)){
+   var source=e.getSource().getEntity();FaunaBehavior.alarm(m,source==null?m.position().add(1,0,0):source.position(),level);return;
+  }
+  if(!Rules.on("herd_panic")||!(e.getEntity() instanceof Animal animal)||!(animal.level() instanceof ServerLevel l))return;
   var source=e.getSource().getEntity();Vec3 away=source==null?animal.position().add(1,0,0):source.position();
   panic(animal,l.getGameTime()+100);Set<Animal> seen=new HashSet<>();seen.add(animal);List<Animal> wave=List.of(animal);
   for(int depth=0;depth<3&&!wave.isEmpty()&&seen.size()<30;depth++){List<Animal> next=new ArrayList<>();for(Animal origin:wave){

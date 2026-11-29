@@ -88,7 +88,9 @@ public final class FaunaRuntime {
  public static void position(MobSpawnEvent.PositionCheck e){
   if(!(e.getEntity() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l))return;
   if(e.getSpawnType()!=MobSpawnType.NATURAL&&e.getSpawnType()!=MobSpawnType.CHUNK_GENERATION)return;
-  var p=profile(m);if(p==null||p.biomes().isEmpty())return; // preserve native creature tables
+  var p=profile(m);if(p==null)return;
+  FaunaBehavior.install(m);
+  if(p.biomes().isEmpty())return; // preserve native creature tables
   var h=habitat(l,m.blockPosition(),BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));
   if(h.isPresent()&&h.get().climateKnown()&&!h.get().suitable())e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
  }
@@ -115,7 +117,7 @@ public final class FaunaRuntime {
   init(m,p);var n=m.getPersistentData();n.putLong(AGE,Math.min(life(m,p)+DAY,age(m,p)+200));elapse(n,COOL,200);
   // Farm animals retain AnimalCare as the sole hunger writer during passive feeding.
   if(!(m instanceof Animal a&&AnimalCare.farm(a))){
-   boolean grazing=p.diet()!=Diet.CARNIVORE&&l.getBlockState(m.getOnPos()).is(Blocks.GRASS_BLOCK);
+   boolean grazing=FaunaBehavior.groundFood(m,l,m.getOnPos());
    n.putInt("worldlogic_hunger",Math.max(0,Math.min(100,hunger(m)+(grazing?-1:1))));
   }
   if(n.getBoolean("worldlogic_fauna_wild_birth")&&m instanceof AgeableMob a&&a.isBaby()){
@@ -150,7 +152,7 @@ public final class FaunaRuntime {
   if(child==null||child==parent||mate.filter(m->m==child).isPresent()||child.getType()!=parent.getType()||child.level()!=l||child.isAddedToLevel())return false;
   child.moveTo(parent.getX()+.8,parent.getY(),parent.getZ()+.8,0,0);
   if(child instanceof AgeableMob a)a.setAge((int)-(p.maturityDays()*DAY));
-  child.getPersistentData().putLong(AGE,0);child.getPersistentData().putBoolean("worldlogic_fauna_wild_birth",true);
+  child.getPersistentData().putUUID(FaunaBehavior.PARENT,parent.getUUID());child.getPersistentData().putLong(AGE,0);child.getPersistentData().putBoolean("worldlogic_fauna_wild_birth",true);
   if(adapter!=null)adapter.applyStage(child,LifeStage.JUVENILE);
   if(!l.hasChunkAt(child.blockPosition())||!l.noCollision(child)||!l.getFluidState(child.blockPosition()).isEmpty()||!l.getBlockState(child.blockPosition().below()).isFaceSturdy(l,child.blockPosition().below(),net.minecraft.core.Direction.UP))return false;
   return l.addFreshEntity(child);
@@ -193,7 +195,10 @@ public final class FaunaRuntime {
   if(e.getItemStack().isEmpty()){player.displayClientMessage(Component.translatable("message.worldlogic.fauna_trust",trust(m,player.getUUID())),true);return;}
   if(!p.food().contains(BuiltInRegistries.ITEM.getKey(e.getItemStack().getItem()))||m.distanceToSqr(player)>16||!m.hasLineOfSight(player)||m.getTarget()!=null)return;
   if(trust(m,player.getUUID())>=100&&hunger(m)==0)return;
-  if(!changeTrust(m,player.getUUID(),l.getGameTime(),8,true))return;
+  if(!changeTrust(m,player.getUUID(),l.getGameTime(),8,true)){
+   // A refused trust offering must not fall through to a vanilla feeding/breeding action.
+   e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);return;
+  }
   e.getItemStack().shrink(1);feed(m,35);
   if(m instanceof Animal a&&WildHerds.profile(a.getType())!=null)WildHerds.markManaged(a);
   player.displayClientMessage(Component.translatable("message.worldlogic.fauna_trust",trust(m,player.getUUID())),true);

@@ -67,14 +67,14 @@ public final class WildHerds {
   @Override public boolean canUse(){
    if(!(a.level() instanceof ServerLevel l))return false;
    if(a instanceof Animal animal&&(a.isLeashed()||a.hasCustomName()||a.isPersistenceRequired()))markManaged(animal);
-   if(!eligible(a))return false;
+   if(!eligible(a)||FaunaBehavior.resting(a,l)||FaunaRuntime.hunger(a)>=60)return false;
    long now=l.getGameTime();if(next<0){next=now+a.getRandom().nextInt(40);return false;}if(now<next)return false;next=now+p.interval()+a.getRandom().nextInt(30);
    // Limit to a local, already loaded, same-species neighbourhood.
    var nearby=l.getEntitiesOfClass(PathfinderMob.class,a.getBoundingBox().inflate(p.radius(),5,p.radius()),b->b!=a&&b.getType()==a.getType()&&eligible(b));
    if(nearby.isEmpty())return false;
    following=leader(a,nearby);
    if(following!=a){
-    if(!follow(a,following)){following=null;return false;}
+    if(!follow(a,following)){destination=null;return true;}
     destination=following.position();
    }else{
     // Leaders feed/rest in place, or walk to a nearby natural land target.
@@ -84,7 +84,7 @@ public final class WildHerds {
     for(int i=0;i<3;i++){
      Vec3 v=LandRandomPos.getPos(a,10,4);
      if(v==null||!loaded(l,v))continue;
-     if(FaunaRuntime.home(a).distSqr(BlockPos.containing(v))>48*48){
+     if(FaunaRuntime.home(a).distSqr(BlockPos.containing(v))>FaunaBehavior.settings(a).territoryRadius()*FaunaBehavior.settings(a).territoryRadius()){
       // Relocate a home range only after sustained hunger, not every random walk.
       if(FaunaRuntime.hunger(a)<65)continue;
       FaunaRuntime.moveHome(a,a.blockPosition());
@@ -99,14 +99,15 @@ public final class WildHerds {
    return destination!=null&&loaded(l,destination);
   }
   @Override public void start(){
-   until=a.level().getGameTime()+100;
+   FaunaBehavior.mode(a,dev.minemods.worldlogic.api.WorldLogicFauna.Mode.HERD);
+   until=a.level().getGameTime()+(destination==null?40:100);
    if(destination!=null)a.getNavigation().moveTo(destination.x,destination.y,destination.z,p.speed());
   }
   @Override public boolean canContinueToUse(){
-   return eligible(a)&&a.level().getGameTime()<until&&!a.getNavigation().isDone()
-     &&(following==null||follow(a,following));
+   return eligible(a)&&a.level().getGameTime()<until
+     &&(destination==null?following!=null&&eligible(following)&&a.distanceToSqr(following)<=p.spacing()*p.spacing():!a.getNavigation().isDone()&&(following==null||follow(a,following)));
   }
-  @Override public void tick(){if(following!=null&&a.tickCount%20==0&&eligible(following)&&a.level() instanceof ServerLevel l&&loaded(l,following.position()))a.getNavigation().moveTo(following,p.speed());}
-  @Override public void stop(){a.getNavigation().stop();following=null;destination=null;}
+  @Override public void tick(){if(destination!=null&&following!=null&&a.tickCount%20==0&&eligible(following)&&a.level() instanceof ServerLevel l&&loaded(l,following.position()))a.getNavigation().moveTo(following,p.speed());}
+  @Override public void stop(){a.getNavigation().stop();following=null;destination=null;FaunaBehavior.stopMode(a,dev.minemods.worldlogic.api.WorldLogicFauna.Mode.HERD);}
  }
 }

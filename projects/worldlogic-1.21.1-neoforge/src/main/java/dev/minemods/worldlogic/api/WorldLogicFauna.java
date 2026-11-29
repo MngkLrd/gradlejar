@@ -10,10 +10,16 @@ import dev.minemods.worldlogic.FaunaRuntime;
 /** Core-owned land ecology. Addons provide immutable species declarations, not duplicate physiology. */
 public final class WorldLogicFauna {
  private WorldLogicFauna(){}
- public static final int API_VERSION=1,API_REVISION=0;
+ public static final int API_VERSION=1,API_REVISION=1;
  public enum Diet{HERBIVORE,OMNIVORE,CARNIVORE}
  public enum Social{HERD,FAMILY,SOLITARY}
  public enum LifeStage{JUVENILE,ADULT,OLD}
+ public enum Activity{DAY,NIGHT,ANY}
+ public enum Mode{IDLE,HERD,FLEE,FOLLOW_PARENT,FORAGE,REST,TERRITORY,ENGAGED}
+ public record BehaviorProfile(Activity activity,boolean groundForaging,boolean fearPlayers,int territoryRadius,int perceptionRadius){
+  public BehaviorProfile{Objects.requireNonNull(activity);if(territoryRadius<16||territoryRadius>128||perceptionRadius<6||perceptionRadius>24)throw new IllegalArgumentException("Behavior range");}
+ }
+ public record BehaviorSnapshot(Mode mode,long threatMemoryTicks,Optional<UUID> parent,BlockPos home,BehaviorProfile profile){}
  public record Profile(Diet diet,Social social,Set<ResourceLocation> biomes,Set<ResourceLocation> food,Set<ResourceLocation> prey,
    int maturityDays,int lifespanDays,int gestationDays,int birthIntervalDays,int groupLimit,boolean taming,
    double minThermal,double maxThermal,double minMoisture,double maxMoisture){
@@ -40,6 +46,8 @@ public final class WorldLogicFauna {
  public interface Contract{
   void registerSpecies(ResourceLocation species,Profile profile);
   void registerLifecycle(ResourceLocation species,LifecycleAdapter adapter);
+  void registerBehavior(ResourceLocation species,BehaviorProfile profile);
+  Optional<BehaviorSnapshot> behavior(PathfinderMob animal);
   Optional<Profile> profile(ResourceLocation species);
   Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer);
   Optional<Habitat> habitat(ServerLevel level,BlockPos pos,ResourceLocation species);
@@ -49,6 +57,8 @@ public final class WorldLogicFauna {
  public static void register(){WorldLogicCapabilities.register(KEY,API_REVISION,"worldlogic",new Contract(){
   public void registerSpecies(ResourceLocation species,Profile profile){FaunaRuntime.registerSpecies(species,profile);}
   public void registerLifecycle(ResourceLocation species,LifecycleAdapter adapter){FaunaRuntime.registerLifecycle(species,adapter);}
+  public void registerBehavior(ResourceLocation species,BehaviorProfile profile){dev.minemods.worldlogic.FaunaBehavior.register(species,profile);}
+  public Optional<BehaviorSnapshot> behavior(PathfinderMob animal){return dev.minemods.worldlogic.FaunaBehavior.snapshot(animal);}
   public Optional<Population> population(ServerLevel level,BlockPos pos,ResourceLocation species){return FaunaRuntime.population(level,pos,species);}
   public Optional<Profile> profile(ResourceLocation species){return FaunaRuntime.profile(species);}
   public Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer){return FaunaRuntime.snapshot(animal,observer);}
