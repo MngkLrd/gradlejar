@@ -144,9 +144,6 @@ public final class WorldLogicAnimationClient{
  }
  private static Pose sampleActions(ActionBlend action,String bone){
   Pose result=Pose.ZERO;
-  if(action.previous()!=null)AnimationRuntime.clip(action.previous().clip()).ifPresent(clip->{
-   // Added below through the shared pose helper to keep both render paths identical.
-  });
   if(action.previous()!=null){
    var clip=AnimationRuntime.clip(action.previous().clip()).orElse(null);
    if(clip!=null)result=add(result,sampleTrack(clip,bone,action.previousElapsed(),action.previousRemaining(),action.previousWeight()),1);
@@ -293,7 +290,7 @@ public final class WorldLogicAnimationClient{
     pose=add(pose,lag,Math.min(1,move+.15f)*strength);
    }
    if(p.isCrouching())pose=add(pose,crouchPose(bone),.7f*strength);
-   pose=add(pose,landingPose(p,bone,partial),strength);
+   pose=add(pose,landingPose(p,bone,partial),strength*landingWeight(p,partial));
   }else if(p.hurtTime==0&&playerAirEligible(p)){
    pose=add(pose,airPose(p,bone,partial),airWeight(p,partial)*strength);
   }

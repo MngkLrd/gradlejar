@@ -47,7 +47,7 @@ final class AnimationChecks{
    float startSlope=(spline.sample(.01f,true).rx()-spline.sample(0,true).rx())/.01f;
    float endSlope=(spline.sample(10,true).rx()-spline.sample(9.99f,true).rx())/.01f;
    require(Math.abs(nearStart-nearEnd)<.01f&&Math.abs(startSlope-endSlope)<.02f,"periodic cubic interpolation has a continuous loop seam");
-   require(Math.abs(playerIdle.weight(0,96))<.00001&&Math.abs(playerIdle.weight(96,0))<.00001,"smooth action fade endpoints");
+   require(Math.abs(clip.weight(0,clip.lengthTicks()))<.00001&&Math.abs(clip.weight(clip.lengthTicks(),0))<.00001,"smooth action fade endpoints");
    var walkArm=playerWalk.tracks().stream().filter(t->t.bone().equals("left_arm")).findFirst().orElseThrow();
   var walkBody=playerWalk.tracks().stream().filter(t->t.bone().equals("body")).findFirst().orElseThrow();
   var runArm=playerRun.tracks().stream().filter(t->t.bone().equals("left_arm")).findFirst().orElseThrow();
@@ -71,5 +71,7 @@ final class AnimationChecks{
   rejected=false;try{new Track("head",List.of(new Keyframe(0,a,Curve.LINEAR),new Keyframe(0,b,Curve.LINEAR)));}catch(IllegalArgumentException ex){rejected=true;}require(rejected,"duplicate keyframe");
   var json=AnimationJson.parse(new java.io.StringReader("{\"length_ticks\":20,\"tracks\":{\"head\":[{\"tick\":0},{\"tick\":20,\"rotation\":[1,0,0]}]}}"));
   require(json.lengthTicks()==20&&Math.abs(json.tracks().getFirst().sample(10).rx()-.5f)<.00001,"original JSON clip");
+   var cubicJson=AnimationJson.parse(new java.io.StringReader("{\\"length_ticks\\":10,\\"loop\\":true,\\"tracks\\":{\\"body\\":[{\\"tick\\":0,\\"curve\\":\\"catmull_rom\\"},{\\"tick\\":5},{\\"tick\\":10}]}}"));
+   require(cubicJson.loop()&&cubicJson.tracks().getFirst().frames().getFirst().curve()==Curve.CATMULL_ROM,"cubic JSON curve parsing");
  }
 }
