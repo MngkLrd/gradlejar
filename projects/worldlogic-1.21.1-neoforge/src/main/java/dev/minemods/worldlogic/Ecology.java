@@ -30,7 +30,8 @@ public final class Ecology {
  public static void hurt(LivingIncomingDamageEvent e){
   if(e.isCanceled())return;
   if(e.getEntity() instanceof PathfinderMob m&&m.level() instanceof ServerLevel level&&FaunaRuntime.active(level)&&FaunaRuntime.profile(m)!=null&&!FaunaRuntime.managed(m)){
-   var source=e.getSource().getEntity();FaunaBehavior.alarm(m,source==null?m.position().add(1,0,0):source.position(),level);return;
+   // Registered fauna alarms are owned by the actual LivingDamageEvent.Post handler.
+   return;
   }
   if(!Rules.on("herd_panic")||!(e.getEntity() instanceof Animal animal)||!(animal.level() instanceof ServerLevel l))return;
   var source=e.getSource().getEntity();Vec3 away=source==null?animal.position().add(1,0,0):source.position();

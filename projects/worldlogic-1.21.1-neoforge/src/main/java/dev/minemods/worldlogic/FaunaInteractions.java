@@ -82,14 +82,16 @@ public final class FaunaInteractions{
  }
  public static void damage(LivingDamageEvent.Post e){
   if(e.getNewDamage()<=0||!(e.getEntity() instanceof PathfinderMob child)||!(child.level() instanceof ServerLevel l)||!active(child))return;
-  if(!(e.getSource().getEntity() instanceof LivingEntity attacker)||!attacker.isAlive())return;
+  var source=e.getSource().getEntity();
+  FaunaBehavior.alarm(child,source==null?child.position().add(1,0,0):source.position(),l);
+  if(!(source instanceof LivingEntity attacker)||!attacker.isAlive())return;
   for(String key:List.of(FaunaBehavior.PARENT,FaunaSocial.SIRE)){
    var id=FaunaSocial.relation(child,key).orElse(null);
    if(!(living(l,id) instanceof PathfinderMob parent)||!active(parent)||!adult(parent)||!ownChild(parent,child)||parent.distanceToSqr(child)>16*16||!validThreat(parent,attacker)||settings(parent).defense()==Defense.NONE)continue;
    var s=state(parent);
    if(s.defenseTarget&&parent.getTarget()!=null&&!parent.getTarget().getUUID().equals(attacker.getUUID()))continue;
    s.child=child.getUUID();s.threat=attacker.getUUID();s.guardUntil=l.getGameTime()+160;
-   FaunaBehavior.remember(child,attacker.position(),l.getGameTime(),120);
+   // The actual damage alarm above has already alerted the juvenile.
    // Defensive intent is separate from food targets; never commandeer a different fight.
    if(settings(parent).defense()==Defense.DEFEND&&parent.getTarget()==null&&parent.hasLineOfSight(attacker)&&parent.distanceToSqr(attacker)<=64){
     s.defenseTarget=true;parent.setTarget(attacker);
@@ -201,7 +203,7 @@ public final class FaunaInteractions{
   @Override public void stop(){m.getNavigation().stop();FaunaBehavior.stopMode(m,Mode.GUARD);dest=null;}
  }
  static final class RivalGoal extends Goal{
-  final PathfinderMob m;PathfinderMob rival;Vec3 dest;long next;
+  final PathfinderMob m;PathfinderMob rival;Vec3 dest,startedAt;long next;
   RivalGoal(PathfinderMob m){this.m=m;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
   @Override public boolean canUse(){
    if(!FaunaBehavior.valid(m)||!(m.level() instanceof ServerLevel l)||!adult(m)||guarding(m)||Ecology.panicked(m,l.getGameTime()))return false;
@@ -220,12 +222,12 @@ public final class FaunaInteractions{
    dest=s.contestWinner?other.position():LandRandomPos.getPosAway(m,8,3,other.position());
    return dest!=null&&WildHerds.loaded(l,dest);
   }
-  @Override public void start(){FaunaBehavior.mode(m,Mode.RIVAL);if(state(m).contestWinner)m.getNavigation().stop();else m.getNavigation().moveTo(dest.x,dest.y,dest.z,1.1);}
+  @Override public void start(){startedAt=m.position();FaunaBehavior.mode(m,Mode.RIVAL);if(state(m).contestWinner)m.getNavigation().stop();else m.getNavigation().moveTo(dest.x,dest.y,dest.z,1.1);}
   @Override public boolean canContinueToUse(){return active(m)&&rival!=null&&rival.isAlive()&&m.getTarget()==null&&!guarding(m)&&!Ecology.panicked(m,m.level().getGameTime())&&state(m).rivalUntil>m.level().getGameTime();}
   @Override public void tick(){
    if(rival==null)return;m.getLookControl().setLookAt(rival,30,30);
-   if(!state(m).contestWinner&&m.distanceToSqr(rival)>=25&&m.getNavigation().isDone())finishContest(m,rival,m.level().getGameTime());
+   if(!state(m).contestWinner&&startedAt!=null&&m.position().distanceToSqr(startedAt)>=4&&m.distanceToSqr(rival)>=25&&m.getNavigation().isDone())finishContest(m,rival,m.level().getGameTime());
   }
-  @Override public void stop(){m.getNavigation().stop();rival=null;dest=null;FaunaBehavior.stopMode(m,Mode.RIVAL);}
+  @Override public void stop(){m.getNavigation().stop();rival=null;dest=null;startedAt=null;FaunaBehavior.stopMode(m,Mode.RIVAL);}
  }
 }

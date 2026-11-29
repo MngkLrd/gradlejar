@@ -145,7 +145,7 @@ public final class AdminCommands {
    .then(Commands.literal("terrain_seed_a").executes(c->{TerrainChecks.verifyPresetSeed(c.getSource().getLevel(),1234L);return reply(c.getSource(),"WORLDLOGIC_TERRAIN_SEED_PASSED");}))
    .then(Commands.literal("terrain_seed_b").executes(c->{TerrainChecks.verifyPresetSeed(c.getSource().getLevel(),-6487130996193510395L);return reply(c.getSource(),"WORLDLOGIC_TERRAIN_SEED_PASSED");}))
    .then(Commands.literal("terrain").executes(c->{TerrainChecks.verifyPreset(c.getSource().getLevel());return reply(c.getSource(),"WORLDLOGIC_TERRAIN_PRESET_PASSED");}))
-   .then(Commands.literal("world").executes(c->{ReleaseChecks.verifyWorld(c.getSource().getLevel());return reply(c.getSource(),"WORLDLOGIC_WORLD_FIXTURE_PASSED");})));
+   .then(Commands.literal("world").executes(c->{try{ReleaseChecks.verifyWorld(c.getSource().getLevel());}catch(Exception e){return reply(c.getSource(),"FAIL: "+e);}return reply(c.getSource(),"WORLDLOGIC_WORLD_FIXTURE_PASSED");})));
   event.getDispatcher().register(root);
  }
 }

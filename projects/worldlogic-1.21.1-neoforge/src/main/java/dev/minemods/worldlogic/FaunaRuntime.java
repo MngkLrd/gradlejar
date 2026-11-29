@@ -191,7 +191,7 @@ public final class FaunaRuntime {
   var p=profile(m);return p!=null&&!managed(m)&&m.isAlive()&&stage(m,p)!=LifeStage.JUVENILE&&hunger(m)>=45&&prey.isAlive()&&p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(prey.getType()))&&m.distanceToSqr(prey)<=24*24;
  }
  public static void kill(LivingDeathEvent e){
-  if(!(e.getSource().getEntity() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l))return;
+  if(e.isCanceled()||!(e.getSource().getEntity() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l)||managed(m))return;
   var p=profile(m);if(p!=null&&p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType()))&&!FaunaInteractions.defending(m,e.getEntity()))FaunaInteractions.feedKill(m,e.getEntity(),l);
  }
  public static boolean suppressTarget(Mob m,LivingEntity target){

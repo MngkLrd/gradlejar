@@ -66,6 +66,9 @@ final class FaunaChecks{
   bull1.getPersistentData().putBoolean(FaunaSocial.SEX,false);bull2.getPersistentData().putBoolean(FaunaSocial.SEX,false);
   require(FaunaInteractions.rivalEligible(bull1,bull2,l.getGameTime()),"adult male rivalry");
   require(FaunaInteractions.winner(bull1,bull2)==FaunaInteractions.winner(bull2,bull1),"deterministic contest winner");
+  bull1.setPos(a.getX(),a.getY(),a.getZ());bull2.setPos(a.getX()+3,a.getY(),a.getZ());
+  require(FaunaInteractions.settings(bull1).rivalry(),"cattle ritual rivalry opted in");
+  require(!FaunaInteractions.settings(wolf).rivalry(),"wolves do not use cattle contests");
   bull2.getPersistentData().putBoolean(FaunaSocial.SEX,true);require(!FaunaInteractions.rivalEligible(bull1,bull2,l.getGameTime()),"no rivalry with female");
   for(int count=1;count<=8;count++)require(java.util.Arrays.stream(FaunaInteractions.shares(65,count)).sum()==65,"one finite kill credit");
   var i=api.interactions(wolf).orElseThrow();require(i.huntTarget().isEmpty()&&i.profile().maxPack()==4,"actual interaction snapshot");
