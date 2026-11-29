@@ -89,15 +89,22 @@ public final class FaunaResources{
   var pos=new BlockPos(4,111,4);var saved=new LinkedHashMap<BlockPos,BlockState>();ItemEntity food=null;ItemEntity wrong=null;
   try{
    for(int x=2;x<=6;x++)for(int z=2;z<=6;z++)for(int y=110;y<=114;y++){var q=new BlockPos(x,y,z);saved.put(q,l.getBlockState(q));l.setBlock(q,(y==110||y==113?Blocks.STONE:Blocks.AIR).defaultBlockState(),2|16);}
-   a.moveTo(4.5,111,4.5,0,0);b.moveTo(5.5,111,4.5,0,0);
+   a.moveTo(4.5,111,4.5,0,0);b.moveTo(5.5,111,4.5,0,0);a.setOnGround(true);b.setOnGround(true);
+   if(!l.addFreshEntity(a)||!l.addFreshEntity(b))throw new IllegalStateException("scavenger live animal insertion");
    a.getPersistentData().putInt("worldlogic_hunger",80);b.getPersistentData().putInt("worldlogic_hunger",80);
-   food=new ItemEntity(l,4.5,111,4.8,new ItemStack(Items.BEEF,1));wrong=new ItemEntity(l,4.5,111,4.8,new ItemStack(Items.STICK,1));
+   food=new ItemEntity(l,4.5,111.25,4.8,new ItemStack(Items.BEEF,1));wrong=new ItemEntity(l,4.5,111.25,4.8,new ItemStack(Items.STICK,1));
    food.setPickUpDelay(0);wrong.setPickUpDelay(0);
    if(!l.addFreshEntity(food)||!l.addFreshEntity(wrong))throw new IllegalStateException("scavenger item insertion");
    if(!usesActualFood(a)||!scavengeEligible(a,food)||scavengeEligible(a,wrong)||!claim(a,food)||available(b,food))throw new IllegalStateException("scavenger eligible item and exclusive claim");
    release(b,food);if(available(b,food))throw new IllegalStateException("foreign release");
    release(a,food);if(!available(b,food))throw new IllegalStateException("claim release");
-   if(!FaunaBehavior.consume(a,food)||FaunaRuntime.hunger(a)!=50||food.isAlive()||FaunaBehavior.consume(b,food)||FaunaRuntime.hunger(b)!=80)throw new IllegalStateException("one actual item, one satiation debit");
+   if(!FaunaBehavior.valid(a))throw new IllegalStateException("scavenger actor invalid active="+FaunaRuntime.active(l)+" managed="+FaunaRuntime.managed(a)+" alive="+a.isAlive());
+   if(!l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))throw new IllegalStateException("scavenger fixture requires mobGriefing");
+   if(!a.hasLineOfSight(food)||a.distanceToSqr(food)>2.25)throw new IllegalStateException("scavenger item visibility or reach");
+   var prey=EntityType.SHEEP.create(l);if(prey==null)throw new IllegalStateException("scavenger prey fixture");try{FaunaInteractions.feedKill(a,prey,l);if(FaunaRuntime.hunger(a)!=80)throw new IllegalStateException("scavenger abstract kill credit must be zero");}finally{prey.discard();}
+   if(!FaunaBehavior.consume(a,food))throw new IllegalStateException("scavenger accepted actual meal");
+   if(FaunaRuntime.hunger(a)!=50)throw new IllegalStateException("scavenger exact hunger debit "+FaunaRuntime.hunger(a));
+   if(food.isAlive()||FaunaBehavior.consume(b,food)||FaunaRuntime.hunger(b)!=80)throw new IllegalStateException("scavenger exhausted source cannot be eaten twice");
    if(!shelterSite(a,pos)||shelterSite(a,new BlockPos(29000000,111,29000000)))throw new IllegalStateException("covered shelter and unloaded rejection");
    l.setBlock(pos,Blocks.LAVA.defaultBlockState(),2|16);if(shelterSite(a,pos))throw new IllegalStateException("unsafe shelter rejected");
   }finally{if(food!=null){release(a,food);release(b,food);food.discard();}if(wrong!=null)wrong.discard();a.discard();b.discard();saved.forEach((q,state)->l.setBlock(q,state,2|16));if(old==null)FOOD.remove(key);else FOOD.put(key,old);if(policy==null)SHELTERS.remove(key);else SHELTERS.put(key,policy);}
