@@ -3,6 +3,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -68,10 +69,20 @@ public final class FaunaResources{
  private static boolean dangerous(BlockState b){
   return b.is(Blocks.FIRE)||b.is(Blocks.SOUL_FIRE)||b.is(Blocks.CAMPFIRE)||b.is(Blocks.SOUL_CAMPFIRE)||b.is(Blocks.CACTUS)||b.is(Blocks.MAGMA_BLOCK)||b.is(Blocks.POWDER_SNOW)||b.is(Blocks.SWEET_BERRY_BUSH);
  }
+ private static boolean covered(ServerLevel l,BlockPos pos,net.minecraft.world.phys.AABB box){
+  int from=Math.max(pos.getY()+1,(int)Math.floor(box.maxY)+1),to=Math.min(l.getMaxBuildHeight()-1,pos.getY()+12);
+  for(int y=from;y<=to;y++){
+   var q=new BlockPos(pos.getX(),y,pos.getZ());if(!l.hasChunkAt(q))return false;
+   var state=l.getBlockState(q);
+   if(state.is(BlockTags.LEAVES)||state.isFaceSturdy(l,q,Direction.DOWN)||state.getLightBlock(l,q)>=8)return true;
+  }
+  return false;
+ }
  public static boolean shelterSite(PathfinderMob m,BlockPos pos){
   var policy=shelter(m);
-  if(policy==null||!(m.level() instanceof ServerLevel l)||!l.getServer().isSameThread()||l.isOutsideBuildHeight(pos)||!l.hasChunkAt(pos)||pos.distSqr(m.blockPosition())>policy.searchRadius()*policy.searchRadius()||l.canSeeSky(pos))return false;
+  if(policy==null||!(m.level() instanceof ServerLevel l)||!l.getServer().isSameThread()||l.isOutsideBuildHeight(pos)||!l.hasChunkAt(pos)||pos.distSqr(m.blockPosition())>policy.searchRadius()*policy.searchRadius())return false;
   Vec3 v=Vec3.atBottomCenterOf(pos);var box=m.getBoundingBox().move(v.x-m.getX(),v.y-m.getY(),v.z-m.getZ()).deflate(.001);
+  if(!covered(l,pos,box))return false;
   var min=BlockPos.containing(box.minX,box.minY-1,box.minZ);var max=BlockPos.containing(box.maxX,box.maxY,box.maxZ);
   for(var q:BlockPos.betweenClosed(min,max)){
    if(l.isOutsideBuildHeight(q)||!l.hasChunkAt(q)||!l.getFluidState(q).isEmpty()||dangerous(l.getBlockState(q)))return false;
@@ -111,6 +122,7 @@ public final class FaunaResources{
    if(food.isAlive()||FaunaBehavior.consume(b,food)||FaunaRuntime.hunger(b)!=80)throw new IllegalStateException("scavenger exhausted source cannot be eaten twice");
    wrong.discard();worldState.placed.add(floorKey);worldState.setDirty();
    if(!shelterSite(a,pos)||shelterSite(a,new BlockPos(29000000,111,29000000)))throw new IllegalStateException("covered natural/built shelter and unloaded rejection");
+   var roof=new BlockPos(4,113,4);l.setBlock(roof,Blocks.AIR.defaultBlockState(),2|16);if(shelterSite(a,pos))throw new IllegalStateException("open shelter rejected");l.setBlock(roof,Blocks.STONE.defaultBlockState(),2|16);
    l.setBlock(pos,Blocks.LAVA.defaultBlockState(),2|16);if(shelterSite(a,pos))throw new IllegalStateException("unsafe shelter rejected");
   }finally{if(food!=null){release(a,food);release(b,food);food.discard();}if(wrong!=null)wrong.discard();a.discard();b.discard();saved.forEach((q,state)->l.setBlock(q,state,2|16));if(floorWasPlaced)worldState.placed.add(floorKey);else worldState.placed.remove(floorKey);worldState.setDirty();if(old==null)FOOD.remove(key);else FOOD.put(key,old);if(policy==null)SHELTERS.remove(key);else SHELTERS.put(key,policy);}
  }
