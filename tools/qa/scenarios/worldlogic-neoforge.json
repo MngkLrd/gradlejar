@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "World Logic NeoForge 1.5.7 / fauna social interactions",
+  "name": "World Logic NeoForge 1.5.8 / shared animation engine",
   "steps": [
     {
       "command": "worldlogic preset realistic",
@@ -2177,6 +2177,21 @@
       "kind": "mechanic",
       "subject": "Actual cow/sheep entity selection, same-species local leader, spacing, managed and baby exclusion, panic precedence, single movement goal; runtime path and natural herd distribution separately pending; shared registered ecology, native lifecycle eligibility, hunger, trust and predator controls, regional cooldown SavedData and unloaded-region exclusion; actual live cow follower navigation and single offspring insertion, unknown regional counts; species ground diet, day/night defaults, finite danger memory, authoritative behavior snapshot; pure routine utility, opposite-sex and known kin gate, reciprocal seasonal bond and offspring parent identity; shared finite pasture reserve, depletion, regeneration, serialization and negative cell boundaries; pack opt-in and conserved kill credit, actual parent identity, native wolf lifecycle, male rivalry predicates, deterministic winner and yield expiration",
       "checks": [
+        {
+          "backend": "server",
+          "name": "Live support and falling debris, material tags and saved data"
+        }
+      ]
+    },
+    {
+      "id": "animation-engine",
+      "kind": "mechanic",
+      "subject": "Actual registered capability, clip looping/fades, interpolation, invalid time and duplicate keyframe rejection; real entity priority/preemption, stale-token rejection, active/stop packet codec roundtrips",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Core calculations and furnace mixin"
+        },
         {
           "backend": "server",
           "name": "Live support and falling debris, material tags and saved data"

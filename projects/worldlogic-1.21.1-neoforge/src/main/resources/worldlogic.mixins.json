@@ -39,6 +39,10 @@
     "client.NativeTraumaScreenMixin",
     "client.SodiumWaterOcclusionMixin",
     "client.TreeDescentModelMixin",
-    "client.NaturalDarknessMixin"
+    "client.NaturalDarknessMixin",
+    "client.QuadrupedAnimationAccess",
+    "client.WolfAnimationAccess",
+    "client.LivingAnimationMixin",
+    "client.FirstPersonAnimationMixin"
   ]
 }

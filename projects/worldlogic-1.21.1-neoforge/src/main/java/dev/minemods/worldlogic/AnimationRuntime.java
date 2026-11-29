@@ -1,0 +1,84 @@
+package dev.minemods.worldlogic;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import dev.minemods.worldlogic.api.WorldLogicAnimations.*;
+import static dev.minemods.worldlogic.api.WorldLogicAnimations.Pose.ZERO;
+
+/** Visual state only. No gameplay timing, durability, AI or damage changes. */
+public final class AnimationRuntime{
+ private AnimationRuntime(){}
+ private static final Map<ResourceLocation,Clip> CLIPS=new ConcurrentHashMap<>();
+ private static final Map<LivingEntity,Action> ACTIVE=new WeakHashMap<>();
+ record Action(ResourceLocation id,UUID token,int priority,long start,long end){}
+ private static ResourceLocation id(String name){return ResourceLocation.fromNamespaceAndPath("worldlogic",name);}
+ private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
+ private static Track track(String bone,int length,Pose middle){return new Track(bone,List.of(new Keyframe(0,ZERO,Curve.SMOOTH),new Keyframe(length*.5f,middle,Curve.SMOOTH),new Keyframe(length,ZERO,Curve.SMOOTH)));}
+ private static Track loop(String bone,int length,Pose a,Pose b){return new Track(bone,List.of(new Keyframe(0,a,Curve.SMOOTH),new Keyframe(length*.5f,b,Curve.SMOOTH),new Keyframe(length,a,Curve.SMOOTH)));}
+ static{
+  CLIPS.put(id("animal/forage"),new Clip(32,true,5,5,List.of(loop("head",32,rot(.30f,0,0),rot(.62f,0,0)))));
+  CLIPS.put(id("animal/rest"),new Clip(48,true,8,8,List.of(loop("head",48,rot(.18f,0,0),rot(.22f,0,0)),loop("body",48,new Pose(0,0,0,0,0,0,0,.012f,0),new Pose(0,0,0,0,0,0,0,.028f,0)))));
+  CLIPS.put(id("animal/alert"),new Clip(24,true,4,4,List.of(loop("head",24,rot(-.12f,-.12f,0),rot(-.12f,.12f,0)))));
+  CLIPS.put(id("animal/rival"),new Clip(24,true,4,4,List.of(loop("head",24,rot(.16f,0,-.045f),rot(.28f,0,.045f)))));
+  CLIPS.put(id("player/tool_test"),new Clip(20,false,3,4,List.of(track("right_arm",20,rot(-.8f,0,.1f)),track("left_arm",20,rot(-.35f,0,-.12f)))));
+ }
+ public static void registerAddon(ResourceLocation id,Clip clip){
+  Objects.requireNonNull(id);Objects.requireNonNull(clip);
+  if(id.getNamespace().equals("worldlogic")||id.getNamespace().equals("minecraft"))throw new IllegalArgumentException("Reserved animation namespace");
+  if(CLIPS.size()>=2048&&!CLIPS.containsKey(id))throw new IllegalStateException("Clip registry limit");
+  var old=CLIPS.putIfAbsent(id,clip);if(old!=null&&!old.equals(clip))throw new IllegalArgumentException("Conflicting clip "+id);
+ }
+ public static void registerJson(ResourceLocation id,java.io.Reader json){registerAddon(id,AnimationJson.parse(json));}
+ public static Optional<Clip> clip(ResourceLocation id){return id==null?Optional.empty():Optional.ofNullable(CLIPS.get(id));}
+ private static boolean server(LivingEntity e){return e.level() instanceof ServerLevel l&&l.getServer().isSameThread()&&!(e instanceof FakePlayer);}
+ public static Optional<UUID> play(LivingEntity e,ResourceLocation id,int priority,int ticks){
+  if(!server(e)||!e.isAddedToLevel()||!e.isAlive()||priority<1||priority>100||ticks<1||ticks>1200)return Optional.empty();
+  return begin(e,id,priority,ticks);
+ }
+ private static Optional<UUID> begin(LivingEntity e,ResourceLocation id,int priority,int ticks){
+  if(id==null)return Optional.empty();var clip=CLIPS.get(id);if(clip==null||!clip.loop()&&ticks!=clip.lengthTicks())return Optional.empty();
+  long now=e.level().getGameTime();var old=ACTIVE.get(e);if(old!=null&&old.end>now&&old.priority>priority)return Optional.empty();
+  var a=new Action(id,UUID.randomUUID(),priority,now,now+ticks);ACTIVE.put(e,a);AnimationSync.send(e,a,now);return Optional.of(a.token);
+ }
+ public static boolean stop(LivingEntity e,UUID token){
+  if(!server(e)||token==null)return false;var a=ACTIVE.get(e);if(a==null||!a.token.equals(token))return false;
+  ACTIVE.remove(e);AnimationSync.send(e,null,e.level().getGameTime());return true;
+ }
+ public static Optional<Playback> playback(LivingEntity e){
+  if(e.level().isClientSide)return AnimationSync.client(e,0);
+  if(!server(e))return Optional.empty();long now=e.level().getGameTime();var a=ACTIVE.get(e);
+  return a==null||a.end<=now?Optional.empty():Optional.of(new Playback(a.id,a.token,a.priority,Math.max(0,now-a.start),a.end-now));
+ }
+ public static void tick(EntityTickEvent.Post event){
+  if(!(event.getEntity() instanceof LivingEntity e)||!server(e))return;
+  long now=e.level().getGameTime();var a=ACTIVE.get(e);
+  if(a!=null&&(!e.isAlive()||now>=a.end)){ACTIVE.remove(e);AnimationSync.send(e,null,now);a=null;}
+  if(!(e instanceof PathfinderMob m)||Math.floorMod(m.tickCount+m.getId(),10)!=0)return;
+  ResourceLocation desired=null;
+  if(e.isAlive()&&e.level() instanceof ServerLevel l&&FaunaRuntime.active(l)&&FaunaRuntime.profile(m)!=null&&!FaunaRuntime.managed(m)&&m.onGround()&&!m.isInWater()&&m.getTarget()==null){
+   desired=switch(FaunaBehavior.currentMode(m)){
+    case FORAGE->m.getNavigation().isDone()?id("animal/forage"):null;
+    case REST->m.getNavigation().isDone()?id("animal/rest"):null;
+    case RIVAL->id("animal/rival");
+    case GUARD->id("animal/alert");
+    default->null;
+   };
+  }
+  if(a!=null&&a.priority>0)return;
+  if(desired==null){if(a!=null)stop(e,a.token);return;}
+  if(a==null||!a.id.equals(desired)){begin(e,desired,0,100);return;}
+  if(a.end-now<=30){var renewed=new Action(a.id,a.token,0,a.start,now+100);ACTIVE.put(e,renewed);AnimationSync.send(e,renewed,now);}
+ }
+ public static void track(PlayerEvent.StartTracking event){
+  if(!(event.getEntity() instanceof ServerPlayer p)||p instanceof FakePlayer||!(event.getTarget() instanceof LivingEntity e))return;
+  var a=ACTIVE.get(e);long now=e.level().getGameTime();if(a!=null&&a.end>now)AnimationSync.sendTo(p,e,a,now);
+ }
+}
