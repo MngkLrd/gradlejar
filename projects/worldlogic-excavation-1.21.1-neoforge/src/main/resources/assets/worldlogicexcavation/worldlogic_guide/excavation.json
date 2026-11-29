@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "id": "excavation",
+  "order": 36,
+  "requires": "worldlogicexcavation",
+  "title": {
+    "ru": "Горное дело: Excavation",
+    "en": "Mining: Excavation"
+  },
+  "source": "WorldLogic Excavation 0.6.0, Core 1.5.3",
+  "pages": [
+    {
+      "id": "overview",
+      "title": {
+        "ru": "Добро пожаловать в шахту!",
+        "en": "Welcome to the mine!"
+      },
+      "models": [
+        "minecraft:iron_pickaxe",
+        "minecraft:stone",
+        "minecraft:iron_ore"
+      ],
+      "body": {
+        "ru": [
+          "Поздравляем! Тебе досталась работа каменщика без страховки, профсоюза и обеденного перерыва. Но зато у тебя есть кирка. Наведи её на камень и нажми ЛКМ. Можно держать кнопку: удары повторяются сами.",
+          "Не удивляйся, когда блок не исчезнет сразу. Ты выбиваешь реальные кусочки породы. Целься в разные места, обходи блок, работай с боков. Повреждения сохраняются. Оставшийся объём отвечает и за вид, и за столкновения.",
+          "Схема показывает реальные рассчитанные формы сколов: 0 — целый блок, 1–3 — последовательные удары. Это иллюстрация геометрии, а не фотография из игры.",
+          "Сильный прямой удар обычно глубже, косой снимает более широкую кромку. Свойства инструмента, породы и усталость меняют форму выемки. Кирка — не лазер, а камень — не сахарная вата.",
+          "Гранит даёт угловатые сколы, известняк — округлые, сланец — тонкие пластинки, пористые породы крошатся. Свободная вторая рука помогает держать кирку. Если в ней щит или факел, хват остаётся одноручным.",
+          "После четырёх из пяти ударов в блоке останется примерно пятая часть породы. Держи ЛКМ на исходном блоке, даже если прицел попал в выемку. Сквозь соседние стены добывать не получится."
+        ],
+        "en": [
+          "Congratulations! You've landed a quarry job without insurance, a union, or a lunch break. But you have a pickaxe. Aim at rock and press LMB. Hold the button to keep striking.",
+          "The block won't vanish immediately. You're chipping actual rock. Aim at different spots or walk around it. Damage persists. The remaining shape determines both appearance and collision.",
+          "The diagram shows calculated chip shapes: 0 is intact; 1–3 are successive blows. It's a geometry illustration, not an in-game screenshot.",
+          "A straight blow generally cuts deeper; a glancing blow chips a wider shoulder. Tool and rock properties and fatigue affect the cut. A pickaxe is not a laser.",
+          "Granite chips angularly, limestone scallops, slate flakes in sheets, and porous rocks crumble. An empty offhand supports the pickaxe; a held shield or torch keeps the one-handed grip.",
+          "After four out of five strikes, about one fifth of the rock remains. Keep holding LMB on the original block, even through its own cavity. You cannot mine through intervening walls."
+        ]
+      }
+    },
+    {
+      "id": "tools",
+      "title": {
+        "ru": "Твоя кирка и её амбиции",
+        "en": "Your pickaxe has ambitions"
+      },
+      "models": [
+        "minecraft:wooden_pickaxe",
+        "minecraft:stone_pickaxe",
+        "minecraft:iron_pickaxe",
+        "minecraft:diamond_pickaxe",
+        "minecraft:netherite_pickaxe"
+      ],
+      "body": {
+        "ru": [
+          "Выбирай правильный инструмент. Деревянная и золотая кирки не берут железную руду. Удар не засчитывается, руда не выпадает, энергия и прочность не тратятся. Молотить сильнее бессмысленно.",
+          "Камень (Core 1.5.3, твёрдость 2):\nДерево: 8 ударов, ~2,25 с.\nКамень: 6, ~1,10 с.\nЖелезо: 4, ~0,75 с.\nАлмаз: 3, ~0,60 с.\nНезерит: 3, ~0,50 с.\nЗолото: 2, ~0,35 с.",
+          "Железная руда:\nКамень: 7 ударов, ~2,30 с.\nЖелезо: 5, ~1,50 с.\nАлмаз: 3, ~1,20 с.\nНезерит: 3, ~1,00 с.\nДерево и золото: не добывают.",
+          "Это ориентиры для здорового игрока на земле, без чар и эффектов. Таймер отсчитывается от первого до последнего принятого удара; быстрые блоки могут ломаться одним ударом. Камень и грунт: цель ×1,5; руда: ×2 относительно обычной добычи с Core. Первый замах кирки занимает 0,1 с; между ударами сохраняется прежний интервал.",
+          "Хочешь точное число? Наведи прицел на блок, возьми нужный инструмент и введи /wlexcavation timing. Получишь расчёт для твоего текущего состояния. Время зависит от породы, инструмента, чар, воды, усталости и положения. Медленные клики тоже увеличат время."
+        ],
+        "en": [
+          "Use the right tool. Wooden and golden pickaxes cannot mine iron ore. The blow is rejected, with no ore, effort or wear. Hitting harder won't help.",
+          "Stone (Core 1.5.3, hardness 2):\nWood: 8 hits, ~2.25 s.\nStone: 6, ~1.10 s.\nIron: 4, ~0.75 s.\nDiamond: 3, ~0.60 s.\nNetherite: 3, ~0.50 s.\nGold: 2, ~0.35 s.",
+          "Iron ore:\nStone: 7 hits, ~2.30 s.\nIron: 5, ~1.50 s.\nDiamond: 3, ~1.20 s.\nNetherite: 3, ~1.00 s.\nWood and gold: cannot mine.",
+          "Examples assume a rested grounded player without enchantments or effects. Time is first to last accepted blow; fast blocks can finish in one hit. Rock and soil target 1.5×; ore 2× normal Core mining time. The first pickaxe windup takes 0.1 s; subsequent impact intervals keep the previous budget.",
+          "Want exact numbers? Aim at the block, hold the tool and enter /wlexcavation timing. See the current calculation. Rock, tool, effects, water, fatigue and posture matter. Slow clicks take longer."
+        ]
+      }
+    },
+    {
+      "id": "energy",
+      "title": {
+        "ru": "Твой организм не подписывал контракт",
+        "en": "Your body didn't sign the contract"
+      },
+      "models": [
+        "minecraft:cooked_beef",
+        "minecraft:potion",
+        "minecraft:iron_pickaxe"
+      ],
+      "body": {
+        "ru": [
+          "Каждый успешный промежуточный удар тратит часть усилия. Последний удар оплачивает Core как обычное разрушение блока. Проверки доступа, промахи и слишком быстрые клики не списывают энергию. Прочность уходит за принятый удар.",
+          "Выносливость общая: бег, прыжки, бой, рубка и добыча работают с одной системой Core. Никакой второй батарейки для шахтёров. Чем твёрже порода, тем дороже работа. При усталости снижается скорость добычи и сила скола.",
+          "После 40% усталости Core постепенно снижает эффективность добычи. При максимальной усталости множитель скорости достигает 0,55. Передохни, прежде чем устраивать себе корпоративный тимбилдинг под землёй.",
+          "Еда, вода и отдых поддерживают организм через установленные аддоны Metabolism, Hydration и Trauma. Смотри их главы: они не заменяются Excavation. Никаких тайных бонусов от удара киркой по стене."
+        ],
+        "en": [
+          "Each accepted intermediate strike costs a share of effort. Core charges the successful final break normally. Protection checks, misses and early clicks do not consume effort. Every accepted strike wears the tool.",
+          "Stamina is shared: running, jumping, combat, chopping and mining use Core's system. There is no separate miner battery. Harder rock costs more work. Fatigue reduces mining speed and cut strength.",
+          "Above 40% fatigue Core gradually lowers mining efficiency. At maximum fatigue the mining speed multiplier reaches 0.55. Take a break before organizing an underground team-building disaster.",
+          "Food, water and rest support you through installed Metabolism, Hydration and Trauma systems. See their chapters. Excavation does not replace them or give secret bonuses for hitting walls."
+        ]
+      }
+    },
+    {
+      "id": "resources",
+      "title": {
+        "ru": "Крошки, самородки и свет в конце штрека",
+        "en": "Fragments, nuggets and tunnel lighting"
+      },
+      "models": [
+        "worldlogicexcavation:small_coal_fragment",
+        "worldlogicexcavation:medium_iron_fragment",
+        "worldlogicexcavation:large_iron_fragment",
+        "minecraft:torch",
+        "minecraft:cobblestone"
+      ],
+      "body": {
+        "ru": [
+          "Руда выдаёт фрагменты во время работы. Малый = 1 единица, средний = 4, крупный = 9. У блока всего 9 единиц; ни Fortune, ни хитрые манипуляции не создадут новые залежи. Обычный камень выдаёт один блок только в конце.",
+          "Четыре малых фрагмента складываются в средний. Два средних и один малый, либо девять малых, дают крупный. Железо, золото и медь: плавь фрагменты в самородки или слиток. Для других минералов используй их фактические рецепты.",
+          "Гематит и магнетит идут в железо, малахит — в медь. Остальные семь минералов Core сохраняются как образцы до появления металлургии. Не каждый блестящий камешек — повод открывать плавильный завод.",
+          "Темно? Не жди, пока соберёшь целый уголь. Один малый фрагмент угля и палка дают два факела. Поздравляем, первый шаг к цивилизации стоит дешевле похорон.",
+          "Новые поверхности обнажают минеральные включения. У соседних блоков рисунок различается и сохраняется при повторных ударах. Это подсказка о составе, а не новый запас руды."
+        ],
+        "en": [
+          "Ore yields fragments as you work. Small = 1 unit, medium = 4, large = 9. One block contains nine units; Fortune and clever manipulation cannot create extra ore. Ordinary stone drops one block only at the end.",
+          "Four small fragments make a medium. Two medium plus one small, or nine small, make a large. Smelt iron, gold and copper fragments into nuggets or an ingot. Other minerals use their actual recipes.",
+          "Hematite and magnetite produce iron, malachite produces copper. Seven other Core minerals stay as specimens until metallurgy exists. Not every shiny rock needs a smelter.",
+          "Dark? Don't wait for a whole coal item. One small coal fragment and a stick make two torches. Congratulations: civilization costs less than a funeral.",
+          "Fresh surfaces reveal mineral clusters. Neighboring blocks have different stable patterns. They show composition, not extra ore reserves."
+        ]
+      }
+    },
+    {
+      "id": "soil",
+      "title": {
+        "ru": "Земля, лопата и здравый смысл",
+        "en": "Dirt, shovels and common sense"
+      },
+      "models": [
+        "minecraft:iron_shovel",
+        "minecraft:dirt",
+        "minecraft:clay",
+        "minecraft:grass_block"
+      ],
+      "body": {
+        "ru": [
+          "Лопата снимает грунт горизонтальными слоями. Голыми руками и другими инструментами целый грунт добывается как обычно. Уже начатый слой заканчивай лопатой. Песок, гравий и пашня не менялись.",
+          "Ресурсы получишь только в конце: никаких бесплатных гор земли за каждый удар. Для лопаты цель по времени прежняя: ×1,5 обычной добычи. Быстрые лопаты снимают слой за короткий интервал.",
+          "Держи ЛКМ на первоначальном объёме грунта: слой продолжит сниматься, пока прицел не уйдёт с блока. Стена между тобой и грунтом остановит добычу."
+        ],
+        "en": [
+          "Shovels remove horizontal soil layers. Bare hands and other tools mine intact soil normally. Finish an already chipped layer with a shovel. Sand, gravel and farmland are unchanged.",
+          "Loot arrives only at the end. Shovel time still targets 1.5× normal digging time. Fast shovels remove layers at short intervals.",
+          "Keep LMB on the original soil volume: layers keep coming off while the aim stays on that block. A wall in the way stops mining."
+        ]
+      }
+    }
+  ]
+}

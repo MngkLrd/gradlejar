@@ -1,0 +1,355 @@
+{
+  "schema": 2,
+  "ecosystem": "worldlogic",
+  "module": "worldlogicexcavation",
+  "role": "addon",
+  "core_module": "worldlogic",
+  "target": {
+    "minecraft": "1.21.1",
+    "loader": "neoforge"
+  },
+  "provides": [
+    {
+      "id": "worldlogic:rock_fracture",
+      "version": 1,
+      "revision": 3,
+      "domains": [
+        "discrete_rock_fracture"
+      ],
+      "entrypoints": [
+        "dev.minemods.excavation.ExcavationApi"
+      ],
+      "documentation": "projects/worldlogic-excavation-1.21.1-neoforge/API.md",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationApi.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipProgress.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java"
+      ],
+      "operations": [
+        {
+          "id": "inspect",
+          "kind": "query",
+          "entrypoint": "dev.minemods.excavation.ExcavationApi",
+          "semantics": "Read exact loaded fracture work, face depths, occupied voxel volume, persisted geometry and remaining ore units."
+        },
+        {
+          "id": "strike",
+          "kind": "command",
+          "entrypoint": "dev.minemods.excavation.ExcavationApi",
+          "semantics": "Server-authoritative aimed discrete strike with tool, reach, cooldown and permission validation."
+        },
+        {
+          "id": "timing",
+          "kind": "query",
+          "entrypoint": "dev.minemods.excavation.ExcavationApi",
+          "semantics": "Return vanilla baseline ticks, category target ticks and feasible click cadence for actual held tool and loaded source."
+        }
+      ],
+      "runtime_id": "worldlogicexcavation:fracture"
+    }
+  ],
+  "consumes": [
+    {
+      "id": "worldlogic:excavation",
+      "version": 1,
+      "min_revision": 1,
+      "required": true,
+      "status": "implemented",
+      "fallback": "Required Core excavation v1 rev1; no raw synthetic BreakEvent or private NBT fallback."
+    },
+    {
+      "id": "worldlogic:material_properties",
+      "version": 1,
+      "min_revision": 2,
+      "required": true,
+      "status": "implemented",
+      "fallback": "Unknown physical contact stays absent; no invented material profiles."
+    },
+    {
+      "id": "worldlogic:survival_physics",
+      "version": 1,
+      "min_revision": 19,
+      "required": true,
+      "status": "implemented",
+      "fallback": "Core 1.5.1+ required; accepted intermediate exertion only, successful final destroyBlock handled by Core."
+    },
+    {
+      "id": "worldlogic:animations",
+      "version": 1,
+      "min_revision": 0,
+      "required": true,
+      "status": "implemented",
+      "fallback": "Core 1.5.8 animation API v1 rev0 is required. If the capability is absent or incompatible, Excavation does not load; no duplicate local animation engine is used."
+    }
+  ],
+  "features": [
+    {
+      "id": "discrete_strikes",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeNetwork.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeClient.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Core #270/#275: typed inspectOriginal and scoped checkProtection; addExertion only after accepted intermediate mutation; Core charges final destruction once."
+    },
+    {
+      "id": "persistent_multiface_notches",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipProgress.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipBlock.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/NotchGeometry.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipModel.java"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [],
+      "integration_review": "Store only damaged blocks; chunk-baked geometry, bounded caches, no per-tick entities."
+    },
+    {
+      "id": "ore_reserve",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Catalog.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/assets.gradle"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:material_properties"
+      ],
+      "integration_review": "Core canonical mineralProduct checked for every Core ore recipe; seven retain specimen pending metallurgy."
+    },
+    {
+      "id": "timed_soil_excavation",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Catalog.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipModel.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationQA.java"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Core SOIL role and current player vanilla break progress; compact soil notches preserve native final loot, no parallel fatigue pool."
+    },
+    {
+      "id": "localized_held_excavation",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/NotchGeometry.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipProgress.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeClient.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationQA.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/assets.gradle"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Server validates current aim and cadence; bounded persisted multi-face cuts, original Core permission/debit unchanged. Small coal fragment torch recipe."
+    },
+    {
+      "id": "contact_motion_guide",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikePhysics.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeNetwork.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationQA.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningHandMixin.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/guidePreview/java/dev/minemods/excavation/GuidePreview.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/MiningAnimationClips.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationAnimationBridge.java"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Core 1.5.8 animation API owns clip playback, interpolation and tracking synchronization. Excavation registers mining clips; the first-person bridge samples Core hand tracks. No local pose clock or mining-pose packet. Contact still uses Core material profiles and exertion modifier."
+    },
+    {
+      "id": "material_fabric_shovel_layers",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/RockFabric.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/NotchGeometry.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/MiningEffects.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/InclusionPattern.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipModel.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningHandMixin.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/MiningAnimationClips.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationAnimationBridge.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeNetwork.java"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Core host identity and porosity select visual fabric; #279 requests directional descriptors. Shovel-only horizontal layers and native non-shovel soil path retain existing timing budgets. Pickaxe and shovel actions use Core-owned animation playback; the first-person support arm is drawn only for Excavation clips and an empty offhand."
+    },
+    {
+      "id": "progressive_volume_and_impact",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/NotchGeometry.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeNetwork.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeClient.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipProgress.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipModel.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationApi.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningHandMixin.java"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Exact visual volume follows accepted work; independent material shoulder and depth persist in backward-compatible stamps. Aim retains last damaged cube only before nearer hit. Network impact validates again after server windup. Core owns third-person player animation; Excavation first-person adapter samples Core hand tracks. Position-seeded inclusions add no reserve or physical tables."
+    },
+    {
+      "id": "shared_mining_animation",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/MiningAnimationClips.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationAnimationBridge.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeNetwork.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningHandMixin.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java"
+      ],
+      "provides": [],
+      "consumes": [
+        "worldlogic:animations"
+      ],
+      "integration_review": "Core 1.5.8 animation API owns playback, interpolation, action lifetime and tracking synchronization. Core's native PlayerModel and FirstPersonAnimationMixin apply third- and first-person main/off-hand tracks. Excavation's only client render bridge draws the empty support arm for the mining_support marker; no duplicate first-person hand transform or local pose clock.",
+      "no_public_surface_reason": "Consumer-only clip registration and first-person render adapter; no new public Excavation capability."
+    }
+  ],
+  "tests": [
+    {
+      "id": "excavation.strike_and_reserve",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:excavation"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.contact_and_geometry",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:material_properties"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.timing_and_soil",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:excavation"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.core_rev21_arbitration",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:excavation",
+        "worldlogic:survival_physics"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.localized_cuts_and_torch",
+      "capabilities": [
+        "worldlogic:rock_fracture"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.contact_motion_guide",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:excavation",
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.fabric_layers_inclusions",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:excavation",
+        "worldlogic:material_properties"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.progressive_volume",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:excavation",
+        "worldlogic:material_properties"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.animation.clips",
+      "capabilities": [
+        "worldlogic:animations"
+      ],
+      "ref": "projects/worldlogic-excavation-1.21.1-neoforge/src/verification/java/dev/minemods/excavation/MiningAnimationClipCheck.java",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.animation.registration",
+      "capabilities": [
+        "worldlogic:animations"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    }
+  ],
+  "parent_module": "worldlogic"
+}

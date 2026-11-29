@@ -1,0 +1,7 @@
+{
+  "name": "Горное дело: Excavation",
+  "description": "Кирки, сколы, руда, энергия. Добро пожаловать на смену.",
+  "icon": "minecraft:iron_pickaxe",
+  "sortnum": 36,
+  "flag": "mod:worldlogicexcavation"
+}

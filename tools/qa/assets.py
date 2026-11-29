@@ -1,4 +1,4 @@
-"""Inspect final JAR models, textures, blockstates and sound references without inventing external assets."""
+"""Inspect local assets while recognizing namespaces supplied by required mod dependencies."""
 import argparse
 import json
 import re
@@ -13,6 +13,30 @@ def inspect(jar):
     with zipfile.ZipFile(jar) as z:
         names=set(z.namelist())
         namespaces={n.split("/")[1] for n in names if n.startswith("assets/") and len(n.split("/"))>2}
+        # Addons may extend a dependency's namespace (for example a shared Patchouli book)
+        # while referencing textures owned by that dependency. Do not mistake the partial
+        # namespace for a promise that every referenced asset is packaged in this JAR.
+        external_namespaces=set()
+        try:
+            toml=z.read("META-INF/neoforge.mods.toml").decode("utf-8")
+        except KeyError:
+            toml=""
+        dependency_section=None
+        for line in toml.splitlines():
+            stripped=line.strip()
+            if stripped.startswith("[[dependencies.") and stripped.endswith("]]"):
+                if dependency_section and dependency_section.get("type")=="required" and dependency_section.get("modId"):
+                    external_namespaces.add(dependency_section["modId"])
+                dependency_section={}
+            elif stripped.startswith("["):
+                if dependency_section and dependency_section.get("type")=="required" and dependency_section.get("modId"):
+                    external_namespaces.add(dependency_section["modId"])
+                dependency_section=None
+            elif dependency_section is not None and "=" in stripped:
+                key,value=stripped.split("=",1)
+                dependency_section[key.strip()]=value.strip().strip('"')
+        if dependency_section and dependency_section.get("type")=="required" and dependency_section.get("modId"):
+            external_namespaces.add(dependency_section["modId"])
         docs={}
         for n in sorted(names):
             if n.startswith("assets/") and n.endswith(".json"):
@@ -34,7 +58,7 @@ def inspect(jar):
             space,path=rid.split(":",1)
             folder,ext={"model":("models",".json"),"texture":("textures",".png"),"sound":("sounds",".ogg")}[kind]
             dest=f"assets/{space}/{folder}/{path}{ext}"
-            if dest not in names and space in namespaces and space!="minecraft":
+            if dest not in names and space in namespaces and space not in external_namespaces and space!="minecraft":
                 errors.append({"file":n,"reason":"Missing local "+kind+": "+dest})
             elif dest not in names and space!="minecraft":
                 warnings.append({"file":n,"reason":"External dependency not checked: "+dest})
@@ -71,7 +95,7 @@ def inspect(jar):
                         counts["sounds"]+=1
                         if isinstance(s,dict) and s.get("type")=="event":continue
                         ref(n,s if isinstance(s,str) else s.get("name") if isinstance(s,dict) else None,"sound",ns)
-    return {"schema":1,"jar":Path(jar).name,"counts":counts,"errors":errors,"warnings":warnings,"scope":"local asset links and basic geometry/PNG headers; no visual-quality judgment"}
+    return {"schema":1,"jar":Path(jar).name,"counts":counts,"errors":errors,"warnings":warnings,"external_namespaces":sorted(external_namespaces),"scope":"local asset links and basic geometry/PNG headers; required mod dependencies are reported as external and are not inspected here"}
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("jar");ap.add_argument("--out",required=True);ap.add_argument("--strict",action="store_true")

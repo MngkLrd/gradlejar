@@ -1,0 +1,27 @@
+{
+  "name": "Dirt, shovels and common sense",
+  "category": "worldlogic:excavation",
+  "icon": "minecraft:iron_shovel",
+  "sortnum": 4,
+  "flag": "mod:worldlogicexcavation",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:iron_shovel",
+      "link_recipe": true,
+      "text": "Shovels remove horizontal soil layers. Bare hands and other tools mine intact soil normally. Finish an already chipped layer with a shovel. Sand, gravel and farmland are unchanged."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Loot arrives only at the end. Shovel time still targets 1.5× normal digging time. Fast shovels remove layers at short intervals."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Keep LMB on the original soil volume: layers keep coming off while the aim stays on that block. A wall in the way stops mining."
+    },
+    {
+      "type": "patchouli:empty",
+      "draw_filler": false
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="worldlogicexcavation"
+version="0.7.0"
+displayName="WorldLogic Excavation"
+description="Physical rock excavation, conserved mineral fragments and Core-driven mining animations."
+[[dependencies.worldlogicexcavation]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.262,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.worldlogicexcavation]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.worldlogicexcavation]]
+modId="worldlogic"
+type="required"
+versionRange="[1.5.8,1.6.0)"
+ordering="AFTER"
+side="BOTH"
+
+[[mixins]]
+config="worldlogicexcavation.mixins.json"

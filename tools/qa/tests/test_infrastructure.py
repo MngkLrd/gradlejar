@@ -161,6 +161,29 @@ class P4Tests(unittest.TestCase):
             r=inspect(jar)
             self.assertEqual(len(r["errors"]),1)
             self.assertEqual(len(r["warnings"]),1)
+    def test_required_dependency_namespace_can_be_extended_without_copying_its_assets(self):
+        from tools.qa.assets import inspect
+        with tempfile.TemporaryDirectory() as tmp:
+            jar=Path(tmp)/"addon.jar"
+            metadata = (
+                '[[mods]]\n'
+                'modId="addon"\n'
+                'version="1.0.0"\n'
+                '[[dependencies.addon]]\n'
+                'modId="worldlogic"\n'
+                'type="required"\n'
+                'versionRange="[1.5.8,)"\n'
+            )
+            with zipfile.ZipFile(jar,"w") as z:
+                z.writestr("META-INF/neoforge.mods.toml",metadata)
+                # The addon extends the Core namespace with its shared Patchouli book.
+                z.writestr("assets/worldlogic/patchouli_books/field_guide/en_us/categories/excavation.json","{}")
+                z.writestr("assets/addon/models/item/fragment.json",'{"textures":{"layer0":"worldlogic:item/iron_fragment"}}')
+            report=inspect(jar)
+            self.assertEqual(report["errors"],[])
+            self.assertEqual(report["external_namespaces"],["worldlogic"])
+            self.assertEqual(len(report["warnings"]),1)
+            self.assertIn("External dependency not checked",report["warnings"][0]["reason"])
     def test_performance_parser(self):
         from tools.qa.performance import parse_tick_query,summarize
         self.assertEqual(parse_tick_query("Target tick rate: 20.0\nAverage time per tick: 3.45 ms"),{"mspt":3.45,"target_tps":20.0})
