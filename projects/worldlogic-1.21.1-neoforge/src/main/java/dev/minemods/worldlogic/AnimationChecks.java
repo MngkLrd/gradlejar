@@ -9,18 +9,24 @@ final class AnimationChecks{
  static void verifyWorld(net.minecraft.server.level.ServerLevel l){
   var id=ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage");
   var uuid=new UUID(1,2);var token=new UUID(3,4);var dim=l.dimension().location();
-  var states=List.of(new AnimationSync.State(7,uuid,dim,true,id,token,20,5,45),new AnimationSync.State(7,uuid,dim,false,null,null,0,0,0));
+  var channelA=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","tool"),channelB=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","injury");
+  var states=List.of(new AnimationSync.State(7,uuid,dim,List.of(new AnimationSync.Wire(channelA,id,token,20,5,45),new AnimationSync.Wire(channelB,id,new UUID(5,6),30,2,18))),new AnimationSync.State(7,uuid,dim,List.of()));
   for(var state:states){var buffer=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),l.registryAccess());try{AnimationSync.CODEC.encode(buffer,state);require(AnimationSync.CODEC.decode(buffer).equals(state)&&buffer.readableBytes()==0,"wire state roundtrip");}finally{buffer.release();}}
   var cow=net.minecraft.world.entity.EntityType.COW.create(l);require(cow!=null,"playback entity");
   var pos=l.getSharedSpawnPos();cow.moveTo(pos.getX()+.5,pos.getY()+2,pos.getZ()+.5,0,0);
   try{
    require(l.addFreshEntity(cow),"playback fixture insertion");
-   var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0).orElseThrow();
-   var first=api.play(cow,id,20,80).orElseThrow();
-   require(api.play(cow,id,10,80).isEmpty(),"lower priority rejected");
-   var next=api.play(cow,id,30,40).orElseThrow();
-   require(!api.stop(cow,first)&&api.playback(cow).orElseThrow().token().equals(next),"stale token cannot cancel current action");
-   require(api.stop(cow,next)&&api.playback(cow).isEmpty(),"current token cancellation");
+   var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,4).orElseThrow();
+   var first=api.playLayer(cow,channelA,id,20,80).orElseThrow();
+   require(api.playLayer(cow,channelA,id,10,80).isEmpty(),"lower priority rejected within a channel");
+   var second=api.playLayer(cow,channelB,id,30,40).orElseThrow();
+   require(api.playbacks(cow).size()==2&&api.playback(cow).orElseThrow().token().equals(second),"independent animation channels coexist and highest priority remains available");
+   var next=api.playLayer(cow,channelA,id,25,40).orElseThrow();
+   require(!api.stop(cow,first)&&api.playbacks(cow).size()==2,"stale token cannot cancel a replaced layer");
+   require(api.stop(cow,next)&&api.playbacks(cow).size()==1,"stopping one channel preserves the other");
+   require(api.stop(cow,second)&&api.playbacks(cow).isEmpty(),"all channel tokens can be cancelled independently");
+   var legacy=api.play(cow,id,10,80).orElseThrow();
+   require(api.playback(cow).orElseThrow().token().equals(legacy)&&api.stop(cow,legacy),"legacy single-channel play contract remains compatible");
    // A resting visual is never eligible for an entity with motion, target or damage.
    cow.setOnGround(true);cow.getNavigation().stop();cow.setDeltaMovement(0,0,0);
    require(AnimationRuntime.stationaryRest(cow),"stationary ground rest");
@@ -30,12 +36,12 @@ final class AnimationChecks{
   }finally{cow.discard();}
  }
  static void verify(){
-  var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,2).orElseThrow();
+  var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,4).orElseThrow();
   var clip=api.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")).orElseThrow();
   var playerWalk=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/walk")).orElseThrow();
   var playerRun=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/run")).orElseThrow();
    var playerIdle=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/idle")).orElseThrow();
-   require(WorldLogicAnimations.API_REVISION==3&&WorldLogicCapabilities.find(WorldLogicAnimations.KEY,3).isPresent(),"animation capability revision 3");
+   require(WorldLogicAnimations.API_REVISION==4&&WorldLogicCapabilities.find(WorldLogicAnimations.KEY,4).isPresent(),"animation capability revision 4");
   for(var motion:List.of(playerIdle,playerWalk,playerRun)){
    require(motion.loop()&&motion.tracks().stream().map(Track::bone).collect(java.util.stream.Collectors.toSet()).containsAll(Set.of("body","head","left_arm","right_arm","main_hand","off_hand")),"player idle/locomotion rig coverage");
    require(motion.tracks().stream().allMatch(t->t.frames().getFirst().pose().equals(t.frames().getLast().pose())),"seamless player idle/locomotion loops");
@@ -70,7 +76,14 @@ final class AnimationChecks{
   boolean rejected=false;try{new Keyframe(Float.NaN,a,Curve.LINEAR);}catch(IllegalArgumentException ex){rejected=true;}require(rejected,"NaN rejection");
   rejected=false;try{new Track("head",List.of(new Keyframe(0,a,Curve.LINEAR),new Keyframe(0,b,Curve.LINEAR)));}catch(IllegalArgumentException ex){rejected=true;}require(rejected,"duplicate keyframe");
   var json=AnimationJson.parse(new java.io.StringReader("{\"length_ticks\":20,\"tracks\":{\"head\":[{\"tick\":0},{\"tick\":20,\"rotation\":[1,0,0]}]}}"));
-  require(json.lengthTicks()==20&&Math.abs(json.tracks().getFirst().sample(10).rx()-.5f)<.00001,"original JSON clip");
+   require(json.lengthTicks()==20&&Math.abs(json.tracks().getFirst().sample(10).rx()-.5f)<.00001&&json.tracks().getFirst().blendMode()==BlendMode.ADDITIVE,"legacy JSON clip remains compatible");
+   var layeredJson=AnimationJson.parse(new java.io.StringReader("{\\"length_ticks\\":10,\\"tracks\\":{\\"body\\":{\\"blend\\":\\"override\\",\\"weight\\":0.8,\\"priority\\":25,\\"keyframes\\":[{\\"tick\\":0},{\\"tick\\":10,\\"rotation\\":[0.2,0,0]}]}}}"));
+   var layeredTrack=layeredJson.tracks().getFirst();
+   require(layeredTrack.blendMode()==BlendMode.OVERRIDE&&Math.abs(layeredTrack.weight()-.8f)<.0001&&layeredTrack.priority()==25,"JSON track blend mask and priority metadata");
+   var mixed=WorldLogicAnimations.mix(Pose.ZERO,List.of(new PoseLayer(new Pose(0,0,0,.2f,0,0,0,0,0),1,10,BlendMode.ADDITIVE),new PoseLayer(new Pose(0,0,0,.8f,0,0,0,0,0),.5f,20,BlendMode.OVERRIDE),new PoseLayer(new Pose(0,0,0,.1f,0,0,0,0,0),1,30,BlendMode.ADDITIVE)));
+   require(Math.abs(mixed.rx()-.6f)<.0001,"ordered additive and override pose composition");
+   var angleMid=new Pose(0,0,0,3.10f,0,0,0,0,0).lerp(new Pose(0,0,0,-3.10f,0,0,0,0,0),.5f);
+   require(Math.abs(Math.abs(angleMid.rx())-(float)Math.PI)<.05f,"shortest-path angular interpolation");
     var cubicJson=AnimationJson.parse(new java.io.StringReader("{\"length_ticks\":10,\"loop\":true,\"tracks\":{\"body\":[{\"tick\":0,\"curve\":\"catmull_rom\"},{\"tick\":5},{\"tick\":10}]}}"));
    require(cubicJson.loop()&&cubicJson.tracks().getFirst().frames().getFirst().curve()==Curve.CATMULL_ROM,"cubic JSON curve parsing");
  }
