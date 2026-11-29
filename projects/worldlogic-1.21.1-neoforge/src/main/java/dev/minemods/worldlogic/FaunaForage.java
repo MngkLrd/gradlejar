@@ -36,7 +36,10 @@ final class FaunaForage extends SavedData{
  boolean take(long key,long now,int interval){
   int stock=reserve(cells.get(key),now);if(stock<=0)return false;
   if(!cells.containsKey(key)&&cells.size()>=LIMIT){prune(now);if(cells.size()>=LIMIT)return false;}
-  cells.remove(key);cells.put(key,new Patch(stock-1,now,interval));setDirty();return true;
+  var previous=cells.remove(key);
+  // Preserve partial regrowth progress during frequent grazing at the same seasonal rate.
+  long base=previous!=null&&stock<CAPACITY&&previous.interval()==interval?now-Math.max(0,now-previous.time())%interval:now;
+  cells.put(key,new Patch(stock-1,base,interval));setDirty();return true;
  }
  static boolean graze(ServerLevel l,BlockPos ground){
   if(available(l,ground)<=0)return false;
@@ -51,6 +54,9 @@ final class FaunaForage extends SavedData{
   if(k!=key(new BlockPos(-4,67,-4))||k==key(new BlockPos(0,64,-1)))throw new IllegalStateException("forage cell boundary");
   for(int i=0;i<CAPACITY;i++)if(!d.take(k,100,600))throw new IllegalStateException("forage debit "+i);
   if(d.take(k,100,600)||reserve(d.cells.get(k),699)!=0||reserve(d.cells.get(k),700)!=1)throw new IllegalStateException("finite forage recovery");
+  var partial=new FaunaForage();
+  partial.take(k,100,600);partial.take(k,300,600);partial.take(k,500,600);
+  if(reserve(partial.cells.get(k),700)!=CAPACITY-2)throw new IllegalStateException("partial regrowth not reset by repeated grazing");
   var loaded=load(d.save(new CompoundTag(),l.registryAccess()),l.registryAccess());
   if(reserve(loaded.cells.get(k),100)!=0||!loaded.take(k,700,600)||loaded.take(k,700,600))throw new IllegalStateException("forage save/reload and shared debit");
  }

@@ -224,11 +224,12 @@ public final class FaunaRuntime {
    e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);return;
   }
   e.getItemStack().shrink(1);feed(m,35);
-  if(m instanceof Animal a&&WildHerds.profile(a.getType())!=null)WildHerds.markManaged(a);
+  // Trust offering alone is not domestication. A leash, name, actual vanilla breeding or explicit ownership remains the boundary.
+  if(m instanceof Animal a&&AnimalCare.farm(a)&&trust(m,player.getUUID())>=100)WildHerds.markManaged(a);
   player.displayClientMessage(Component.translatable("message.worldlogic.fauna_trust",trust(m,player.getUUID())),true);
   e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
  }
  public static void hurt(LivingIncomingDamageEvent e){
-  if(e.getEntity() instanceof PathfinderMob m&&m.level() instanceof ServerLevel l&&active(l)&&profile(m)!=null&&e.getSource().getEntity() instanceof Player p)changeTrust(m,p.getUUID(),l.getGameTime(),-20,false);
+  if(!e.isCanceled()&&e.getEntity() instanceof PathfinderMob m&&m.level() instanceof ServerLevel l&&active(l)&&profile(m)!=null&&e.getSource().getEntity() instanceof Player p)changeTrust(m,p.getUUID(),l.getGameTime(),-20,false);
  }
 }

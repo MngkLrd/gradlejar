@@ -81,7 +81,7 @@ public final class WildHerds {
    if(bond.isPresent())for(var other:nearby)if(other.getUUID().equals(bond.get())&&a.distanceToSqr(other)<=p.radius()*p.radius()){following=other;break;}
    if(following!=a){
     var utility=FaunaBehavior.scores(a,l,a.distanceTo(following),0,bond.isPresent());
-    if(utility.food()>Math.max(35,utility.social())&&FaunaBehavior.settings(a).groundForaging())return false;
+    if(utility.food()>Math.max(35,utility.social())&&FaunaBehavior.settings(a).groundForaging()&&FaunaBehavior.groundFood(a,l,a.getOnPos()))return false;
     if(!follow(a,following)){destination=null;return true;}
     destination=following.position();
    }else{
@@ -113,7 +113,7 @@ public final class WildHerds {
    if(destination!=null)a.getNavigation().moveTo(destination.x,destination.y,destination.z,p.speed());else a.getNavigation().stop();
   }
   @Override public boolean canContinueToUse(){
-   return eligible(a)&&a.level().getGameTime()<until
+   return eligible(a)&&a.level() instanceof ServerLevel l&&FaunaBehavior.scores(a,l,0,0,false).rest()<=65&&a.level().getGameTime()<until
      &&(destination==null?following!=null&&eligible(following)&&a.distanceToSqr(following)<=p.spacing()*p.spacing():!a.getNavigation().isDone()&&(following==null||follow(a,following)));
   }
   @Override public void tick(){if(destination!=null&&following!=null&&a.tickCount%20==0&&eligible(following)&&a.level() instanceof ServerLevel l&&loaded(l,following.position()))a.getNavigation().moveTo(following,p.speed());}
