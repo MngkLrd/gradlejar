@@ -3,6 +3,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.api.distmarker.Dist;
@@ -33,20 +34,37 @@ public final class FractureClient {
         private Component status=Component.empty();
         private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;
         private int left,top,panelWidth,panelHeight,workLeft,workTop,workWidth,workHeight;
-        private net.minecraft.client.gui.components.Button roleButton,assembleButton;
+        private static final ResourceLocation PANEL_BACKGROUND=ResourceLocation.withDefaultNamespace("tooltip/background");
+        private static final ResourceLocation PANEL_FRAME=ResourceLocation.withDefaultNamespace("tooltip/frame");
+        private static final ResourceLocation WORK_SURFACE=ResourceLocation.withDefaultNamespace("textures/block/spruce_planks.png");
+        private final List<FractureGeometry.ToolKind> roleKinds=List.of(FractureGeometry.ToolKind.SWORD,FractureGeometry.ToolKind.AXE,FractureGeometry.ToolKind.PICKAXE,FractureGeometry.ToolKind.HOE);
+        private final List<net.minecraft.client.gui.components.Button> roleButtons=new ArrayList<>();
+        private final int[] roleButtonX=new int[4];
+        private int roleButtonWidth,roleButtonY;
+        private net.minecraft.client.gui.components.Button assembleButton;
         @Override protected void init(){
-            panelWidth=Math.min(292,width-12);panelHeight=Math.min(218,height-12);
+            panelWidth=Math.min(360,width-12);panelHeight=Math.min(260,height-12);
             left=(width-panelWidth)/2;top=(height-panelHeight)/2;
-            workLeft=left+9;workTop=top+30;workWidth=panelWidth-18;workHeight=Math.max(24,panelHeight-108);
-            int half=(panelWidth-24)/2,by=top+panelHeight-49;
-            roleButton=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(tr("kind."+kind.id()),button->{
-                if(pressed>=0||awaiting())return;
-                var all=FractureGeometry.ToolKind.values();kind=all[(kind.ordinal()+1)%all.length];button.setMessage(tr("kind."+kind.id()));
-            }).bounds(left+9,by,half,20).build());
+            workLeft=left+12;workTop=top+39;workWidth=panelWidth-24;workHeight=Math.max(28,panelHeight-150);
+            int innerLeft=left+12,innerWidth=panelWidth-24,gap=3;
+            int actionWidth=Math.min(88,Math.max(68,innerWidth/4));
+            roleButtonWidth=Math.max(1,(innerWidth-actionWidth-gap*4)/4);
+            roleButtonY=top+panelHeight-62;
+            roleButtons.clear();
+            int x=innerLeft;
+            for(int i=0;i<roleKinds.size();i++){
+                final var selectedKind=roleKinds.get(i);
+                roleButtonX[i]=x;
+                roleButtons.add(addRenderableWidget(net.minecraft.client.gui.components.Button.builder(tr("kind."+selectedKind.id()),button->{
+                    if(pressed<0&&!awaiting())kind=selectedKind;
+                }).bounds(x,roleButtonY,roleButtonWidth,20).build()));
+                x+=roleButtonWidth+gap;
+            }
+            int assembleWidth=Math.max(1,innerLeft+innerWidth-x+gap);
             assembleButton=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(tr("assemble"),button->{
                 var s=shape();if(s==null||pressed>=0||awaiting())return;
                 waitingUntil=System.nanoTime()+1_500_000_000L;send(2,s.revision(),kind.ordinal(),new FractureGeometry.V(0,0,0),0);
-            }).bounds(left+15+half,by,panelWidth-24-half,20).build());
+            }).bounds(x-gap,roleButtonY,assembleWidth,20).build());
         }
         WorkScreen(){super(Component.translatable("worldlogicprimitive.fracture.title"));}
         public boolean isPauseScreen(){return false;}
@@ -80,7 +98,7 @@ public final class FractureClient {
         private P project(FractureGeometry.V v){
             double x=Math.cos(yaw)*v.x()+Math.sin(yaw)*v.z(),z=-Math.sin(yaw)*v.x()+Math.cos(yaw)*v.z();
             double y=Math.cos(pitch)*v.y()-Math.sin(pitch)*z;z=Math.sin(pitch)*v.y()+Math.cos(pitch)*z;
-            double scale=Math.min(workWidth*.40,workHeight*.52);return new P(workLeft+workWidth*.5+x*scale,workTop+workHeight*.5-y*scale,z,v);
+            double scale=Math.min(workWidth*.44,workHeight*.62);return new P(workLeft+workWidth*.5+x*scale,workTop+workHeight*.5-y*scale,z,v);
         }
         private List<Polygon> polygons(FractureGeometry.Shape shape){
             refresh(shape);var out=new ArrayList<Polygon>();
@@ -115,12 +133,59 @@ public final class FractureClient {
                 if(left<right)g.fill(Math.max(0,(int)Math.floor(left)),y,Math.min(width,(int)Math.ceil(right)),y+1,color);
             }
         }
-        private void bevel(GuiGraphics g,int x,int y,int w,int h,boolean raised){
-            g.fill(x,y,x+w,y+h,0xff000000);g.fill(x+1,y+1,x+w-1,y+h-1,raised?0xffc6c6c6:0xff8b8b8b);
-            g.fill(x+1,y+1,x+w-2,y+2,raised?0xffffffff:0xff373737);
-            g.fill(x+1,y+2,x+2,y+h-2,raised?0xffffffff:0xff373737);
-            g.fill(x+2,y+h-2,x+w-1,y+h-1,raised?0xff555555:0xffffffff);
-            g.fill(x+w-2,y+2,x+w-1,y+h-2,raised?0xff555555:0xffffffff);
+        private void drawPanel(GuiGraphics g){
+            g.blitSprite(PANEL_BACKGROUND,left,top,panelWidth,panelHeight);
+            g.blitSprite(PANEL_FRAME,left,top,panelWidth,panelHeight);
+            g.fill(left+12,top+31,left+panelWidth-12,top+32,0xff51483c);
+        }
+        private void drawWorkSurface(GuiGraphics g){
+            g.fill(workLeft-2,workTop-2,workLeft+workWidth+2,workTop+workHeight+2,0xff171411);
+            g.fill(workLeft-1,workTop-1,workLeft+workWidth+1,workTop+workHeight+1,0xff8b7658);
+            g.enableScissor(workLeft,workTop,workLeft+workWidth,workTop+workHeight);
+            if(minecraft.getResourceManager().getResource(WORK_SURFACE).isPresent()){
+                for(int y=workTop;y<workTop+workHeight;y+=16)
+                    for(int x=workLeft;x<workLeft+workWidth;x+=16)
+                        g.blit(WORK_SURFACE,x,y,0,0,16,16,16,16);
+                g.fill(workLeft,workTop,workLeft+workWidth,workTop+workHeight,0x77000000);
+            }else{
+                g.fill(workLeft,workTop,workLeft+workWidth,workTop+workHeight,0xff39332c);
+            }
+            g.disableScissor();
+        }
+        private void drawShadow(GuiGraphics g){
+            int center=workLeft+workWidth/2,base=workTop+(workHeight*3)/4;
+            for(int i=0;i<5;i++){
+                int half=13+i*4;
+                g.fill(center-half,base+i,center+half,base+i+1,0x44000000);
+            }
+        }
+        private void drawAngleGauge(GuiGraphics g,int x,int y,int w,int value){
+            int width=Math.max(24,w);
+            g.fill(x,y+3,x+width,y+7,0xff211f1c);
+            g.fill(x,y+3,x+width,y+4,0xff766b58);
+            int marker=x+1+Math.round((width-3)*Math.max(0,Math.min(85,value))/85f);
+            g.fill(marker,y,marker+2,y+10,0xffe0bd72);
+        }
+        private void drawCompass(GuiGraphics g,int x,int y,int direction){
+            g.fill(x,y,x+16,y+16,0xff211f1b);
+            g.fill(x+1,y+1,x+15,y+15,0xff72634b);
+            g.fill(x+2,y+2,x+14,y+14,0xff302d28);
+            int cx=x+8,cy=y+8;
+            g.fill(cx, y+3, cx+1, y+13, 0xff716957);
+            g.fill(x+3, cy, x+13, cy+1, 0xff716957);
+            double radians=Math.toRadians(direction-90);
+            int ex=cx+(int)Math.round(Math.cos(radians)*5);
+            int ey=cy+(int)Math.round(Math.sin(radians)*5);
+            line(g,new P(cx,cy,0,null),new P(ex,ey,0,null),0xffe1c17a);
+            g.fill(cx-1,cy-1,cx+2,cy+2,0xfff0e2c2);
+        }
+        private void drawCharge(GuiGraphics g,int x,int y,double strength){
+            int filled=(int)Math.ceil(Math.max(0,Math.min(1,strength))*10);
+            for(int i=0;i<10;i++){
+                int sx=x+i*5;
+                g.fill(sx,y,sx+3,y+5,i<filled?0xffd5ad63:0xff302b23);
+                g.fill(sx,y+4,sx+3,y+5,i<filled?0xfff0d18a:0xff171512);
+            }
         }
         // Render original pixel textures mapped to the actual facets, not a flat tint.
         private void textured(GuiGraphics g,List<Polygon> polygons,StoneSource source){
@@ -147,37 +212,55 @@ public final class FractureClient {
             com.mojang.blaze3d.systems.RenderSystem.enableCull();
         }
         @Override public void render(GuiGraphics g,int mx,int my,float dt){
-            g.fill(0,0,width,height,0x99000000);
-            bevel(g,left,top,panelWidth,panelHeight,true);
-            fitted(g,title,left+9,top+8,panelWidth-18,0xff404040);
-            bevel(g,workLeft-1,workTop-1,workWidth+2,workHeight+2,false);
-            g.fill(workLeft+1,workTop+1,workLeft+workWidth-1,workTop+workHeight-1,0xff555555);
+            renderBackground(g,mx,my,dt);
+            drawPanel(g);
+            if(minecraft!=null&&minecraft.player!=null){
+                g.renderItem(minecraft.player.getMainHandItem(),left+12,top+8);
+            }
+            g.drawString(font,title,left+34,top+8,0xfff1eee6,false);
+            var held=minecraft!=null&&minecraft.player!=null?minecraft.player.getMainHandItem():net.minecraft.world.item.ItemStack.EMPTY;
+            var source=StoneSource.of(held);
+            g.drawString(font,Component.translatable("worldlogicprimitive.material."+source.id),left+34,top+19,0xffb9b1a3,false);
+            drawWorkSurface(g);
+
             var s=shape();
-            if(s==null){g.drawCenteredString(font,tr("initializing"),width/2,height/2,0xffeeeeee);return;}
-            var source=StoneSource.of(minecraft.player.getMainHandItem());
-            fitted(g,Component.translatable("worldlogicprimitive.material."+source.id),left+9,top+20,panelWidth-18,0xff555555);
-            var polygons=polygons(s);var selected=pressed>=0?locked:target(polygons,mx,my);
-            g.enableScissor(workLeft,workTop,workLeft+workWidth,workTop+workHeight);
-            textured(g,polygons,source);
-            for(var p:polygons)for(var crack:crackLines)if(crack.face()==p.face)line(g,project(crack.a()),project(crack.b()),0xff252525);
-            if(selected!=null){P at=project(selected.point);int x=(int)at.x,y=(int)at.y;g.fill(x-4,y,x+5,y+1,0xffeeeeee);g.fill(x,y-4,x+1,y+5,0xffeeeeee);}
-            g.disableScissor();
-            double strength=pressed<0?0:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
-            int row=workTop+workHeight+4;
-            fitted(g,tr("direction",angle,azimuth),left+9,row,panelWidth-18,0xff404040);
-            int barX=left+panelWidth-58;
-            bevel(g,barX,row+11,49,7,false);g.fill(barX+2,row+13,barX+2+(int)(45*strength),row+16,0xffbba36e);
-            if(System.nanoTime()<statusUntil)fitted(g,status,left+9,row+11,panelWidth-73,0xff404040);
-            roleButton.active=pressed<0&&!awaiting();
-            assembleButton.active=pressed<0&&!awaiting();
-            fitted(g,tr("controls"),left+9,top+panelHeight-25,panelWidth-18,0xff404040);
-            fitted(g,tr("controls2"),left+9,top+panelHeight-14,panelWidth-18,0xff404040);
+            if(s==null){
+                g.drawCenteredString(font,tr("initializing"),workLeft+workWidth/2,workTop+workHeight/2,0xffeee8dc);
+            }else{
+                var polygons=polygons(s);
+                var selected=pressed>=0?locked:target(polygons,mx,my);
+                g.enableScissor(workLeft,workTop,workLeft+workWidth,workTop+workHeight);
+                drawShadow(g);
+                textured(g,polygons,source);
+                for(var p:polygons)for(var crack:crackLines)if(crack.face()==p.face)line(g,project(crack.a()),project(crack.b()),0xff211d18);
+                if(selected!=null){
+                    P at=project(selected.point);int x=(int)at.x,y=(int)at.y;
+                    g.fill(x-4,y,x+5,y+1,0xfff0d7a0);
+                    g.fill(x,y-4,x+1,y+5,0xfff0d7a0);
+                }
+                g.disableScissor();
+
+                int row=workTop+workHeight+5;
+                g.drawString(font,tr("angle",angle),left+12,row,0xffe4ded2,false);
+                drawAngleGauge(g,left+128,row+1,panelWidth-172,angle);
+                drawCompass(g,left+panelWidth-32,row-2,azimuth);
+                double strength=pressed<0?0:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
+                drawCharge(g,left+12,row+12,strength);
+                if(System.nanoTime()<statusUntil)g.drawString(font,status,left+68,row+10,0xffe1d0aa,false);
+            }
+
+            boolean canInteract=s!=null&&pressed<0&&!awaiting();
+            for(var button:roleButtons)button.active=canInteract;
+            assembleButton.active=canInteract&&FractureGeometry.evaluate(s,kind).usable();
             super.render(g,mx,my,dt);
-        }
-        private void fitted(GuiGraphics g,Component text,int x,int y,int available,int color){
-            float scale=Math.min(1f,Math.max(1,available)/(float)Math.max(1,font.width(text)));
-            g.pose().pushPose();g.pose().translate(x,y,0);g.pose().scale(scale,scale,1);
-            g.drawString(font,text,0,0,color,false);g.pose().popPose();
+
+            int active=roleKinds.indexOf(kind);
+            if(active>=0){
+                int x=roleButtonX[active];
+                g.fill(x+3,roleButtonY+18,x+roleButtonWidth-3,roleButtonY+20,0xffd8b36d);
+            }
+            g.drawString(font,tr("controls"),left+12,top+panelHeight-34,0xffc7c0b4,false);
+            g.drawString(font,tr("controls2"),left+12,top+panelHeight-23,0xff999187,false);
         }
         private void line(GuiGraphics g,P a,P b,int color){
             int steps=Math.max(1,(int)Math.ceil(Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))));
