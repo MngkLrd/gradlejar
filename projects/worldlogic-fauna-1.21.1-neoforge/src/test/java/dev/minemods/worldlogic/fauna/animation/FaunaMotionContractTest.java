@@ -1,6 +1,8 @@
 package dev.minemods.worldlogic.fauna.animation;
 
-import java.util.Set;
+import java.util.*;
+import dev.minemods.worldlogic.api.WorldLogicAnimations.Routine;
+import dev.minemods.worldlogic.fauna.api.*;
 import dev.minemods.worldlogic.api.WorldLogicAnimations.Pose;
 
 public final class FaunaMotionContractTest {
@@ -29,6 +31,43 @@ public final class FaunaMotionContractTest {
         }
         require(FaunaMotionClips.attack("red_deer").isEmpty()&&FaunaMotionClips.attack("red_squirrel").isEmpty()&&FaunaMotionClips.attack(null).isEmpty(),"no unaccepted species action");
         try{clips.clear();throw new AssertionError("mutable clip catalog");}catch(UnsupportedOperationException expected){}
-        System.out.println("FAUNA_MOTION_CONTRACT_PASSED tracks="+tracks+" samples="+samples);
+        var catalog=FaunaRoutineClips.all();
+        require(catalog.size()==17,"all species have routines");
+        var signatures=new HashSet<dev.minemods.worldlogic.api.WorldLogicAnimations.Clip>();
+        int routineCount=0;
+        for(var species:FaunaSpecies.all()){
+            var speciesClips=FaunaRoutineClips.forSpecies(species.path());
+            var expected=EnumSet.of(Routine.IDLE,Routine.REST);
+            if(FaunaBehaviorPresets.find(species.id()).orElseThrow().groundForaging())expected.add(Routine.FORAGE);
+            var behavior=FaunaInteractionPresets.find(species.id()).orElseThrow();
+            if(behavior.defense()!=FaunaInteractionPresets.Defense.NONE)expected.add(Routine.GUARD);
+            if(behavior.rivalry())expected.add(Routine.RIVAL);
+            require(speciesClips.keySet().equals(expected),"actual routine eligibility "+species.id());
+            var bones=new HashSet<>(Set.of("skull","body","tail","left_ear","right_ear"));
+            if(Set.of("red_deer","brown_bear","moose","european_bison","african_wild_dog","reindeer","saiga","musk_ox","wildebeest").contains(species.path()))bones.add("neck");
+            if(Set.of("brown_bear","wild_boar","lynx","african_wild_dog","snow_leopard","badger","wolverine","spotted_hyena").contains(species.path()))bones.add("jaw");
+            if(Set.of("red_squirrel","snow_leopard").contains(species.path()))bones.add("tail_mid");
+            if(Set.of("red_squirrel","snow_leopard","lynx","wild_boar","european_bison","african_wild_dog","wolverine","wildebeest","spotted_hyena").contains(species.path()))bones.add("tail_tip");
+            for(var entry:speciesClips.entrySet()){
+                var clip=entry.getValue();routineCount++;
+                require(signatures.add(clip),"distinct authored clip "+species.id()+"/"+entry.getKey());
+                require(clip.loop()&&clip.fadeInTicks()>0&&clip.fadeOutTicks()>0,"smooth routine loop");
+                require(clip.time(clip.lengthTicks())==0,"Core loop seam");
+                require(clip.weight(0,100)==0&&clip.weight(20,0)==0,"Core fades");
+                for(var track:clip.tracks()){
+                    require(bones.contains(track.bone()),"actual species bone "+species.id()+"/"+track.bone());
+                    require(track.sample(0).equals(track.sample(clip.lengthTicks())),"seamless track "+track.bone());
+                    for(float tick=0;tick<=clip.lengthTicks();tick+=.25f){
+                        var pose=track.sample(tick);samples++;
+                        require(Float.isFinite(pose.rx())&&Math.abs(pose.rx())<=.85f&&Math.abs(pose.ry())<=.4f&&Math.abs(pose.rz())<=.4f&&Math.abs(pose.sy())<=.04f,"bounded pose");
+                    }
+                    tracks++;
+                }
+            }
+        }
+        require(routineCount==67,"67 eligible routine clips");
+        require(FaunaRoutineClips.forSpecies(null).isEmpty()&&FaunaRoutineClips.forSpecies("missing").isEmpty(),"unknown species has no routine");
+        try{catalog.clear();throw new AssertionError("mutable routine catalog");}catch(UnsupportedOperationException expected){}
+        System.out.println("FAUNA_MOTION_CONTRACT_PASSED routines="+routineCount+" tracks="+tracks+" samples="+samples);
     }
 }
