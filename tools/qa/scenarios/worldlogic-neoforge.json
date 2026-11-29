@@ -56,6 +56,14 @@
       "assertion": true
     },
     {
+      "command": "worldlogic rule regional_weather false",
+      "expect": "World Logic settings saved"
+    },
+    {
+      "command": "worldlogic rule modeled_weather false",
+      "expect": "World Logic settings saved"
+    },
+    {
       "command": "weather clear 2400",
       "expect": "clear"
     },
@@ -84,6 +92,14 @@
     {
       "command": "weather clear 2400",
       "expect": "clear"
+    },
+    {
+      "command": "worldlogic rule modeled_weather true",
+      "expect": "World Logic settings saved"
+    },
+    {
+      "command": "worldlogic rule regional_weather true",
+      "expect": "World Logic settings saved"
     },
     {
       "name": "Regional weather pressure, moving fields, spatial continuity and live isolation",
@@ -116,7 +132,11 @@
       "assertion": true
     },
     {
-      "wait": 15
+      "wait": 220
+    },
+    {
+      "command": "worldlogic rule regional_weather false",
+      "expect": "World Logic settings saved"
     },
     {
       "name": "Default-on modeled weather tick and vanilla rain/thunder transitions",
@@ -127,6 +147,10 @@
     {
       "command": "weather clear 2400",
       "expect": "clear"
+    },
+    {
+      "command": "worldlogic rule regional_weather true",
+      "expect": "World Logic settings saved"
     },
     {
       "name": "Extended preset registry, geological provinces, ore bodies and synthetic chunk carving",

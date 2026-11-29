@@ -8,7 +8,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
-/** Opt-in single-anchor overworld weather driver. Vanilla flags, rendering, and gameplay remain authoritative. */
+/** Default-on fallback single-anchor overworld weather driver. It yields to regional local weather; vanilla flags remain authoritative. */
 public final class WeatherController {
  private WeatherController(){}
  enum Mode { CLEAR, RAIN, THUNDER }
