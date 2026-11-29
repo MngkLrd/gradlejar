@@ -13,3 +13,6 @@ Build candidate Core 1.5.8 artifact available from Build Hub 46257772120, artifa
 
 ## Eight-species content expansion
 Moose, European bison, African wild dog add three original articulated models and textures, spawn eggs, biome modifier tags, provisional loot and native melee follow-through clips. The wild dog is the first addon pack-hunter, cap four, prey rabbit/sheep/chicken. Core controls actual hunting and interactions. Moose has male-only adult antlers. Existing five registry IDs unchanged. All new tuning provisional; server/client build and Art Review Lock remain unverified.
+
+## Eleven-species content expansion
+Reindeer, saiga and snow leopard add three original articulated models and textures, spawn eggs, biome modifier tags, provisional loot and snow leopard accepted-hit clip. Adult reindeer both sexes have antlers (seasonal shedding not implemented); saiga horns male-only. Snow leopard prey includes rabbit, sheep, goat, chicken and red deer. Core controls hunting, reproduction and populations. Existing eleven-species content uses Map.ofEntries instead of Map.of's ten-entry limit. Formal build, gameplay and graphical QA pending. Core population recovery and passive ground forage rely on grass; tundra non-grass forage and recovery require Core coordination.

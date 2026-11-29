@@ -74,7 +74,7 @@ public final class WildSpeciesEntity extends PathfinderMob {
     @Override public float getAgeScale(){return 1.0f;}
     // Sex is a derived network presentation byte, never saved as another authority.
     public boolean isMale(){return entityData.get(SEX)==2;}
-    public boolean hasAntlers(){return (profile()==FaunaSpecies.RED_DEER||profile()==FaunaSpecies.MOOSE)&&!isBaby()&&isMale();}
+    public boolean hasAntlers(){return !isBaby()&&(profile()==FaunaSpecies.REINDEER||((profile()==FaunaSpecies.RED_DEER||profile()==FaunaSpecies.MOOSE||profile()==FaunaSpecies.SAIGA)&&isMale()));}
     public void applyCoreSex(WorldLogicFauna.Sex sex){
         if(level().isClientSide)throw new IllegalStateException("Server presentation only");
         entityData.set(SEX,(byte)(sex==WorldLogicFauna.Sex.MALE?2:1));
@@ -137,20 +137,22 @@ public final class WildSpeciesEntity extends PathfinderMob {
     @Override protected SoundEvent getAmbientSound(){
         return switch(profile().path()){
             case "brown_bear" -> SoundEvents.POLAR_BEAR_AMBIENT;
-            case "moose", "european_bison" -> SoundEvents.COW_AMBIENT;
+            case "moose", "european_bison", "reindeer" -> SoundEvents.COW_AMBIENT;
+            case "saiga" -> SoundEvents.GOAT_AMBIENT;
             case "african_wild_dog" -> SoundEvents.WOLF_AMBIENT;
             case "wild_boar" -> SoundEvents.PIG_AMBIENT;
-            case "lynx" -> SoundEvents.CAT_AMBIENT;
+            case "lynx", "snow_leopard" -> SoundEvents.CAT_AMBIENT;
             default -> null;
         };
     }
     @Override protected SoundEvent getHurtSound(DamageSource source){
         return switch(profile().path()){
             case "brown_bear" -> SoundEvents.POLAR_BEAR_HURT;
-            case "moose", "european_bison" -> SoundEvents.COW_HURT;
+            case "moose", "european_bison", "reindeer" -> SoundEvents.COW_HURT;
+            case "saiga" -> SoundEvents.GOAT_HURT;
             case "african_wild_dog" -> SoundEvents.WOLF_HURT;
             case "wild_boar" -> SoundEvents.PIG_HURT;
-            case "lynx" -> SoundEvents.CAT_HURT;
+            case "lynx", "snow_leopard" -> SoundEvents.CAT_HURT;
             case "red_squirrel" -> SoundEvents.RABBIT_HURT;
             default -> SoundEvents.GOAT_HURT;
         };
@@ -158,10 +160,11 @@ public final class WildSpeciesEntity extends PathfinderMob {
     @Override protected SoundEvent getDeathSound(){
         return switch(profile().path()){
             case "brown_bear" -> SoundEvents.POLAR_BEAR_DEATH;
-            case "moose", "european_bison" -> SoundEvents.COW_DEATH;
+            case "moose", "european_bison", "reindeer" -> SoundEvents.COW_DEATH;
+            case "saiga" -> SoundEvents.GOAT_DEATH;
             case "african_wild_dog" -> SoundEvents.WOLF_DEATH;
             case "wild_boar" -> SoundEvents.PIG_DEATH;
-            case "lynx" -> SoundEvents.CAT_DEATH;
+            case "lynx", "snow_leopard" -> SoundEvents.CAT_DEATH;
             case "red_squirrel" -> SoundEvents.RABBIT_DEATH;
             default -> SoundEvents.GOAT_DEATH;
         };

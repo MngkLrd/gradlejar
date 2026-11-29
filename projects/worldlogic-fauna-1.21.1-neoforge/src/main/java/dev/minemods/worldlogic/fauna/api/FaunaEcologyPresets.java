@@ -26,15 +26,18 @@ public final class FaunaEcologyPresets {
     private static Set<String> ids(String... paths) {
         return Set.of(paths).stream().map(p->p.contains(":")?p:"worldlogic:"+p).collect(Collectors.toUnmodifiableSet());
     }
-    private static final Map<String,Preset> PRESETS=Map.of(
-        FaunaSpecies.RED_DEER.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","alpine_meadow","montane_conifer_forest","temperate_steppe","minecraft:forest","minecraft:meadow"),7,90,4,12,10,true,-.48,.65,.25,.85),
-        FaunaSpecies.BROWN_BEAR.id(),new Preset(ids("mixed_forest","humid_taiga","dark_conifer_taiga","montane_conifer_forest","continental_taiga","minecraft:taiga","minecraft:old_growth_pine_taiga"),12,120,5,20,3,false,-.70,.52,.32,.94),
-        FaunaSpecies.WILD_BOAR.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","temperate_rainforest","mediterranean_scrub","minecraft:forest","minecraft:dark_forest"),5,70,3,9,7,true,-.25,.78,.26,.95),
-        FaunaSpecies.LYNX.id(),new Preset(ids("mixed_forest","humid_taiga","light_conifer_taiga","dark_conifer_taiga","montane_conifer_forest","minecraft:taiga","minecraft:old_growth_spruce_taiga"),8,85,3,14,3,false,-.75,.48,.28,.90),
-        FaunaSpecies.RED_SQUIRREL.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","humid_taiga","light_conifer_taiga","dark_conifer_taiga","minecraft:forest","minecraft:taiga"),3,35,2,6,3,true,-.65,.62,.30,.90),
-        FaunaSpecies.MOOSE.id(),new Preset(ids("humid_taiga","dark_conifer_taiga","continental_taiga","boreal_peatland","forest_tundra"),10,110,5,17,3,false,-0.82,0.38,0.35,0.98),
-        FaunaSpecies.EUROPEAN_BISON.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","alpine_meadow","montane_conifer_forest"),12,125,6,20,10,false,-0.55,0.65,0.25,0.9),
-        FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(ids("dry_savanna","humid_savanna","thorn_scrub","subtropical_grassland"),7,75,3,12,8,false,0.25,0.95,0.08,0.7)
+    private static final Map<String,Preset> PRESETS=Map.ofEntries(
+        Map.entry(FaunaSpecies.RED_DEER.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","alpine_meadow","montane_conifer_forest","temperate_steppe","minecraft:forest","minecraft:meadow"),7,90,4,12,10,true,-.48,.65,.25,.85)),
+        Map.entry(FaunaSpecies.BROWN_BEAR.id(),new Preset(ids("mixed_forest","humid_taiga","dark_conifer_taiga","montane_conifer_forest","continental_taiga","minecraft:taiga","minecraft:old_growth_pine_taiga"),12,120,5,20,3,false,-.70,.52,.32,.94)),
+        Map.entry(FaunaSpecies.WILD_BOAR.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","temperate_rainforest","mediterranean_scrub","minecraft:forest","minecraft:dark_forest"),5,70,3,9,7,true,-.25,.78,.26,.95)),
+        Map.entry(FaunaSpecies.LYNX.id(),new Preset(ids("mixed_forest","humid_taiga","light_conifer_taiga","dark_conifer_taiga","montane_conifer_forest","minecraft:taiga","minecraft:old_growth_spruce_taiga"),8,85,3,14,3,false,-.75,.48,.28,.90)),
+        Map.entry(FaunaSpecies.RED_SQUIRREL.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","humid_taiga","light_conifer_taiga","dark_conifer_taiga","minecraft:forest","minecraft:taiga"),3,35,2,6,3,true,-.65,.62,.30,.90)),
+        Map.entry(FaunaSpecies.MOOSE.id(),new Preset(ids("humid_taiga","dark_conifer_taiga","continental_taiga","boreal_peatland","forest_tundra"),10,110,5,17,3,false,-0.82,0.38,0.35,0.98)),
+        Map.entry(FaunaSpecies.EUROPEAN_BISON.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","alpine_meadow","montane_conifer_forest"),12,125,6,20,10,false,-0.55,0.65,0.25,0.9)),
+        Map.entry(FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(ids("dry_savanna","humid_savanna","thorn_scrub","subtropical_grassland"),7,75,3,12,8,false,0.25,0.95,0.08,0.7)),
+        Map.entry(FaunaSpecies.REINDEER.id(),new Preset(ids("lichen_tundra","moist_tundra","shrub_tundra","forest_tundra","continental_taiga"),7,95,4,12,12,false,-0.95,0.3,0.15,0.85)),
+        Map.entry(FaunaSpecies.SAIGA.id(),new Preset(ids("cold_steppe","shortgrass_steppe","temperate_steppe"),5,65,3,9,12,false,-0.55,0.76,0.1,0.65)),
+        Map.entry(FaunaSpecies.SNOW_LEOPARD.id(),new Preset(ids("alpine_meadow","alpine_tundra","montane_conifer_forest"),9,95,4,16,3,false,-0.85,0.38,0.15,0.83))
     );
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}

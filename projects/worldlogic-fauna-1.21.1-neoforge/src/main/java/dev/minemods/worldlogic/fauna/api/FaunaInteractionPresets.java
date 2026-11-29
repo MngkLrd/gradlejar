@@ -14,15 +14,18 @@ public final class FaunaInteractionPresets {
                 throw new IllegalArgumentException("Invalid pack size");
         }
     }
-    private static final Map<String,Preset> PRESETS=Map.of(
-        FaunaSpecies.RED_DEER.id(),new Preset(false,1,Defense.ESCORT,true),
-        FaunaSpecies.BROWN_BEAR.id(),new Preset(false,1,Defense.DEFEND,false),
-        FaunaSpecies.WILD_BOAR.id(),new Preset(false,1,Defense.DEFEND,true),
-        FaunaSpecies.LYNX.id(),new Preset(false,1,Defense.DEFEND,false),
-        FaunaSpecies.RED_SQUIRREL.id(),new Preset(false,1,Defense.ESCORT,false),
-        FaunaSpecies.MOOSE.id(),new Preset(false,1,Defense.DEFEND,true),
-        FaunaSpecies.EUROPEAN_BISON.id(),new Preset(false,1,Defense.DEFEND,true),
-        FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(true,4,Defense.DEFEND,false)
+    private static final Map<String,Preset> PRESETS=Map.ofEntries(
+        Map.entry(FaunaSpecies.RED_DEER.id(),new Preset(false,1,Defense.ESCORT,true)),
+        Map.entry(FaunaSpecies.BROWN_BEAR.id(),new Preset(false,1,Defense.DEFEND,false)),
+        Map.entry(FaunaSpecies.WILD_BOAR.id(),new Preset(false,1,Defense.DEFEND,true)),
+        Map.entry(FaunaSpecies.LYNX.id(),new Preset(false,1,Defense.DEFEND,false)),
+        Map.entry(FaunaSpecies.RED_SQUIRREL.id(),new Preset(false,1,Defense.ESCORT,false)),
+        Map.entry(FaunaSpecies.MOOSE.id(),new Preset(false,1,Defense.DEFEND,true)),
+        Map.entry(FaunaSpecies.EUROPEAN_BISON.id(),new Preset(false,1,Defense.DEFEND,true)),
+        Map.entry(FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(true,4,Defense.DEFEND,false)),
+        Map.entry(FaunaSpecies.REINDEER.id(),new Preset(false,1,Defense.ESCORT,true)),
+        Map.entry(FaunaSpecies.SAIGA.id(),new Preset(false,1,Defense.ESCORT,true)),
+        Map.entry(FaunaSpecies.SNOW_LEOPARD.id(),new Preset(false,1,Defense.DEFEND,false))
     );
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}

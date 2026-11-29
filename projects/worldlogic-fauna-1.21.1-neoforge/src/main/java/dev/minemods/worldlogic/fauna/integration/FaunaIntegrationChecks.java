@@ -25,7 +25,7 @@ public final class FaunaIntegrationChecks {
     }
     static void verify(ServerLevel level){
         var api=CoreFaunaBridge.contract();
-        var content=WorldLogicCapabilities.find(FaunaContent.KEY,5).orElseThrow();
+        var content=WorldLogicCapabilities.find(FaunaContent.KEY,6).orElseThrow();
         require(content.all().equals(FaunaSpecies.all()),"public content capability");
         for(var profile:content.all()){
             var id=ResourceLocation.parse(profile.id());
@@ -47,11 +47,11 @@ public final class FaunaIntegrationChecks {
             var individual=api.individual(adult).orElseThrow();
             CoreFaunaBridge.syncSex(adult);
             require(adult.isMale()==(individual.sex()==WorldLogicFauna.Sex.MALE),"synced sex presentation "+id);
-            require(adult.hasAntlers()==((profile==FaunaSpecies.RED_DEER||profile==FaunaSpecies.MOOSE)&&adult.isMale()),"species-correct antler visibility "+id);
+            require(adult.hasAntlers()==(profile==FaunaSpecies.REINDEER||((profile==FaunaSpecies.RED_DEER||profile==FaunaSpecies.MOOSE||profile==FaunaSpecies.SAIGA)&&adult.isMale())),"species-correct antler visibility "+id);
             adult.applyCoreSex(WorldLogicFauna.Sex.FEMALE);
-            require(!adult.hasAntlers(),"female antler suppression "+id);
+            require(adult.hasAntlers()==(profile==FaunaSpecies.REINDEER),"adult female antler visibility "+id);
             adult.applyCoreSex(WorldLogicFauna.Sex.MALE);
-            require(adult.isMale()&&adult.hasAntlers()==((profile==FaunaSpecies.RED_DEER||profile==FaunaSpecies.MOOSE)),"adult male antler visibility "+id);
+            require(adult.isMale()&&adult.hasAntlers()==((profile==FaunaSpecies.RED_DEER||profile==FaunaSpecies.MOOSE||profile==FaunaSpecies.SAIGA||profile==FaunaSpecies.REINDEER)),"adult male antler visibility "+id);
             adult.applyCoreSex(individual.sex());
             var animation=FaunaAnimationBridge.contract();
             var expectedClip=FaunaMotionClips.attack(profile.path());

@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "worldlogic_fauna:red_deer",
-    "worldlogic_fauna:red_squirrel"
+    "worldlogic_fauna:red_squirrel",
+    "worldlogic_fauna:reindeer",
+    "worldlogic_fauna:saiga"
   ]
 }

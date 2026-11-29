@@ -42,7 +42,13 @@ public final class FaunaMotionClips {
             track("left_ear",12,3,rot(0,0,.15f)),track("right_ear",12,3,rot(0,0,-.15f)))),
         "african_wild_dog",new Clip(10,false,0,3,List.of(
             track("skull",10,2,rot(.27f,0,0)),track("jaw",10,2,rot(.42f,0,0)),
-            track("left_ear",10,3,rot(0,0,.18f)),track("right_ear",10,3,rot(0,0,-.18f))))
+            track("left_ear",10,3,rot(0,0,.18f)),track("right_ear",10,3,rot(0,0,-.18f)))),
+        "snow_leopard",new Clip(12,false,0,3,List.of(
+            track("skull",12,3,rot(.23f,0,.06f)),
+            track("jaw",12,3,rot(.36f,0,0)),
+            track("left_front_leg",12,3,rot(-.46f,0,.10f)),
+            track("left_front_shin",12,3,rot(.40f,0,0)),
+            track("tail_mid",12,4,rot(0,-.25f,0))))
     );
     public static Map<String,Clip> attacks(){return ATTACKS;}
     public static Optional<Clip> attack(String species){return Optional.ofNullable(species==null?null:ATTACKS.get(species));}

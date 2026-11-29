@@ -106,6 +106,42 @@
       "assertion": true
     },
     {
+      "name": "Summon reindeer",
+      "command": "summon worldlogic_fauna:reindeer 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify reindeer exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:reindeer,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon saiga",
+      "command": "summon worldlogic_fauna:saiga 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify saiga exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:saiga,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon snow_leopard",
+      "command": "summon worldlogic_fauna:snow_leopard 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify snow_leopard exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:snow_leopard,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
       "name": "Core registered profiles and lifecycle adapters",
       "command": "worldlogic_fauna qa integration",
       "expect": "FAUNA_CORE_INTEGRATION_PASSED",
@@ -241,6 +277,51 @@
         {
           "backend": "server",
           "name": "Verify african_wild_dog exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-reindeer",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:reindeer",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon reindeer"
+        },
+        {
+          "backend": "server",
+          "name": "Verify reindeer exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-saiga",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:saiga",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon saiga"
+        },
+        {
+          "backend": "server",
+          "name": "Verify saiga exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-snow_leopard",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:snow_leopard",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon snow_leopard"
+        },
+        {
+          "backend": "server",
+          "name": "Verify snow_leopard exists"
         }
       ]
     }

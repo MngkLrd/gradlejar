@@ -14,5 +14,11 @@
   "entity.worldlogic_fauna.european_bison": "Европейский зубр",
   "item.worldlogic_fauna.european_bison_spawn_egg": "Яйцо призыва: Европейский зубр",
   "entity.worldlogic_fauna.african_wild_dog": "Гиеновидная собака",
-  "item.worldlogic_fauna.african_wild_dog_spawn_egg": "Яйцо призыва: Гиеновидная собака"
+  "item.worldlogic_fauna.african_wild_dog_spawn_egg": "Яйцо призыва: Гиеновидная собака",
+  "entity.worldlogic_fauna.reindeer": "Северный олень",
+  "item.worldlogic_fauna.reindeer_spawn_egg": "Яйцо призыва: Северный олень",
+  "entity.worldlogic_fauna.saiga": "Сайгак",
+  "item.worldlogic_fauna.saiga_spawn_egg": "Яйцо призыва: Сайгак",
+  "entity.worldlogic_fauna.snow_leopard": "Снежный барс",
+  "item.worldlogic_fauna.snow_leopard_spawn_egg": "Яйцо призыва: Снежный барс"
 }

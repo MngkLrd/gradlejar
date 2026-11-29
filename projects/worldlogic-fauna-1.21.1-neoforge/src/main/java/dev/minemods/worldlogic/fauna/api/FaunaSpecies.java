@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 public final class FaunaSpecies {
     public static final String NAMESPACE = "worldlogic_fauna";
     public static final int API_VERSION = 1;
-    public static final int API_REVISION = 5;
+    public static final int API_REVISION = 6;
     public enum Diet { HERBIVORE, OMNIVORE, CARNIVORE }
     public enum Social { HERD, SOLITARY, FAMILY }
     public enum Response { AVOID, DEFEND }
@@ -57,7 +57,13 @@ public final class FaunaSpecies {
         1.55f, 1.8f, 44, 0.24, 7, 18, set("minecraft:wheat","minecraft:apple"), set("woodland","meadow"), set(), 0x513b2b,0x92734f);
     public static final Profile AFRICAN_WILD_DOG = new Profile(NAMESPACE+":african_wild_dog", Diet.CARNIVORE, Social.FAMILY, Response.DEFEND,
         0.75f, 0.83f, 20, 0.34, 4, 24, set("minecraft:rabbit","minecraft:mutton","minecraft:chicken"), set("savanna","scrub","grassland"), set("minecraft:rabbit","minecraft:sheep","minecraft:chicken"), 0x4a3830,0xc49b59);
-    private static final List<Profile> ALL = List.of(RED_DEER, BROWN_BEAR, WILD_BOAR, LYNX, RED_SQUIRREL, MOOSE, EUROPEAN_BISON, AFRICAN_WILD_DOG);
+    public static final Profile REINDEER = new Profile(NAMESPACE+":reindeer", Diet.HERBIVORE, Social.HERD, Response.AVOID,
+        0.95f, 1.42f, 26, 0.3, 0, 20, set("minecraft:wheat","minecraft:apple"), set("tundra","taiga"), set(), 0x776b5b,0xd7d0bc);
+    public static final Profile SAIGA = new Profile(NAMESPACE+":saiga", Diet.HERBIVORE, Social.HERD, Response.AVOID,
+        0.65f, 0.9f, 16, 0.36, 0, 18, set("minecraft:wheat","minecraft:beetroot"), set("steppe","grassland"), set(), 0xc3a77c,0xeee2ca);
+    public static final Profile SNOW_LEOPARD = new Profile(NAMESPACE+":snow_leopard", Diet.CARNIVORE, Social.SOLITARY, Response.DEFEND,
+        0.85f, 0.94f, 24, 0.34, 6, 24, set("minecraft:rabbit","minecraft:mutton","minecraft:chicken"), set("mountain","alpine"), set("minecraft:rabbit","minecraft:sheep","minecraft:goat","minecraft:chicken","worldlogic_fauna:red_deer"), 0xaba9a2,0x494848);
+    private static final List<Profile> ALL = List.of(RED_DEER, BROWN_BEAR, WILD_BOAR, LYNX, RED_SQUIRREL, MOOSE, EUROPEAN_BISON, AFRICAN_WILD_DOG, REINDEER, SAIGA, SNOW_LEOPARD);
     private static final Map<String, Profile> BY_ID = ALL.stream().collect(Collectors.toUnmodifiableMap(Profile::id, p -> p));
     public static List<Profile> all() { return ALL; }
     public static Optional<Profile> find(String id) { return Optional.ofNullable(id == null ? null : BY_ID.get(id)); }

@@ -6,7 +6,7 @@ public final class SpeciesContractTest {
     }
     public static void main(String[] args) {
         var ids = new HashSet<String>();
-        check(FaunaSpecies.all().size() == 8, "eight profiles");
+        check(FaunaSpecies.all().size() == 11, "eleven profiles");
         for (var profile : FaunaSpecies.all()) {
             check(ids.add(profile.id()),"unique id");
             check(FaunaSpecies.find(profile.id()).orElseThrow() == profile,"lookup identity");
@@ -60,6 +60,8 @@ public final class SpeciesContractTest {
         check(FaunaInteractionPresets.find(FaunaSpecies.WILD_BOAR.id()).orElseThrow().rivalry(),"boar rivalry");
         try { new FaunaInteractionPresets.Preset(true,1,FaunaInteractionPresets.Defense.ESCORT,false); throw new AssertionError("invalid pack"); }
         catch(IllegalArgumentException expected){}
+        check(FaunaSpecies.SNOW_LEOPARD.preyHints().contains(FaunaSpecies.RED_DEER.id()),"mountain food chain");
+        check(FaunaEcologyPresets.find(FaunaSpecies.REINDEER.id()).orElseThrow().biomes().contains("worldlogic:lichen_tundra"),"tundra reindeer");
         System.out.println("FAUNA_SPECIES_CONTRACT_PASSED");
     }
 }
