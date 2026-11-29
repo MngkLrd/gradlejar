@@ -3,6 +3,7 @@ import dev.minemods.traumacraft.client.ClientEvents;
 import dev.minemods.traumacraft.command.TraumaCommands;
 import dev.minemods.traumacraft.event.TraumaEvents;
 import dev.minemods.traumacraft.event.FunctionEvents;
+import dev.minemods.traumacraft.combat.HitLocation;
 import dev.minemods.traumacraft.health.VitalityBridge;
 import dev.minemods.traumacraft.network.ModNetwork;
 import dev.minemods.traumacraft.registry.*;
@@ -23,8 +24,12 @@ public final class TraumaCraft {
         dev.minemods.traumacraft.content.HerbContent.register(modBus);
         ModItems.register(modBus); ModMenus.register(modBus); ModCreativeTabs.register(modBus);
         modBus.addListener(ModNetwork::register);
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e)->e.enqueueWork(dev.minemods.traumacraft.integration.CorePresentation::register));
         var bus=NeoForge.EVENT_BUS;
+        bus.addListener(EventPriority.HIGHEST,HitLocation::capture);
+        bus.addListener(EventPriority.LOWEST,TraumaEvents::onIncomingDamage);
         bus.addListener(EventPriority.LOWEST,TraumaEvents::onDamage);
+        bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.event.DeathReports::onDeath);
         bus.addListener(EventPriority.LOWEST,VitalityBridge::onHeal);
         bus.addListener(TraumaEvents::onPlayerTick);
         bus.addListener(EventPriority.HIGHEST,FunctionEvents::attack);
@@ -32,6 +37,7 @@ public final class TraumaCraft {
         bus.addListener(EventPriority.LOWEST,FunctionEvents::jump);
         bus.addListener(EventPriority.HIGHEST,FunctionEvents::rightClickItem);
         bus.addListener(EventPriority.HIGHEST,FunctionEvents::rightClickBlock);
+        bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.content.FieldPreparation::right);
         bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.content.HerbInteraction::right);
         bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.content.HerbInteraction::left);
         bus.addListener(TraumaEvents::onLogin);

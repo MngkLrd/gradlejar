@@ -3,17 +3,17 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "minecraft:slime_ball"
+      "tag": "traumacraft:medical_gelling_agents"
     },
     {
-      "item": "minecraft:paper"
+      "tag": "traumacraft:medical_resin"
     },
     {
-      "item": "minecraft:string"
+      "tag": "traumacraft:primitive_fibers"
     }
   ],
   "result": {
     "id": "traumacraft:medical_polymer",
-    "count": 3
+    "count": 2
   }
 }

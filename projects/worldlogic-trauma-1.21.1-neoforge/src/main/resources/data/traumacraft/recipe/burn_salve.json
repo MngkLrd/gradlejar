@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "worldlogicterrain"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "worldlogicterrain:wild_aloe"
+    },
+    {
+      "tag": "traumacraft:salve_carrier"
+    },
+    {
+      "item": "minecraft:flower_pot"
+    }
+  ],
+  "result": {
+    "id": "traumacraft:burn_salve",
+    "count": 1
+  }
+}

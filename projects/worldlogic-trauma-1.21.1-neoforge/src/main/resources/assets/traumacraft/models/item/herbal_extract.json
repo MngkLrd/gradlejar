@@ -1,1 +1,26 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"traumacraft:item/herbal_extract"}}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "traumacraft:item/herbal_extract"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.3125
+      },
+      "model": "traumacraft:item/herbs/extract_water_mint"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.375
+      },
+      "model": "traumacraft:item/herbs/extract_marshmallow"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.4375
+      },
+      "model": "traumacraft:item/herbs/extract_willow_bark"
+    }
+  ]
+}

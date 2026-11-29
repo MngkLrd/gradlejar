@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:honeycomb",
+    {
+      "id": "worldlogicterrain:pine_resin",
+      "required": false
+    }
+  ]
+}

@@ -6,7 +6,9 @@
   "mixins": [
     "SurvivalMixin",
     "TraumaMixin",
-    "ServerClimbMovementMixin"
+    "TraumaDamageCooldownMixin",
+    "ServerClimbMovementMixin",
+    "BareHandMiningMixin"
   ],
   "injectors": {
     "defaultRequire": 1

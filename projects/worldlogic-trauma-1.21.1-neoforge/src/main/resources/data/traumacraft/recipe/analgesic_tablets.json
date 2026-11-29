@@ -1,12 +1,12 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "equipment",
+  "category": "misc",
   "ingredients": [
     {
-      "item": "traumacraft:herbal_extract"
+      "tag": "traumacraft:medical_extracts"
     },
     {
-      "item": "minecraft:honey_bottle"
+      "item": "minecraft:sugar"
     }
   ],
   "result": {

@@ -1,0 +1,17 @@
+{
+  "name": "Fist versus stone",
+  "category": "worldlogic:trauma",
+  "icon": "minecraft:stone",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:oak_planks",
+      "text": "Hands are free, but you only get two. Breaking a wood block bare-handed costs 35% of the working arm's maximum health. Two blocks leave 30%; a third disables the arm."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:stone",
+      "text": "Stone? One block costs the entire working arm. Both materials have a 20% light bleeding risk. Dirt, sand and leaves are exempt. A held tool avoids this specific injury. If TreeChopper requires an axe, bare-handed logs cannot be broken."
+    }
+  ]
+}

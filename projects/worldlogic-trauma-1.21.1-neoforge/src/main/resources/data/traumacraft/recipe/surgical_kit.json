@@ -20,7 +20,7 @@
       "item": "minecraft:diamond"
     },
     "R": {
-      "item": "traumacraft:syringe_body"
+      "tag": "traumacraft:syringe_bodies"
     }
   },
   "result": {

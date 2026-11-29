@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "traumacraft:wooden_bottle"
+    },
+    {
+      "item": "traumacraft:crushed_herbs"
+    }
+  ],
+  "result": {
+    "id": "traumacraft:wooden_herbal_charge",
+    "count": 1
+  }
+}

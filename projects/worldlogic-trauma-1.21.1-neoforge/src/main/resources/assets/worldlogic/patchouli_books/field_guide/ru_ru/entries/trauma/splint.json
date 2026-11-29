@@ -1,0 +1,17 @@
+{
+  "name": "Шина",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:splint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:splint",
+      "link_recipe": true,
+      "text": "Если нога сгибается там, где не задумано производителем, пора делать шину. Палка и волокно. Применяй к сломанной руке или ноге."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Шина стабилизирует перелом, а не мгновенно склеивает кость. Дай организму время и не планируй сегодня марафон."
+    }
+  ]
+}

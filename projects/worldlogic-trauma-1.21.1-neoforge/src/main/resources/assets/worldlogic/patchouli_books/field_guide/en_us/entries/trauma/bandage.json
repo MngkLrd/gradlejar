@@ -1,0 +1,17 @@
+{
+  "name": "Bandage",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:bandage",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:bandage",
+      "link_recipe": true,
+      "text": "Civilization's finest invention: a piece of cloth that keeps you from leaking. Combine a rag dressing with fiber. One bandage reduces bleeding by one stage."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Heavy bleeding? Use two. Then check the wound in anatomy. Bandages do not clean wounds or restore lost blood."
+    }
+  ]
+}
