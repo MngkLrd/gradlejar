@@ -1,4 +1,5 @@
 package dev.minemods.worldlogic.client;
+import net.neoforged.fml.ModList;
 import dev.minemods.worldlogic.TabLayout;
 import dev.minemods.worldlogic.client.compat.NativePeerViews;
 import net.neoforged.bus.api.EventPriority;

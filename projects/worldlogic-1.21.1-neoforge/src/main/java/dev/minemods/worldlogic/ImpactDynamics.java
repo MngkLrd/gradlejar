@@ -41,7 +41,7 @@ public final class ImpactDynamics {
   entity.setPickUpDelay(20);p.getInventory().setChanged();p.displayClientMessage(Component.translatable("message.worldlogic.disarmed"),true);
  }
  private static boolean solid(ServerLevel l,Player p,AABB box){return l.getBlockCollisions(p,box.deflate(.001)).iterator().hasNext();}
- private public static boolean hanging(Player p){return Rules.on("emergency_grab")&&GRABS.getOrDefault(p,0L)>p.level().getGameTime();}
+ public static boolean hanging(Player p){return Rules.on("emergency_grab")&&GRABS.getOrDefault(p,0L)>p.level().getGameTime();}
  private static void stopGrab(Player p){if(GRABS.remove(p)!=null&&p instanceof ServerPlayer sp)RuleSync.send(sp);}
  private static void grab(ServerLevel l,Player p){
   long now=l.getGameTime();
@@ -61,7 +61,7 @@ public final class ImpactDynamics {
  }
  public static void tick(PlayerTickEvent.Post e){
   Player p=e.getEntity();if(!(p.level() instanceof ServerLevel l))return;long now=l.getGameTime();
-  if(!active(p)){stopGrab(p);GRABBED.remove(p);HITS.remove(p);ROLLS.remove(p);return;}
+  if(!active(p)){stopGrab(p);GRABBED.remove(p);HITS.remove(p);return;}
   grab(l,p);
   Hit hit=HITS.get(p);
   if(hit!=null){if(now>hit.expires)HITS.remove(p);else if(p.onGround()){HITS.remove(p);if(Balance.force(p,hit.direction,"hit",hit.severity)&&hit.disarm)disarm(p);}}
