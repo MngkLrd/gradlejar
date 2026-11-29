@@ -42,6 +42,7 @@ public final class WorldLogicAnimations{
  public interface Contract{
   /** Register immutable clips during common setup on BOTH sides. */
   void registerClip(ResourceLocation id,Clip clip);
+  void registerJson(ResourceLocation id,java.io.Reader json);
   Optional<Clip> clip(ResourceLocation id);
   /** Accepted actions only; server thread. Higher priority wins. Duration in game ticks. */
   Optional<UUID> play(LivingEntity entity,ResourceLocation clip,int priority,int durationTicks);
@@ -51,6 +52,7 @@ public final class WorldLogicAnimations{
  public static final WorldLogicCapabilities.Key<Contract> KEY=new WorldLogicCapabilities.Key<>(ResourceLocation.fromNamespaceAndPath("worldlogic","animations"),1,Contract.class);
  public static void register(){WorldLogicCapabilities.register(KEY,API_REVISION,"worldlogic",new Contract(){
   public void registerClip(ResourceLocation id,Clip clip){AnimationRuntime.registerAddon(id,clip);}
+  public void registerJson(ResourceLocation id,java.io.Reader json){AnimationRuntime.registerJson(id,json);}
   public Optional<Clip> clip(ResourceLocation id){return AnimationRuntime.clip(id);}
   public Optional<UUID> play(LivingEntity entity,ResourceLocation clip,int priority,int durationTicks){return AnimationRuntime.play(entity,clip,priority,durationTicks);}
   public boolean stop(LivingEntity entity,UUID token){return AnimationRuntime.stop(entity,token);}

@@ -63,7 +63,7 @@ public final class WorldLogicAnimationClient{
  public static Scope render(LivingEntity e,EntityModel<?> model,float partial){
   if(!e.isAlive()||e instanceof Player p&&TreeDescentSync.clientGripping(p))return EMPTY;
   var binder=RIGS.get(e.getType());Map<String,ModelPart> rig;
-  try{rig=binder==null?nativeRig(model):Objects.requireNonNull(binder.apply(model));}
+  try{rig=binder==null?(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft")?nativeRig(model):Map.of()):Objects.requireNonNull(binder.apply(model));}
   catch(RuntimeException ex){if(REPORTED.add(e.getType()))org.slf4j.LoggerFactory.getLogger("WorldLogic").warn("Animation rig binding failed for {}",e.getType(),ex);return EMPTY;}
   if(rig.isEmpty())return EMPTY;
   var scope=new Scope();
@@ -72,7 +72,7 @@ public final class WorldLogicAnimationClient{
   var playback=AnimationRuntime.playback(e);
   // Preserve vanilla primary gait. Secondary breathing and head/tail inertia are additive,
   // individually phased and reduced in water, air, injury and explicit actions.
-  if(!(e instanceof Player)&&!e.isInWater()&&e.onGround()&&!(e instanceof Wolf w&&w.isInSittingPose())){
+  if(!(e instanceof Player)&&e.hurtTime==0&&!e.isInWater()&&e.onGround()&&!(e instanceof Wolf w&&w.isInSittingPose())){
    float calm=1-move;float strength=playback.isPresent()?.25f:1;
    float breath=(float)Math.sin(age*.12f+seed)*.012f*calm;
    scope.apply(rig.get("body"),new Pose(0,0,0,0,0,0,0,breath,0),strength);

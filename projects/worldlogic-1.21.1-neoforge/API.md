@@ -294,3 +294,10 @@ Discover WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0). Register immut
 
 ### Client rig integration
 Register `WorldLogicAnimationClient.registerRig(EntityType, model -> Map<String,ModelPart>)` on physical client after mod setup; map semantic bones (`head`, `body`, `tail`, `right_arm`, `left_arm`, `right_front_leg` etc.) to actual model parts. Core LivingEntityRenderer hook applies after vanilla setupAnim and restores after render. Existing PlayerModel, QuadrupedModel, WolfModel bindings supplied. Missing bone skips track, custom model bind failure logs once. Player clothing copies transformed limb during render. Active tree descent takes priority over new third-person clips. Native animal additive idle breathing and head/tail secondary motion preserve vanilla primary gait. Detected EMF/OptiFine skips native animal rig to avoid double movement; custom rig registration is explicit. For item, first-person, projectile or block renderers use `try (var scope=WorldLogicAnimationClient.applyClip(rig,clip,elapsed,remaining,weight)) { renderModel(); }` after base pose. This is a working manual sampling bridge, not an automatic injection into those renderers. No new geometry, blink mesh, CEM evaluator, full IK, resource JSON loader or certified graphical gameplay yet.
+
+### Addon clip files
+Use `registerJson(id, Reader)` in common setup on both sides; the caller owns Reader closing. Example original schema (not CEM or Blockbench export):
+```json
+{"length_ticks":20,"loop":false,"fade_in":3,"fade_out":4,"tracks":{"right_arm":[{"tick":0},{"tick":10,"rotation":[-0.8,0,0],"curve":"smooth"},{"tick":20}]}}
+```
+Optional translation, rotation, scale_delta triples default to zero. Clip size bounded to 262144 characters, 64 tracks and 128 keys per track. Register classpath files explicitly; live resource reload and exporter not implemented. Non-vanilla living model rigs require explicit registration; no accidental overlay on unknown addon models. No third-party assets bundled.

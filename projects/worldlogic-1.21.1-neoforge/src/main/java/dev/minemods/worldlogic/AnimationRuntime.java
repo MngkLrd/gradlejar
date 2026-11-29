@@ -36,14 +36,15 @@ public final class AnimationRuntime{
   if(CLIPS.size()>=2048&&!CLIPS.containsKey(id))throw new IllegalStateException("Clip registry limit");
   var old=CLIPS.putIfAbsent(id,clip);if(old!=null&&!old.equals(clip))throw new IllegalArgumentException("Conflicting clip "+id);
  }
- public static Optional<Clip> clip(ResourceLocation id){return Optional.ofNullable(CLIPS.get(id));}
+ public static void registerJson(ResourceLocation id,java.io.Reader json){registerAddon(id,AnimationJson.parse(json));}
+ public static Optional<Clip> clip(ResourceLocation id){return id==null?Optional.empty():Optional.ofNullable(CLIPS.get(id));}
  private static boolean server(LivingEntity e){return e.level() instanceof ServerLevel l&&l.getServer().isSameThread()&&!(e instanceof FakePlayer);}
  public static Optional<UUID> play(LivingEntity e,ResourceLocation id,int priority,int ticks){
-  if(!server(e)||!e.isAlive()||priority<1||priority>100||ticks<1||ticks>1200)return Optional.empty();
+  if(!server(e)||!e.isAddedToLevel()||!e.isAlive()||priority<1||priority>100||ticks<1||ticks>1200)return Optional.empty();
   return begin(e,id,priority,ticks);
  }
  private static Optional<UUID> begin(LivingEntity e,ResourceLocation id,int priority,int ticks){
-  var clip=CLIPS.get(id);if(clip==null||!clip.loop()&&ticks!=clip.lengthTicks())return Optional.empty();
+  if(id==null)return Optional.empty();var clip=CLIPS.get(id);if(clip==null||!clip.loop()&&ticks!=clip.lengthTicks())return Optional.empty();
   long now=e.level().getGameTime();var old=ACTIVE.get(e);if(old!=null&&old.end>now&&old.priority>priority)return Optional.empty();
   var a=new Action(id,UUID.randomUUID(),priority,now,now+ticks);ACTIVE.put(e,a);AnimationSync.send(e,a,now);return Optional.of(a.token);
  }
