@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "Fauna draft entity registration smoke (not full product QA)",
+  "name": "Fauna draft entity registration and juvenile state smoke (not full product QA)",
   "steps": [
     {
       "command": "forceload add 0 0",
@@ -8,10 +8,6 @@
     },
     {
       "wait": 3
-    },
-    {
-      "command": "scoreboard objectives add fauna_qa_age dummy",
-      "expect": "Created new objective"
     },
     {
       "name": "Summon red_deer",
@@ -78,15 +74,9 @@
       "expect": "Summoned"
     },
     {
-      "name": "Baby age state red_deer",
-      "command": "execute as @e[type=worldlogic_fauna:red_deer,tag=qa_baby_red_deer,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
-      "expect": "Stored",
-      "assertion": false
-    },
-    {
       "name": "Baby age state red_deer negative",
-      "command": "execute if entity @e[type=worldlogic_fauna:red_deer,tag=qa_baby_red_deer,scores={fauna_qa_age=..-1}]",
-      "expect": "Test passed",
+      "command": "data get entity @e[type=worldlogic_fauna:red_deer,tag=qa_baby_red_deer,limit=1] Age",
+      "expect": "-[1-9][0-9]*",
       "assertion": true
     },
     {
@@ -94,15 +84,9 @@
       "expect": "Summoned"
     },
     {
-      "name": "Baby age state brown_bear",
-      "command": "execute as @e[type=worldlogic_fauna:brown_bear,tag=qa_baby_brown_bear,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
-      "expect": "Stored",
-      "assertion": false
-    },
-    {
       "name": "Baby age state brown_bear negative",
-      "command": "execute if entity @e[type=worldlogic_fauna:brown_bear,tag=qa_baby_brown_bear,scores={fauna_qa_age=..-1}]",
-      "expect": "Test passed",
+      "command": "data get entity @e[type=worldlogic_fauna:brown_bear,tag=qa_baby_brown_bear,limit=1] Age",
+      "expect": "-[1-9][0-9]*",
       "assertion": true
     },
     {
@@ -110,15 +94,9 @@
       "expect": "Summoned"
     },
     {
-      "name": "Baby age state wild_boar",
-      "command": "execute as @e[type=worldlogic_fauna:wild_boar,tag=qa_baby_wild_boar,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
-      "expect": "Stored",
-      "assertion": false
-    },
-    {
       "name": "Baby age state wild_boar negative",
-      "command": "execute if entity @e[type=worldlogic_fauna:wild_boar,tag=qa_baby_wild_boar,scores={fauna_qa_age=..-1}]",
-      "expect": "Test passed",
+      "command": "data get entity @e[type=worldlogic_fauna:wild_boar,tag=qa_baby_wild_boar,limit=1] Age",
+      "expect": "-[1-9][0-9]*",
       "assertion": true
     },
     {
@@ -126,15 +104,9 @@
       "expect": "Summoned"
     },
     {
-      "name": "Baby age state lynx",
-      "command": "execute as @e[type=worldlogic_fauna:lynx,tag=qa_baby_lynx,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
-      "expect": "Stored",
-      "assertion": false
-    },
-    {
       "name": "Baby age state lynx negative",
-      "command": "execute if entity @e[type=worldlogic_fauna:lynx,tag=qa_baby_lynx,scores={fauna_qa_age=..-1}]",
-      "expect": "Test passed",
+      "command": "data get entity @e[type=worldlogic_fauna:lynx,tag=qa_baby_lynx,limit=1] Age",
+      "expect": "-[1-9][0-9]*",
       "assertion": true
     },
     {
@@ -142,15 +114,9 @@
       "expect": "Summoned"
     },
     {
-      "name": "Baby age state red_squirrel",
-      "command": "execute as @e[type=worldlogic_fauna:red_squirrel,tag=qa_baby_red_squirrel,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
-      "expect": "Stored",
-      "assertion": false
-    },
-    {
       "name": "Baby age state red_squirrel negative",
-      "command": "execute if entity @e[type=worldlogic_fauna:red_squirrel,tag=qa_baby_red_squirrel,scores={fauna_qa_age=..-1}]",
-      "expect": "Test passed",
+      "command": "data get entity @e[type=worldlogic_fauna:red_squirrel,tag=qa_baby_red_squirrel,limit=1] Age",
+      "expect": "-[1-9][0-9]*",
       "assertion": true
     }
   ],
