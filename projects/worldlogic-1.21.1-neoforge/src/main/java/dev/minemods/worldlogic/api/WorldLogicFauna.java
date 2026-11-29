@@ -10,7 +10,7 @@ import dev.minemods.worldlogic.FaunaRuntime;
 /** Core-owned land ecology. Addons provide immutable species declarations, not duplicate physiology. */
 public final class WorldLogicFauna {
  private WorldLogicFauna(){}
- public static final int API_VERSION=1,API_REVISION=3;
+ public static final int API_VERSION=1,API_REVISION=4;
  public enum Diet{HERBIVORE,OMNIVORE,CARNIVORE}
  public enum Social{HERD,FAMILY,SOLITARY}
  public enum LifeStage{JUVENILE,ADULT,OLD}
@@ -21,6 +21,9 @@ public final class WorldLogicFauna {
  public enum Defense{NONE,ESCORT,DEFEND}
  public record InteractionProfile(boolean packHunting,int maxPack,Defense defense,boolean rivalry){public InteractionProfile{Objects.requireNonNull(defense);if(maxPack<1||maxPack>8||packHunting&&maxPack<2||!packHunting&&maxPack!=1)throw new IllegalArgumentException("pack size");}}
  public record InteractionSnapshot(InteractionProfile profile,Optional<UUID> huntTarget,Optional<UUID> protectedChild,Optional<UUID> rival,long yieldTicks){}
+ /** Actual registered block IDs. Optional cover is required if supplied; snow cover otherwise only by explicit opt-in. */
+ public record ForageSource(ResourceLocation substrate,Optional<ResourceLocation> cover,boolean allowSnow){public ForageSource{Objects.requireNonNull(substrate);Objects.requireNonNull(cover);}}
+ public record ForageProfile(Set<ForageSource> sources){public ForageProfile{sources=Set.copyOf(sources);if(sources.isEmpty()||sources.size()>32)throw new IllegalArgumentException("Forage sources");}}
  public record BehaviorProfile(Activity activity,boolean groundForaging,boolean fearPlayers,int territoryRadius,int perceptionRadius){
   public BehaviorProfile{Objects.requireNonNull(activity);if(territoryRadius<16||territoryRadius>128||perceptionRadius<6||perceptionRadius>24)throw new IllegalArgumentException("Behavior range");}
  }
@@ -55,6 +58,8 @@ public final class WorldLogicFauna {
   Optional<BehaviorSnapshot> behavior(PathfinderMob animal);
   Optional<IndividualSnapshot> individual(PathfinderMob animal);
   OptionalInt forageReserve(ServerLevel level,BlockPos ground);
+  void registerForage(ResourceLocation species,ForageProfile profile);
+  OptionalInt forageReserve(ServerLevel level,BlockPos ground,ResourceLocation species);
   void registerInteractions(ResourceLocation species,InteractionProfile profile);
   Optional<InteractionSnapshot> interactions(PathfinderMob animal);
   Optional<Profile> profile(ResourceLocation species);
@@ -70,6 +75,8 @@ public final class WorldLogicFauna {
   public Optional<BehaviorSnapshot> behavior(PathfinderMob animal){return dev.minemods.worldlogic.FaunaBehavior.snapshot(animal);}
   public Optional<IndividualSnapshot> individual(PathfinderMob animal){return dev.minemods.worldlogic.FaunaSocial.snapshot(animal);}
   public OptionalInt forageReserve(ServerLevel level,BlockPos ground){return FaunaRuntime.forageReserve(level,ground);}
+  public void registerForage(ResourceLocation species,ForageProfile profile){FaunaRuntime.registerForage(species,profile);}
+  public OptionalInt forageReserve(ServerLevel level,BlockPos ground,ResourceLocation species){return FaunaRuntime.forageReserve(level,ground,species);}
   public void registerInteractions(ResourceLocation species,InteractionProfile profile){dev.minemods.worldlogic.FaunaInteractions.register(species,profile);}
   public Optional<InteractionSnapshot> interactions(PathfinderMob animal){return dev.minemods.worldlogic.FaunaInteractions.snapshot(animal);}
   public Optional<Population> population(ServerLevel level,BlockPos pos,ResourceLocation species){return FaunaRuntime.population(level,pos,species);}

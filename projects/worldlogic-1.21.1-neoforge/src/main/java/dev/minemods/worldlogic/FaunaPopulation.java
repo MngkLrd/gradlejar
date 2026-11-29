@@ -53,8 +53,8 @@ final class FaunaPopulation extends SavedData{
  static boolean distant(ServerLevel l,PathfinderMob m){
   boolean near=false;for(Player p:l.players()){if(p.isSpectator())continue;double dist=p.distanceToSqr(m);if(dist<48*48)return false;if(dist<=96*96){near=true;if(p.hasLineOfSight(m))return false;}}return near;
  }
- static boolean natural(ServerLevel l,BlockPos p){
-  if(!l.hasChunkAt(p)||!l.isNaturalSpawningAllowed(p)||!l.getBlockState(p.below()).is(Blocks.GRASS_BLOCK)||!l.getFluidState(p).isEmpty())return false;
+ static boolean natural(ServerLevel l,BlockPos p,net.minecraft.resources.ResourceLocation species){
+  if(!l.hasChunkAt(p)||!l.isNaturalSpawningAllowed(p)||!FaunaForage.substrate(l,p.below(),species)||!l.getFluidState(p).isEmpty())return false;
   for(BlockPos q:BlockPos.betweenClosed(p.offset(-3,-1,-3),p.offset(3,2,3))){
    if(!l.hasChunkAt(q)||WorldState.placed(l,q)||l.getBlockState(q).is(net.minecraft.tags.BlockTags.FENCES)||l.getBlockState(q).is(net.minecraft.tags.BlockTags.WALLS))return false;
   }
@@ -79,16 +79,16 @@ final class FaunaPopulation extends SavedData{
   for(int attempt=0;attempt<12;attempt++){
    int px=x+8+l.random.nextInt(SIZE-16),pz=z+8+l.random.nextInt(SIZE-16);
    int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,px,pz);var pos=new BlockPos(px,y,pz);
-   if(!natural(l,pos))continue;
+   if(!l.hasChunkAt(pos)||!l.isNaturalSpawningAllowed(pos)||!l.getFluidState(pos).isEmpty())continue;
    var species=l.getBiome(pos).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().map(s->s.type)
     .filter(t->FaunaRuntime.profile(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t)).map(p->p.diet()!=dev.minemods.worldlogic.api.WorldLogicFauna.Diet.CARNIVORE&&p.prey().isEmpty()).orElse(false)).distinct().toList();
    if(species.isEmpty())continue;
    var type=species.get(l.random.nextInt(species.size()));
    if(residents.stream().anyMatch(a->a.getType()==type))continue;
    var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
-   if(!FaunaRuntime.habitat(l,pos,id).map(h->h.suitable()).orElse(false))continue;
+   if(!natural(l,pos,id)||!FaunaRuntime.habitat(l,pos,id).map(h->h.suitable()).orElse(false))continue;
    int count=0;for(int n=0;n<Math.min(2,remaining);n++){
-    BlockPos q=pos.offset(n*2,0,0);if(!natural(l,q)||!FaunaRuntime.habitat(l,q,id).map(h->h.suitable()).orElse(false)||!SpawnPlacements.isSpawnPositionOk(type,l,q)||!SpawnPlacements.checkSpawnRules(type,l,MobSpawnType.NATURAL,q,l.random))continue;
+    BlockPos q=pos.offset(n*2,0,0);if(!natural(l,q,id)||!FaunaRuntime.habitat(l,q,id).map(h->h.suitable()).orElse(false)||!SpawnPlacements.isSpawnPositionOk(type,l,q)||!SpawnPlacements.checkSpawnRules(type,l,MobSpawnType.NATURAL,q,l.random))continue;
     if(!(type.create(l) instanceof PathfinderMob m))continue;m.moveTo(q.getX()+.5,q.getY(),q.getZ()+.5,0,0);
     if(!distant(l,m)||!m.checkSpawnRules(l,MobSpawnType.NATURAL)||!m.checkSpawnObstruction(l)||!l.noCollision(m))continue;
     if(!net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(m,l,MobSpawnType.NATURAL))continue;

@@ -384,7 +384,7 @@
     {
       "id": "worldlogic:fauna_ecology",
       "version": 1,
-      "revision": 3,
+      "revision": 4,
       "domains": [
         "fauna_ecology"
       ],
@@ -469,6 +469,18 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
           "semantics": "Read interaction profile, actual hunt target, protected child, rival and surrender cooldown."
+        },
+        {
+          "id": "register_forage",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Species-specific registered ground/cover IDs and explicit snow opt-in; shared finite reserve."
+        },
+        {
+          "id": "species_forage_reserve",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Loaded-only species-eligible reserve; same persisted cell ledger and replenishment."
         }
       ]
     },

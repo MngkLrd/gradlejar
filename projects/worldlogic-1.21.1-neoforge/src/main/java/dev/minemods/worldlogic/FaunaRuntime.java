@@ -58,6 +58,8 @@ public final class FaunaRuntime {
   if(ADAPTERS.putIfAbsent(species,Objects.requireNonNull(adapter))!=null)throw new IllegalArgumentException("Duplicate lifecycle "+species);
  }
  private static LifecycleAdapter adapter(PathfinderMob m){return ADAPTERS.get(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));}
+ public static void registerForage(ResourceLocation species,ForageProfile profile){FaunaForage.register(species,profile);}
+ public static OptionalInt forageReserve(ServerLevel l,BlockPos ground,ResourceLocation species){return species!=null&&thread(l)&&PROFILES.containsKey(species)&&l.hasChunkAt(ground)&&!l.isOutsideBuildHeight(ground)?OptionalInt.of(FaunaForage.available(l,ground,species)):OptionalInt.empty();}
  public static OptionalInt forageReserve(ServerLevel l,BlockPos ground){return thread(l)&&l.hasChunkAt(ground)&&!l.isOutsideBuildHeight(ground)?OptionalInt.of(FaunaForage.available(l,ground)):OptionalInt.empty();}
  public static Optional<Population> population(ServerLevel l,BlockPos pos,ResourceLocation species){
   if(!thread(l)||!PROFILES.containsKey(species))return Optional.empty();
@@ -121,7 +123,7 @@ public final class FaunaRuntime {
   // Farm animals retain AnimalCare as the sole hunger writer during passive feeding.
   if(!(m instanceof Animal a&&AnimalCare.farm(a))){
    int need=hunger(m);
-   boolean grazing=need>=20&&FaunaBehavior.groundFood(m,l,m.getOnPos())&&FaunaForage.graze(l,m.getOnPos());
+   boolean grazing=need>=20&&FaunaBehavior.groundFood(m,l,m.getOnPos())&&FaunaForage.graze(l,m.getOnPos(),BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));
    n.putInt("worldlogic_hunger",Math.max(0,Math.min(100,need+(grazing?-5:1))));
   }
   if(n.getBoolean("worldlogic_fauna_wild_birth")&&m instanceof AgeableMob a&&a.isBaby()){

@@ -35,7 +35,7 @@ public final class FaunaBehavior {
   boolean ground=m.getType()==EntityType.COW||m.getType()==EntityType.SHEEP||m.getType()==EntityType.PIG||m.getType()==EntityType.CHICKEN||p.diet()==Diet.HERBIVORE;
   return new BehaviorProfile(m.getType()==EntityType.FOX?Activity.NIGHT:m.getType()==EntityType.WOLF?Activity.ANY:Activity.DAY,ground,p.diet()==Diet.HERBIVORE,p.social()==Social.SOLITARY?48:64,14);
  }
- static boolean groundFood(PathfinderMob m,ServerLevel l,BlockPos ground){return settings(m).groundForaging()&&FaunaForage.available(l,ground)>0;}
+ static boolean groundFood(PathfinderMob m,ServerLevel l,BlockPos ground){return settings(m).groundForaging()&&FaunaForage.available(l,ground,id(m))>0;}
  static boolean resting(PathfinderMob m,ServerLevel l){
   long t=Math.floorMod(l.getDayTime(),24000L);boolean night=t>=13000&&t<23000;
   var p=settings(m);return FaunaRuntime.hunger(m)<55&&(p.activity()==Activity.DAY&&night||p.activity()==Activity.NIGHT&&!night);
