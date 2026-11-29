@@ -1,0 +1,42 @@
+name: Trauma 0.10.0 exact pharmacy peer diagnostic (NOT RELEASE)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/qa-trauma-pharmacy-peers.yml'
+      - 'tools/qa/trauma_pharmacy_diagnostic.py'
+      - 'tools/qa/scenarios/trauma-pharmacy-peer-diagnostic.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    if: github.event.pull_request.head.ref == 'qa/trauma-0.10.0-pharmacy-peers'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        peers: [botany, all]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run existing production-server QA with exact pinned artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHARMACY_PEERS: ${{ matrix.peers }}
+        run: python3 -m tools.qa.trauma_pharmacy_diagnostic
+      - name: Upload diagnostic evidence (never release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trauma-pharmacy-${{ matrix.peers }}-NOT-RELEASE
+          path: |
+            pharmacy-peer-report.json
+            pharmacy-peer-runtime/logs/
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "name": "Existing Hydration reverse provider diagnostic",
+  "steps": [
+    {
+      "command": "traumaqa hydrationpack",
+      "expect": "TRAUMAQA hydrationpack PASS",
+      "assertion": true,
+      "name": "PHARMACY-HYDRATION: actual reverse physiological linkage"
+    }
+  ]
+}
