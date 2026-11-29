@@ -24,8 +24,18 @@ final class AnimationChecks{
   }finally{cow.discard();}
  }
  static void verify(){
-  var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0).orElseThrow();
+  var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,1).orElseThrow();
   var clip=api.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")).orElseThrow();
+  var species=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_fixture");
+  var custom=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_loop");
+  var action=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_action");
+  require(api.routineClip(species,Routine.IDLE).isEmpty()||api.routineClip(species,Routine.IDLE).orElseThrow().equals(custom),"idle has no generic fallback");
+  require(api.routineClip(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(net.minecraft.world.entity.EntityType.COW),Routine.FORAGE).orElseThrow().equals(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")),"vanilla fallback unchanged");
+  api.registerClip(custom,clip);api.registerRoutine(species,Routine.IDLE,custom);api.registerRoutine(species,Routine.IDLE,custom);
+  require(api.routineClip(species,Routine.IDLE).orElseThrow().equals(custom),"species routine override");
+  api.registerClip(action,new Clip(clip.lengthTicks(),false,clip.fadeInTicks(),clip.fadeOutTicks(),clip.tracks()));
+  boolean denied=false;try{api.registerRoutine(species,Routine.REST,action);}catch(IllegalArgumentException ex){denied=true;}require(denied,"non-loop routine rejected");
+  denied=false;try{api.registerRoutine(ResourceLocation.fromNamespaceAndPath("minecraft","cow"),Routine.IDLE,custom);}catch(IllegalArgumentException ex){denied=true;}require(denied,"foreign namespace rejected");
   require(clip.loop()&&clip.time(33)==1&&clip.weight(0,10)==0&&clip.weight(10,0)==0,"loop/fades");
   var a=new Pose(0,0,0,0,0,0,0,0,0);var b=new Pose(0,0,0,1,0,0,0,0,0);
   var t=new Track("head",List.of(new Keyframe(0,a,Curve.LINEAR),new Keyframe(10,b,Curve.LINEAR)));
