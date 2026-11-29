@@ -178,7 +178,6 @@ public final class WildSpeciesEntity extends PathfinderMob {
             case "badger" -> SoundEvents.FOX_DEATH;
             case "musk_ox" -> SoundEvents.COW_DEATH;
             case "wildebeest", "spotted_hyena" -> null;
-            case "spotted_hyena" -> null;
             case "moose", "european_bison", "reindeer" -> SoundEvents.COW_DEATH;
             case "saiga" -> SoundEvents.GOAT_DEATH;
             case "african_wild_dog" -> SoundEvents.WOLF_DEATH;
