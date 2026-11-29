@@ -19,7 +19,7 @@ FaunaRoutineClips exposes immutable original per-species routine definitions: id
 
 
 ### Recumbent rest (requires Core animations v1 rev0)
-All 17 REST clips lower the whole rig, fold four legs and four shins, pose the head and tail, and hold a recumbent posture with restrained breathing. Static per-species root offsets are calibrated against baked cuboids; Core owns playback, blending, priority and sync. No second sleep clock, collision change or gameplay sleep mechanic. The client attenuates ordinary look/gait from Core playback. A dedicated transparent eye pass places eyes forward on species up to 2.2 blocks high and 2.0 blocks wide; larger species use lateral eyes. Static geometry is not in-game visual certification.
+All 17 REST clips lower the whole rig, fold four legs and four shins, pose the head and tail, and hold a recumbent posture with restrained breathing. Static per-species root offsets are calibrated against baked cuboids; Core owns playback, blending, priority and sync. No second sleep clock, collision change or gameplay sleep mechanic. The client attenuates ordinary look/gait from Core playback. A dedicated transparent eye pass places eyes forward on Fauna-authored species up to 2.2 blocks high and 2.0 blocks wide; larger Fauna species use lateral eyes. Vanilla models retain their existing eye textures, avoiding duplicate eyes. Static geometry is not in-game visual certification.
 
 
 ### Compatibility with published Core 1.5.8
@@ -28,3 +28,6 @@ Fauna requires `worldlogic:fauna_ecology` v1 rev3 and `worldlogic:animations` v1
 
 ## Habitat and eye placement
 Fauna spawn profiles and biome tags include vanilla Minecraft habitat biomes alongside WorldLogic biomes. The entity placement predicate checks the declared species habitat set directly and does not require the biome namespace to be worldlogic. Eye placement is front-facing by default; lateral eyes are reserved for species exceeding 2.2 blocks in height or 2.0 blocks in width. These are model presentation rules, not Core ecology changes.
+
+
+Current follow-ups: vanilla fauna interaction coverage is tracked in Core issue #268; Fauna does not duplicate Core AI. Sheep breed targets are documented in SHEEP-BREEDS.md but not yet rendered. Species-specific audio candidates and licenses are documented in SOUND-SOURCES.md; the audio files are not yet bundled.
