@@ -4,7 +4,7 @@ package dev.minemods.excavation;
 public final class MiningMotion {
     private MiningMotion(){}
     public record Pose(float pitch,float yaw,float roll,float reach,float weight){}
-    private static final float[][] KEYS={{0,-24,8,-9,0,0},{.22f,-105,-10,-20,-.10f,1},{.45f,35,3,7,.16f,1},{.64f,12,5,4,.04f,.85f},{1,-24,8,-9,0,0}};
+    private static final float[][] KEYS={{0,-24,8,-9,0,0},{.22f,-105,-10,-20,-.10f,1},{.50f,35,3,7,.16f,1},{.64f,12,5,4,.04f,.85f},{1,-24,8,-9,0,0}};
     public static Pose sample(float phase){
         float p=Math.max(0,Math.min(1,phase));int i=0;while(i<KEYS.length-2&&p>KEYS[i+1][0])i++;
         float[] a=KEYS[i],b=KEYS[i+1];float t=(p-a[0])/(b[0]-a[0]);t=t*t*(3-2*t);

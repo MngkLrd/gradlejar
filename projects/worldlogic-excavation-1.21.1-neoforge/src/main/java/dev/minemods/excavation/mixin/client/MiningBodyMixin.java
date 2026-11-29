@@ -28,11 +28,20 @@ public abstract class MiningBodyMixin{
         main.zRot=main.zRot*(1-w)+sign*p.roll()*rad*w;
         body.yRot+=sign*p.yaw()*rad*.25f*w;
         if(player.getOffhandItem().isEmpty()){
-            var grip=dev.minemods.excavation.MiningMotion.support(p);
             main.yRot+=sign*.28f*w;
-            off.xRot=off.xRot*(1-w)+grip.pitch()*rad*w;
-            off.yRot=off.yRot*(1-w)-sign*grip.yaw()*rad*w;
-            off.zRot=off.zRot*(1-w)-sign*grip.roll()*rad*w;
+            // Aim support arm at a point on the moving primary grip, in model coordinates.
+            // Approximate handle anchor (vanilla item display transforms vary by resource pack).
+            var target=new org.joml.Vector3f(-sign*1.1f,8.5f,-2.0f);
+            new org.joml.Matrix3f().rotationZYX(main.zRot,main.yRot,main.xRot).transform(target);
+            target.add(main.x-off.x,main.y-off.y,main.z-off.z);
+            float len=target.length();
+            if(len>.001f){
+                float pitch=(float)Math.asin(Math.max(-1,Math.min(1,target.z/len)));
+                float roll=(float)Math.atan2(-target.x,target.y);
+                off.xRot=off.xRot*(1-w)+pitch*w;
+                off.yRot=off.yRot*(1-w);
+                off.zRot=off.zRot*(1-w)+roll*w;
+            }
         }
     }
 }

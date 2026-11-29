@@ -75,6 +75,6 @@ jobs:
       - name: Retain tested candidate only on successful diagnostic
         uses: actions/upload-artifact@v4
         with:
-          name: worldlogic_excavation_0.5.0_1.21.1_neoforge-NOT-RELEASE
-          path: projects/worldlogic-excavation-1.21.1-neoforge/build/libs/worldlogicexcavation-neoforge-mc1.21.1-0.5.0.jar
+          name: worldlogic_excavation_0.6.0_1.21.1_neoforge-NOT-RELEASE
+          path: projects/worldlogic-excavation-1.21.1-neoforge/build/libs/worldlogicexcavation-neoforge-mc1.21.1-0.6.0.jar
           if-no-files-found: error

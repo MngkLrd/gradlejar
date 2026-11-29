@@ -14,12 +14,13 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 /** Saved only for touched rock; the client receives geometry, never authority over drops. */
 final class ChipProgress extends BlockEntity {
     static final ModelProperty<String> DEPTHS=new ModelProperty<>();
+    static final ModelProperty<Integer> MINERAL_SEED=new ModelProperty<>();
     private FractureMath.State fracture=new FractureMath.State(0,0,0);
     private boolean valid;
     private volatile String geometry="000000";
     private volatile ModelData model=ModelData.builder().with(DEPTHS,"000000").build();
     private double incident=Double.NaN;
-    ChipProgress(BlockPos pos,BlockState state){super(Excavation.PROGRESS.get(),pos,state);}
+    ChipProgress(BlockPos pos,BlockState state){super(Excavation.PROGRESS.get(),pos,state);updateGeometry(geometry);}
     static String key(BlockGetter level,BlockPos pos){return level.getBlockEntity(pos) instanceof ChipProgress p?p.geometry:"000000";}
     FractureMath.State read(){return valid?fracture:null;}
     double energy(){return incident;}
@@ -30,7 +31,7 @@ final class ChipProgress extends BlockEntity {
         if(level!=null&&!level.isClientSide){var state=getBlockState();level.sendBlockUpdated(worldPosition,state,state,Block.UPDATE_CLIENTS);}
     }
     private void updateGeometry(String key){
-        geometry=NotchGeometry.valid(key)?key:"000000";model=ModelData.builder().with(DEPTHS,geometry).build();
+        geometry=NotchGeometry.valid(key)?key:"000000";model=ModelData.builder().with(DEPTHS,geometry).with(MINERAL_SEED,Long.hashCode(worldPosition.asLong())).build();
     }
     @Override public ModelData getModelData(){return model;}
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup){CompoundTag t=new CompoundTag();t.putString("notches",geometry);return t;}

@@ -8,10 +8,12 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Public server-thread contract. Face order is DOWN, UP, NORTH, SOUTH, WEST, EAST. */
 public final class ExcavationApi {
-    public static final int REVISION=2;
+    public static final int REVISION=3;
     private ExcavationApi(){}
     public enum Status { ACCEPTED, BROKEN, NOT_TARGET, WRONG_TOOL, COOLDOWN, DENIED, CORE_UNAVAILABLE, INVALID_STATE }
     public record Snapshot(ResourceLocation source,int work,int depthKey,int remainingOreUnits,double incidentEnergyPerAreaJm2,String geometryKey){
+        /** Exact occupied 16^3 cells; old saves retain their old geometry. */
+        public int remainingVoxels(){return NotchGeometry.get(geometryKey).remaining();}
         public Snapshot(ResourceLocation source,int work,int depthKey,int remainingOreUnits,double incidentEnergyPerAreaJm2){this(source,work,depthKey,remainingOreUnits,incidentEnergyPerAreaJm2,NotchGeometry.legacy(depthKey));}
     }
     public record Result(Status status,int emittedOreUnits,Optional<Snapshot> remaining){}

@@ -23,13 +23,12 @@ public abstract class MiningHandMixin{
         if(player.isInvisible()||!player.getOffhandItem().isEmpty())return;
         var pose=MiningAnimationClient.pose(player);if(pose==null||pose.weight()<.05f)return;
         if(hand==InteractionHand.OFF_HAND){ci.cancel();return;}
-        var support=dev.minemods.excavation.MiningMotion.support(pose);
         HumanoidArm off=player.getMainArm().getOpposite();
-        float sign=player.getMainArm()==HumanoidArm.RIGHT?1:-1,w=support.weight();
+        float sign=player.getMainArm()==HumanoidArm.RIGHT?1:-1,w=pose.weight();
         stack.pushPose();
-        stack.translate(sign*.34*w,-.08*w,support.reach()*w);
-        stack.mulPose(Axis.XP.rotationDegrees(support.pitch()*.6f*w));
-        stack.mulPose(Axis.YP.rotationDegrees(sign*support.yaw()*.6f*w));
+        // Same rotation/translation as the working-hand tool; support offset is in tool-local space.
+        excavation$arc(stack,sign,pose,true);
+        stack.translate(sign*.56*w,-.12*w,-.05*w);
         renderPlayerArm(stack,buffers,light,equip,0,off);
         stack.popPose();
     }
@@ -38,11 +37,16 @@ public abstract class MiningHandMixin{
         var player=Minecraft.getInstance().player;
         if(player==null||arm!=player.getMainArm())return;
         var pose=MiningAnimationClient.pose(player);if(pose==null)return;
-        float sign=arm==HumanoidArm.RIGHT?1:-1,w=pose.weight();
-        stack.translate(sign*(player.getOffhandItem().isEmpty()?-.22:.08)*w,-.08*w,pose.reach()*w);
+        float sign=arm==HumanoidArm.RIGHT?1:-1;
+        excavation$arc(stack,sign,pose,player.getOffhandItem().isEmpty());
+        ci.cancel();
+    }
+    @org.spongepowered.asm.mixin.Unique
+    private static void excavation$arc(PoseStack stack,float sign,dev.minemods.excavation.MiningMotion.Pose pose,boolean both){
+        float w=pose.weight();
+        stack.translate(sign*(both?-.22:.08)*w,-.08*w,pose.reach()*w);
         stack.mulPose(Axis.YP.rotationDegrees(sign*pose.yaw()*w));
         stack.mulPose(Axis.ZP.rotationDegrees(sign*pose.roll()*w));
         stack.mulPose(Axis.XP.rotationDegrees(pose.pitch()*w));
-        ci.cancel();
     }
 }

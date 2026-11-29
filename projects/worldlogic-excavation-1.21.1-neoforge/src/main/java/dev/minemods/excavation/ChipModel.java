@@ -41,6 +41,7 @@ public final class ChipModel {
             return new Rock(sprites.apply(context.getMaterial("surface")),sprites.apply(context.getMaterial("host")),sprites.apply(context.getMaterial("mineral")),sprites.apply(context.getMaterial("top")),sprites.apply(context.getMaterial("bottom")),coreMineral,tintTop,ore,state,overrides);
         }
     }
+    private record MeshKey(String geometry,int seed){}
     private record Mesh(List<BakedQuad> inner,List<List<BakedQuad>> sides){}
     private static final class Rock implements IDynamicBakedModel {
         private final TextureAtlasSprite surface,host,mineral,top,bottom;
@@ -48,7 +49,7 @@ public final class ChipModel {
         private final ModelState state;
         private final ItemOverrides overrides;
         private final FaceBakery bakery=new FaceBakery();
-        private final Map<String,Mesh> cache=new LinkedHashMap<>(8,.75f,true);
+        private final Map<MeshKey,Mesh> cache=new LinkedHashMap<>(8,.75f,true);
         Rock(TextureAtlasSprite surface,TextureAtlasSprite host,TextureAtlasSprite mineral,TextureAtlasSprite top,TextureAtlasSprite bottom,boolean coreMineral,boolean tintTop,boolean ore,ModelState state,ItemOverrides overrides){
             this.surface=surface;this.host=host;this.mineral=mineral;this.top=top;this.bottom=bottom;this.coreMineral=coreMineral;this.tintTop=tintTop;this.ore=ore;this.state=state;this.overrides=overrides;
         }
@@ -60,10 +61,10 @@ public final class ChipModel {
         @Override public ItemOverrides getOverrides(){return overrides;}
         @Override public ItemTransforms getTransforms(){return ItemTransforms.NO_TRANSFORMS;}
         @Override public List<BakedQuad> getQuads(BlockState block,Direction side,RandomSource random,ModelData data,RenderType type){
-            String key=data.get(ChipProgress.DEPTHS);Mesh m=mesh(key==null?"000000":key);
+            String key=data.get(ChipProgress.DEPTHS);Integer seed=data.get(ChipProgress.MINERAL_SEED);Mesh m=mesh(key==null?"000000":key,ore&&seed!=null?seed:0);
             return side==null?m.inner():m.sides().get(side.ordinal());
         }
-        private synchronized Mesh mesh(String key){Mesh found=cache.get(key);if(found!=null)return found;
+        private synchronized Mesh mesh(String key,int seed){MeshKey cacheKey=new MeshKey(key,seed);Mesh found=cache.get(cacheKey);if(found!=null)return found;
             List<BakedQuad> inner=new ArrayList<>();List<List<BakedQuad>> sides=new ArrayList<>();
             for(int i=0;i<6;i++)sides.add(new ArrayList<>());
             for(var f:NotchGeometry.get(key).faces()){
@@ -72,13 +73,13 @@ public final class ChipModel {
                 TextureAtlasSprite sprite=!f.exterior()?host:d==Direction.UP?top:d==Direction.DOWN?bottom:surface;
                 face(out,f.box(),d,sprite,0,false,f.exterior()&&d==Direction.UP&&tintTop?0:-1);
                 if(coreMineral&&f.exterior())fleck(out,f.box(),d);
-                if(ore&&!f.exterior())inclusions(out,f.box(),d);
+                if(ore&&!f.exterior())inclusions(out,f.box(),d,seed);
             }
             found=new Mesh(List.copyOf(inner),sides.stream().map(List::copyOf).toList());
-            cache.put(key,found);if(cache.size()>16)cache.remove(cache.keySet().iterator().next());
+            cache.put(cacheKey,found);if(cache.size()>16)cache.remove(cache.keySet().iterator().next());
             return found;
         }
-        private void inclusions(List<BakedQuad> out,NotchGeometry.Box b,Direction d){
+        private void inclusions(List<BakedQuad> out,NotchGeometry.Box b,Direction d,int seed){
             int u0=d.getAxis()==Direction.Axis.X?b.z0():b.x0(),u1=d.getAxis()==Direction.Axis.X?b.z1():b.x1();
             int v0=d.getAxis()==Direction.Axis.Y?b.z0():b.y0(),v1=d.getAxis()==Direction.Axis.Y?b.z1():b.y1();
             int plane=d.getAxis()==Direction.Axis.X?b.x0():d.getAxis()==Direction.Axis.Y?b.y0():b.z0();
@@ -88,7 +89,7 @@ public final class ChipModel {
                 for(int v=v0;v<v1;){
                     int ve=Math.min(v1,((v/3)+1)*3);
                     int x=d.getAxis()==Direction.Axis.X?inside:u,y=d.getAxis()==Direction.Axis.Y?inside:v,z=d.getAxis()==Direction.Axis.Z?inside:d.getAxis()==Direction.Axis.X?u:v;
-                    if(InclusionPattern.visible(x,y,z,0x459ad3)){
+                    if(InclusionPattern.visible(x,y,z,seed)){
                         var patch=d.getAxis()==Direction.Axis.X?new NotchGeometry.Box(plane,v,u,plane,ve,ue):d.getAxis()==Direction.Axis.Y?new NotchGeometry.Box(u,plane,v,ue,plane,ve):new NotchGeometry.Box(u,v,plane,ue,ve,plane);
                         face(out,patch,d,mineral,.018f,coreMineral,-1);
                     }

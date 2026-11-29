@@ -34,9 +34,9 @@ public final class GuidePreview {
         Graphics2D g=image.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_OFF);
         var key="000000";var normal=StrikePhysics.contact(1,1,7,5);
         panel(g,0,0,key,0);
-        key=NotchGeometry.carve(key,2,5,9,2,41,normal);panel(g,128,0,key,1);
-        key=NotchGeometry.carve(key,2,11,6,2,82,normal);panel(g,0,128,key,2);
-        key=NotchGeometry.carve(key,5,8,9,2,123,normal);panel(g,128,128,key,3);
+        key=NotchGeometry.carveProgressive(key,2,5,9,2,41,normal,NotchGeometry.Fabric.ANGULAR,36);panel(g,128,0,key,1);
+        key=NotchGeometry.carveProgressive(key,2,11,6,2,82,normal,NotchGeometry.Fabric.ANGULAR,72);panel(g,0,128,key,2);
+        key=NotchGeometry.carveProgressive(key,5,8,9,2,123,normal,NotchGeometry.Fabric.ANGULAR,108);panel(g,128,128,key,3);
         g.dispose();File file=new File(args[0]);file.getParentFile().mkdirs();ImageIO.write(image,"png",file);
     }
 }

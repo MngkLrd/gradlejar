@@ -37,7 +37,10 @@ public final class FractureMath {
     public static Timing timing(float progress,float toolSpeed,float hardness,boolean ore,boolean soil){
         if(!Float.isFinite(progress)||progress<=0||!Float.isFinite(toolSpeed)||toolSpeed<=0)
             throw new IllegalArgumentException("Invalid vanilla progress");
-        int vanilla=(int)Math.max(1,Math.min(Integer.MAX_VALUE/2,Math.ceil(1.0/progress-1e-6)));
+        // Vanilla multiplies float progress by elapsed ticks, rather than a double reciprocal.
+        int vanilla=(int)Math.max(1,Math.min(Integer.MAX_VALUE/2,Math.ceil(1.0/progress)));
+        if(vanilla>1&&(vanilla-1)*progress>=1f)vanilla--;
+        else if(vanilla<Integer.MAX_VALUE/2&&vanilla*progress<1f)vanilla++;
         int budget=(int)((long)vanilla*(ore?4:3)/2);
         int preferred=soil?(toolSpeed>=6?2:toolSpeed>=4?3:4):hits(toolSpeed,hardness,ore);
         int count=Math.max(1,Math.min(preferred,1+budget/4));
@@ -75,7 +78,7 @@ public final class FractureMath {
         int before=depth(old.key(),face);
         int after=Math.min(MAX_DEPTH,before+increment);
         int key=(old.key()&~(15<<(face*4)))|(after<<(face*4));
-        String geometry=done?old.geometryKey():fabric==NotchGeometry.Fabric.SOIL?NotchGeometry.layer(old.geometryKey(),work):NotchGeometry.carve(old.geometryKey(),face,u,v,increment,seed^old.work(),contact,fabric);
+        String geometry=done?old.geometryKey():fabric==NotchGeometry.Fabric.SOIL?NotchGeometry.layer(old.geometryKey(),work):NotchGeometry.carveProgressive(old.geometryKey(),face,u,v,increment,seed^old.work(),contact,fabric,work);
         return new Plan(work,old.extracted()+units,key,units,done,geometry);
     }
 }

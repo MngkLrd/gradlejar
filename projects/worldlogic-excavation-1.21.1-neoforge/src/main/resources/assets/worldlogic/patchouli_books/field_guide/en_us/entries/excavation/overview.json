@@ -21,7 +21,7 @@
         "worldlogicexcavation:textures/gui/excavation_preview.png"
       ],
       "border": false,
-      "text": "Calculated chip geometry. 0–3 strikes."
+      "text": "Calculated geometry: 0–3 of five strikes."
     },
     {
       "type": "patchouli:text",
@@ -30,6 +30,14 @@
     {
       "type": "patchouli:text",
       "text": "A straight blow generally cuts deeper; a glancing blow chips a wider shoulder. Tool and rock properties and fatigue affect the cut. A pickaxe is not a laser."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Granite chips angularly, limestone scallops, slate flakes in sheets, and porous rocks crumble. An empty offhand supports the pickaxe; a held shield or torch keeps the one-handed grip."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "After four out of five strikes, about one fifth of the rock remains. Keep holding LMB on the original block, even through its own cavity. You cannot mine through intervening walls."
     },
     {
       "type": "patchouli:empty",

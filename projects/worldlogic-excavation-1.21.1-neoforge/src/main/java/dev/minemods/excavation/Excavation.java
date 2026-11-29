@@ -38,6 +38,7 @@ public final class Excavation {
     private static final ThreadLocal<Permit> BREAK=new ThreadLocal<>(), CLICK=new ThreadLocal<>();
     private record Cadence(int lastTick,int gap){}
     private static final Map<ServerPlayer,Cadence> LAST=new WeakHashMap<>();
+    private static final Map<ServerPlayer,BlockPos> LAST_TARGET=new WeakHashMap<>();
     static final Supplier<BlockEntityType<ChipProgress>> PROGRESS=ENTITIES.register("fracture",()->BlockEntityType.Builder.of(ChipProgress::new,Catalog.CHIPS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
     static {
         for(var spec:Catalog.DATA.specs()){
@@ -68,6 +69,7 @@ public final class Excavation {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,Excavation::guardClick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Excavation::guardFinalDrops);
         NeoForge.EVENT_BUS.addListener(ExcavationQA::register);
+        NeoForge.EVENT_BUS.addListener(StrikeNetwork::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ExcavationQA::observeBreak);
     }
     private static void setup(FMLCommonSetupEvent event){
@@ -194,8 +196,9 @@ public final class Excavation {
         if(level.isOutsideBuildHeight(pos)||!level.hasChunkAt(pos)||!player.isAlive()||player.isCreative()||player.isSpectator()||player.isUsingItem()||!player.mayBuild()||!level.mayInteract(player,pos))return reject(ExcavationApi.Status.DENIED,level,pos);
         Cadence last=LAST.get(player);
         if(last!=null&&player.tickCount>=last.lastTick()&&player.tickCount-last.lastTick()<last.gap())return reject(ExcavationApi.Status.COOLDOWN,level,pos);
-        HitResult hit=player.pick(player.blockInteractionRange(),1f,false);
-        if(!(hit instanceof BlockHitResult bh)||hit.getType()!=HitResult.Type.BLOCK||!bh.getBlockPos().equals(pos))return reject(ExcavationApi.Status.DENIED,level,pos);
+        var aimed=aimedHit(player,pos);
+        if(aimed.isEmpty())return reject(ExcavationApi.Status.DENIED,level,pos);
+        var bh=aimed.get();
         BlockState state=level.getBlockState(pos);
         Catalog.Spec spec=Catalog.spec(state);if(spec==null)return reject(ExcavationApi.Status.NOT_TARGET,level,pos);
         ItemStack tool=player.getMainHandItem();
@@ -266,11 +269,33 @@ public final class Excavation {
         }
         int gap=plan.complete()?1:timing.gapAfter(FractureMath.acceptedIndex(old,timing));
         LAST.put(player,new Cadence(player.tickCount,gap));
+        if(plan.complete())LAST_TARGET.remove(player);else LAST_TARGET.put(player,pos.immutable());
         player.swing(InteractionHand.MAIN_HAND,true);
-        if(!spec.soil()&&!(player instanceof net.neoforged.neoforge.common.util.FakePlayer))
-            StrikeNetwork.animate(player,Math.max(4,Math.min(7,gap)));
         MiningEffects.emit(level,pos,location,face,original,spec,fabric,plan.complete());
         return new ExcavationApi.Result(plan.complete()?ExcavationApi.Status.BROKEN:ExcavationApi.Status.ACCEPTED,plan.units(),inspect(level,pos));
+    }
+    static int ticksUntilReady(ServerPlayer player){
+        Cadence last=LAST.get(player);
+        return last==null||player.tickCount<last.lastTick()?0:Math.max(0,last.gap()-(player.tickCount-last.lastTick()));
+    }
+    /** Continue the last damaged target only when its original cube is crossed before any real hit.
+     * Never reach through a nearer obstruction, and never select an untouched block by this fallback. */
+    static Optional<Vec3> retainedEntry(net.minecraft.world.entity.player.Player player,BlockPos pos,HitResult real){
+        var eye=player.getEyePosition();var end=eye.add(player.getViewVector(1).scale(player.blockInteractionRange()));
+        var entry=new AABB(pos).clip(eye,end);
+        if(entry.isEmpty())return Optional.empty();
+        if(real.getType()!=HitResult.Type.MISS&&eye.distanceToSqr(real.getLocation())+1e-7<eye.distanceToSqr(entry.get()))return Optional.empty();
+        return entry;
+    }
+    static Optional<BlockHitResult> aimedHit(ServerPlayer player,BlockPos pos){
+        HitResult hit=player.pick(player.blockInteractionRange(),1f,false);
+        if(hit instanceof BlockHitResult b&&hit.getType()==HitResult.Type.BLOCK&&b.getBlockPos().equals(pos))return Optional.of(b);
+        if(!pos.equals(LAST_TARGET.get(player))||!(player.serverLevel().getBlockState(pos).getBlock() instanceof ChipBlock))return Optional.empty();
+        return retainedEntry(player,pos,hit).map(v->new BlockHitResult(v,entryFace(player,pos,Direction.UP),pos,false));
+    }
+    static boolean canWindup(ServerPlayer player,BlockPos pos){
+        var l=player.serverLevel();
+        return !l.isOutsideBuildHeight(pos)&&l.hasChunkAt(pos)&&player.isAlive()&&!player.isCreative()&&!player.isSpectator()&&!player.isUsingItem()&&player.mayBuild()&&l.mayInteract(player,pos)&&aimedHit(player,pos).isPresent()&&timing(player,pos).isPresent();
     }
     private static int texel(double local){return Math.max(0,Math.min(15,(int)Math.floor(local*16)));}
     private static Direction entryFace(ServerPlayer p,BlockPos pos,Direction fallback){

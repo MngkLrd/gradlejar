@@ -17,7 +17,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Aim at the remaining soil as the surface drops. Dirt has not invented automatic feeding yet."
+      "text": "Keep LMB on the original soil volume: layers keep coming off while the aim stays on that block. A wall in the way stops mining."
     },
     {
       "type": "patchouli:empty",

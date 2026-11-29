@@ -22,6 +22,11 @@ public final class StrikeClient {
             &&!mc.player.isCreative()&&!mc.player.isSpectator()&&!mc.player.isUsingItem();
     }
     private static BlockHitResult target(Minecraft mc){
+        if(mc.hitResult==null)return null;
+        if(lastTarget!=null&&mc.level.getBlockState(lastTarget).getBlock() instanceof ChipBlock&&Excavation.intercept(mc.level.getBlockState(lastTarget),mc.player.getMainHandItem())){
+            var entry=Excavation.retainedEntry(mc.player,lastTarget,mc.hitResult);
+            if(entry.isPresent())return new BlockHitResult(entry.get(),net.minecraft.core.Direction.UP,lastTarget,false);
+        }
         if(!(mc.hitResult instanceof BlockHitResult hit)||hit.getType()!=HitResult.Type.BLOCK||!Excavation.intercept(mc.level.getBlockState(hit.getBlockPos()),mc.player.getMainHandItem()))return null;
         return hit;
     }

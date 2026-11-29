@@ -12,7 +12,7 @@
     {
       "id": "worldlogic:rock_fracture",
       "version": 1,
-      "revision": 2,
+      "revision": 3,
       "domains": [
         "discrete_rock_fracture"
       ],
@@ -31,7 +31,7 @@
           "id": "inspect",
           "kind": "query",
           "entrypoint": "dev.minemods.excavation.ExcavationApi",
-          "semantics": "Read exact loaded fracture work, face depths and remaining ore units."
+          "semantics": "Read exact loaded fracture work, face depths, occupied voxel volume, persisted geometry and remaining ore units."
         },
         {
           "id": "strike",
@@ -208,6 +208,30 @@
         "worldlogic:survival_physics"
       ],
       "integration_review": "Core host identity and porosity select visual fabric; #279 requests directional descriptors. Shovel-only horizontal layers, native non-shovel soil path; timing budgets retained. Stable decorative ore clusters and native sound/particle selection, dual grip only with empty offhand."
+    },
+    {
+      "id": "progressive_volume_and_impact",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/NotchGeometry.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeNetwork.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeClient.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipProgress.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipModel.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationApi.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningHandMixin.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningBodyMixin.java"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Exact visual volume follows accepted work; independent material shoulder and depth persist in backward-compatible stamps. Aim retains last damaged cube only before nearer hit. Network impact validates again after server windup. Position-seeded visual inclusions; no extra reserve or physical tables."
     }
   ],
   "tests": [
@@ -269,6 +293,16 @@
     },
     {
       "id": "excavation.fabric_layers_inclusions",
+      "capabilities": [
+        "worldlogic:rock_fracture",
+        "worldlogic:excavation",
+        "worldlogic:material_properties"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.progressive_volume",
       "capabilities": [
         "worldlogic:rock_fracture",
         "worldlogic:excavation",

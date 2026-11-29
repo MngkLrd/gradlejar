@@ -120,7 +120,51 @@ final class ExcavationQA {
             var result=api.strike(fake,pos);
             var key=result.remaining().orElseThrow().geometryKey();
             int stamp=Integer.parseInt(key.substring(6,11),16);
-            check((stamp>>>19)==1&&((stamp>>>16)&7)==expected.ordinal(),"Persisted distinct shape");
+            check((stamp>>>19)==1&&((stamp>>>16)&7)==7&&(Integer.parseInt(key.substring(11,15),16)&7)==expected.ordinal(),"Persisted distinct shape");
+            return;
+        }
+        if(name.equals("retained")){
+            fake.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
+            for(int i=0;i<4;i++){
+                Excavation.qaReset(fake);aim(fake,pos,false);
+                var result=api.strike(fake,pos);
+                check(result.status()==ExcavationApi.Status.ACCEPTED,"Progressive retained hit "+i+" "+result.status());
+                var snapshot=result.remaining().orElseThrow();
+                check(snapshot.remainingVoxels()==4096-4096*snapshot.work()/180,"Exact voxel progress");
+            }
+            check(api.inspect(l,pos).orElseThrow().remainingVoxels()==820,"Before fifth impact one fifth remains");
+            BlockPos wall=pos.north();
+            var prior=l.getBlockState(wall);
+            try{
+                l.setBlockAndUpdate(wall,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                Excavation.qaReset(fake);aim(fake,pos,false);
+                check(api.strike(fake,pos).status()==ExcavationApi.Status.DENIED,"Retained aim cannot mine through wall");
+                check(api.inspect(l,pos).orElseThrow().remainingVoxels()==820,"Denied hit unchanged");
+            }finally{l.setBlockAndUpdate(wall,prior);}
+            Excavation.qaReset(fake);aim(fake,pos,false);
+            check(api.strike(fake,pos).status()==ExcavationApi.Status.BROKEN,"Retained target final break");
+            check(oreUnits(l,pos,spec)==9,"Conserved ore after retained aim");
+            return;
+        }
+        if(name.equals("seeded")){
+            fake.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
+            var first=api.strike(fake,pos);
+            check(first.status()==ExcavationApi.Status.ACCEPTED,"First seeded chip");
+            var p1=(ChipProgress)l.getBlockEntity(pos);
+            int a=p1.getModelData().get(ChipProgress.MINERAL_SEED);
+            BlockPos other=pos.east(3);
+            var prior=l.getBlockState(other);
+            try{
+                l.setBlockAndUpdate(other,state);aim(fake,other,false);Excavation.qaReset(fake);
+                check(api.strike(fake,other).status()==ExcavationApi.Status.ACCEPTED,"Second seeded chip");
+                var p2=(ChipProgress)l.getBlockEntity(other);
+                int b=p2.getModelData().get(ChipProgress.MINERAL_SEED);
+                check(a!=b,"Per-block seed");
+                int differences=0;
+                for(int x=0;x<16;x+=3)for(int y=0;y<16;y+=3)for(int z=0;z<16;z+=3)
+                    if(InclusionPattern.visible(x,y,z,a)!=InclusionPattern.visible(x,y,z,b))differences++;
+                check(differences>0,"Different spatial inclusions");
+            }finally{l.setBlockAndUpdate(other,prior);for(var item:drops(l,other))item.discard();}
             return;
         }
         if(name.equals("inclusions")){
@@ -137,8 +181,8 @@ final class ExcavationQA {
             var second=api.strike(fake,pos).remaining().orElseThrow();
             Excavation.qaReset(fake);aim(fake,pos,true);
             var third=api.strike(fake,pos).remaining().orElseThrow();
-            check(first.geometryKey().length()==11&&second.geometryKey().startsWith(first.geometryKey())&&third.geometryKey().startsWith(second.geometryKey()),"Every hit persists its localized cut");
-            int s1=Integer.parseInt(first.geometryKey().substring(6,11),16),s2=Integer.parseInt(second.geometryKey().substring(11,16),16),s3=Integer.parseInt(third.geometryKey().substring(16,21),16);
+            check(first.geometryKey().length()==15&&second.geometryKey().startsWith(first.geometryKey())&&third.geometryKey().startsWith(second.geometryKey()),"Every hit persists its localized cut");
+            int s1=Integer.parseInt(first.geometryKey().substring(6,11),16),s2=Integer.parseInt(second.geometryKey().substring(15,20),16),s3=Integer.parseInt(third.geometryKey().substring(24,29),16);
             check((s1&7)==2&&(s2&7)==2&&(s3&7)==3,"North and south cuts independently tracked");
             check(Math.abs(((s1>>>3)&15)-((s2>>>3)&15))>=3,"Different crosshair positions");
             check(NotchGeometry.get(third.geometryKey()).remaining()<NotchGeometry.get(second.geometryKey()).remaining(),"Opposite face removes physical volume");
@@ -225,6 +269,7 @@ final class ExcavationQA {
             check(snapshot.work()>work&&!snapshot.geometryKey().equals(key),"No progressive notch");
             check(NotchGeometry.get(snapshot.geometryKey()).remaining()<NotchGeometry.get(key).remaining(),"Notch has no physical volume change");
             check(l.getBlockState(pos).getBlock() instanceof ChipBlock&&l.getBlockEntity(pos) instanceof ChipProgress,"Missing persistent chip");
+            if(!spec.soil())check(NotchGeometry.get(snapshot.geometryKey()).remaining()==4096-4096*snapshot.work()/180,"Work tracks actual removed volume");
             if(spec.soil()){
                 var geometry=NotchGeometry.get(snapshot.geometryKey());
                 check(geometry.boxes().size()==1&&geometry.remaining()%256==0,"Shovel removes horizontal layers");

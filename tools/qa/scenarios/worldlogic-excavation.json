@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "WorldLogic Excavation 0.5.0 — material shapes, shovel layers, mineral clusters and dual grip",
+  "name": "WorldLogic Excavation 0.6.0 — progressive volume, retained aim, independent shoulder and impact cadence",
   "coverage": [
     {
       "id": "wrong-tier",
@@ -969,6 +969,28 @@
           "name": "mineral-and-grip"
         }
       ]
+    },
+    {
+      "id": "retained-aim-occlusion",
+      "kind": "mechanic",
+      "subject": "Retained damaged aim allows continued strikes through own void but rejects intervening solid block",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "retained-aim-occlusion"
+        }
+      ]
+    },
+    {
+      "id": "position-seeded-inclusions",
+      "kind": "mechanic",
+      "subject": "Independent stable model-data seed per ore block and bounded visual cluster pattern",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "position-seeded-inclusions"
+        }
+      ]
     }
   ],
   "steps": [
@@ -1858,6 +1880,26 @@
       "expect": "Excavation QA PASS inclusions",
       "assertion": true,
       "name": "mineral-and-grip"
+    },
+    {
+      "command": "setblock 1050 200 1044 minecraft:iron_ore",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1050 200 1044 retained",
+      "expect": "Excavation QA PASS retained",
+      "assertion": true,
+      "name": "retained-aim-occlusion"
+    },
+    {
+      "command": "setblock 996 200 1050 minecraft:coal_ore",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 996 200 1050 seeded",
+      "expect": "Excavation QA PASS seeded",
+      "assertion": true,
+      "name": "position-seeded-inclusions"
     }
   ]
 }

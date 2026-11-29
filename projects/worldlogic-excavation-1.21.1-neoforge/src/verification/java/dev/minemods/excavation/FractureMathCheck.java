@@ -50,8 +50,8 @@ public final class FractureMathCheck {
             var old=new FractureMath.State(0,0,0);
             var a=FractureMath.strike(old,9,face,u,v,true,123);
             var b=FractureMath.strike(new FractureMath.State(a.work(),a.extracted(),a.key(),a.geometryKey()),9,face^1,15-u,15-v,true,123);
-            check(a.geometryKey().length()==11&&b.geometryKey().startsWith(a.geometryKey()),"append only");
-            int stamp=Integer.parseInt(a.geometryKey().substring(6),16);
+            check(a.geometryKey().length()==15&&b.geometryKey().startsWith(a.geometryKey()),"append only");
+            int stamp=Integer.parseInt(a.geometryKey().substring(6,11),16);
             check((stamp&7)==face&&((stamp>>>3)&15)==u&&((stamp>>>7)&15)==v,"first exact hit texel");
             check(NotchGeometry.get(b.geometryKey()).remaining()<NotchGeometry.get(a.geometryKey()).remaining(),"opposite face grows");
             check(NotchGeometry.get(a.geometryKey()).remaining()>0,"solid remains");
@@ -84,6 +84,32 @@ public final class FractureMathCheck {
         check(NotchGeometry.get(layer).remaining()==256*11,"Five top layers");
         check(NotchGeometry.get(NotchGeometry.layer(layer,120)).remaining()==256*6,"Ten top layers");
         System.out.println("EXCAVATION_FABRIC_LAYER_PASS");
+        int volumeCases=0;
+        for(int n=1;n<=600;n++){
+            float p=1f/n;int expected=n;
+            while(expected>1&&(expected-1)*p>=1f)expected--;
+            while(expected*p<1f)expected++;
+            check(FractureMath.timing(p,6,3,true,false).vanillaTicks()==expected,"Float vanilla boundary "+n);
+        }
+        for(var fabric:NotchGeometry.Fabric.values())if(fabric!=NotchGeometry.Fabric.SOIL)
+            for(int seed=0;seed<40;seed++){
+                var old=new FractureMath.State(0,0,0);
+                for(int i=0;i<4;i++){
+                    var next=FractureMath.strike(old,5,(seed+i)%6,7,8,true,seed,normal,fabric);
+                    check(!next.complete()&&NotchGeometry.get(next.geometryKey()).remaining()==4096-4096*next.work()/180,"Exact progressive volume");
+                    old=new FractureMath.State(next.work(),next.extracted(),next.key(),next.geometryKey());volumeCases++;
+                }
+            }
+        for(var fabric:NotchGeometry.Fabric.values())if(fabric!=NotchGeometry.Fabric.SOIL){
+            int changed=0;
+            for(int seed=0;seed<40;seed++){
+                var narrow=NotchGeometry.carveProgressive("000000",2,7,8,2,seed,new StrikePhysics.Contact(4,1,1,.9),fabric,36);
+                var wide=NotchGeometry.carveProgressive("000000",2,7,8,2,seed,new StrikePhysics.Contact(4,1,1,1.25),fabric,36);
+                if(!NotchGeometry.get(narrow).boxes().equals(NotchGeometry.get(wide).boxes()))changed++;
+            }
+            check(changed>0,"Persisted shoulder effect "+fabric);
+        }
+        System.out.println("EXCAVATION_PROGRESSIVE_PASS: "+volumeCases+" volume stages, 600 float boundary cases");
         check(NotchGeometry.cacheSize()<=128,"bounded cache");
         System.out.println("EXCAVATION_MATH_PASS: 1024 mixed-tool sequences, 90 directional geometries, conserved reserve and bounded cache");
     }

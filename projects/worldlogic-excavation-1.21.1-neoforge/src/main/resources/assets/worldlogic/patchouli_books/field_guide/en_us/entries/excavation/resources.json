@@ -24,13 +24,13 @@
       "text": "Dark? Don't wait for a whole coal item. One small coal fragment and a stick make two torches. Congratulations: civilization costs less than a funeral."
     },
     {
+      "type": "patchouli:text",
+      "text": "Fresh surfaces reveal mineral clusters. Neighboring blocks have different stable patterns. They show composition, not extra ore reserves."
+    },
+    {
       "type": "patchouli:crafting",
       "recipe": "worldlogicexcavation:torches_from_small_coal_fragment",
       "text": "Stick + small coal = two torches."
-    },
-    {
-      "type": "patchouli:empty",
-      "draw_filler": false
     }
   ]
 }

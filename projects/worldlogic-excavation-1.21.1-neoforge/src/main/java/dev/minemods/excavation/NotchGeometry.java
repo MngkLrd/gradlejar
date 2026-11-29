@@ -13,14 +13,30 @@ public final class NotchGeometry {
     private NotchGeometry(){}
     /** Six legacy face-depth hex digits followed by up to eight 5-digit localized cuts. */
     public static String legacy(int raw){return String.format(java.util.Locale.ROOT,"%06x",FractureMath.sanitize(raw));}
+    // v0.6 extended stamp: 5 hex header (mode 7) + 4 hex payload.
+    // Old five-digit stamps remain byte-for-byte compatible; max eight operations.
+    private static boolean extended(int stamp){return (stamp>>>19)==1&&((stamp>>>16)&7)==7;}
+    public static int stampCount(String key){
+        int count=0;for(int i=6;i<key.length();){int stamp=Integer.parseInt(key.substring(i,i+5),16);i+=extended(stamp)?9:5;count++;}return count;
+    }
     public static boolean valid(String key){
-        if(key==null||key.length()<6||key.length()>46||(key.length()-6)%5!=0)return false;
+        if(key==null||key.length()<6||key.length()>78)return false;
         for(int i=0;i<key.length();i++)if(Character.digit(key.charAt(i),16)<0)return false;
-        for(int i=6;i<key.length();i+=5){
+        int count=0;
+        for(int i=6;i<key.length();){
+            if(i+5>key.length()||++count>8)return false;
             int stamp=Integer.parseInt(key.substring(i,i+5),16);
             int depth=(stamp>>>11)&31,mode=(stamp>>>16)&7;
-            if((stamp&7)>5||depth<1||depth>16||((stamp>>>19)==0?mode==0:mode>=Fabric.values().length))return false;
+            if((stamp&7)>5||depth<1||depth>16)return false;
+            if(extended(stamp)){
+                if(i+9>key.length())return false;
+                int data=Integer.parseInt(key.substring(i+5,i+9),16),fabric=data&7,radius=(data>>>3)&7,work=(data>>>6)&255;
+                if((data>>>14)!=0||fabric>=Fabric.SOIL.ordinal()||radius<1||radius>5||work<1||work>=FractureMath.COMPLETE)return false;
+                i+=9;continue;
+            }
+            if((stamp>>>19)==0?mode==0:mode>=Fabric.values().length)return false;
             if((stamp>>>19)==1&&mode==Fabric.SOIL.ordinal()&&((stamp&7)!=1||depth>15))return false;
+            i+=5;
         }
         return true;
     }
@@ -67,8 +83,13 @@ public final class NotchGeometry {
                 ||cut(FractureMath.depth(key,4),z,y,x)||cut(FractureMath.depth(key,5),z,y,15-x);
             solid[index(x,y,z)]=!removed;
         }
-        for(int i=6;i<encoded.length();i+=5){
+        for(int i=6;i<encoded.length();){
             int stamp=Integer.parseInt(encoded.substring(i,i+5),16);
+            if(extended(stamp)){
+                progressive(solid,stamp,Integer.parseInt(encoded.substring(i+5,i+9),16));
+                i+=9;continue;
+            }
+            i+=5;
             int face=stamp&7,u=(stamp>>>3)&15,v=(stamp>>>7)&15,depth=(stamp>>>11)&31,radius=(stamp>>>16)&7;
             boolean modern=(stamp>>>19)==1;
             Fabric fabric=modern?Fabric.values()[radius]:Fabric.DEFAULT;
@@ -94,6 +115,57 @@ public final class NotchGeometry {
         }
         return solid;
     }
+    /** Exact gameplay volume target, with material-dependent spatial ranking. Each
+     * column's rank increases with depth, so removal is surface-connected, not random internal voids.
+     * Physical profiles are not duplicated; this is only a visual interpretation of accepted work. */
+    private static void progressive(boolean[] solid,int stamp,int data){
+        int face=stamp&7,u=(stamp>>>3)&15,v=(stamp>>>7)&15,depth=(stamp>>>11)&31;
+        Fabric fabric=Fabric.values()[data&7];int radius=(data>>>3)&7,work=(data>>>6)&255;
+        int remaining=0;for(boolean voxel:solid)if(voxel)remaining++;
+        int target=4096-(4096*work/FractureMath.COMPLETE);
+        int remove=Math.min(remaining-1,Math.max(1,remaining-target));
+        if(remove<=0)return;
+        long[] ranks=new long[remaining];int n=0;
+        for(int a=0;a<16;a++)for(int b=0;b<16;b++){
+            int dx=Math.abs(a-u),dy=Math.abs(b-v);
+            int lateral=switch(fabric){
+                case ANGULAR->(dx+dy)*12+Math.max(dx,dy)*4;
+                case SCALLOPED->(int)Math.round(Math.hypot(dx,dy)*18);
+                case LAMINATED->face<2?dx*8+dy*24:dx*7+dy*34;
+                case CRUMBLY->(dx+dy)*10+Math.max(dx,dy)*2;
+                case GLASSY->(int)Math.round(Math.hypot(dx,dy)*14)+Math.abs(dx-dy)*4;
+                default->(dx+dy)*12;
+            };
+            // Radius and penetration remain independent persisted parameters.
+            int lateralCost=lateral*4/radius;
+            int edge=Math.floorMod(a*31+b*17+stamp,7);
+            for(int d=0;d<16;d++){
+                int index=column(face,a,b,d);if(!solid[index])continue;
+                int score=lateralCost+(d*36/Math.max(1,depth))+edge;
+                // Scale depth score so consecutive voxels in a column strictly increase.
+                ranks[n++]=((long)score<<12)|index;
+            }
+        }
+        Arrays.sort(ranks,0,n);
+        for(int i=0;i<remove;i++)solid[(int)(ranks[i]&4095)]=false;
+    }
+    public static String carveProgressive(String encoded,int face,int aimU,int aimV,int strength,int seed,StrikePhysics.Contact contact,Fabric fabric,int work){
+        if(!valid(encoded)||face<0||face>5||stampCount(encoded)>=8||work<1||work>=FractureMath.COMPLETE||fabric==Fabric.SOIL)throw new IllegalArgumentException("Invalid progressive cut");
+        int u=Math.max(0,Math.min(15,aimU)),v=Math.max(0,Math.min(15,aimV));
+        int hash=seed*0x9e3779b9;hash^=hash>>>16;
+        boolean prior=false;for(int i=6;i<encoded.length();){
+            int stamp=Integer.parseInt(encoded.substring(i,i+5),16);
+            if((stamp&7)==face)prior=true;i+=extended(stamp)?9:5;
+        }
+        int offset=prior?1+Math.floorMod(hash,2):0;
+        u=Math.max(0,Math.min(15,u+((hash&1)==0?offset:-offset)));
+        v=Math.max(0,Math.min(15,v+((hash&2)==0?offset:-offset)));
+        int depth=Math.max(1,Math.min(16,(int)Math.round((strength+1+Math.floorMod(hash>>>4,3))*contact.penetrationScale())));
+        int radius=Math.max(1,Math.min(5,(int)Math.round((2+Math.floorMod(hash>>>8,3))*contact.shoulderScale())));
+        int stamp=face|(u<<3)|(v<<7)|(depth<<11)|(7<<16)|(1<<19);
+        int data=fabric.ordinal()|(radius<<3)|(work<<6);
+        return encoded+String.format(java.util.Locale.ROOT,"%05x%04x",stamp,data);
+    }
     private static int column(int face,int u,int v,int d){
         return switch(face){case 0->index(u,d,v);case 1->index(u,15-d,v);case 2->index(u,v,d);case 3->index(u,v,15-d);case 4->index(d,v,u);case 5->index(15-d,v,u);default->throw new IllegalArgumentException("face");};
     }
@@ -104,13 +176,13 @@ public final class NotchGeometry {
         return carve(encoded,face,aimU,aimV,strength,seed,contact,Fabric.DEFAULT);
     }
     public static String carve(String encoded,int face,int aimU,int aimV,int strength,int seed,StrikePhysics.Contact contact,Fabric fabric){
-        if(!valid(encoded)||face<0||face>5||encoded.length()>=46)throw new IllegalArgumentException("Invalid carve");
+        if(!valid(encoded)||face<0||face>5||stampCount(encoded)>=8)throw new IllegalArgumentException("Invalid carve");
         boolean[] voxels=solid(encoded);
         int u=Math.max(0,Math.min(15,aimU)),v=Math.max(0,Math.min(15,aimV));
         int hash=seed*0x9e3779b9;hash^=hash>>>16;
         // Exact first hit on each face; nearby uneven shoulders on repeated strikes.
         boolean prior=false;
-        for(int i=6;i<encoded.length();i+=5)if((Integer.parseInt(encoded.substring(i,i+5),16)&7)==face)prior=true;
+        for(int i=6;i<encoded.length();){int stamp=Integer.parseInt(encoded.substring(i,i+5),16);if((stamp&7)==face)prior=true;i+=extended(stamp)?9:5;}
         int offset=prior?1+Math.floorMod(hash,2):0;
         int preferredU=Math.max(0,Math.min(15,u+((hash&1)==0?offset:-offset)));
         int preferredV=Math.max(0,Math.min(15,v+((hash&2)==0?offset:-offset)));
@@ -131,10 +203,11 @@ public final class NotchGeometry {
     }
     /** Horizontal layers, top to bottom, even when struck from a side. Retains earlier legacy cuts. */
     public static String layer(String encoded,int work){
-        if(!valid(encoded)||encoded.length()>=46)throw new IllegalArgumentException("Invalid layer");
+        if(!valid(encoded)||stampCount(encoded)>=8)throw new IllegalArgumentException("Invalid layer");
         int prior=0;
-        for(int i=6;i<encoded.length();i+=5){
+        for(int i=6;i<encoded.length();){
             int stamp=Integer.parseInt(encoded.substring(i,i+5),16);
+            i+=extended(stamp)?9:5;
             if((stamp>>>19)==1&&((stamp>>>16)&7)==Fabric.SOIL.ordinal())prior=Math.max(prior,(stamp>>>11)&31);
         }
         int depth=Math.min(15,Math.max(prior+1,work*16/FractureMath.COMPLETE));
