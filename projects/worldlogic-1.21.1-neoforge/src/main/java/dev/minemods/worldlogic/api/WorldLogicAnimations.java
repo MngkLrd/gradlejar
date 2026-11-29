@@ -8,7 +8,9 @@ import dev.minemods.worldlogic.AnimationRuntime;
 /** Common API. No client class references; safe on a dedicated server. */
 public final class WorldLogicAnimations{
  private WorldLogicAnimations(){}
- public static final int API_VERSION=1,API_REVISION=0;
+ public static final int API_VERSION=1,API_REVISION=1;
+ /** Core-selected visual routines; never gameplay commands. */
+ public enum Routine{IDLE,FORAGE,REST,GUARD,RIVAL}
  public enum Curve{LINEAR,SMOOTH,STEP}
  /** Additive model-space translation (pixels), rotation (radians), scale delta. */
  public record Pose(float x,float y,float z,float rx,float ry,float rz,float sx,float sy,float sz){
@@ -44,6 +46,10 @@ public final class WorldLogicAnimations{
   void registerClip(ResourceLocation id,Clip clip);
   void registerJson(ResourceLocation id,java.io.Reader json);
   Optional<Clip> clip(ResourceLocation id);
+  /** Common setup on both sides; a registered loop in the species namespace. */
+  void registerRoutine(ResourceLocation species,Routine routine,ResourceLocation clip);
+  /** Effective registered or built-in fallback, empty if no idle override. */
+  Optional<ResourceLocation> routineClip(ResourceLocation species,Routine routine);
   /** Accepted actions only; server thread. Higher priority wins. Duration in game ticks. */
   Optional<UUID> play(LivingEntity entity,ResourceLocation clip,int priority,int durationTicks);
   boolean stop(LivingEntity entity,UUID token);
@@ -54,6 +60,8 @@ public final class WorldLogicAnimations{
   public void registerClip(ResourceLocation id,Clip clip){AnimationRuntime.registerAddon(id,clip);}
   public void registerJson(ResourceLocation id,java.io.Reader json){AnimationRuntime.registerJson(id,json);}
   public Optional<Clip> clip(ResourceLocation id){return AnimationRuntime.clip(id);}
+  public void registerRoutine(ResourceLocation species,Routine routine,ResourceLocation clip){AnimationRuntime.registerRoutine(species,routine,clip);}
+  public Optional<ResourceLocation> routineClip(ResourceLocation species,Routine routine){return AnimationRuntime.routineClip(species,routine);}
   public Optional<UUID> play(LivingEntity entity,ResourceLocation clip,int priority,int durationTicks){return AnimationRuntime.play(entity,clip,priority,durationTicks);}
   public boolean stop(LivingEntity entity,UUID token){return AnimationRuntime.stop(entity,token);}
   public Optional<Playback> playback(LivingEntity entity){return AnimationRuntime.playback(entity);}
