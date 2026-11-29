@@ -102,17 +102,26 @@ public final class AnimationRuntime{
   if(!server(e))return Optional.empty();long now=e.level().getGameTime();var a=ACTIVE.get(e);
   return a==null||a.end<=now?Optional.empty():Optional.of(new Playback(a.id,a.token,a.priority,Math.max(0,now-a.start),a.end-now));
  }
+ static boolean stationaryRest(PathfinderMob m){
+  return m.onGround()&&!m.isInWater()&&m.hurtTime==0&&m.getTarget()==null&&m.getNavigation().isDone()&&m.getDeltaMovement().horizontalDistanceSqr()<=.0025;
+ }
+ private static boolean isRest(PathfinderMob m,Action a){
+  return a!=null&&a.priority==0&&routineClip(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()),Routine.REST).filter(a.id::equals).isPresent();
+ }
  public static void tick(EntityTickEvent.Post event){
   if(!(event.getEntity() instanceof LivingEntity e)||!server(e))return;
   long now=e.level().getGameTime();var a=ACTIVE.get(e);
   if(a!=null&&(!e.isAlive()||now>=a.end)){ACTIVE.remove(e);AnimationSync.send(e,null,now);a=null;}
-  if(!(e instanceof PathfinderMob m)||Math.floorMod(m.tickCount+m.getId(),10)!=0)return;
+  if(!(e instanceof PathfinderMob m))return;
+  // Do not wait for the staggered routine survey when a resting animal is injured or moves.
+  if(isRest(m,a)&&(!stationaryRest(m)||FaunaBehavior.currentMode(m)!=dev.minemods.worldlogic.api.WorldLogicFauna.Mode.REST)){stop(e,a.token);a=null;}
+  if(Math.floorMod(m.tickCount+m.getId(),10)!=0)return;
   ResourceLocation desired=null;
   if(e.isAlive()&&e.level() instanceof ServerLevel l&&FaunaRuntime.active(l)&&FaunaRuntime.profile(m)!=null&&!FaunaRuntime.managed(m)&&m.onGround()&&!m.isInWater()&&m.getTarget()==null){
    Routine routine=switch(FaunaBehavior.currentMode(m)){
     case IDLE->m.getNavigation().isDone()?Routine.IDLE:null;
     case FORAGE->m.getNavigation().isDone()?Routine.FORAGE:null;
-    case REST->m.getNavigation().isDone()?Routine.REST:null;
+    case REST->stationaryRest(m)?Routine.REST:null;
     case RIVAL->Routine.RIVAL;
     case GUARD->Routine.GUARD;
     default->null;

@@ -555,7 +555,7 @@
           "id": "register_rig",
           "kind": "extension",
           "entrypoint": "dev.minemods.worldlogic.api.client.WorldLogicAnimationClient",
-          "semantics": "Client-only semantic bone binding for living entity model; explicit scoped clip application for other model renderers."
+          "semantics": "Client-only semantic bone binding for living entity model; explicit scoped clip application for other model renderers. Optional ground_root whole-model binding: Core applies bounded render-only support correction after blend for recumbent tracks."
         },
         {
           "id": "register_routine",
@@ -952,7 +952,7 @@
         "worldlogic:animations"
       ],
       "consumes": [],
-      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 14. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person additive main_hand/off_hand root tracks applied in vanilla hand render scope; no forced hidden arms or IK. Capability rev1 adds species routine registration and resolution; Core owns all mode selection and fallback, stationary idle opt-in, no new packet or gameplay state. Revision 2: client-only additive speed/phase locomotion blends over primary vanilla gait; accepted action suppresses authored motion, no protocol or gameplay changes."
+      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 14. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person additive main_hand/off_hand root tracks applied in vanilla hand render scope; no forced hidden arms or IK. Capability rev1 adds species routine registration and resolution; Core owns all mode selection and fallback, stationary idle opt-in, no new packet or gameplay state. Rev2 supports ground_root recumbent clips, immediate invalid REST cancellation, bounded rise blending, no collision changes. Revision 2: client-only additive speed/phase locomotion blends over primary vanilla gait; accepted action suppresses authored motion, no protocol or gameplay changes."
     }
   ],
   "tests": [

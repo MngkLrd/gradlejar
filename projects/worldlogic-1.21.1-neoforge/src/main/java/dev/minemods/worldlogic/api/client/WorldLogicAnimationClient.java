@@ -9,9 +9,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.phys.Vec3;
 import dev.minemods.worldlogic.api.WorldLogicAnimations;
+import net.minecraft.world.entity.animal.Wolf;
 import net.neoforged.fml.ModList;
 import dev.minemods.worldlogic.AnimationRuntime;
 import dev.minemods.worldlogic.TreeDescentSync;
@@ -34,7 +34,7 @@ public final class WorldLogicAnimationClient{
  private static final LocomotionProfile PLAYER_PROFILE=new LocomotionProfile(PLAYER_WALK,Optional.of(PLAYER_RUN),.45f,.84f);
  private static final Map<Player,PlayerMotion> PLAYER_MOTION=new WeakHashMap<>();
  private static final class PlayerMotion{long tick=-1;Vec3 position,velocity=Vec3.ZERO;float yaw,pitch,roll,twist;}
- private record Inertia(float pitch,float roll,float twist){};
+ private record Inertia(float pitch,float roll,float twist){}
  private static final class Transition{Playback current,previous;long lastTick,changed,previousAt;float previousWeight;}
  public static void registerRig(EntityType<?> type,Function<EntityModel<?>,Map<String,ModelPart>> binder){
   Objects.requireNonNull(type);Objects.requireNonNull(binder);if(RIGS.putIfAbsent(type,binder)!=null)throw new IllegalArgumentException("Duplicate rig "+type);
@@ -83,6 +83,26 @@ public final class WorldLogicAnimationClient{
   if(e instanceof Player player)return samplePlayerMotion(player,bone,partial);
   return Optional.empty();
  }
+ /** Opt-in root support for a recumbent rig in standard 24px-foot-plane model space.
+  * One transformed-box maximum per cuboid, only while a ground_root track contributes.
+  * This is render-only; never moves the entity, alters its hitbox or samples the world. */
+ private static void ground(Scope scope,Map<String,ModelPart> rig,LivingEntity entity){
+  var root=rig.get("ground_root");
+  if(root==null||!scope.saved.containsKey(root)||!entity.onGround()||entity.isInWater())return;
+  float[] bottom={Float.NEGATIVE_INFINITY};
+  root.visit(new com.mojang.blaze3d.vertex.PoseStack(),(pose,path,index,cube)->{
+   var m=pose.pose();
+   // ModelPart.visit matrices use blocks; cube bounds are model pixels.
+   float x=m.m01()>=0?cube.maxX:cube.minX;
+   float y=m.m11()>=0?cube.maxY:cube.minY;
+   float z=m.m21()>=0?cube.maxZ:cube.minZ;
+   float value=m.m01()*x+m.m11()*y+m.m21()*z+16f*m.m31();
+   if(Float.isFinite(value))bottom[0]=Math.max(bottom[0],value);
+  });
+  if(Float.isFinite(bottom[0]))scope.apply(root,new Pose(0,Math.max(-16f,Math.min(16f,24f-bottom[0])),0,0,0,0,0,0,0),1);
+ }
+ private static boolean groundedClip(Clip clip){return clip.tracks().stream().anyMatch(t->t.bone().equals("ground_root"));}
+ private static float smooth(float t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
  private static void blend(Scope scope,Map<String,ModelPart> rig,LivingEntity e,Optional<Playback> playback,float partial){
   long now=e.level().getGameTime();var next=playback.orElse(null);var state=TRANSITIONS.computeIfAbsent(e,k->new Transition());
   boolean change=!Objects.equals(state.current==null?null:state.current.token(),next==null?null:next.token());
@@ -90,14 +110,20 @@ public final class WorldLogicAnimationClient{
    state.previous=state.current;state.previousAt=state.lastTick;state.changed=now;state.previousWeight=state.current==null?0:1;
   }
   state.current=next;state.lastTick=now;
+  float incomingDuration=5;boolean incomingSmooth=false;
   if(state.previous!=null){
-   float since=Math.max(0,now-state.changed+partial),factor=1-Math.min(1,since/5);var old=state.previous;
-   if(factor<=0||old.remainingTicks()<=Math.max(0,now-state.previousAt))state.previous=null;
-   else AnimationRuntime.clip(old.clip()).ifPresent(clip->apply(scope,rig,clip,old.elapsedTicks()+Math.max(0,now-state.previousAt)+partial,old.remainingTicks()-Math.max(0,now-state.previousAt)-partial,factor*state.previousWeight));
+   var old=state.previous;var previousClip=AnimationRuntime.clip(old.clip()).orElse(null);
+   boolean grounded=previousClip!=null&&groundedClip(previousClip);
+   float duration=grounded&&e.onGround()&&!e.isInWater()&&e.hurtTime==0&&e.getDeltaMovement().horizontalDistanceSqr()<=.0025?Math.max(5,Math.min(12,previousClip.fadeOutTicks())):5;
+   incomingDuration=duration;incomingSmooth=grounded;
+   float since=Math.max(0,now-state.changed+partial),factor=1-(grounded?smooth(since/duration):Math.min(1,since/duration));
+   if(previousClip==null||factor<=0||old.remainingTicks()<=Math.max(0,now-state.previousAt)||grounded&&(!e.onGround()||e.isInWater()))state.previous=null;
+   else apply(scope,rig,previousClip,old.elapsedTicks()+Math.max(0,now-state.previousAt)+partial,old.remainingTicks()-Math.max(0,now-state.previousAt)-partial,factor*state.previousWeight);
   }
   if(next!=null){
-   float factor=state.previous==null?1:Math.min(1,Math.max(0,now-state.changed+partial)/5);
-   AnimationRuntime.clip(next.clip()).ifPresent(clip->apply(scope,rig,clip,next.elapsedTicks()+partial,next.remainingTicks()-partial,factor));
+   float progress=Math.max(0,now-state.changed+partial)/incomingDuration;
+   float factor=state.previous==null?1:incomingSmooth?smooth(progress):Math.min(1,progress);
+   AnimationRuntime.clip(next.clip()).ifPresent(clip->{if(!groundedClip(clip)||e.onGround()&&!e.isInWater())apply(scope,rig,clip,next.elapsedTicks()+partial,next.remainingTicks()-partial,factor);});
   }else if(state.previous==null)TRANSITIONS.remove(e);
  }
  private static void motionLoop(Scope scope,Map<String,ModelPart> rig,ResourceLocation id,float phase,float weight){
@@ -190,7 +216,7 @@ public final class WorldLogicAnimationClient{
     float phase=WorldLogicAnimations.locomotionPhase(e.walkAnimation.position(partial));
     motionLoop(scope,rig,profile.walk(),phase,weights.walk()*strength);
     if(profile.run().isPresent())motionLoop(scope,rig,profile.run().get(),phase,weights.run()*strength);
-    strength*=1-weights.total(); // do not double generic secondary motion over an authored layer
+    strength*=1-weights.total();
    }
    float breath=(float)Math.sin(age*.12f+seed)*.012f*calm;
    scope.apply(rig.get("body"),new Pose(0,0,0,0,0,0,0,breath,0),strength);
@@ -198,6 +224,7 @@ public final class WorldLogicAnimationClient{
    scope.apply(rig.get("tail"),rot(0,(float)Math.sin(age*.24f+seed)*(.035f+.06f*move),0),strength);
   }
   blend(scope,rig,e,playback,partial);
+  ground(scope,rig,e);
   // Clothes follow the transformed limb, then all original poses are restored.
   if(!scope.saved.isEmpty()&&model instanceof PlayerModel<?> m){copy(scope,m.leftSleeve,m.leftArm);copy(scope,m.rightSleeve,m.rightArm);copy(scope,m.leftPants,m.leftLeg);copy(scope,m.rightPants,m.rightLeg);copy(scope,m.jacket,m.body);copy(scope,m.hat,m.head);}
   return scope;

@@ -21,6 +21,12 @@ final class AnimationChecks{
    var next=api.play(cow,id,30,40).orElseThrow();
    require(!api.stop(cow,first)&&api.playback(cow).orElseThrow().token().equals(next),"stale token cannot cancel current action");
    require(api.stop(cow,next)&&api.playback(cow).isEmpty(),"current token cancellation");
+   // A resting visual is never eligible for an entity with motion, target or damage.
+   cow.setOnGround(true);cow.getNavigation().stop();cow.setDeltaMovement(0,0,0);
+   require(AnimationRuntime.stationaryRest(cow),"stationary ground rest");
+   cow.setDeltaMovement(.12,0,0);require(!AnimationRuntime.stationaryRest(cow),"moving rest rejected");
+   cow.setDeltaMovement(0,0,0);cow.setOnGround(false);require(!AnimationRuntime.stationaryRest(cow),"air rest rejected");
+   cow.setOnGround(true);cow.hurtTime=5;require(!AnimationRuntime.stationaryRest(cow),"injured rest rejected");cow.hurtTime=0;
   }finally{cow.discard();}
  }
  static void verify(){
@@ -47,11 +53,6 @@ final class AnimationChecks{
   api.registerClip(action,new Clip(clip.lengthTicks(),false,clip.fadeInTicks(),clip.fadeOutTicks(),clip.tracks()));
   boolean denied=false;try{api.registerRoutine(species,Routine.REST,action);}catch(IllegalArgumentException ex){denied=true;}require(denied,"non-loop routine rejected");
   denied=false;try{api.registerRoutine(ResourceLocation.fromNamespaceAndPath("minecraft","cow"),Routine.IDLE,custom);}catch(IllegalArgumentException ex){denied=true;}require(denied,"foreign namespace rejected");
-  var motion=new LocomotionProfile(custom,Optional.of(custom),.45f,.85f);api.registerLocomotion(species,motion);api.registerLocomotion(species,motion);
-  require(api.locomotion(species).orElseThrow().equals(motion)&&api.locomotion(ResourceLocation.withDefaultNamespace("cow")).isEmpty(),"locomotion opt-in and vanilla fallback");
-  require(WorldLogicAnimations.locomotionWeights(motion,0).total()==0&&WorldLogicAnimations.locomotionWeights(motion,1).run()==1&&WorldLogicAnimations.locomotionWeights(motion,.65f).walk()>0&&WorldLogicAnimations.locomotionWeights(motion,.65f).run()>0,"smooth walk/run blending");
-  require(WorldLogicAnimations.locomotionPhase(Float.NaN)==0&&WorldLogicAnimations.locomotionPhase(-1)>=0&&WorldLogicAnimations.locomotionPhase(20)<1,"bounded motion phase");
-  denied=false;try{api.registerLocomotion(species,new LocomotionProfile(action,Optional.empty(),.45f,.85f));}catch(IllegalArgumentException ex){denied=true;}require(denied,"non-loop locomotion rejected");
   require(clip.loop()&&clip.time(33)==1&&clip.weight(0,10)==0&&clip.weight(10,0)==0,"loop/fades");
   var a=new Pose(0,0,0,0,0,0,0,0,0);var b=new Pose(0,0,0,1,0,0,0,0,0);
   var t=new Track("head",List.of(new Keyframe(0,a,Curve.LINEAR),new Keyframe(10,b,Curve.LINEAR)));

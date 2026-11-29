@@ -2178,7 +2178,7 @@
     {
       "id": "animation-engine",
       "kind": "mechanic",
-      "subject": "Actual registered capability, clip looping/fades, interpolation, invalid time and duplicate keyframe rejection; real entity priority/preemption, stale-token rejection, active/stop packet codec roundtrips; species routine override and vanilla fallback, idempotency, invalid namespace and nonloop rejection",
+      "subject": "Actual registered capability, clip looping/fades, interpolation, invalid time and duplicate keyframe rejection; real entity priority/preemption, stale-token rejection, active/stop packet codec roundtrips; species routine override and vanilla fallback, idempotency, invalid namespace and nonloop rejection; stationary REST eligibility and moving/airborne/injured rejection (render grounding remains client-only)",
       "checks": [
         {
           "backend": "server",
