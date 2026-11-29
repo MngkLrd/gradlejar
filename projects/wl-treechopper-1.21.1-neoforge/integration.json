@@ -124,7 +124,7 @@
         "worldlogic:wood_species",
         "worldlogic:capability_discovery"
       ],
-      "integration_review": "Core #262 actual API rev20 owns fatigue and SI data; Terrarian #250 actual WoodPhysicsApi v3 owns local moisture; Trauma #219 legacy public arm-function bridge retained, no invented capability ID; Excavation #264 uses separate mining domain and has no TreeChopper dependency. Core #270 rev21 WorldLogicBreaks is consumed; accepted strikes debit only via Core addExertion. Old Core compatibility remains legacy."
+      "integration_review": "Core #262 actual API rev20 owns fatigue and SI data; Terrarian #250 actual WoodPhysicsApi v3 owns local moisture; Trauma #219 legacy public arm-function bridge retained, no invented capability ID; Excavation #264 uses separate mining domain and has no TreeChopper dependency. Core #270 rev21 WorldLogicBreaks is consumed; accepted strikes debit only via Core addExertion. Old Core compatibility remains legacy. Primitive #289: actual native per-stack TOOL speed used for supported original log; no Primitive dependency or duplicated morphology."
     },
     {
       "id": "ground_litter_and_primitive_tools",

@@ -53,8 +53,57 @@ final class TreeQA {
             return false;
         }finally{denyPlayer=null;denyPos=null;WorldLogicIntegration.qaResetEffort(fake);}
     }
+    private static ItemStack qaIndividualAxe(float speed,int durability){
+        ItemStack stack=new ItemStack(Items.STONE_AXE);
+        var nativeTool=stack.get(net.minecraft.core.component.DataComponents.TOOL);
+        if(nativeTool==null)throw new IllegalStateException("missing native tool");
+        stack.set(net.minecraft.core.component.DataComponents.TOOL,new net.minecraft.world.item.component.Tool(
+            nativeTool.rules().stream().map(r->new net.minecraft.world.item.component.Tool.Rule(r.blocks(),r.speed().map(x->speed),r.correctForDrops())).toList(),
+            nativeTool.defaultMiningSpeed(),nativeTool.damagePerBlock()));
+        stack.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE,durability);
+        return stack;
+    }
+    private static boolean qaStackSpeed(ServerLevel l){
+        var log=net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState();
+        var vanilla=new ItemStack(Items.STONE_AXE);
+        var slow=qaIndividualAxe(.5f,17);var fast=qaIndividualAxe(8f,91);
+        if(TreeChopper.axeSpeed(vanilla,log)!=vanilla.getDestroySpeed(log)
+            ||TreeChopper.axeSpeed(slow,log)!=.5f||TreeChopper.axeSpeed(fast,log)!=8f
+            ||TreeChopper.axeSpeed(slow,log)>=((AxeItem)slow.getItem()).getTier().getSpeed())return false;
+        int[] work=new int[2];
+        var fake=FakePlayerFactory.getMinecraft(l);
+        for(int i=0;i<2;i++){
+            BlockPos p=new BlockPos(1040+i*5,220,1040);
+            if(!l.hasChunkAt(p))return false;
+            var old=new net.minecraft.world.level.block.state.BlockState[6];
+            for(int j=0;j<6;j++)old[j]=l.getBlockState(p.offset(0,j-1,0));
+            try{
+                l.setBlockAndUpdate(p.below(),net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+                for(int j=0;j<4;j++)l.setBlockAndUpdate(p.above(j),log);
+                l.setBlockAndUpdate(p.above(4),net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.PERSISTENT,false)
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DISTANCE,1));
+                ItemStack axe=i==0?slow:fast;
+                fake.setPos(p.getX()+.5,p.getY(),p.getZ()-1.5);
+                fake.setItemSlot(EquipmentSlot.MAINHAND,axe);
+                TreeChopper.qaResetCooldown(fake);
+                NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(fake,p,Direction.NORTH,PlayerInteractEvent.LeftClickBlock.Action.START));
+                var cut=TreeChopperApi.cut(l,p);
+                if(cut.isEmpty()||axe.getDamageValue()!=1||axe.getMaxDamage()!=(i==0?17:91))return false;
+                work[i]=cut.get().totalPermille();
+            }finally{
+                for(int j=0;j<6;j++)l.setBlockAndUpdate(p.offset(0,j-1,0),old[j]);
+                TreeChopper.qaResetCooldown(fake);
+            }
+        }
+        return work[0]>0&&work[1]>work[0];
+    }
     static void register(RegisterCommandsEvent registrationEvent){
         registrationEvent.getDispatcher().register(Commands.literal("wltreechopper").requires(s->s.hasPermission(2))
+          .then(Commands.literal("qa_stack_speed").executes(c->{
+            if(!qaStackSpeed(c.getSource().getLevel())){c.getSource().sendFailure(Component.literal("TreeChopper individual axe speed FAILED"));return 0;}
+            c.getSource().sendSuccess(()->Component.literal("TreeChopper individual axe speed PASS"),false);return 1;
+          }))
           .then(Commands.literal("qa_safe_strike").then(Commands.argument("pos",BlockPosArgument.blockPos()).executes(c->{
             try{
                 if(!qaSafeStrike(c.getSource().getLevel(),BlockPosArgument.getLoadedBlockPos(c,"pos")))return 0;

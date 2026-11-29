@@ -10,6 +10,12 @@
       "wait": 3
     },
     {
+      "command": "wltreechopper qa_stack_speed",
+      "expect": "TreeChopper individual axe speed PASS",
+      "assertion": true,
+      "name": "individual-axe-speed"
+    },
+    {
       "command": "fill 992 199 992 1055 199 1055 minecraft:dirt",
       "expect": "Changed the block|Successfully filled|Filled"
     },
@@ -2421,6 +2427,17 @@
         {
           "backend": "server",
           "name": "direct-api-contract"
+        }
+      ]
+    },
+    {
+      "id": "individual-axe-speed",
+      "kind": "mechanic",
+      "subject": "Native per-stack TOOL speed below tier and MAX_DAMAGE remain authoritative for real axe strikes; vanilla stone axe unchanged",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "individual-axe-speed"
         }
       ]
     }

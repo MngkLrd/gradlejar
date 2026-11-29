@@ -197,6 +197,14 @@ public final class TreeChopper {
         player.displayClientMessage(Component.translatable("message.wl_treechopper.axe_worn",cost),true);
         return false;
     }
+    // Native stack Tool components are authoritative on supported log states.
+    // Preserve the historic tier fallback for untagged optional species.
+    static float axeSpeed(ItemStack axe,BlockState log){
+        if(!(axe.getItem() instanceof AxeItem item))return 0;
+        float actual=axe.getDestroySpeed(log), tier=item.getTier().getSpeed();
+        if(Float.isFinite(actual)&&actual>0&&(log.is(BlockTags.MINEABLE_WITH_AXE)||axe.isCorrectToolForDrops(log)))return actual;
+        return Float.isFinite(actual)&&actual>0?Math.max(actual,tier):tier;
+    }
     private static void hit(PlayerInteractEvent.LeftClickBlock event){
         if(!(event.getEntity() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level) || player.isCreative() || player.isSpectator())return;
         BlockPos pos=event.getPos();
@@ -260,7 +268,7 @@ public final class TreeChopper {
             }
             return;
         }
-        float speed=Math.max(axe.getDestroySpeed(original(s)),((AxeItem)axe.getItem()).getTier().getSpeed());
+        float speed=axeSpeed(axe,original(s));
         MaterialPhysics.Data wood=MaterialPhysics.read(level,pos,original(s),true,CutProgress.moisture(level,pos));
         double resistance=MaterialPhysics.resistance(wood.hardnessN(),MaterialPhysics.oakHardnessN());
         MassData mass=measure(level,roots,tree,s,pos,wood);
