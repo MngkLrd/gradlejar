@@ -289,7 +289,7 @@ Review refinements: repeated forage debit preserves fractional replenishment at 
 ## Core 1.5.7 / API Rev25 / fauna_ecology v1 rev3 — social interactions (development)
 `registerInteractions(species, InteractionProfile(packHunting,maxPack,Defense,rivalry))` after species registration. Pack size 2–8, solitary 1; Defense NONE/ESCORT/DEFEND (the latter needs a compatible native melee goal). `interactions(animal)` exposes current hunt target, protected child, rival and yield cooldown. Defaults: wolves hunt in local groups up to 4, foxes solitary hunt, cows/sheep/pigs ritual male rivalry, livestock/foxes escort offspring; wolf defense uses native melee. Custom species conservative escort/no pack/no rivalry until explicitly configured. Wolves/foxes use native offspring factories. Hunt target claims are restricted to loaded visible eligible prey; followers briefly approach from alternating lateral sides; ordinary combat owns actual damage. 65 abstract satiety points per eligible prey kill divided among at most configured nearby participants, not an actual meat/loot transaction. No double credit for defense. Parent response triggers from actual damage to own juvenile, requires nearby parent, bounded threat range, no creative/spectator targeting, no replacement of unrelated existing target. Escort seeks child's safe side; DEFEND can target actual attacker, bounded duration, no indiscriminate aggression. Seasonal contests require fertile female nearby, mature male rivals in adequate condition and no threat; winner determined by maturity/condition, loser retreats, yield cooldown half day; no artificial damage, no outcome if interrupted/blocked. Legacy direct scent/blood navigation no longer overrides active registered fauna; old fallback outside active ecology and monster trails retained. All earlier signatures retained. No full runtime claim.
 
-## Core animation engine 1.5.8 / API Rev28 / animations v1 rev3
+## Core animation engine 1.5.8 / API Rev28 / animations v1 rev4
 Discover WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0). Register immutable namespaced clips in common setup on server AND client, with model-space translation pixels, rotations radians, scale deltas, game-tick keyframes and LINEAR/SMOOTH/CATMULL_ROM/STEP interpolation. Server play(entity,clip,priority,durationTicks) is visual only, 1..100 priority (0 reserved for Core ambient modes), higher priority blocks lower, equal priority replaces. Nonloop duration must match clip length; loop actions are bounded to 1200 ticks. Token-owned stop, read-only playback. S2C tracking and late join snapshot, UUID guard, bounded cache, connection cleanup. Core native fauna publishes actual forage/rest/guard/rival modes only; never invents game actions. CATMULL_ROM uses time-aware cubic Hermite tangents and wraps its neighbor samples at seamless loop boundaries; existing LINEAR/SMOOTH/STEP behavior remains unchanged. Clip fade-in/out now uses smoothstep envelopes. Wire protocol 14 requires same compatible Core on server/client. No CEM interpreter or FreshLX assets included. First-person/tool and custom renderer binding documented separately.
 
 ### Client rig integration
@@ -354,3 +354,60 @@ The disabled cliff-fall group also excludes narrow-edge stumble knockdowns (`uns
 
 
 Weather profile note: Superrealism enables both `modeled_weather` and `regional_weather`. On supported WorldLogic world generators, regional local weather is authoritative and the single-anchor global controller yields; the global controller remains the fallback where regional local weather is unsupported or disabled. QA temporarily disables the relevant rule only when deliberately testing the vanilla/global fallback path.
+
+
+## Core 1.5.8 — animation engine v1 revision 4 (development)
+
+The animation capability is discovered with `WorldLogicCapabilities.find(WorldLogicAnimations.KEY, 4)`. It remains visual-only and server-authorized for networked actions. The client mixer does not alter hitboxes, AI, movement speed, stamina, damage or gameplay timing.
+
+### Layer model
+
+- `play(entity, clip, priority, durationTicks)` remains the compatibility entry point and uses the `worldlogic:action` channel.
+- `playLayer(entity, channel, clip, priority, durationTicks)` starts an independent action channel. Use the calling addon's namespace for the channel (for example `aqua:cast` or `trauma:limp`). Up to eight channels may be active on one entity. A new action replaces only the action in the same channel; a lower priority cannot replace a higher priority action in that channel.
+- `playbacks(entity)` returns all active channels in deterministic order. `playback(entity)` remains the highest-priority compatibility view. `stop(entity, token)` cancels only the action that owns that token.
+- Each `Track` is a semantic bone mask. Tracks declare `ADDITIVE` or `OVERRIDE`, weight 0..1 and local priority -100..100. Action priority is added to track priority. `OVERRIDE` replaces lower-priority secondary layers on that bone; it never replaces the vanilla model pose.
+- Composition is stable by priority. Rotations interpolate along the shortest angular path; scale deltas compose multiplicatively and remain bounded. Cubic loop interpolation wraps tangent neighbours across the seam.
+
+### JSON track formats
+
+The legacy array format remains valid and defaults to additive, weight 1, priority 0:
+
+```json
+{
+  "length_ticks": 12,
+  "tracks": {
+    "body": [
+      {"tick": 0, "curve": "smooth"},
+      {"tick": 12, "rotation": [0.08, 0, 0]}
+    ]
+  }
+}
+```
+
+Metadata objects declare a per-bone mask and blend policy:
+
+```json
+{
+  "length_ticks": 12,
+  "tracks": {
+    "right_arm": {
+      "blend": "override",
+      "weight": 1.0,
+      "priority": 20,
+      "keyframes": [
+        {"tick": 0, "curve": "catmull_rom"},
+        {"tick": 6, "rotation": [-0.7, 0, 0]},
+        {"tick": 12, "curve": "catmull_rom"}
+      ]
+    }
+  }
+}
+```
+
+### Native player layers
+
+Core now samples the same player state and action transition for first- and third-person render paths. It layers idle breathing, walk/run secondary motion, acceleration/braking/turn inertia, crouch, takeoff/fall/landing, crawling posture, eating/drinking, blocking, bow/crossbow/spear use, spyglass/horn, brush, map holding, attack torso follow-through and item-swap settling. Vanilla remains authoritative for primary leg gait. Local action layers are masked per bone and can coexist with addon clips. Generic quadruped ambient motion and registered species locomotion remain separate lower-priority layers.
+
+The supplied Player Animation Library 2.0.4 and Not Enough Animations 1.12.7 were inspected as architectural references. Their useful patterns are documented in `ANIMATION-REFERENCE-ANALYSIS.md`; no library code or runtime dependency is copied. PlayerAnimator is MIT; Not Enough Animations declares tr7zw Protective License. The Core implementation is independently authored.
+
+Wire protocol 15 requires matching Core client and server. Full IK, forced two-handed visual assembly and client screenshot/gameplay certification remain out of scope for this revision. QA-4 confirms production server assertions and clean shutdown, not visual correctness. Verify first/third-person eat/drink, block, bow, map, item swap, walk/run, turn, jump/fall/landing and animal action overlap in a real client.

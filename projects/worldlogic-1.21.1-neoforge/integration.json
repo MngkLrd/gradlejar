@@ -512,7 +512,7 @@
     {
       "id": "worldlogic:animations",
       "version": 1,
-      "revision": 3,
+      "revision": 4,
       "domains": [
         "animations"
       ],
@@ -538,25 +538,25 @@
           "id": "register_clip",
           "kind": "extension",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
-          "semantics": "Immutable namespaced bounded keyframe clips registered on both sides; supports linear, smooth, step and loop-aware Catmull-Rom interpolation with smoothstep fade envelopes."
+          "semantics": "Immutable namespaced bounded keyframe clips registered on both sides. Legacy array tracks default to additive; object tracks declare blend, weight and priority. Supports linear, smooth, ease-in, ease-out, step and loop-aware Catmull-Rom interpolation with smoothstep clip fades."
         },
         {
           "id": "play",
           "kind": "command",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
-          "semantics": "Server accepted visual action, bounded duration and priority, token-owned cancellation; tracking-only replication."
+          "semantics": "Legacy server-authorized visual action on the worldlogic:action channel; bounded duration and priority, token-owned cancellation, tracking-only replication. Higher priority preempts lower only within the same channel."
         },
         {
           "id": "playback",
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
-          "semantics": "Read active clip ID, priority, token, elapsed and remaining game ticks."
+          "semantics": "Read the highest-priority active channel, preserving the legacy single-playback query contract."
         },
         {
           "id": "register_rig",
           "kind": "extension",
           "entrypoint": "dev.minemods.worldlogic.api.client.WorldLogicAnimationClient",
-          "semantics": "Client-only semantic bone binding for living entity model; explicit scoped clip application for other model renderers. Optional ground_root whole-model binding: Core applies bounded render-only support correction after blend for recumbent tracks."
+          "semantics": "Client-only semantic bone binding. Scoped per-bone contributions are priority-sorted and composed as ADDITIVE or OVERRIDE layers, then model parts are restored after rendering. First- and third-person player sampling share the same state and clip transitions."
         },
         {
           "id": "register_routine",
@@ -587,6 +587,30 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
           "semantics": "Sample a bounded keyframe track with optional loop-aware cubic Hermite tangents; existing curve modes retain their semantics."
+        },
+        {
+          "id": "play_layer",
+          "kind": "command",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Start or replace an independent namespaced action channel. Up to eight channels per entity; one priority arbitration lane per channel; token cancellation affects only its own layer."
+        },
+        {
+          "id": "playbacks",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Read all active channels in deterministic priority order; playback() remains the highest-priority compatibility view."
+        },
+        {
+          "id": "mix_layers",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Compose weighted per-bone PoseLayer values with stable priority ordering, shortest-path angle interpolation and multiplicative scale deltas."
+        },
+        {
+          "id": "track_blend",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Each Track is a bone mask with ADDITIVE/OVERRIDE mode, 0..1 weight and -100..100 local priority. OVERRIDE replaces lower-priority secondary layers only; vanilla model pose remains the base."
         }
       ]
     }
@@ -959,7 +983,7 @@
         "worldlogic:animations"
       ],
       "consumes": [],
-      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 14. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person additive main_hand/off_hand root tracks applied in vanilla hand render scope; no forced hidden arms or IK. Capability rev1 adds species routine registration and resolution; Core owns all mode selection and fallback, stationary idle opt-in, no new packet or gameplay state. Rev2 supports ground_root recumbent clips, immediate invalid REST cancellation, bounded rise blending, no collision changes. Revision 2: client-only additive speed/phase locomotion blends over primary vanilla gait; accepted action suppresses authored motion, no protocol or gameplay changes."
+      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 15. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person additive main_hand/off_hand root tracks applied in vanilla hand render scope; no forced hidden arms or IK. Capability rev1 adds species routine registration and resolution; Core owns all mode selection and fallback, stationary idle opt-in, no new packet or gameplay state. Rev2 supports ground_root recumbent clips, immediate invalid REST cancellation, bounded rise blending, no collision changes. Revision 2: client-only additive speed/phase locomotion blends over primary vanilla gait; accepted action suppresses authored motion, no protocol or gameplay changes. Revision 4: eight independent namespaced action channels per entity with per-channel priority and token cancellation; legacy play()/playback() remains compatible. Track metadata supplies per-bone ADDITIVE/OVERRIDE mode, weight and priority; JSON supports legacy arrays and metadata objects. Client samples use one deterministic layer mixer for first- and third-person, with state-driven idle/walk/run, crouch, airborne/landing, inertia, item use (eat/drink/block/bow/crossbow/spear/spyglass/horn/brush), map, attack follow-through and item-swap motion. Vanilla primary leg gait remains authoritative. Protocol 15. No external animation library dependency or copied code."
     }
   ],
   "tests": [
