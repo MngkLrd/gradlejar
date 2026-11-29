@@ -1,8 +1,47 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.148' }
 group='dev.minemods.aquaculture'
-version='0.5.3'
+version='0.5.4'
 base.archivesName='worldlogic_aqua-neoforge-mc1.21.1'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+
+def cookedFishResources = layout.buildDirectory.dir('generated/resources/cookedFish')
+sourceSets.main.resources.srcDir(cookedFishResources)
+tasks.register('generateCookedFishTextures') {
+ inputs.file('src/main/resources/assets/aquaculture/species.json')
+ inputs.dir('src/main/resources/assets/aquaculture/textures/entity/fish')
+ outputs.dir(cookedFishResources)
+ doLast {
+  def species = new groovy.json.JsonSlurper().parse(file('src/main/resources/assets/aquaculture/species.json'))
+  def outputRoot = cookedFishResources.get().asFile
+  delete(outputRoot)
+  species.each { fish ->
+   def fishId = fish.id.toString()
+   def inputFile = file('src/main/resources/assets/aquaculture/textures/entity/fish/' + fishId + '.png')
+   if (!inputFile.isFile()) throw new GradleException('Missing raw fish texture: ' + fishId)
+   def source = javax.imageio.ImageIO.read(inputFile)
+   if (source == null || source.width != 64 || source.height != 64) throw new GradleException('Invalid 64x64 fish texture: ' + fishId)
+   def cooked = new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+   for (int y=0; y<64; y++) for (int x=0; x<64; x++) {
+    int argb=source.getRGB(x,y), alpha=(argb >>> 24)&255
+    if(alpha==0){cooked.setRGB(x,y,0);continue}
+    double r=(argb >>> 16)&255, g=(argb >>> 8)&255, b=argb&255
+    double lum=(0.299*r+0.587*g+0.114*b)/255.0
+    double detail=(r-g)*0.035+(g-b)*0.018
+    int cr=(int)Math.max(34,Math.min(255,Math.round(48+192*Math.pow(lum,0.86)+detail)))
+    int cg=(int)Math.max(22,Math.min(224,Math.round(28+143*Math.pow(lum,0.92)+detail*0.55)))
+    int cb=(int)Math.max(12,Math.min(170,Math.round(15+78*Math.pow(lum,1.04)-detail*0.20)))
+    if(lum>0.82){cr=Math.min(255,cr+8);cg=Math.min(235,cg+13);cb=Math.min(190,cb+8)}
+    cooked.setRGB(x,y,(alpha<<24)|(cr<<16)|(cg<<8)|cb)
+   }
+   def out = new File(outputRoot,'assets/aquaculture/textures/entity/fish/cooked/' + fishId + '.png')
+   out.parentFile.mkdirs()
+   if(!javax.imageio.ImageIO.write(cooked,'png',out))throw new GradleException('Could not write cooked texture: ' + fishId)
+  }
+  if(species.size()!=36)throw new GradleException('Expected 36 fish species, got ' + species.size())
+ }
+}
+tasks.named('processResources') { dependsOn tasks.named('generateCookedFishTextures') }
+
 def exactCore = providers.gradleProperty('worldlogicCoreJar').orNull
 if (exactCore == null) evaluationDependsOn(':worldlogic')
 dependencies {

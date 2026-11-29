@@ -255,6 +255,6 @@
   "item.aquaculture.cooked_snapper": "Жареная рыба: Красный луциан",
   "item.aquaculture.cooked_mahi_mahi": "Жареная рыба: Махи-махи",
   "item.aquaculture.cooked_parrotfish": "Жареная рыба: Рыба-попугай",
-  "aquaculture.skewer.aim": "Направь копьё над огнём или горящим костром и зажми ПКМ. Shift + ПКМ снимает сырую рыбу.",
+  "aquaculture.skewer.aim": "Направь копьё на ближайший огонь и удерживай ПКМ. Shift + ПКМ снимает сырую рыбу.",
   "aquaculture.skewer.progress": "Жарка: %s / %s сек."
 }

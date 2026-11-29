@@ -255,6 +255,6 @@
   "item.aquaculture.cooked_snapper": "Cooked whole Red snapper",
   "item.aquaculture.cooked_mahi_mahi": "Cooked whole Mahi-mahi",
   "item.aquaculture.cooked_parrotfish": "Cooked whole Parrotfish",
-  "aquaculture.skewer.aim": "Aim at a nearby lit fire or campfire and hold Use. Sneak-use to remove raw fish.",
+  "aquaculture.skewer.aim": "Aim the spear at a nearby fire and hold Use. Sneak-use removes raw fish.",
   "aquaculture.skewer.progress": "Roasting: %s / %s sec"
 }

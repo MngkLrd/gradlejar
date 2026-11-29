@@ -9,6 +9,9 @@ final class SkewerChecks{
  static void run(ServerLevel l){
   AquaSpearMotion.verify();
   for(Species s:Species.ALL){
+   require(SkewerChecks.class.getResource("/assets/aquaculture/textures/entity/fish/cooked/"+s.id()+".png")!=null,"generated cooked 3D texture "+s.id());
+   require(SkewerChecks.class.getResource("/assets/aquaculture/models/item/cooked_"+s.id()+".json")!=null,"cooked whole item model "+s.id());
+   require(SkewerChecks.class.getResource("/assets/aquaculture/models/item/raw_"+s.id()+".json")!=null,"raw whole item model "+s.id());
    ItemStack raw=WholeFishCooking.example(s), cooked=WholeFishCooking.cook(raw,s);
    int g=AquaApi.foodPortion(cooked).orElseThrow().edibleMassGrams();
    require(g==Math.max(1,FishPortions.edibleGrams(raw,s)*4/5)&&raw.getCount()==1,"whole mass "+s.id());

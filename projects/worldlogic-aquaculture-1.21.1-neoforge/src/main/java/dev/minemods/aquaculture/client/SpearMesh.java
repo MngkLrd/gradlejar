@@ -43,7 +43,7 @@ final class SpearMesh {
    float display=(float)Math.max(.27,Math.min(.56,length));
    float scale=display*16f/shape.pixels();
    boolean cooked=item.is(Aquaculture.COOKED_WHOLE.get(s.id()).get());
-   var texture=ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,"textures/entity/fish/"+s.id()+".png");
+   var texture=ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,"textures/entity/fish/"+(cooked?"cooked/":"")+s.id()+".png");
    pose.pushPose();
    // Fish length axis is local Z and broad flank faces local X, perpendicular to shaft Y.
    // TFC/trident hand transform turns that flank towards the first-person camera.
@@ -51,7 +51,7 @@ final class SpearMesh {
    pose.mulPose(Axis.XP.rotationDegrees(slot==1?12:-8));
    pose.scale(scale,scale,scale);
    pose.translate(-body.ox()/16f,-body.oy()/16f,-body.oz()/16f);
-   model.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(texture)),light,overlay,cooked?0xffffbd72:0xffffffff);
+   model.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(texture)),light,overlay,0xffffffff);
    pose.popPose();slot++;
   }
  }

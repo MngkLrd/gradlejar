@@ -3294,5 +3294,16 @@
         "context_type": "model_uv"
       }
     }
+  },
+  "generated_assets": {
+    "assets/aquaculture/textures/entity/fish/cooked/{species}.png": {
+      "count": 36,
+      "dimensions": "64x64 RGBA",
+      "generator": "Gradle generateCookedFishTextures using Java ImageIO",
+      "source": "assets/aquaculture/textures/entity/fish/{species}.png",
+      "uv": "Preserved 1:1 from original entity texture",
+      "visual_goal": "Species-specific toasted golden-brown skin and warm highlights; original fins, markings, alpha and UV islands retained.",
+      "verification": "SkewerChecks asserts every generated cooked texture exists on the runtime resource classpath."
+    }
   }
 }

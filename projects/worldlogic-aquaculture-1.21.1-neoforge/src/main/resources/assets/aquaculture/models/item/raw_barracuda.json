@@ -1,1 +1,7 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"aquaculture:item/raw_barracuda"}}
+{
+  "parent": "builtin/entity",
+  "gui_light": "front",
+  "textures": {
+    "particle": "aquaculture:entity/fish/barracuda"
+  }
+}

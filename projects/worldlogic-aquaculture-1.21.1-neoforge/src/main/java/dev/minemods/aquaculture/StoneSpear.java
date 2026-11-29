@@ -31,7 +31,12 @@ public final class StoneSpear extends Item {
    }
    if(!level.isClientSide){
     ItemStack fish=SpearSkewer.unload(stack);
-    if(!fish.isEmpty()){player.getInventory().add(fish);if(!fish.isEmpty())player.drop(fish,false);AquaSpearMotion.play(player,AquaSpearMotion.Action.UNLOAD,hand);player.swing(hand==InteractionHand.OFF_HAND?InteractionHand.MAIN_HAND:InteractionHand.OFF_HAND,true);}
+    if(!fish.isEmpty()){
+     InteractionHand receiving=hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND;
+     if(player.getItemInHand(receiving).isEmpty())player.setItemInHand(receiving,fish);
+     else {player.getInventory().add(fish);if(!fish.isEmpty())player.drop(fish,false);}
+     AquaSpearMotion.play(player,AquaSpearMotion.Action.UNLOAD,hand);player.swing(receiving,true);
+    }
    }
    return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
   }

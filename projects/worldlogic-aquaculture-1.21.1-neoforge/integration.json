@@ -156,7 +156,9 @@
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/AquaSpearMotion.java",
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/SpearSkewer.java",
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/client/SpearMesh.java",
-        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/client/SpearItemRenderer.java"
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/client/SpearItemRenderer.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/client/WholeFishItemRenderer.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/build.gradle"
       ],
       "provides": [],
       "consumes": [
@@ -164,7 +166,7 @@
         "worldlogic:material_properties",
         "worldlogic:animations"
       ],
-      "integration_review": "Real entity capture uses existing Aqua population and catch ownership, Core water classification and physical provider; normal projectile damage and no peer physiology writes. Patchouli optional addon resources extend Core guide. Core 1.5.8 animation capability v1 rev1 checked against actual compiled artifact; independent clips registered, Core manages timeline and first/third-person pose. Explicit held use authoritative server-side. Spear damage goes through standard living entity damage path.",
+      "integration_review": "Real entity capture uses existing Aqua population and catch ownership, Core water classification and physical provider; normal projectile damage and no peer physiology writes. Patchouli optional addon resources extend Core guide. Core 1.5.8 animation capability v1 rev1 checked against actual compiled artifact; independent clips registered, Core manages timeline and first/third-person pose. Explicit held use authoritative server-side. Spear damage goes through standard living entity damage path. Whole raw/cooked items and skewer payloads use the same baked 3D species geometry. Cooked UV textures are generated from original species textures in processResources. The 36 current species include no declared intrinsically poisonous fish; no species was arbitrarily marked toxic.",
       "no_public_surface_reason": "Player actions are internal server-side transactions; existing portion API exposes downstream edible data."
     }
   ],

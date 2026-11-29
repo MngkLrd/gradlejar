@@ -16,6 +16,9 @@ public final class ClientRegistration {
  private static ModelLayerLocation layer(Species s){return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,s.id()),"main");}
  @SubscribeEvent public static void extensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e){
   e.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions(){private SpearItemRenderer renderer;@Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer(){if(renderer==null)renderer=new SpearItemRenderer();return renderer;}},Aquaculture.STONE_SPEAR.get());
+  var wholeFishRenderer=new WholeFishItemRenderer();
+  var wholeFishExtension=new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions(){@Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer(){return wholeFishRenderer;}};
+  for(Species s:Species.ALL){e.registerItem(wholeFishExtension,Aquaculture.RAW.get(s.id()).get());e.registerItem(wholeFishExtension,Aquaculture.COOKED_WHOLE.get(s.id()).get());}
  }
  @SubscribeEvent public static void itemProperties(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e){e.enqueueWork(()->{net.minecraft.client.renderer.item.ItemProperties.register(Aquaculture.STONE_SPEAR.get(),ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,"throwing"),(stack,level,user,seed)->user!=null&&user.isUsingItem()&&user.getUseItem()==stack&&SpearSkewer.contents(stack).isEmpty()?1:0);net.minecraft.client.renderer.item.ItemProperties.register(Aquaculture.STONE_SPEAR.get(),ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,"skewered"),(stack,level,user,seed)->!SpearSkewer.contents(stack).isEmpty()&&user!=null&&user.isUsingItem()&&user.getUseItem()==stack?1:0);});}
  @SubscribeEvent public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e){
