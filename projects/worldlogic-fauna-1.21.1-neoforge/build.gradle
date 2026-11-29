@@ -23,6 +23,8 @@ tasks.register('speciesContractTest', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'dev.minemods.worldlogic.fauna.api.SpeciesContractTest'
 }
+// Contract tests are executable Java main classes wired below, not JUnit-discovered tests.
+tasks.named('test') { enabled = false }
 tasks.named('check') { dependsOn 'speciesContractTest' }
 
 // Compile against an actual compatible Core candidate JAR, not copied API stubs.
