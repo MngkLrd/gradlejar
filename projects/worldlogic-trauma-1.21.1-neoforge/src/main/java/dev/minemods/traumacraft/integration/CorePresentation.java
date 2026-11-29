@@ -57,6 +57,15 @@ public final class CorePresentation {
    var dry=inputs(s,HerbSpecies.DRY_SECONDS).getFirst();
    result.add(new WorldLogicRecipes.ProcessingRecipe(id("dry_"+s.id()),"traumacraft.processing.dry",List.of(slot(INPUT,inputs(s,0)),slot(INPUT,List.of(PotionContents.createItemStack(Items.POTION,Potions.WATER))),slot(SUPPORT,logs),slot(OUTPUT,List.of(dry))),List.of("traumacraft.processing.dry1","traumacraft.processing.dry2","traumacraft.processing.dry3")));
   }
+  for(var s:HerbSpecies.values())if(s.botanical()){
+   for(int dry:new int[]{0,HerbSpecies.DRY_SECONDS}){
+    var powder=HerbSpecies.powder(s,1,dry);
+    for(var substrate:List.of(new ItemStack(ModItems.RAG_DRESSING.get()),new ItemStack(Items.GLASS_BOTTLE))){
+     var out=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,substrate);
+     if(!out.isEmpty())result.add(new WorldLogicRecipes.ProcessingRecipe(id("mix_"+s.id()+"_"+dry),"traumacraft.processing.mix",List.of(slot(INPUT,List.of(powder)),slot(INPUT,List.of(substrate)),slot(OUTPUT,List.of(out))),List.of("traumacraft.processing.mix1")));
+    }
+   }
+  }
   return List.copyOf(result);
  }
  private static WorldLogicDashboards.Snapshot dashboard(ServerPlayer p){

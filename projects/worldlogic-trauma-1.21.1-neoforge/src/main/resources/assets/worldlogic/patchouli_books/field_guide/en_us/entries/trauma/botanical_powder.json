@@ -1,5 +1,5 @@
 {
-  "name": "Botanical powder",
+  "name": "Grinding herbs",
   "category": "worldlogic:trauma",
   "icon": "traumacraft:botanical_powder",
   "pages": [
@@ -7,7 +7,15 @@
       "type": "patchouli:spotlight",
       "item": "traumacraft:botanical_powder",
       "link_recipe": true,
-      "text": "Place one portion on a supported surface. Process all 16 cells with an empty hand, flint or cobblestone; tools affect neighboring cells. Collect after every cell is processed. Yields two portions."
+      "text": "Put a plant on a stone surface. Strike different areas with your hand, flint or cobblestone: all 16 cells must be crushed. The final hit yields two portions."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Flint crushes neighboring cells. Pick up unfinished material and resume later. Chamomile won't become willow no matter how convincingly you hit it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Powder in main hand. Rag or empty bottle in offhand. Press RMB to prepare the appropriate medicine."
     }
   ]
 }

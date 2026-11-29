@@ -48,7 +48,8 @@ public final class FieldMedicine {
             case YARROW -> {b.reduceBleeding(part);yield true;}
             case PLANTAIN -> b.rinse(part);
             case CALENDULA -> b.disinfect(part);
-            case WATER_MINT,MARSHMALLOW -> WaterIllness.treat(p);
+            case WATER_MINT -> WaterIllness.treat(p,90);
+            case MARSHMALLOW -> WaterIllness.treat(p,120);
             case WILLOW_BARK -> {b.setPainkillerTicks(1200);yield true;}
             default -> false;
         };
@@ -92,5 +93,14 @@ public final class FieldMedicine {
         var willow=new ItemStack(ModItems.HERBAL_EXTRACT.get());HerbSpecies.write(willow,HerbSpecies.WILLOW_BARK,180);
         check(apply(p,b,willow,BodyPart.CHEST)&&b.painkillerTicks()==1200,"willow relief");
         b.reset();check(!canApply(p,b,antiseptic,arm)&&!canApply(p,b,willow,BodyPart.CHEST),"healthy rejected");
+        var illness=new dev.minemods.traumacraft.disease.DiseaseModel.State(dev.minemods.traumacraft.disease.DiseaseModel.Kind.GASTROENTERITIS,1,.5,0,1,0,0);
+        try{
+            for(var species:new HerbSpecies[]{HerbSpecies.WATER_MINT,HerbSpecies.MARSHMALLOW}){
+                WaterIllness.store(p,illness);
+                var oral=new ItemStack(ModItems.HERBAL_EXTRACT.get());HerbSpecies.write(oral,species,180);
+                check(apply(p,b,oral,BodyPart.STOMACH)&&WaterIllness.load(p).support()==(species==HerbSpecies.WATER_MINT?90:120),"species-specific gut support");
+                check(!canApply(p,b,oral,BodyPart.STOMACH),"support cannot stack");
+            }
+        }finally{WaterIllness.clear(p);}
     }
 }

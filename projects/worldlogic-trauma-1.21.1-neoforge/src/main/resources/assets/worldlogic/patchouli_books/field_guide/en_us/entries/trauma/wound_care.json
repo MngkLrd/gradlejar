@@ -1,0 +1,21 @@
+{
+  "name": "Washing and infection",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:antiseptic",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:antiseptic",
+      "link_recipe": true,
+      "text": "Stopped the bleeding? Excellent. The bacteria's office party is cancelled. Hover over the injured area in anatomy to see contamination or infection."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Rag dressing in main hand, clean water in offhand. Hold Shift and press RMB. Uses 250 mB, keeps the rag. Heavy bleeding or established infection blocks rinsing."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For infection, use antiseptic. It works gradually over 120 seconds. Repeating while active is unnecessary. Your confidence alone won't scare the wound into healing."
+    }
+  ]
+}

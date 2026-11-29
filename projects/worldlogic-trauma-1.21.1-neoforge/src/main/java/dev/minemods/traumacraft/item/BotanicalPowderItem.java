@@ -22,6 +22,7 @@ public final class BotanicalPowderItem extends Item {
         var species=HerbSpecies.read(powder);
         boolean topical=switch(species){case CHAMOMILE,YARROW,PLANTAIN,CALENDULA -> true;default -> false;};
         boolean oral=switch(species){case WATER_MINT,MARSHMALLOW,WILLOW_BARK -> true;default -> false;};
+        if(species==HerbSpecies.CALENDULA&&HerbSpecies.dry(powder)!=HerbSpecies.DRY_SECONDS)return ItemStack.EMPTY;
         if(!(topical&&dressing.is(ModItems.RAG_DRESSING.get()))&&!(oral&&dressing.is(Items.GLASS_BOTTLE)&&HerbSpecies.dry(powder)==HerbSpecies.DRY_SECONDS))return ItemStack.EMPTY;
         var out=new ItemStack(topical?ModItems.HERBAL_POULTICE.get():ModItems.HERBAL_EXTRACT.get());
         HerbSpecies.write(out,species,HerbSpecies.dry(powder));return out;

@@ -1,0 +1,21 @@
+{
+  "name": "Oral medicine",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:herbal_extract",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:herbal_extract",
+      "link_recipe": true,
+      "text": "Has your stomach declared war? Don't surrender just yet. Dry water mint, marshmallow or willow bark to 100%, then grind."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Powder in main hand, empty bottle in offhand, RMB to package a dry preparation. Mint supports gut illness recovery for 90 seconds, marshmallow for 120. Apply to abdomen."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Willow gives 60 seconds of pain relief. It doesn't mend bone, organs or your terrible habit of jumping off cliffs. Don't stack painkillers hoping to become immortal."
+    }
+  ]
+}

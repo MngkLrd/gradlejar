@@ -55,9 +55,10 @@ public final class DiseaseModel {
         return s.severity()*(s.kind()==Kind.ENTEROCOLITIS?.36:.24)+(s.vomiting()>0?.55:0);
     }
     public static boolean canTreat(State s){return s.symptomatic()&&s.support()==0;}
-    public static State treat(State s){
-        if(!canTreat(s))return s;
-        return new State(s.kind(),s.dose(),s.severity(),0,s.elapsed(),150,s.vomiting());
+    public static State treat(State s){return treat(s,150);}
+    public static State treat(State s,int support){
+        if(!canTreat(s)||support<=0)return s;
+        return new State(s.kind(),s.dose(),s.severity(),0,s.elapsed(),Math.min(150,support),s.vomiting());
     }
     public static Step second(State s,Physiology physiology,boolean resting){return second(s,physiology,resting,1);}
     public static Step second(State s,Physiology physiology,boolean resting,double resistance){

@@ -7,7 +7,11 @@
       "type": "patchouli:spotlight",
       "item": "traumacraft:medkit",
       "link_recipe": true,
-      "text": "Use in the anatomy interface as appropriate. Look up available recipes through JEI."
+      "text": "For when you're tired of guessing which weed is the useful one. Repairs living damaged tissue, not destroyed limbs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For gut illness, apply to the abdomen for 150 seconds of support, not an instant cure. Wound infection needs antiseptic."
     }
   ]
 }
