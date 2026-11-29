@@ -79,14 +79,8 @@
       "version": 1,
       "min_revision": 0,
       "required": true,
-      "operations": [
-        "register_clip",
-        "play",
-        "playback"
-      ],
       "status": "implemented",
-      "fallback": "Required Core 1.5.8 animation API v1 rev0; no local action timeline, pose engine or per-hit animation packet.",
-      "notes": "Core owns clip interpolation, action lifetime, server-to-tracking-client synchronization and native third-person PlayerModel binding. Excavation registers immutable pickaxe/shovel clips on both sides; its small first-person renderer bridge samples Core playback for main_hand/off_hand and renders the empty support arm."
+      "fallback": "Core 1.5.8 animation API v1 rev0 is required. If the capability is absent or incompatible, Excavation does not load; no duplicate local animation engine is used."
     }
   ],
   "features": [
@@ -256,13 +250,12 @@
         "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/mixin/client/MiningHandMixin.java",
         "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java"
       ],
-      "provides": [
-        "worldlogic:rock_fracture"
-      ],
+      "provides": [],
       "consumes": [
         "worldlogic:animations"
       ],
-      "integration_review": "Core 1.5.8 animation v1 rev0 owns action playback, interpolation, lifetime and tracking replication. Excavation registers pickaxe and shovel clips on both sides and starts them only for a validated server windup. Core's native PlayerModel rig animates third person; the addon first-person bridge only samples main_hand/off_hand and renders the empty support hand. No local animation clock, pose state or animation network payload."
+      "integration_review": "Core 1.5.8 animation v1 rev0 owns action playback, interpolation, lifetime and tracking replication. Excavation registers pickaxe and shovel clips on both sides and starts them only for a validated server windup. Core's native PlayerModel rig animates third person; the addon first-person bridge only samples main_hand/off_hand and renders the empty support hand. No local animation clock, pose state or animation network payload.",
+      "no_public_surface_reason": "Consumer-only clip registration and first-person render adapter; no new public Excavation capability."
     }
   ],
   "tests": [
