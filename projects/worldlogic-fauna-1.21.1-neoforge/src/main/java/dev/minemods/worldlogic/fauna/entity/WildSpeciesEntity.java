@@ -77,6 +77,8 @@ public final class WildSpeciesEntity extends PathfinderMob {
     public boolean hasAntlers(){return profile()==FaunaSpecies.RED_DEER&&!isBaby()&&isMale();}
     public boolean restingPose(){return entityData.get(POSE)==1;}
     public boolean foragingPose(){return entityData.get(POSE)==2;}
+    public boolean rivalPose(){return entityData.get(POSE)==3;}
+    public boolean guardPose(){return entityData.get(POSE)==4;}
     public void applyCoreSex(WorldLogicFauna.Sex sex){
         if(level().isClientSide)throw new IllegalStateException("Server presentation only");
         entityData.set(SEX,(byte)(sex==WorldLogicFauna.Sex.MALE?2:1));
@@ -84,7 +86,7 @@ public final class WildSpeciesEntity extends PathfinderMob {
     public void applyCoreMode(WorldLogicFauna.Mode mode){
         if(level().isClientSide)throw new IllegalStateException("Server presentation only");
         boolean stationary=onGround()&&getNavigation().isDone()&&getTarget()==null&&!isInWater()&&!isOnFire();
-        byte pose=stationary?(byte)(mode==WorldLogicFauna.Mode.REST?1:mode==WorldLogicFauna.Mode.FORAGE?2:0):0;
+        byte pose=stationary?(byte)(mode==WorldLogicFauna.Mode.REST?1:mode==WorldLogicFauna.Mode.FORAGE?2:mode==WorldLogicFauna.Mode.RIVAL?3:mode==WorldLogicFauna.Mode.GUARD?4:0):0;
         entityData.set(POSE,pose);
     }
     @Override public void tick(){

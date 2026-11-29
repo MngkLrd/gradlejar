@@ -13,4 +13,5 @@ public interface FaunaContent {
     Optional<FaunaSpecies.Profile> find(String id);
     Optional<FaunaEcologyPresets.Preset> ecologyPreset(String id);
     Optional<FaunaBehaviorPresets.Preset> behaviorPreset(String id);
+    Optional<FaunaInteractionPresets.Preset> interactionPreset(String id);
 }

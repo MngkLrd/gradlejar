@@ -49,6 +49,16 @@ public final class SpeciesContractTest {
         catch (IllegalArgumentException expected) {}
         try { FaunaBehaviorPresets.all().clear(); throw new AssertionError("mutable behavior"); }
         catch (UnsupportedOperationException expected) {}
+        check(FaunaInteractionPresets.all().keySet().equals(ids),"one interaction profile per species");
+        for(var p:FaunaSpecies.all()){
+            var x=FaunaInteractionPresets.find(p.id()).orElseThrow();
+            check(!x.packHunting()&&x.maxPack()==1,"no current pack hunters");
+            check(x.defense()!=FaunaInteractionPresets.Defense.DEFEND||p.attack()>0,"defense requires melee");
+        }
+        check(FaunaInteractionPresets.find(FaunaSpecies.RED_DEER.id()).orElseThrow().rivalry(),"deer rivalry");
+        check(FaunaInteractionPresets.find(FaunaSpecies.WILD_BOAR.id()).orElseThrow().rivalry(),"boar rivalry");
+        try { new FaunaInteractionPresets.Preset(true,1,FaunaInteractionPresets.Defense.ESCORT,false); throw new AssertionError("invalid pack"); }
+        catch(IllegalArgumentException expected){}
         System.out.println("FAUNA_SPECIES_CONTRACT_PASSED");
     }
 }

@@ -23,7 +23,7 @@ public final class FaunaIntegrationChecks {
     }
     static void verify(ServerLevel level){
         var api=CoreFaunaBridge.contract();
-        var content=WorldLogicCapabilities.find(FaunaContent.KEY,3).orElseThrow();
+        var content=WorldLogicCapabilities.find(FaunaContent.KEY,4).orElseThrow();
         require(content.all().equals(FaunaSpecies.all()),"public content capability");
         for(var profile:content.all()){
             var id=ResourceLocation.parse(profile.id());
@@ -38,6 +38,10 @@ public final class FaunaIntegrationChecks {
             require(behavior.activity().name().equals(preset.activity().name())&&behavior.groundForaging()==preset.groundForaging()&&
                 behavior.fearPlayers()==preset.fearPlayers()&&behavior.territoryRadius()==preset.territoryRadius()&&
                 behavior.perceptionRadius()==preset.perceptionRadius(),"Core behavior registration "+id);
+            var interaction=api.interactions(adult).orElseThrow().profile();
+            var ip=content.interactionPreset(profile.id()).orElseThrow();
+            require(interaction.packHunting()==ip.packHunting()&&interaction.maxPack()==ip.maxPack()
+                &&interaction.defense().name().equals(ip.defense().name())&&interaction.rivalry()==ip.rivalry(),"Core interaction registration "+id);
             var individual=api.individual(adult).orElseThrow();
             CoreFaunaBridge.syncPresentation(adult,true);
             require(adult.isMale()==(individual.sex()==WorldLogicFauna.Sex.MALE),"synced sex presentation "+id);

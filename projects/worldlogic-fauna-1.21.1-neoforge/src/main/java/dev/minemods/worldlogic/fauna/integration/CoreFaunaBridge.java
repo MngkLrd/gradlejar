@@ -3,6 +3,7 @@ import dev.minemods.worldlogic.api.WorldLogicCapabilities;
 import dev.minemods.worldlogic.api.WorldLogicFauna;
 import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
 import dev.minemods.worldlogic.fauna.api.FaunaContent;
+import dev.minemods.worldlogic.fauna.api.FaunaInteractionPresets;
 import dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets;
 import java.util.List;
 import dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets;
@@ -30,8 +31,8 @@ public final class CoreFaunaBridge {
     };
     public static void register(){
         if(contract!=null)throw new IllegalStateException("Fauna registered twice");
-        var api=WorldLogicCapabilities.find(WorldLogicFauna.KEY,2)
-            .orElseThrow(()->new IllegalStateException("Fauna requires Core 1.5.6 fauna_ecology v1 revision 2"));
+        var api=WorldLogicCapabilities.find(WorldLogicFauna.KEY,3)
+            .orElseThrow(()->new IllegalStateException("Fauna requires Core 1.5.7 fauna_ecology v1 revision 3"));
         for(var p:FaunaSpecies.all()){
             var id=ResourceLocation.parse(p.id());
             var e=FaunaEcologyPresets.find(p.id()).orElseThrow();
@@ -45,12 +46,15 @@ public final class CoreFaunaBridge {
             api.registerBehavior(id,new WorldLogicFauna.BehaviorProfile(
                 WorldLogicFauna.Activity.valueOf(b.activity().name()),b.groundForaging(),
                 b.fearPlayers(),b.territoryRadius(),b.perceptionRadius()));
+            var x=FaunaInteractionPresets.find(p.id()).orElseThrow();
+            api.registerInteractions(id,new WorldLogicFauna.InteractionProfile(x.packHunting(),x.maxPack(),WorldLogicFauna.Defense.valueOf(x.defense().name()),x.rivalry()));
         }
         WorldLogicCapabilities.register(FaunaContent.KEY,FaunaSpecies.API_REVISION,FaunaSpecies.NAMESPACE,new FaunaContent(){
             public List<FaunaSpecies.Profile> all(){return FaunaSpecies.all();}
             public Optional<FaunaSpecies.Profile> find(String id){return FaunaSpecies.find(id);}
             public Optional<FaunaEcologyPresets.Preset> ecologyPreset(String id){return FaunaEcologyPresets.find(id);}
             public Optional<FaunaBehaviorPresets.Preset> behaviorPreset(String id){return FaunaBehaviorPresets.find(id);}
+            public Optional<FaunaInteractionPresets.Preset> interactionPreset(String id){return FaunaInteractionPresets.find(id);}
         });
         contract=api;
     }

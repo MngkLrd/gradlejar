@@ -13,7 +13,7 @@
     {
       "id": "worldlogic_fauna:species_content",
       "version": 1,
-      "revision": 3,
+      "revision": 4,
       "domains": [
         "species_content"
       ],
@@ -21,7 +21,8 @@
         "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
         "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets",
         "dev.minemods.worldlogic.fauna.api.FaunaContent",
-        "dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets"
+        "dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets",
+        "dev.minemods.worldlogic.fauna.api.FaunaInteractionPresets"
       ],
       "documentation": "projects/worldlogic-fauna-1.21.1-neoforge/API.md",
       "source_paths": [
@@ -29,7 +30,8 @@
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaContent.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java",
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaBehaviorPresets.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaBehaviorPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaInteractionPresets.java"
       ],
       "operations": [
         {
@@ -55,6 +57,12 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets",
           "semantics": "Return immutable species activity, foraging, fear and territory/perception settings."
+        },
+        {
+          "id": "interaction_preset",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaInteractionPresets",
+          "semantics": "Return explicit pack, offspring defense and ritual rivalry declarations."
         }
       ]
     }
@@ -63,7 +71,7 @@
     {
       "id": "worldlogic:fauna_ecology",
       "version": 1,
-      "min_revision": 2,
+      "min_revision": 3,
       "required": true,
       "operations": [
         "register_species",
@@ -73,10 +81,12 @@
         "population",
         "register_behavior",
         "behavior",
-        "individual"
+        "individual",
+        "register_interactions",
+        "interactions"
       ],
-      "notes": "Core 1.5.6 revision 2 source at 3d9a45d7c836e07a7efbbf64830fc9c6d0f11c1a; compatible artifact not certified.",
-      "fallback": "Required revision 2; fail clearly instead of duplicate AI.",
+      "notes": "Core 1.5.7 revision 3 source bc060d75881cf1d56497e780a9f194970959ecfc; compatible runtime artifact not certified.",
+      "fallback": "Required revision 3; fail clearly instead of duplicate AI.",
       "status": "implemented"
     },
     {
@@ -99,7 +109,8 @@
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/FaunaIntegrationChecks.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaBehaviorPresets.java",
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/client/FaunaModel.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/client/FaunaModel.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaInteractionPresets.java"
       ],
       "provides": [
         "worldlogic_fauna:species_content"
@@ -108,7 +119,7 @@
         "worldlogic:fauna_ecology",
         "worldlogic:capability_discovery"
       ],
-      "integration_review": "Core v1 rev2 owns ecology, social/sex state, perception, fear, rest and routine decisions. Five species register behavior presets; presentation reads sex and current mode with staggered bounded sampling. Removed player avoidance goal; retain lower-priority panic for injury/fire and defensive melee. Core-only natural spawn and previous lifecycle adapters preserved. Joint compile/runtime and client review pending."
+      "integration_review": "Core v1 rev2 owns ecology, social/sex state, perception, fear, rest and routine decisions. Five species register behavior presets; presentation reads sex and current mode with staggered bounded sampling. Removed player avoidance goal; retain lower-priority panic for injury/fire and defensive melee. Core-only natural spawn and previous lifecycle adapters preserved. Joint compile/runtime and client review pending. Core rev3 opt-in ritual rivalry deer/boar; escort deer/squirrel; defense bear/boar/lynx. No addon pack hunting or duplicated parent/rival state."
     }
   ],
   "tests": [
