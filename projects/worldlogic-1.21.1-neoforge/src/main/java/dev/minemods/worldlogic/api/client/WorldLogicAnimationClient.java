@@ -63,6 +63,7 @@ public final class WorldLogicAnimationClient{
  }
  /** Sample the same active clip for custom item/hand renderers without a model binding. */
  public static Optional<Pose> sample(LivingEntity e,String bone,float partial){
+  if(!Float.isFinite(partial))return Optional.empty();partial=Math.max(0,Math.min(1,partial));
   var playback=AnimationRuntime.playback(e);if(playback.isEmpty())return Optional.empty();var a=playback.get();var clip=AnimationRuntime.clip(a.clip()).orElse(null);if(clip==null)return Optional.empty();
   float elapsed=a.elapsedTicks()+partial,remaining=a.remainingTicks()-partial;
   for(var track:clip.tracks())if(track.bone().equals(bone))return Optional.of(Pose.ZERO.lerp(track.sample(clip.time(elapsed)),clip.weight(elapsed,remaining)));

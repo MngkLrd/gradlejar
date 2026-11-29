@@ -19,7 +19,7 @@ public final class AnimationSync{
  static final StreamCodec<RegistryFriendlyByteBuf,State> CODEC=StreamCodec.of((b,s)->{
   b.writeVarInt(s.entity);b.writeUUID(s.uuid);b.writeResourceLocation(s.dimension);b.writeBoolean(s.active);
   if(s.active){b.writeResourceLocation(s.clip);b.writeUUID(s.token);b.writeVarInt(s.priority);b.writeVarInt(s.elapsed);b.writeVarInt(s.remaining);}
- },b->{int entity=b.readVarInt();UUID uuid=b.readUUID();ResourceLocation dimension=b.readResourceLocation();boolean active=b.readBoolean();return active?new State(entity,uuid,dimension,true,b.readResourceLocation(),b.readUUID(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt()):new State(entity,uuid,dimension,false,null,null,0,0,0);});
+ },b->{int entity=b.readVarInt();UUID uuid=b.readUUID();ResourceLocation dimension=b.readResourceLocation();boolean active=b.readBoolean();return active?new State(entity,uuid,dimension,true,b.readResourceLocation(),b.readUUID(),b.readVarInt(),b.readVarInt(),b.readVarInt()):new State(entity,uuid,dimension,false,null,null,0,0,0);});
  private record Received(State state,long time){}
  private static final Map<UUID,Received> CLIENT=new LinkedHashMap<>();
  private static State state(LivingEntity e,AnimationRuntime.Action a,long now){

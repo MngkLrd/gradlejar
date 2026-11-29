@@ -2186,11 +2186,15 @@
     {
       "id": "animation-engine",
       "kind": "mechanic",
-      "subject": "Actual registered capability, clip looping/fades, interpolation, invalid time and duplicate keyframe rejection",
+      "subject": "Actual registered capability, clip looping/fades, interpolation, invalid time and duplicate keyframe rejection; real entity priority/preemption, stale-token rejection, active/stop packet codec roundtrips",
       "checks": [
         {
           "backend": "server",
           "name": "Core calculations and furnace mixin"
+        },
+        {
+          "backend": "server",
+          "name": "Live support and falling debris, material tags and saved data"
         }
       ]
     }

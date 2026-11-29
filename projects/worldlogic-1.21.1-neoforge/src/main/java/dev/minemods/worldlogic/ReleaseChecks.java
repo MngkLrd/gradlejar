@@ -70,6 +70,7 @@ public final class ReleaseChecks {
   verifyWorld(l);
  }
  public static void verifyWorld(net.minecraft.server.level.ServerLevel l){
+  AnimationChecks.verifyWorld(l);
   PhysicalMaterialChecks.verifyLoaded(l);
   ExcavationChecks.verify(l);
   HealChecks.verify(l);

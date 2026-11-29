@@ -6,6 +6,23 @@ import dev.minemods.worldlogic.api.WorldLogicCapabilities;
 import net.minecraft.resources.ResourceLocation;
 final class AnimationChecks{
  static void require(boolean v,String s){if(!v)throw new IllegalStateException("animation: "+s);}
+ static void verifyWorld(net.minecraft.server.level.ServerLevel l){
+  var id=ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage");
+  var uuid=new UUID(1,2);var token=new UUID(3,4);var dim=l.dimension().location();
+  var states=List.of(new AnimationSync.State(7,uuid,dim,true,id,token,20,5,45),new AnimationSync.State(7,uuid,dim,false,null,null,0,0,0));
+  for(var state:states){var buffer=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),l.registryAccess());try{AnimationSync.CODEC.encode(buffer,state);require(AnimationSync.CODEC.decode(buffer).equals(state)&&buffer.readableBytes()==0,"wire state roundtrip");}finally{buffer.release();}}
+  var cow=net.minecraft.world.entity.EntityType.COW.create(l);require(cow!=null,"playback entity");
+  var pos=l.getSharedSpawnPos();cow.moveTo(pos.getX()+.5,pos.getY()+2,pos.getZ()+.5,0,0);
+  try{
+   require(l.addFreshEntity(cow),"playback fixture insertion");
+   var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0).orElseThrow();
+   var first=api.play(cow,id,20,80).orElseThrow();
+   require(api.play(cow,id,10,80).isEmpty(),"lower priority rejected");
+   var next=api.play(cow,id,30,40).orElseThrow();
+   require(!api.stop(cow,first)&&api.playback(cow).orElseThrow().token().equals(next),"stale token cannot cancel current action");
+   require(api.stop(cow,next)&&api.playback(cow).isEmpty(),"current token cancellation");
+  }finally{cow.discard();}
+ }
  static void verify(){
   var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0).orElseThrow();
   var clip=api.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")).orElseThrow();
