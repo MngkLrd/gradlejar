@@ -2,6 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "aquaculture:entity/fish/herring"
+    "layer0": "aquaculture:item/raw_herring",
+    "particle": "aquaculture:item/raw_herring"
   }
 }

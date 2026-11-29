@@ -2,6 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "aquaculture:entity/fish/rotan"
+    "layer0": "aquaculture:item/raw_rotan",
+    "particle": "aquaculture:item/raw_rotan"
   }
 }

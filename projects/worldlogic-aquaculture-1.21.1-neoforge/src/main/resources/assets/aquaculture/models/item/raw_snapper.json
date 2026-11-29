@@ -2,6 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "aquaculture:entity/fish/snapper"
+    "layer0": "aquaculture:item/raw_snapper",
+    "particle": "aquaculture:item/raw_snapper"
   }
 }

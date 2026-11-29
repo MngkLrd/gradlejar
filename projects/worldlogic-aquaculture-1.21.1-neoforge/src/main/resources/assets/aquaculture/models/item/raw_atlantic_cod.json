@@ -2,6 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "aquaculture:entity/fish/atlantic_cod"
+    "layer0": "aquaculture:item/raw_atlantic_cod",
+    "particle": "aquaculture:item/raw_atlantic_cod"
   }
 }

@@ -2,6 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "aquaculture:entity/fish/mahi_mahi"
+    "layer0": "aquaculture:item/raw_mahi_mahi",
+    "particle": "aquaculture:item/raw_mahi_mahi"
   }
 }

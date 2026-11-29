@@ -2,6 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "front",
   "textures": {
+    "layer0": "aquaculture:entity/fish/cooked/whitefish",
     "particle": "aquaculture:entity/fish/cooked/whitefish"
   }
 }

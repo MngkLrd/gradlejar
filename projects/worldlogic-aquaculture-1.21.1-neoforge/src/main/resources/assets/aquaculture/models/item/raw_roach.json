@@ -2,6 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "aquaculture:entity/fish/roach"
+    "layer0": "aquaculture:item/raw_roach",
+    "particle": "aquaculture:item/raw_roach"
   }
 }

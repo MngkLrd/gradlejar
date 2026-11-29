@@ -2,6 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "aquaculture:entity/fish/piranha"
+    "layer0": "aquaculture:item/raw_piranha",
+    "particle": "aquaculture:item/raw_piranha"
   }
 }
