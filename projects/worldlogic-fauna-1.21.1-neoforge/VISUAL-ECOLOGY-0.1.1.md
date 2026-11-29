@@ -15,15 +15,15 @@ FaunaEyePolicy now codifies the agreed threshold:
 - FRONT for normal-sized animals and smaller, including wildebeest and African wild dog.
 - LATERAL for very broad or exceptionally tall species (current examples: brown bear, European bison, moose and musk ox).
 
-This is a policy/contract addition. It does not yet claim the final eye meshes have been repositioned in every baked model; per-rig eye anchors and their texture/render pass remain visual implementation work.
+Every baked species model now receives two small eye meshes attached to its head. Normal-sized species use front-facing eye planes; broad/tall exceptions use rotated lateral planes according to FaunaEyePolicy. The planes reuse each species' existing 128x128 atlas eye pixels, sit above the muzzle line, inherit head/neck transforms, and require no extra texture assets. The parts are exposed as left_eye/right_eye rig anchors, and a model-construction contract test verifies both exist for all 17 profiles. Live in-game visual review is still pending.
 
 ## Sound research and licensing
 
 - Real wildebeest vocalizations: Freesound recordings by roubignolle, original recordings from Tanzania. A known redistributor documents CC BY 4.0 and source IDs 34699 and 35144. Attribution is required; confirm original file license metadata before shipping: https://goelsewhere.fyi/credits and https://freesound.org/people/roubignolle/sounds/34699/ ; https://freesound.org/people/roubignolle/sounds/35144/
-- Spotted hyena: SFXMint "Spotted Hyena Laugh 02" and "Breathy Trailing Hyena Laugh 05", stated CC0 1.0, AI-generated/synthetic rather than field recordings: https://sfxmint.com/sounds/hyena-laugh-05
-- African wild dog: SFXMint dog bark/growl/howl catalogue, stated CC0 1.0, synthetic. Select only after listening and confirming the vocal character is appropriate: https://sfxmint.com/sounds/animal-dog-bark and https://sfxmint.com/sounds/dog-howl-07
+- Spotted hyena: the British Library field recording "Spotted Hyaena (Crocuta crocuta) (W1CDR0000381 BD12).ogg", a 26-second whoop recorded by David Watts in Hluhluwe–Imfolozi Park on 20 January 1980. CC BY 4.0; attribution required: https://commons.wikimedia.org/wiki/File:Spotted_Hyaena_(Crocuta_crocuta)_(W1CDR0000381_BD12).ogg
+- African wild dog: "Lycaon pictus hoo-sound.wav", recorded by Elsa Sandoval for Stichting Painted Dog Conservation on 27 January 2023 while dogs were feeding at a rehabilitation centre. CC BY-SA 4.0; attribution and share-alike apply: https://commons.wikimedia.org/wiki/File:Lycaon_pictus_hoo-sound.wav
 
-No third-party audio file has been copied into the mod yet. No audio is represented as integrated until the actual OGG assets, sound definitions, source/license manifest and in-game playback have been checked.
+No third-party audio file has been copied into the mod yet. Wildebeest and hyena remain silent rather than receiving an incorrect substitute; African wild dog ambient calls are now also silent rather than using a wolf howl. Generic wolf hurt/death sounds remain as a temporary canid injury fallback. Audio is not represented as integrated until the licensed files, sound definitions, attribution manifest and in-game playback have been checked.
 
 ## Core boundary
 
@@ -32,7 +32,7 @@ Fauna only supplies species content and interaction hints. Vanilla prey percepti
 ## Remaining client QA
 
 - Inspect all 17 baked rigs at front, side, rear and oblique angles.
-- Verify eye placement visually for all 17 species; use lateral eyes only for the large-body exception above.
+- Verify the new eye meshes visually for all 17 species under front, three-quarter and lateral camera angles; confirm that muzzle geometry does not occlude the eyes.
 - Check every torso/shoulder/rump/neck and leg/shin/foot seam while rotating and walking, not just at rest.
 - Recheck blue wildebeest and African wild dog under movement, shader lighting and close camera distances.
 - Add and listen to licensed OGG assets before restoring species calls.

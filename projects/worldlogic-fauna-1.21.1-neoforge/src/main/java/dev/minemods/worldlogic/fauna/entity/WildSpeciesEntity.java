@@ -151,7 +151,7 @@ public final class WildSpeciesEntity extends PathfinderMob {
             case "spotted_hyena" -> null; // Hyena laughter/whoops are not wolf howls.
             case "moose", "european_bison", "reindeer" -> SoundEvents.COW_AMBIENT;
             case "saiga" -> SoundEvents.GOAT_AMBIENT;
-            case "african_wild_dog" -> SoundEvents.WOLF_AMBIENT;
+            case "african_wild_dog" -> null; // Avoid substituting a wolf howl for the documented hoo call.
             case "wild_boar" -> SoundEvents.PIG_AMBIENT;
             case "lynx", "snow_leopard" -> SoundEvents.CAT_AMBIENT;
             default -> null;
