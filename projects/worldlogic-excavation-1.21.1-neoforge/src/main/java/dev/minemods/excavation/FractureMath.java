@@ -3,13 +3,14 @@ package dev.minemods.excavation;
 public final class FractureMath {
     public static final int COMPLETE=180, ORE_UNITS=9, MAX_DEPTH=15;
     private FractureMath(){}
-    public record State(int work,int extracted,int key){
+    public record State(int work,int extracted,int key,String geometryKey){
+        public State(int work,int extracted,int key){this(work,extracted,key,NotchGeometry.legacy(key));}
         public State{
-            if(work<0||work>=COMPLETE||extracted<0||extracted>=ORE_UNITS||key!=sanitize(key))
+            if(work<0||work>=COMPLETE||extracted<0||extracted>=ORE_UNITS||key!=sanitize(key)||!NotchGeometry.valid(geometryKey))
                 throw new IllegalArgumentException("Invalid fracture state");
         }
     }
-    public record Plan(int work,int extracted,int key,int units,boolean complete){}
+    public record Plan(int work,int extracted,int key,int units,boolean complete,String geometryKey){}
     public static int hits(float speed,float hardness,boolean ore){
         if(!Float.isFinite(speed)||speed<=0||!Float.isFinite(hardness)||hardness<0)throw new IllegalArgumentException("Invalid tool or hardness");
         int base=speed>=8?3:speed>=6?5:speed>=4?7:9;
@@ -48,7 +49,8 @@ public final class FractureMath {
     }
     public static int depth(int key,int side){return (key>>>(side*4))&15;}
     public static int sanitize(int key){return key&0xFFFFFF;}
-    public static Plan strike(State old,int hits,int face,boolean ore){
+    public static Plan strike(State old,int hits,int face,boolean ore){return strike(old,hits,face,7,8,ore,old.work());}
+    public static Plan strike(State old,int hits,int face,int u,int v,boolean ore,int seed){
         if(hits<1||hits>9||face<0||face>5||(!ore&&old.extracted()!=0))
             throw new IllegalArgumentException("Invalid strike");
         int step=(COMPLETE+hits-1)/hits;
@@ -65,6 +67,7 @@ public final class FractureMath {
         int before=depth(old.key(),face);
         int after=Math.min(MAX_DEPTH,before+increment);
         int key=(old.key()&~(15<<(face*4)))|(after<<(face*4));
-        return new Plan(work,old.extracted()+units,key,units,done);
+        String geometry=done?old.geometryKey():NotchGeometry.carve(old.geometryKey(),face,u,v,increment,seed^old.work());
+        return new Plan(work,old.extracted()+units,key,units,done,geometry);
     }
 }

@@ -48,7 +48,7 @@ public final class ChipModel {
         private final ModelState state;
         private final ItemOverrides overrides;
         private final FaceBakery bakery=new FaceBakery();
-        private final Map<Integer,Mesh> cache=new LinkedHashMap<>(8,.75f,true);
+        private final Map<String,Mesh> cache=new LinkedHashMap<>(8,.75f,true);
         Rock(TextureAtlasSprite surface,TextureAtlasSprite host,TextureAtlasSprite mineral,TextureAtlasSprite top,TextureAtlasSprite bottom,boolean coreMineral,boolean tintTop,ModelState state,ItemOverrides overrides){
             this.surface=surface;this.host=host;this.mineral=mineral;this.top=top;this.bottom=bottom;this.coreMineral=coreMineral;this.tintTop=tintTop;this.state=state;this.overrides=overrides;
         }
@@ -60,11 +60,10 @@ public final class ChipModel {
         @Override public ItemOverrides getOverrides(){return overrides;}
         @Override public ItemTransforms getTransforms(){return ItemTransforms.NO_TRANSFORMS;}
         @Override public List<BakedQuad> getQuads(BlockState block,Direction side,RandomSource random,ModelData data,RenderType type){
-            Integer key=data.get(ChipProgress.DEPTHS);Mesh m=mesh(key==null?0:key);
+            String key=data.get(ChipProgress.DEPTHS);Mesh m=mesh(key==null?"000000":key);
             return side==null?m.inner():m.sides().get(side.ordinal());
         }
-        private synchronized Mesh mesh(int raw){
-            int key=FractureMath.sanitize(raw);Mesh found=cache.get(key);if(found!=null)return found;
+        private synchronized Mesh mesh(String key){Mesh found=cache.get(key);if(found!=null)return found;
             List<BakedQuad> inner=new ArrayList<>();List<List<BakedQuad>> sides=new ArrayList<>();
             for(int i=0;i<6;i++)sides.add(new ArrayList<>());
             for(var f:NotchGeometry.get(key).faces()){

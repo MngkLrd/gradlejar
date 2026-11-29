@@ -9,8 +9,8 @@ public final class FractureMathCheck {
             check(!ore||plan.units()>0,"each strike yields");
             check(plan.extracted()==total+plan.units(),"accounting");total+=plan.units();
             if(plan.complete()){check(total==(ore?9:0),"conservation");return;}
-            check(NotchGeometry.get(plan.key()).remaining()<NotchGeometry.get(state.key()).remaining(),"geometry");
-            state=new FractureMath.State(plan.work(),plan.extracted(),plan.key());
+            check(NotchGeometry.get(plan.geometryKey()).remaining()<NotchGeometry.get(state.geometryKey()).remaining(),"geometry");
+            state=new FractureMath.State(plan.work(),plan.extracted(),plan.key(),plan.geometryKey());
         }
         throw new AssertionError("bounded completion");
     }
@@ -46,6 +46,23 @@ public final class FractureMathCheck {
             timingCases++;
         }
         System.out.println("EXCAVATION_TIMING_PASS: "+timingCases+" duration/tier/category cases");
+        for(int face=0;face<6;face++)for(int u=0;u<16;u+=3)for(int v=0;v<16;v+=3){
+            var old=new FractureMath.State(0,0,0);
+            var a=FractureMath.strike(old,9,face,u,v,true,123);
+            var b=FractureMath.strike(new FractureMath.State(a.work(),a.extracted(),a.key(),a.geometryKey()),9,face^1,15-u,15-v,true,123);
+            check(a.geometryKey().length()==11&&b.geometryKey().startsWith(a.geometryKey()),"append only");
+            int stamp=Integer.parseInt(a.geometryKey().substring(6),16);
+            check((stamp&7)==face&&((stamp>>>3)&15)==u&&((stamp>>>7)&15)==v,"first exact hit texel");
+            check(NotchGeometry.get(b.geometryKey()).remaining()<NotchGeometry.get(a.geometryKey()).remaining(),"opposite face grows");
+            check(NotchGeometry.get(a.geometryKey()).remaining()>0,"solid remains");
+        }
+        for(int face=0;face<6;face++){
+            var old=new FractureMath.State(20,1,3<<(face*4));
+            var a=FractureMath.strike(old,9,face,2,13,true,456);
+            check(a.geometryKey().startsWith(NotchGeometry.legacy(old.key())),"old saves retain cuts");
+            check(NotchGeometry.get(a.geometryKey()).remaining()<NotchGeometry.get(old.geometryKey()).remaining(),"legacy grows");
+        }
+        System.out.println("EXCAVATION_LOCAL_CUT_PASS: 216 positions, opposite faces and legacy migration");
         check(NotchGeometry.cacheSize()<=128,"bounded cache");
         System.out.println("EXCAVATION_MATH_PASS: 1024 mixed-tool sequences, 90 directional geometries, conserved reserve and bounded cache");
     }

@@ -12,7 +12,7 @@
     {
       "id": "worldlogic:rock_fracture",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "domains": [
         "discrete_rock_fracture"
       ],
@@ -141,6 +141,26 @@
         "worldlogic:survival_physics"
       ],
       "integration_review": "Core SOIL role and current player vanilla break progress; compact soil notches preserve native final loot, no parallel fatigue pool."
+    },
+    {
+      "id": "localized_held_excavation",
+      "source_paths": [
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/NotchGeometry.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/FractureMath.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ChipProgress.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/StrikeClient.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/Excavation.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/src/main/java/dev/minemods/excavation/ExcavationQA.java",
+        "projects/worldlogic-excavation-1.21.1-neoforge/assets.gradle"
+      ],
+      "provides": [
+        "worldlogic:rock_fracture"
+      ],
+      "consumes": [
+        "worldlogic:excavation",
+        "worldlogic:survival_physics"
+      ],
+      "integration_review": "Server validates current aim and cadence; bounded persisted multi-face cuts, original Core permission/debit unchanged. Small coal fragment torch recipe."
     }
   ],
   "tests": [
@@ -177,6 +197,14 @@
         "worldlogic:rock_fracture",
         "worldlogic:excavation",
         "worldlogic:survival_physics"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-excavation.json",
+      "status": "implemented"
+    },
+    {
+      "id": "excavation.localized_cuts_and_torch",
+      "capabilities": [
+        "worldlogic:rock_fracture"
       ],
       "ref": "tools/qa/scenarios/worldlogic-excavation.json",
       "status": "implemented"

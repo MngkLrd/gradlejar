@@ -159,7 +159,7 @@ public final class Excavation {
         var state=level.getBlockState(pos);var spec=Catalog.spec(state);if(spec==null)return Optional.empty();
         if(state.getBlock() instanceof ChipBlock){
             if(!(level.getBlockEntity(pos) instanceof ChipProgress p)||p.read()==null)return Optional.empty();
-            var f=p.read();return Optional.of(new ExcavationApi.Snapshot(ResourceLocation.parse(spec.source()),f.work(),f.key(),spec.ore()?9-f.extracted():0,p.energy()));
+            var f=p.read();return Optional.of(new ExcavationApi.Snapshot(ResourceLocation.parse(spec.source()),f.work(),f.key(),spec.ore()?9-f.extracted():0,p.energy(),f.geometryKey()));
         }
         return Optional.of(new ExcavationApi.Snapshot(ResourceLocation.parse(spec.source()),0,0,spec.ore()?9:0,Double.NaN));
     }
@@ -198,12 +198,15 @@ public final class Excavation {
         if(last!=null&&player.tickCount>=last.lastTick()&&player.tickCount-last.lastTick()<last.gap())return reject(ExcavationApi.Status.COOLDOWN,level,pos);
         // When the ray strikes an interior shoulder, keep cutting from the actual entry face.
         Direction face=entryFace(player,pos,bh.getDirection());
+        var location=bh.getLocation();
+        int u=texel(face.getAxis()==Direction.Axis.X?location.z-pos.getZ():location.x-pos.getX());
+        int v=texel(face.getAxis()==Direction.Axis.Y?location.z-pos.getZ():location.y-pos.getY());
         FractureMath.State old;
         if(chipped){
             if(!(level.getBlockEntity(pos) instanceof ChipProgress p)||p.read()==null)return reject(ExcavationApi.Status.INVALID_STATE,level,pos);
             old=p.read();
         }else old=new FractureMath.State(0,0,0);
-        var plan=FractureMath.strike(old,required,face.ordinal(),spec.ore());
+        var plan=FractureMath.strike(old,required,face.ordinal(),u,v,spec.ore(),pos.hashCode());
         var permit=new Permit(player,pos.immutable());
         CLICK.set(permit);
         boolean permitted;
@@ -247,9 +250,10 @@ public final class Excavation {
         LAST.put(player,new Cadence(player.tickCount,plan.complete()?1:timing.gapAfter(FractureMath.acceptedIndex(old,timing))));
         player.swing(InteractionHand.MAIN_HAND,true);
         level.playSound(null,pos,original.getSoundType().getHitSound(),SoundSource.BLOCKS,1,.85f+level.random.nextFloat()*.2f);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,original),pos.getX()+.5+face.getStepX()*.48,pos.getY()+.5+face.getStepY()*.48,pos.getZ()+.5+face.getStepZ()*.48,8,.12,.12,.12,.08);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,original),location.x,location.y,location.z,8,.12,.12,.12,.08);
         return new ExcavationApi.Result(plan.complete()?ExcavationApi.Status.BROKEN:ExcavationApi.Status.ACCEPTED,plan.units(),inspect(level,pos));
     }
+    private static int texel(double local){return Math.max(0,Math.min(15,(int)Math.floor(local*16)));}
     private static Direction entryFace(ServerPlayer p,BlockPos pos,Direction fallback){
         var eye=p.getEyePosition();
         var end=eye.add(p.getViewVector(1).scale(p.blockInteractionRange()));

@@ -7,18 +7,25 @@ public final class NotchGeometry {
     public record Face(int side,Box box,boolean exterior){}
     public record Geometry(List<Box> boxes,List<Face> faces,int remaining){}
     private static final int LIMIT=128;
-    private static final Map<Integer,Geometry> CACHE=new LinkedHashMap<>(16,.75f,true);
+    private static final Map<String,Geometry> CACHE=new LinkedHashMap<>(16,.75f,true);
     private NotchGeometry(){}
-    public static synchronized Geometry get(int raw){
-        int key=FractureMath.sanitize(raw);
-        Geometry g=CACHE.get(key);if(g!=null)return g;
-        boolean[] solid=new boolean[4096];int remaining=0;
-        for(int z=0;z<16;z++)for(int y=0;y<16;y++)for(int x=0;x<16;x++){
-            boolean removed=cut(FractureMath.depth(key,0),x,z,y)||cut(FractureMath.depth(key,1),x,z,15-y)
-                ||cut(FractureMath.depth(key,2),x,y,z)||cut(FractureMath.depth(key,3),x,y,15-z)
-                ||cut(FractureMath.depth(key,4),z,y,x)||cut(FractureMath.depth(key,5),z,y,15-x);
-            solid[index(x,y,z)]=!removed;if(!removed)remaining++;
+    /** Six legacy face-depth hex digits followed by up to eight 5-digit localized cuts. */
+    public static String legacy(int raw){return String.format(java.util.Locale.ROOT,"%06x",FractureMath.sanitize(raw));}
+    public static boolean valid(String key){
+        if(key==null||key.length()<6||key.length()>46||(key.length()-6)%5!=0)return false;
+        for(int i=0;i<key.length();i++)if(Character.digit(key.charAt(i),16)<0)return false;
+        for(int i=6;i<key.length();i+=5){
+            int stamp=Integer.parseInt(key.substring(i,i+5),16);
+            if((stamp&7)>5||((stamp>>>11)&31)==0||((stamp>>>11)&31)>16||((stamp>>>16)&7)==0||(stamp>>>19)!=0)return false;
         }
+        return true;
+    }
+    public static Geometry get(int raw){return get(legacy(raw));}
+    public static synchronized Geometry get(String key){
+        if(!valid(key))throw new IllegalArgumentException("Invalid notch geometry");
+        Geometry g=CACHE.get(key);if(g!=null)return g;
+        boolean[] solid=solid(key);int remaining=0;
+        for(boolean voxel:solid)if(voxel)remaining++;
         List<Box> boxes=pack(solid);
         List<Face> faces=new ArrayList<>();
         for(int side=0;side<6;side++)for(int plane=0;plane<16;plane++){
@@ -47,6 +54,53 @@ public final class NotchGeometry {
         return g;
     }
     static synchronized int cacheSize(){return CACHE.size();}
+    private static boolean[] solid(String encoded){
+        int key=Integer.parseInt(encoded.substring(0,6),16);
+        boolean[] solid=new boolean[4096];
+        for(int z=0;z<16;z++)for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+            boolean removed=cut(FractureMath.depth(key,0),x,z,y)||cut(FractureMath.depth(key,1),x,z,15-y)
+                ||cut(FractureMath.depth(key,2),x,y,z)||cut(FractureMath.depth(key,3),x,y,15-z)
+                ||cut(FractureMath.depth(key,4),z,y,x)||cut(FractureMath.depth(key,5),z,y,15-x);
+            solid[index(x,y,z)]=!removed;
+        }
+        for(int i=6;i<encoded.length();i+=5){
+            int stamp=Integer.parseInt(encoded.substring(i,i+5),16);
+            int face=stamp&7,u=(stamp>>>3)&15,v=(stamp>>>7)&15,depth=(stamp>>>11)&31,radius=(stamp>>>16)&7;
+            for(int d=0;d<depth;d++)for(int a=Math.max(0,u-radius);a<=Math.min(15,u+radius);a++)for(int b=Math.max(0,v-radius);b<=Math.min(15,v+radius);b++){
+                int dx=Math.abs(a-u),dy=Math.abs(b-v),r=Math.max(1,radius-(d*2/depth));
+                int edge=((a*31+b*17+stamp)>>>1)&3;
+                if((dx==0&&dy==0)||(dx<=r&&dy<=r&&dx+dy<=r+1+(edge==0?1:0)))solid[column(face,a,b,d)]=false;
+            }
+        }
+        return solid;
+    }
+    private static int column(int face,int u,int v,int d){
+        return switch(face){case 0->index(u,d,v);case 1->index(u,15-d,v);case 2->index(u,v,d);case 3->index(u,v,15-d);case 4->index(d,v,u);case 5->index(15-d,v,u);default->throw new IllegalArgumentException("face");};
+    }
+    public static String carve(String encoded,int face,int aimU,int aimV,int strength,int seed){
+        if(!valid(encoded)||face<0||face>5||encoded.length()>=46)throw new IllegalArgumentException("Invalid carve");
+        boolean[] voxels=solid(encoded);
+        int u=Math.max(0,Math.min(15,aimU)),v=Math.max(0,Math.min(15,aimV));
+        int hash=seed*0x9e3779b9;hash^=hash>>>16;
+        // Exact first hit on each face; nearby uneven shoulders on repeated strikes.
+        boolean prior=false;
+        for(int i=6;i<encoded.length();i+=5)if((Integer.parseInt(encoded.substring(i,i+5),16)&7)==face)prior=true;
+        int offset=prior?1+Math.floorMod(hash,2):0;
+        int preferredU=Math.max(0,Math.min(15,u+((hash&1)==0?offset:-offset)));
+        int preferredV=Math.max(0,Math.min(15,v+((hash&2)==0?offset:-offset)));
+        int bestU=-1,bestV=-1,bestD=0,best=999;
+        for(int a=0;a<16;a++)for(int b=0;b<16;b++){
+            int d=0;while(d<16&&!voxels[column(face,a,b,d)])d++;
+            if(d==16)continue;
+            int score=(a-preferredU)*(a-preferredU)+(b-preferredV)*(b-preferredV);
+            if(score<best){best=score;bestU=a;bestV=b;bestD=d;}
+        }
+        if(bestU<0)throw new IllegalStateException("No solid rock remaining");
+        int depth=Math.min(16,bestD+Math.max(1,strength+1+Math.floorMod(hash>>>4,3)));
+        int radius=2+Math.floorMod(hash>>>8,3);
+        int stamp=face|(bestU<<3)|(bestV<<7)|(depth<<11)|(radius<<16);
+        return encoded+String.format(java.util.Locale.ROOT,"%05x",stamp);
+    }
     private static boolean cut(int depth,int u,int v,int distance){
         if(depth==0||distance>=depth)return false;
         int radius=Math.max(1,Math.min(6,2+depth/3)-distance/3);

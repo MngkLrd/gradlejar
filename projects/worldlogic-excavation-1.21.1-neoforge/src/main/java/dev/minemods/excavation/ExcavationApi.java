@@ -8,10 +8,12 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Public server-thread contract. Face order is DOWN, UP, NORTH, SOUTH, WEST, EAST. */
 public final class ExcavationApi {
-    public static final int REVISION=1;
+    public static final int REVISION=2;
     private ExcavationApi(){}
     public enum Status { ACCEPTED, BROKEN, NOT_TARGET, WRONG_TOOL, COOLDOWN, DENIED, CORE_UNAVAILABLE, INVALID_STATE }
-    public record Snapshot(ResourceLocation source,int work,int depthKey,int remainingOreUnits,double incidentEnergyPerAreaJm2){}
+    public record Snapshot(ResourceLocation source,int work,int depthKey,int remainingOreUnits,double incidentEnergyPerAreaJm2,String geometryKey){
+        public Snapshot(ResourceLocation source,int work,int depthKey,int remainingOreUnits,double incidentEnergyPerAreaJm2){this(source,work,depthKey,remainingOreUnits,incidentEnergyPerAreaJm2,NotchGeometry.legacy(depthKey));}
+    }
     public record Result(Status status,int emittedOreUnits,Optional<Snapshot> remaining){}
     public interface Contract{
         Optional<Snapshot> inspect(ServerLevel level,BlockPos pos);

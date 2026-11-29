@@ -86,6 +86,28 @@ final class ExcavationQA {
         ItemStack tool=name.equals("hands")?ItemStack.EMPTY:new ItemStack(spec.soil()?(name.equals("soilfast")?Items.DIAMOND_SHOVEL:Items.IRON_SHOVEL):name.equals("bad")?Items.WOODEN_PICKAXE:name.equals("iron")||name.equals("switch")?Items.IRON_PICKAXE:Items.DIAMOND_PICKAXE);
         fake.setItemSlot(EquipmentSlot.MAINHAND,tool);Excavation.qaReset(fake);clear(fake);
         if(name.equals("integration")){integration(l,pos,fake,state,tool,api);return;}
+        if(name.equals("dynamic")){
+            fake.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
+            aim(fake,pos,false);fake.setPos(pos.getX()+.20,fake.getY(),fake.getZ());
+            var first=api.strike(fake,pos).remaining().orElseThrow();
+            Excavation.qaReset(fake);aim(fake,pos,false);fake.setPos(pos.getX()+.80,fake.getY(),fake.getZ());
+            var second=api.strike(fake,pos).remaining().orElseThrow();
+            Excavation.qaReset(fake);aim(fake,pos,true);
+            var third=api.strike(fake,pos).remaining().orElseThrow();
+            check(first.geometryKey().length()==11&&second.geometryKey().startsWith(first.geometryKey())&&third.geometryKey().startsWith(second.geometryKey()),"Every hit persists its localized cut");
+            int s1=Integer.parseInt(first.geometryKey().substring(6,11),16),s2=Integer.parseInt(second.geometryKey().substring(11,16),16),s3=Integer.parseInt(third.geometryKey().substring(16,21),16);
+            check((s1&7)==2&&(s2&7)==2&&(s3&7)==3,"North and south cuts independently tracked");
+            check(Math.abs(((s1>>>3)&15)-((s2>>>3)&15))>=3,"Different crosshair positions");
+            check(NotchGeometry.get(third.geometryKey()).remaining()<NotchGeometry.get(second.geometryKey()).remaining(),"Opposite face removes physical volume");
+            return;
+        }
+        if(name.equals("torch")){
+            var input=net.minecraft.world.item.crafting.CraftingInput.of(1,2,List.of(Catalog.fragment("coal",1,1),new ItemStack(Items.STICK)));
+            var recipe=l.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,input,l).orElseThrow();
+            var output=recipe.value().assemble(input,l.registryAccess());
+            check(output.is(Items.TORCH)&&output.getCount()==2,"Small coal fragment plus stick must craft two torches");
+            return;
+        }
         if(name.equals("bad")){
             check(api.strike(fake,pos).status()==ExcavationApi.Status.WRONG_TOOL,"Wrong tier accepted");
             check(l.getBlockState(pos).equals(state)&&drops(l,pos).isEmpty()&&tool.getDamageValue()==0,"Wrong tool changed state/yield/wear");
@@ -99,7 +121,7 @@ final class ExcavationQA {
         int elapsed=0;for(int n=1;n<expected;n++)elapsed+=timing.gapAfter(n);
         check(expected==1||elapsed==timing.targetTicks(),"Exact scheduled duration");
         var expectedSoil=spec.soil()?net.minecraft.world.level.block.Block.getDrops(state,l,pos,null,fake,tool):List.<ItemStack>of();
-        int total=0,key=0,work=0,used=0;
+        int total=0,work=0,used=0;String key="000000";
         for(int i=0;i<9;i++){
             Excavation.qaReset(fake);aim(fake,pos,name.equals("switch")&&(i&1)==1);
             if(name.equals("switch")&&i==1){tool=new ItemStack(Items.DIAMOND_PICKAXE);fake.setItemSlot(EquipmentSlot.MAINHAND,tool);}
@@ -130,8 +152,8 @@ final class ExcavationQA {
                 return;
             }
             var snapshot=result.remaining().orElseThrow();
-            check(snapshot.work()>work&&snapshot.depthKey()!=key,"No progressive notch");
-            check(NotchGeometry.get(snapshot.depthKey()).remaining()<NotchGeometry.get(key).remaining(),"Notch has no physical volume change");
+            check(snapshot.work()>work&&!snapshot.geometryKey().equals(key),"No progressive notch");
+            check(NotchGeometry.get(snapshot.geometryKey()).remaining()<NotchGeometry.get(key).remaining(),"Notch has no physical volume change");
             check(l.getBlockState(pos).getBlock() instanceof ChipBlock&&l.getBlockEntity(pos) instanceof ChipProgress,"Missing persistent chip");
             if(spec.ore())check(snapshot.remainingOreUnits()==9-total,"API reserve mismatch");
             else check(drops(l,pos).isEmpty(),"Stone dropped early");
@@ -139,7 +161,7 @@ final class ExcavationQA {
                 check(api.strike(fake,pos).status()==ExcavationApi.Status.COOLDOWN,"Immediate repeated hit accepted");
                 check(!fake.gameMode.destroyBlock(pos),"Damaged vanilla bypass");
             }
-            key=snapshot.depthKey();work=snapshot.work();
+            key=snapshot.geometryKey();work=snapshot.work();
         }
         throw new IllegalStateException("Did not finish in nine strikes");
     }

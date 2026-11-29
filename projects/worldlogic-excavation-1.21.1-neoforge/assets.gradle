@@ -47,6 +47,7 @@ tasks.register('generateExcavationAssets') {
    }else if(f.processing=='smelt')furnace(ids.large,large,f.product,1)
    else shapeless("process_${f.id}",[large],f.product,1)
   }
+  shapeless('torches_from_small_coal_fragment',["${ns}:small_coal_fragment",'minecraft:stick'],'minecraft:torch',2)
   itemModel('copper_nugget','minecraft:item/copper_ingot',.38d)
   en["item.${ns}.copper_nugget"]='Copper nugget';ru["item.${ns}.copper_nugget"]='Медный самородок'
   shapeless('copper_ingot_from_nuggets',(["${ns}:copper_nugget"]*9),'minecraft:copper_ingot',1)

@@ -6,3 +6,5 @@ Reference: TreeChopper 0.9.1 branch worldlogic-treechopper-0.5.0 @ 3249de4 (Tree
 0.2.1: vanilla-effective mining-time correlation (1.5× soil/rock, 2× ore), feasible separate-click count and distributed tick cadence; 16 compact soil variants with native final loot; bare hands soil allowed. Single-strike exception for near-instant vanilla blocks. Sand/gravel and farmland remain vanilla until their special lifecycle can be preserved. Gradle verification source set fixes previous test-discovery error.
 
 0.2.1 consumes Core rev21 protection-only check and original state, charges successful intermediate hits exactly once, delegates final mining to Core, verifies Core mineral product destinations. 1.5.3 exact binary joint server diagnostic.
+
+0.3.0: irregular position-dependent chips on all six faces, old saves migrated, hold attack or click, two torches from small coal fragment and stick. Exact Core 1.5.3 retained.
