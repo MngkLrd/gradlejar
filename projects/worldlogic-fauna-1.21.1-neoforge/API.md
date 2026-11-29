@@ -12,3 +12,7 @@ Catalog now includes moose, European bison and African wild dog. Pack hunting is
 Catalog now includes reindeer, saiga and snow leopard, totaling eleven species. Public contract shape unchanged. All new entries use Core ecology and animation.
 
 Catalog now includes six new species, totaling seventeen. Public method signatures unchanged; two pack hunters and new prey links use existing Core profiles.
+
+
+### Species routine clips (Core animation capability v1 rev1)
+FaunaRoutineClips exposes immutable original per-species routine definitions: idle and rest for all 17, forage only for ground-foraging profiles, guard only for parental defense/escort profiles, rivalry only for opted-in species. Core owns selection, playback, priority, token and synchronization via registerRoutine/routineClip; no additional AI or local animation controller. The rig verifies actual bone availability at construction. Core provider extension PR #290 is required; the older rev0 candidate cannot run this source. Existing melee clips remain priority 60. Native gait remains a baseline; these are additive standing-rest/alert/forage poses, not new sleep, burrow or feeding mechanics. Visual QA pending.
