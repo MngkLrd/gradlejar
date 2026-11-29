@@ -1,20 +1,26 @@
 package dev.minemods.traumacraft.combat;
 
+import com.mojang.authlib.GameProfile;
 import dev.minemods.traumacraft.health.BodyPart;
 import dev.minemods.traumacraft.health.BodyState;
 import dev.minemods.traumacraft.health.BodyStates;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 
-/** Dedicated-server regression for left/right routing and real arrow acceptance. */
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
+/** Dedicated-server regression for bilateral routing and the real incoming-damage pipeline. */
 public final class HitLocationChecks {
     private HitLocationChecks() {}
 
@@ -22,7 +28,17 @@ public final class HitLocationChecks {
         if (!ok) throw new IllegalStateException("Hit location QA: " + detail);
     }
 
-    private static Vec3 sidePoint(ServerPlayer player, float yaw, double height, double lateral) {
+    /** NeoForge's stock FakePlayer is intentionally invulnerable; this fixture changes only that rule. */
+    private static final class DamageableFakePlayer extends FakePlayer {
+        DamageableFakePlayer(ServerLevel level) {
+            super(level, new GameProfile(
+                    UUID.nameUUIDFromBytes("trauma-hit-location-qa".getBytes(StandardCharsets.UTF_8)),
+                    "TraumaHitQA"));
+        }
+        @Override public boolean isInvulnerableTo(DamageSource source) { return false; }
+    }
+
+    private static Vec3 sidePoint(DamageableFakePlayer player, float yaw, double height, double lateral) {
         double radians = Math.toRadians(yaw);
         double forwardX = -Math.sin(radians);
         double forwardZ = Math.cos(radians);
@@ -34,7 +50,7 @@ public final class HitLocationChecks {
                 player.getZ() + leftZ * lateral);
     }
 
-    private static void arrowHit(ServerPlayer player, ServerLevel level, Skeleton shooter,
+    private static void arrowHit(DamageableFakePlayer player, ServerLevel level, Skeleton shooter,
                                  Vec3 point, BodyPart expected, String label) {
         BodyState body = BodyStates.get(player);
         float before = body.health(expected);
@@ -42,31 +58,25 @@ public final class HitLocationChecks {
         arrow.setOwner(shooter);
         arrow.setBaseDamage(2.0);
         arrow.setDeltaMovement(new Vec3(0, 0, 1));
-        // Deliberately keep the entity itself on the centerline. The captured hit vector must win.
+        // Deliberately keep the arrow entity on the centerline. The captured EntityHitResult must win.
         arrow.setPos(player.getX(), player.getY() + .9, player.getZ());
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
         boolean accepted = player.hurt(player.damageSources().arrow(arrow, shooter), 2.0F);
-        check(accepted, label + ": ServerPlayer.hurt rejected the arrow before Trauma (alive="
-                + player.isAlive() + ", removed=" + player.isRemoved() + ", invulnerable="
-                + player.isInvulnerable() + ", abilityInvulnerable=" + player.getAbilities().invulnerable
-                + ", invulnerableTime=" + player.invulnerableTime + ")");
-        check(body.health(expected) < before, label + ": accepted arrow was not routed to " + expected
-                + " (active=" + dev.minemods.traumacraft.integration.WorldLogicBridge.active(player) + ")");
-        check(player.invulnerableTime == 0, label + ": Trauma post-attack invulnerability was not disabled");
+        check(accepted, label + ": ServerPlayer.hurt rejected the arrow before Trauma");
+        check(body.health(expected) < before, label + ": accepted arrow was not routed to " + expected);
+        check(player.invulnerableTime == 0, label + ": post-attack invulnerability was not set to zero");
         arrow.discard();
     }
 
-    public static void verify(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+    public static void verify(net.minecraft.server.level.ServerPlayer fixture) {
+        ServerLevel level = fixture.serverLevel();
+        DamageableFakePlayer player = new DamageableFakePlayer(level);
+        player.setPos(fixture.getX(), fixture.getY(), fixture.getZ());
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        player.getAbilities().invulnerable = false;
+        player.getAbilities().mayBuild = true;
         BodyState body = BodyStates.get(player);
-        float oldHealth = player.getHealth();
-        float oldAbsorption = player.getAbsorptionAmount();
-        float oldYaw = player.getYRot();
-        float oldPitch = player.getXRot();
-        float oldBodyYaw = player.yBodyRot;
-        float oldHeadYaw = player.yHeadRot;
-        int oldInvulnerability = player.invulnerableTime;
         Skeleton shooter = EntityType.SKELETON.create(level);
         check(shooter != null, "skeleton fixture creation");
         try {
@@ -113,9 +123,6 @@ public final class HitLocationChecks {
                     "melee approach from the victim's right");
 
             body.reset();
-            player.setYRot(0);
-            player.yBodyRot = 0;
-            player.yHeadRot = 0;
             player.invulnerableTime = 0;
             arrowHit(player, level, shooter, sidePoint(player, 0, .70, .22), BodyPart.LEFT_ARM, "left arm");
             check(body.health(BodyPart.LEFT_ARM) < BodyPart.LEFT_ARM.maximum
@@ -132,20 +139,15 @@ public final class HitLocationChecks {
             check(body.health(BodyPart.STOMACH) < BodyPart.STOMACH.maximum
                     && body.health(BodyPart.RIGHT_LEG) == rightLegAfterSideHit,
                     "centerline projectile damages torso, not right leg");
-            check(player.getHealth() == oldHealth && player.getAbsorptionAmount() == oldAbsorption,
+            check(player.getHealth() == player.getMaxHealth() && player.getAbsorptionAmount() == 0,
                     "accepted arrow must not drain vanilla health or absorption");
         } finally {
             HitLocation.clearContacts();
             shooter.discard();
             body.reset();
             BodyStates.flush(player);
-            player.setHealth(oldHealth);
-            player.setAbsorptionAmount(oldAbsorption);
-            player.setYRot(oldYaw);
-            player.setXRot(oldPitch);
-            player.yBodyRot = oldBodyYaw;
-            player.yHeadRot = oldHeadYaw;
-            player.invulnerableTime = oldInvulnerability;
+            BodyStates.forget(player);
+            player.discard();
         }
     }
 }

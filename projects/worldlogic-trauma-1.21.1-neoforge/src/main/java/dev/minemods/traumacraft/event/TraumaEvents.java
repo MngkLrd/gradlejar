@@ -70,7 +70,7 @@ public final class TraumaEvents {
     }
     /** Trauma owns survival damage. Set the supported post-attack window before hurtServer applies it. */
     public static void onIncomingDamage(LivingIncomingDamageEvent e) {
-        if(INTERNAL.get() || !(e.getEntity() instanceof ServerPlayer p) || !WorldLogicBridge.active(p)) return;
+        if(INTERNAL.get() || !(e.getEntity() instanceof ServerPlayer p) || !WorldLogicBridge.active(p) || !WorldLogicBridge.injuryEnabled(p) || VitalityBridge.engineFatalSource(e.getSource())) return;
         // This runs after native immunity checks but before vanilla installs its 20-tick cooldown.
         // Each accepted contact must reach the anatomical damage pipeline; retain no vanilla i-frame.
         e.setInvulnerabilityTicks(0);
