@@ -2,43 +2,41 @@
   "schema": 1,
   "assets": {
     "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/flint_flake.png": {
-      "sha256": "cfd31e1d0647110941c9d9710a36f5908f42884215f2116b3c7d8b6de8462c2f",
+      "sha256": "2b690a767b814631909181c08c7777b8d2a6184aa6a50b74ee3cfcab64e99bdb",
       "verdict": "PASS",
-      "material_profile": "other",
+      "material_profile": "functional_item",
       "references": [
-        {
-          "id": "minecraft:item/charcoal",
-          "minecraft": "1.21.1",
-          "sha256": "8694dbb742b7aeea35fda24643f078a3624e083109a3968431f944ff3c178473"
-        },
         {
           "id": "minecraft:item/flint",
           "minecraft": "1.21.1",
           "sha256": "ba7c3c7a261bfcbc2f1d8c67b808d8bce73ff8f7445aa76d8dc62a7f28198fc0",
-          "source": "misode/mcmeta 1.21.1-assets archive"
+          "source": "misode/mcmeta 1.21.1-assets archive; SHA-256 independently cross-checked against the 1.21.1 item texture"
         }
       ],
-      "comparison": "Vanilla charcoal and flint were inspected at native 16x16 and nearest-neighbour enlargement. The redraw keeps the dark mineral palette but replaces the generic lump with a tapered cutting flake, conchoidal scar and visible struck platform.",
+      "comparison": "Compared at native 16x16 and nearest-neighbour enlargement against vanilla minecraft:item/flint. Every opaque shade now comes from the exact seven-colour vanilla flint grayscale palette; the tapered knapped-flake silhouette remains distinct.",
       "findings": {
         "silhouette": "An asymmetric narrow leaf-like shard tapers to a single cutting tip and retains a wider struck platform at the heel.",
         "cluster_structure": "Three connected stone planes follow the flake axis; stepped edge clusters describe successive removals instead of scattered noise.",
-        "micro_contrast": "A pale narrow arris is limited to the upper cutting edge while the central conchoidal scar remains mid-value.",
-        "light_and_volume": "The upper-left dorsal ridge carries the highlight and the lower-right hinge turns into a dark shaded plane.",
-        "material_continuity": "A cool charcoal-gray ramp stays consistent across the face and changes only at the bevel and fresh scar.",
+        "micro_contrast": "Seven neutral grayscale shades from the vanilla flint palette; a two-pixel brightest arris separates the cutting edge from the mid-value conchoidal scar.",
+        "light_and_volume": "The upper-left dorsal ridge carries the highlight and the lower-right hinge turns into a dark shaded plane, following vanilla item lighting.",
+        "material_continuity": "No blue cast remains; every opaque RGB shade is one of the seven vanilla 1.21.1 flint colours.",
         "edge_variation": "Irregular notches alternate along both edges, with a sharp distal point and a blunt percussion platform.",
         "variant_identity": "The flake reads as a detached blade-like chip rather than the broader stone core used for the workpiece.",
-        "vanilla_comparison": "Vanilla flint and charcoal were inspected beside the candidate; the new icon has a more functional cutting profile while retaining vanilla pixel scale.",
-        "functional_material_cues": "The thin cutting arris and impact bulb communicate a usable knapped flake for primitive tool assembly."
+        "vanilla_comparison": "Native 16x16 and nearest-neighbour views confirm an exact palette match to vanilla flint while preserving the flake-specific working edge.",
+        "functional_parts": "The cutting arris, conchoidal face and percussion heel remain legible as a reusable primitive scraper.",
+        "use_context": "The item is a 16-use scraper used in early processing; its icon communicates a small stone cutting tool."
       },
       "atlas": {
         "revision": "r9",
-        "rule": "charcoal",
-        "reference": "minecraft:item/charcoal",
+        "rule": "custom",
+        "reference": "minecraft:item/flint",
         "reference_minecraft": "1.21.1",
-        "applied_pattern": "A dark irregular mineral silhouette uses connected charcoal-gray clusters, but the flake is narrowed into a blade-like chip with one readable cutting edge.",
-        "reference_limit": "Vanilla charcoal is a compact lump; its broad mass and warm ramp are not copied as the flake silhouette or functional edge.",
-        "native_view": "At native 16x16, the asymmetrical tip and wider percussion platform remain distinct from the charcoal comparator.",
-        "context_view": "Nearest-neighbour 4x icon-family review keeps the cutting bevel readable beside vanilla flint and the broader workpiece preform.",
+        "custom_reason": "The flint flake is a raw flint working edge, not a flint-and-steel utility tool. The current atlas has no raw-flint item comparator rule, so the exact vanilla item/flint texture is the material and palette reference.",
+        "reference_source": "Minecraft Java 1.21.1 item texture extracted from the 1.21.1-assets archive; exact SHA-256 recorded above and independently cross-checked.",
+        "applied_pattern": "Use the exact seven-shade neutral grayscale palette of vanilla item/flint while retaining flake-specific geometry and local shading.",
+        "reference_limit": "Vanilla flint's compact silhouette is not copied; only its material palette and highlight/shadow behavior define the raw-flint colour.",
+        "native_view": "At native 16x16, the neutral charcoal-gray palette reads cleanly without a blue tint; the two-pixel highlight remains distinct.",
+        "context_view": "Nearest-neighbour 4x icon-family review beside vanilla flint and the workpiece preform; the candidate remains a narrow cutting chip.",
         "context_type": "icon_family"
       }
     },

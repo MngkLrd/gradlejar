@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "WorldLogic Primitive 0.5.0",
+  "name": "WorldLogic Primitive 0.5.1",
   "coverage": [
     {
       "id": "knap",
@@ -188,6 +188,17 @@
           "name": "fracture-materials"
         }
       ]
+    },
+    {
+      "id": "fracture-repeat-assembly",
+      "kind": "mechanic",
+      "subject": "Two successive tools assembled from separate fresh workpieces without stale rejection",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-repeat-assembly"
+        }
+      ]
     }
   ],
   "steps": [
@@ -295,6 +306,12 @@
       "expect": "Primitive QA PASS fracture-materials",
       "assertion": true,
       "name": "fracture-materials"
+    },
+    {
+      "command": "wlprimitive qa fracture-repeat-assembly",
+      "expect": "Primitive QA PASS fracture-repeat-assembly",
+      "assertion": true,
+      "name": "fracture-repeat-assembly"
     }
   ]
 }

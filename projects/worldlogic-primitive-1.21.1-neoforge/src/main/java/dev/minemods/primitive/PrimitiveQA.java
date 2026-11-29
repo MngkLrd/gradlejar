@@ -179,6 +179,30 @@ final class PrimitiveQA {
                         check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.REJECTED,"duplicate "+kind);
                     }
                 }
+                case "fracture-repeat-assembly" -> {
+                    var contract=WorldLogicCapabilities.find(FractureApi.KEY,2).orElseThrow();
+                    for(var kind:FractureGeometry.ToolKind.values()){
+                        FractureApi.cancel(p);
+                        var s=FractureVerification.toolFixture(kind,0);
+                        equip(p,new ItemStack(Primitive.BLANK.get()),new ItemStack(Items.FLINT));
+                        p.getCooldowns().removeCooldown(Primitive.BLANK.get());
+                        FractureApi.initialize(p.getMainHandItem(),p);FractureData.write(p.getMainHandItem(),s);
+                        p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Primitive.LASH.get(),2));
+                        check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.ASSEMBLED,"first assembly "+kind);
+                        var first=p.getMainHandItem().copy();
+                        check(first.is(Primitive.toolItem(kind))&&FractureData.read(first).orElseThrow().equals(s),"first output "+kind);
+                        check(p.getInventory().add(first.copy()),"first tool could not be retained "+kind);
+                        var secondBlank=new ItemStack(Primitive.blank(StoneSource.FLINT));
+                        FractureApi.initialize(secondBlank,p);FractureData.write(secondBlank,s);
+                        p.setItemInHand(InteractionHand.MAIN_HAND,secondBlank);
+                        check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.ASSEMBLED,"second assembly "+kind);
+                        var second=p.getMainHandItem();
+                        check(second.is(Primitive.toolItem(kind))&&FractureData.read(second).orElseThrow().equals(s),"second output "+kind);
+                        check(p.getInventory().countItem(Primitive.toolItem(kind))==1,"first output lost "+kind);
+                        check(p.getInventory().countItem(Items.STICK)==0&&p.getInventory().countItem(Primitive.LASH.get())==0,"second material debit "+kind);
+                        check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.REJECTED,"assembled output reused "+kind);
+                    }
+                }
                 case "fracture-cracks-save" -> {
                     var s=FractureGeometry.fresh(19);var face=FractureGeometry.mesh(s).faces().getFirst();
                     var crack=FractureGeometry.Crack.of(FractureGeometry.Plane.of(face.normal(),face.normal().dot(face.center())-.05),face.center(),500);

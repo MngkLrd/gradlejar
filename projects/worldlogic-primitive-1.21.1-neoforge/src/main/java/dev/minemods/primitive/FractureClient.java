@@ -33,6 +33,7 @@ public final class FractureClient {
         private int expectedRevision=-1;
         private Component status=Component.empty();
         private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;
+        private net.minecraft.world.item.Item cachedHammerItem;private StoneSource cachedImpactSource;private double cachedImpactFactor=1;
         private int left,top,panelWidth,panelHeight,workLeft,workTop,workWidth,workHeight;
         private static final ResourceLocation WORK_SURFACE=ResourceLocation.withDefaultNamespace("textures/block/spruce_planks.png");
         private final List<FractureGeometry.ToolKind> roleKinds=List.of(FractureGeometry.ToolKind.SWORD,FractureGeometry.ToolKind.AXE,FractureGeometry.ToolKind.PICKAXE,FractureGeometry.ToolKind.HOE);
@@ -76,6 +77,11 @@ public final class FractureClient {
             if(message.outcome()<0||message.outcome()>=results.length)return;
             var result=results[message.outcome()];
             if(message.op()==0&&result==FractureApi.Outcome.STARTED)return;
+            if(message.op()==2&&result==FractureApi.Outcome.ASSEMBLED){
+                waitingUntil=-1;expectedRevision=-1;pressed=-1;locked=null;
+                if(minecraft!=null)minecraft.setScreen(null);
+                return;
+            }
             if(message.op()==0){pressed=-1;locked=null;}
             waitingUntil=-1;expectedRevision=message.revision();
             status=tr(result.name().toLowerCase(Locale.ROOT));statusUntil=System.nanoTime()+2_000_000_000L;
@@ -87,7 +93,18 @@ public final class FractureClient {
         private void simple(int op,int rev){send(op,rev,0,new FractureGeometry.V(0,0,0),0);}
         private FractureGeometry.Shape shape(){
             if(minecraft==null||minecraft.player==null)return null;
-            return FractureData.read(minecraft.player.getMainHandItem()).orElse(null);
+            var held=minecraft.player.getMainHandItem();
+            return Primitive.isBlank(held)?FractureData.read(held).orElse(null):null;
+        }
+        private double impactFactor(StoneSource source){
+            if(minecraft==null||minecraft.player==null)return 1;
+            var hammer=minecraft.player.getOffhandItem();if(hammer.isEmpty())return 1;
+            if(cachedHammerItem!=hammer.getItem()||cachedImpactSource!=source){
+                cachedHammerItem=hammer.getItem();cachedImpactSource=source;
+                double factor=FractureApi.impactFactor(hammer,.45,source);
+                cachedImpactFactor=Double.isFinite(factor)?factor:1;
+            }
+            return cachedImpactFactor;
         }
         private void refresh(FractureGeometry.Shape shape){if(!shape.equals(cachedShape)){cachedShape=shape;cachedMesh=FractureGeometry.mesh(shape);crackLines=FractureGeometry.crackSegments(shape);}}
         @Override public void tick(){
@@ -129,6 +146,23 @@ public final class FractureClient {
                     if((a.y<=scan&&b.y>scan)||(b.y<=scan&&a.y>scan)){double x=a.x+(b.x-a.x)*(scan-a.y)/(b.y-a.y);left=Math.min(left,x);right=Math.max(right,x);}
                 }
                 if(left<right)g.fill(Math.max(0,(int)Math.floor(left)),y,Math.min(width,(int)Math.ceil(right)),y+1,color);
+            }
+        }
+        private void drawCutPreview(GuiGraphics g,List<Polygon> visible,FractureGeometry.Preview plan){
+            if(plan.glance()||cachedMesh==null)return;
+            for(var polygon:visible){
+                var face=cachedMesh.faces().stream().filter(f->f.plane()==polygon.face).findFirst().orElse(null);
+                if(face==null)continue;
+                var removed=FractureGeometry.predictedRemoval(face,plan);
+                if(removed.size()<3)continue;
+                var projected=removed.stream().map(this::project).toList();
+                fill(g,new Polygon(polygon.face,projected,polygon.depth,0),0x55ff9638);
+                for(int i=0;i<projected.size();i++){
+                    P a=projected.get(i),b=projected.get((i+1)%projected.size());
+                    if(Math.abs(plan.cut().n().dot(a.original)-plan.cut().offset())<.004
+                        &&Math.abs(plan.cut().n().dot(b.original)-plan.cut().offset())<.004)
+                        line(g,a,b,0xffffa044);
+                }
             }
         }
         private void drawPanel(GuiGraphics g){
@@ -242,6 +276,13 @@ public final class FractureClient {
                 g.enableScissor(workLeft,workTop,workLeft+workWidth,workTop+workHeight);
                 drawShadow(g);
                 textured(g,polygons,source);
+                if(selected!=null){
+                    double force=pressed<0?.45:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
+                    try{
+                        var plan=FractureGeometry.preview(s,selected.face,selected.point,force,angle,azimuth,impactFactor(source));
+                        drawCutPreview(g,polygons,plan);
+                    }catch(IllegalArgumentException ignored){}
+                }
                 for(var p:polygons)for(var crack:crackLines)if(crack.face()==p.face)line(g,project(crack.a()),project(crack.b()),0xff211d18);
                 if(selected!=null){
                     P at=project(selected.point);int x=(int)at.x,y=(int)at.y;
@@ -296,6 +337,6 @@ public final class FractureClient {
         @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
             if(pressed<0){if(hasShiftDown())azimuth=Math.floorMod(azimuth+(int)Math.signum(vertical)*15,360);else angle=Math.max(0,Math.min(85,angle+(int)Math.signum(vertical)*3));}return true;
         }
-        @Override public void removed(){if(minecraft!=null&&minecraft.getConnection()!=null)simple(3,0);pressed=-1;super.removed();}
+        @Override public void removed(){if(pressed>=0&&minecraft!=null&&minecraft.getConnection()!=null)simple(3,0);pressed=-1;super.removed();}
     }
 }

@@ -41,6 +41,9 @@ public final class FractureVerification {
         var y=FractureGeometry.strikeDirected(s,f.plane(),point,.65,42,90,1);
         check(!x.shape().cuts().equals(y.shape().cuts()),"azimuth did not alter solid");
         check(x.shape().cuts().contains(a.cut()),"preview differs from actual");
+        var removed=FractureGeometry.predictedRemoval(f,a);double removedArea=0;
+        for(int i=1;i+1<removed.size();i++)removedArea+=removed.get(i).sub(removed.get(0)).cross(removed.get(i+1).sub(removed.get(0))).len()/2;
+        check(removed.size()>=3&&removedArea>1e-6&&removed.stream().allMatch(v->v.finite()),"predicted removal preview missing");
         var low=FractureGeometry.preview(s,f.plane(),point,.3,42,0,1);
         var high=FractureGeometry.preview(s,f.plane(),point,.95,42,0,1);
         check(high.predictedDamage()>low.predictedDamage(),"force damage relation");

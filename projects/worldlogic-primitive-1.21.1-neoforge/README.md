@@ -1,2 +1,2 @@
-# WorldLogic Primitive 0.5.0
-Native held work screen, hidden quality until assembly, six stone sources and plant-fiber bindings; own creative tab and safe fallback item models. Four native tool families. See API.md for controls and limits. Candidate only.
+# WorldLogic Primitive 0.5.1
+Native held work screen, hidden quality until assembly, six stone sources and plant-fiber bindings; own creative tab and safe fallback item models. Four native tool families. 0.5.1 restores the predicted chip overlay, matches the flint-flake palette to vanilla flint, and fixes consecutive assembly from fresh workpieces. See API.md for controls and limits. Candidate only.
