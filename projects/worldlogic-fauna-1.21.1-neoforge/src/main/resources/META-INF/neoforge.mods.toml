@@ -19,3 +19,10 @@ type="required"
 versionRange="[1.21.1,1.21.2)"
 ordering="NONE"
 side="BOTH"
+
+[[dependencies.worldlogic_fauna]]
+modId="worldlogic"
+type="required"
+versionRange="[1.5.5,2.0.0)"
+ordering="AFTER"
+side="BOTH"

@@ -2,6 +2,11 @@ package dev.minemods.worldlogic.fauna;
 
 import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
 import dev.minemods.worldlogic.fauna.entity.WildSpeciesEntity;
+import dev.minemods.worldlogic.fauna.integration.CoreFaunaBridge;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -37,6 +42,13 @@ public final class FaunaMod {
     public FaunaMod(IEventBus bus) {
         ENTITIES.register(bus);
         ITEMS.register(bus);
+        bus.addListener((FMLCommonSetupEvent event)->event.enqueueWork(()->{
+            try { CoreFaunaBridge.register(); }
+            catch(LinkageError err){throw new IllegalStateException("Install compatible Core 1.5.5 with lifecycle adapter (6be512c or later compatible API)",err);}
+        }));
+        bus.addListener((RegisterSpawnPlacementsEvent event)->TYPES.forEach((p,t)->
+            event.register(t.get(),SpawnPlacementTypes.ON_GROUND,Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildSpeciesEntity::canSpawn,RegisterSpawnPlacementsEvent.Operation.REPLACE)));
         bus.addListener((EntityAttributeCreationEvent event) -> TYPES.forEach((p,t) ->
             event.put(t.get(),WildSpeciesEntity.attributes(p).build())));
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
