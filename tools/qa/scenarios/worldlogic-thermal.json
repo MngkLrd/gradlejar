@@ -278,6 +278,12 @@
       "command": "thermal qa gather_protection",
       "expect": "THERMAL_QA_gather_protection_PASS",
       "assertion": true
+    },
+    {
+      "name": "MVP natural-resource personal-grid recipes, finite fire, actual windbreak and snow shelter, cold and hot survival budgets",
+      "command": "thermal qa mvp_survival",
+      "expect": "THERMAL_QA_mvp_survival_PASS",
+      "assertion": true
     }
   ],
   "coverage": [
@@ -740,6 +746,17 @@
         {
           "backend": "server",
           "name": "Direct emergency gathering rejects stale or canceled Core protection probes"
+        }
+      ]
+    },
+    {
+      "id": "mvp-survival",
+      "kind": "mechanic",
+      "subject": "MVP natural-resource personal-grid recipes, finite fire, actual windbreak and snow shelter, cold and hot survival budgets",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "MVP natural-resource personal-grid recipes, finite fire, actual windbreak and snow shelter, cold and hot survival budgets"
         }
       ]
     }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "worldlogic_thermal:raw_fiber_bundle"
+    },
+    {
+      "item": "worldlogic_thermal:raw_fiber_bundle"
+    },
+    {
+      "item": "worldlogic_thermal:raw_fiber_bundle"
+    }
+  ],
+  "result": {
+    "id": "worldlogic_thermal:sun_hat",
+    "count": 1
+  }
+}

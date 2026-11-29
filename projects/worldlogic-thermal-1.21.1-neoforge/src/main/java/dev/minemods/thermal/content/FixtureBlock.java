@@ -33,10 +33,26 @@ public final class FixtureBlock extends Block {
  public boolean cooling(){return cooling;}
  public int duration(){return cooling?6000:3600;}
  public boolean activate(ServerLevel level,BlockPos pos,BlockState state){
-  if(!state.is(this)||state.getValue(ACTIVE))return false;
-  level.setBlock(pos,state.setValue(ACTIVE,true),3);level.scheduleTick(pos,this,duration());return true;
+  return start(level,pos,state,duration());
+ }
+ private boolean start(ServerLevel level,BlockPos pos,BlockState state,int ticks){
+  if(!state.is(this)||state.getValue(ACTIVE)||!level.hasChunkAt(pos)||!level.getBlockState(pos).equals(state))return false;
+  level.setBlock(pos,state.setValue(ACTIVE,true),3);level.scheduleTick(pos,this,ticks);return true;
+ }
+ /** Primitive friction-fire abstraction: finite batch, no metal, coal or second fuel store. */
+ public static final int PRIMITIVE_TICKS=1800;
+ private static boolean tinder(ItemStack s){return s.is(ThermalContent.RAW_FIBER.get())||s.is(ThermalContent.FIBER.get());}
+ public boolean ignitePrimitive(ServerLevel l,BlockPos pos,BlockState state,Player p,ItemStack fuel,ItemStack stick){
+  if(cooling||!p.isAlive()||p.isSpectator()||!p.mayBuild()||!l.mayInteract(p,pos)||!tinder(fuel)||fuel.getCount()<2||!stick.is(Items.STICK))return false;
+  if(!start(l,pos,state,PRIMITIVE_TICKS))return false;
+  if(!p.getAbilities().instabuild){fuel.shrink(2);stick.shrink(1);}
+  return true;
  }
  @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,Player p,InteractionHand hand,BlockHitResult hit){
+  if(!cooling&&hand==InteractionHand.MAIN_HAND&&tinder(stack)&&stack.getCount()>=2&&p.getOffhandItem().is(Items.STICK)&&!state.getValue(ACTIVE)){
+   if(level instanceof ServerLevel server&&!ignitePrimitive(server,pos,state,p,stack,p.getOffhandItem()))return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+   return ItemInteractionResult.sidedSuccess(level.isClientSide);
+  }
   boolean valid=cooling?stack.is(Items.WATER_BUCKET):stack.is(Items.CHARCOAL)||stack.is(Items.COAL);
   if(!valid||state.getValue(ACTIVE))return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
   if(level instanceof ServerLevel server&&activate(server,pos,state)&&!p.getAbilities().instabuild){

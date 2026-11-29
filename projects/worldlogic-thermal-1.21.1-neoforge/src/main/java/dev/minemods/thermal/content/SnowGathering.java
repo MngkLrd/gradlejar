@@ -24,7 +24,7 @@ public final class SnowGathering {
   var s=l.getBlockState(pos);
   if(!s.is(Blocks.SNOW)&&!s.is(Blocks.SNOW_BLOCK))return false;
   if(!HarvestPermission.allowed(l,pos,p,s))return false;
-  var drop=s.is(Blocks.SNOW_BLOCK)?new ItemStack(Items.SNOW_BLOCK):new ItemStack(Items.SNOWBALL,Math.max(1,s.getValue(SnowLayerBlock.LAYERS)/2));
+  var drop=s.is(Blocks.SNOW_BLOCK)?new ItemStack(Items.SNOW_BLOCK):new ItemStack(Items.SNOWBALL,s.getValue(SnowLayerBlock.LAYERS));
   if(!l.destroyBlock(pos,false,p))return false;
   HarvestPermission.accepted(p,.10);
   Block.popResource(l,pos,drop);

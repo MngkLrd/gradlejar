@@ -86,7 +86,7 @@ public final class PhysicalBridge {
    case "linen_clothes","light_tunic" -> List.of(new Layer("flax",.0022));
    case "desert_headwear" -> List.of(new Layer("flax",.003));
    case "sun_hat" -> List.of(new Layer("straw",.005));
-   case "straw_cape" -> List.of(new Layer("straw",.008));
+   case "straw_cape" -> List.of(new Layer("straw",.016));
    default -> List.of();
   };
  }

@@ -168,6 +168,7 @@ final class ThermalChecks {
                     require(items.size()==listed.size()&&listed.equals(expected)&&items.size()==52,"all fifty-two registered items listed exactly once");
                 }
                 case "portable" -> ExpansionChecks.portable(l,p);
+                case "mvp_survival" -> MvpSurvivalChecks.verify(l,p);
                 case "advanced_clothes" -> ExpansionChecks.clothes(l,p);
                 case "devices" -> ExpansionChecks.devices(l,p);
                 case "textile" -> ExpansionChecks.textile(l,p);

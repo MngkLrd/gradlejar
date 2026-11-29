@@ -24,7 +24,7 @@ public final class ThermalContent {
  public static final Supplier<BlockEntityType<FiberWorkpieceEntity>> WORKPIECE_ENTITY=ENTITIES.register("fiber_workpiece",()->BlockEntityType.Builder.of(FiberWorkpieceEntity::new,WORKPIECE.get()).build(null));
  private static DeferredItem<ArmorItem> clothing(String name,ArmorItem.Type type,int life){
   boolean summer=name.equals("sun_hat")||name.equals("light_tunic");
-  return ITEMS.register(name,()->new ClimateGarment(type,life,0xffffff,new ClimateGarment.Profile(summer?.02:.25,summer?.45:0,0,0,0)));
+  return ITEMS.register(name,()->new ClimateGarment(type,life,0xffffff,new ClimateGarment.Profile(summer?.02:.25,summer?.45:0,0,0,name.equals("sun_hat")?.65:0)));
  }
  public static final DeferredItem<Item> FIBER=ITEMS.register("dry_fiber",()->new ThermalInfoItem(new Item.Properties()));
  public static final DeferredItem<ArmorItem> GRASS_HOOD=clothing("grass_hood",ArmorItem.Type.HELMET,3);
@@ -45,7 +45,7 @@ public final class ThermalContent {
  public static final DeferredItem<ClimateGarment> FACE_MASK=ITEMS.register("leather_face_mask",()->new ClimateGarment(ArmorItem.Type.HELMET,7,0x855b39,new ClimateGarment.Profile(0.16,0,0.12,0.55,0)));
  public static final DeferredItem<ClimateGarment> LINEN_CLOTHES=ITEMS.register("linen_clothes",()->new ClimateGarment(ArmorItem.Type.CHESTPLATE,6,0xd7cbb0,new ClimateGarment.Profile(0.03,0.62,0,0,0.12)));
  public static final DeferredItem<ClimateGarment> DESERT_WRAP=ITEMS.register("desert_headwear",()->new ClimateGarment(ArmorItem.Type.HELMET,6,0xe5d6b1,new ClimateGarment.Profile(0.04,0.45,0,0.1,0.65)));
- public static final DeferredItem<ClimateGarment> STRAW_CAPE=ITEMS.register("straw_cape",()->new ClimateGarment(ArmorItem.Type.CHESTPLATE,4,0xb5a05c,new ClimateGarment.Profile(0.09,0.38,0.35,0.08,0.28)));
+ public static final DeferredItem<ClimateGarment> STRAW_CAPE=ITEMS.register("straw_cape",()->new ClimateGarment(ArmorItem.Type.CHESTPLATE,4,0xb5a05c,new ClimateGarment.Profile(0.14,0.38,0.45,0.15,0.28)));
  public static final DeferredItem<ThermalPackItem> HOT_STONE=ITEMS.register("hot_stone",()->new ThermalPackItem(ThermalPackItem.Kind.STONE));
  public static final DeferredItem<ThermalPackItem> LEATHER_POUCH=ITEMS.register("leather_warmer",()->new ThermalPackItem(ThermalPackItem.Kind.POUCH));
  public static final DeferredItem<ThermalPackItem> CHARCOAL_WARMER=ITEMS.register("charcoal_warmer",()->new ThermalPackItem(ThermalPackItem.Kind.CHARCOAL));

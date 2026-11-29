@@ -75,7 +75,10 @@ public final class EnvironmentSampler {
         if(!sheltered&&regionalWeather.isPresent())wind=Math.max(wind,WeatherReading.normalizedWind(regionalWeather.get().gust()*.65,false));
         if(roomReading.indoor())wind=Math.max(.06,roomReading.ventilation()*outdoorWind+.02);
         wind*=1-clamp(windShield,0,.8);
-        if(leafCover&&!roomReading.indoor())wind*=.75;
+        if(!roomReading.indoor()){
+            if(leafCover)wind*=.75;
+            wind*=windbreakFactor(level,pos);
+        }
         double shade=VentBlock.shades(level,pos)?1:clamp(sunShield,0,.95);
         double solar=env.solarExposure()*(1-shade);
         double shadeCooling=submerged?0:Math.max(0,air-24)*shade*env.solarExposure()*.25;
@@ -110,6 +113,20 @@ public final class EnvironmentSampler {
             contact=(floor.is(Blocks.SNOW_BLOCK)?.6:2)*(1-LimbExposure.protection(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)));
         cooling=Math.min(18,cooling+contact);
         return Optional.of(new Sample(new ThermalModel.Exposure(air,radiant,wind,skin,clamp(ins,0,1),activity,submerged,waterC,meal,cooling,clamp(ventilation,0,1),adaptation.cold(),adaptation.heat(),nutrition,hydration,room,physiology.circulation()),skin,sheltered,solar,weather,roomReading,physiology));
+    }
+    /** Existing wind scalar, reduced by actual nearby two-block-high solid barriers.
+     * No invented climate, no new room state; a corner works before a roof is completed. */
+    static double windbreakFactor(ServerLevel level,BlockPos pos){
+        int sides=0;
+        for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            for(int distance=1;distance<=2;distance++){
+                BlockPos base=pos.relative(direction,distance),top=base.above();
+                if(!level.hasChunkAt(base)||!level.hasChunkAt(top))break;
+                if(net.minecraft.world.level.block.Block.isShapeFullBlock(level.getBlockState(base).getCollisionShape(level,base))&&
+                   net.minecraft.world.level.block.Block.isShapeFullBlock(level.getBlockState(top).getCollisionShape(level,top))){sides++;break;}
+            }
+        }
+        return switch(sides){case 0->1;case 1->.9;case 2->.65;case 3->.5;default->.4;};
     }
     record LocalComfort(double heat,double cooling){}
     static LocalComfort localComfort(ServerLevel level,ServerPlayer p,double air,double humidity,boolean sheltered) {
