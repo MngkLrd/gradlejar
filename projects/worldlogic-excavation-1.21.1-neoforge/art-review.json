@@ -33,7 +33,8 @@
         "native_view": "Reviewed at native 16x16 and nearest-neighbour enlargement; the shard remains a single readable cluster with transparent corners.",
         "context_view": "Placed beside medium and large variants, the small shard reads as the least processed, lowest-volume piece.",
         "context_type": "icon_family"
-      }
+      },
+      "sha256": "0ec0da339139acbf17a2b788d5c1dfc94a03b1ea3d109e14a69b6ad1a9518fc7"
     },
     "projects/worldlogic-excavation-1.21.1-neoforge/src/main/resources/assets/worldlogicexcavation/textures/item/iron_fragment_medium.png": {
       "material_profile": "other",
@@ -67,7 +68,8 @@
         "native_view": "Reviewed at native 16x16 and nearest-neighbour enlargement; the central join and two-piece silhouette remain clear.",
         "context_view": "The three-icon family shows a visible progression from one shard to two joined pieces to a dense irregular mass.",
         "context_type": "icon_family"
-      }
+      },
+      "sha256": "6ff1fcbfac416ae1fc017969e9a5b2b16ecd1a567f9f4a3a07e416d251219e51"
     },
     "projects/worldlogic-excavation-1.21.1-neoforge/src/main/resources/assets/worldlogicexcavation/textures/item/iron_fragment_large.png": {
       "material_profile": "other",
@@ -101,7 +103,8 @@
         "native_view": "Reviewed at native 16x16 and nearest-neighbour enlargement; the broad silhouette remains legible without antialiasing.",
         "context_view": "In the full family, this is the densest piece and has the greatest visual mass while preserving the same iron palette.",
         "context_type": "icon_family"
-      }
+      },
+      "sha256": "2d749e470864b05c98adcafef9fb2570a914d66d77aeb99b7c3f872a70e67b1c"
     }
   }
 }
