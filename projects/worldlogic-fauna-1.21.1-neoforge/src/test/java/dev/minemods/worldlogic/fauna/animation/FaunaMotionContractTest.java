@@ -43,7 +43,7 @@ public final class FaunaMotionContractTest {
             if(behavior.defense()!=FaunaInteractionPresets.Defense.NONE)expected.add(Routine.GUARD);
             if(behavior.rivalry())expected.add(Routine.RIVAL);
             require(speciesClips.keySet().equals(expected),"actual routine eligibility "+species.id());
-            var bones=new HashSet<>(Set.of("skull","body","tail","left_ear","right_ear"));
+            var bones=new HashSet<>(Set.of("ground_root","skull","body","tail","left_ear","right_ear","left_front_leg","right_front_leg","left_hind_leg","right_hind_leg","left_front_shin","right_front_shin","left_hind_shin","right_hind_shin"));
             if(Set.of("red_deer","brown_bear","moose","european_bison","african_wild_dog","reindeer","saiga","musk_ox","wildebeest").contains(species.path()))bones.add("neck");
             if(Set.of("brown_bear","wild_boar","lynx","african_wild_dog","snow_leopard","badger","wolverine","spotted_hyena").contains(species.path()))bones.add("jaw");
             if(Set.of("red_squirrel","snow_leopard").contains(species.path()))bones.add("tail_mid");
@@ -53,13 +53,24 @@ public final class FaunaMotionContractTest {
                 require(signatures.add(clip),"distinct authored clip "+species.id()+"/"+entry.getKey());
                 require(clip.loop()&&clip.fadeInTicks()>0&&clip.fadeOutTicks()>0,"smooth routine loop");
                 require(clip.time(clip.lengthTicks())==0,"Core loop seam");
+                if(entry.getKey()==Routine.REST){
+                    require(clip.fadeInTicks()==16&&clip.fadeOutTicks()==12,"rest entry and exit envelope");
+                    require(clip.tracks().stream().filter(t->t.bone().endsWith("_leg")||t.bone().endsWith("_shin")).count()==8,"all limbs folded");
+                    require(clip.tracks().stream().anyMatch(t->t.bone().equals("ground_root")),"whole-model support");
+                    for(var track:clip.tracks())if(track.bone().endsWith("_leg")||track.bone().endsWith("_shin")){
+                        require(Math.abs(track.sample(0).rx())>=.25f,"non-standing limb");
+                        require(track.sample(0).equals(track.sample(clip.lengthTicks()/2f)),"no standing within sleep loop");
+                    }
+                }
                 require(clip.weight(0,100)==0&&clip.weight(20,0)==0,"Core fades");
                 for(var track:clip.tracks()){
                     require(bones.contains(track.bone()),"actual species bone "+species.id()+"/"+track.bone());
                     require(track.sample(0).equals(track.sample(clip.lengthTicks())),"seamless track "+track.bone());
                     for(float tick=0;tick<=clip.lengthTicks();tick+=.25f){
                         var pose=track.sample(tick);samples++;
-                        require(Float.isFinite(pose.rx())&&Math.abs(pose.rx())<=(track.bone().equals("neck")&&entry.getKey()==Routine.FORAGE?1.7f:.85f)&&Math.abs(pose.ry())<=.4f&&Math.abs(pose.rz())<=.4f&&Math.abs(pose.sy())<=.04f,"bounded pose");
+                        boolean resting=entry.getKey()==Routine.REST;
+                        float xLimit=resting?3.1f:track.bone().equals("neck")&&entry.getKey()==Routine.FORAGE?1.7f:.85f;
+                        require(Float.isFinite(pose.rx())&&Math.abs(pose.rx())<=xLimit&&Math.abs(pose.ry())<=(resting?1f:.4f)&&Math.abs(pose.rz())<=(resting?.6f:.4f)&&Math.abs(pose.sy())<=.04f&&Math.abs(pose.y())<=16,"bounded pose");
                     }
                     tracks++;
                 }
