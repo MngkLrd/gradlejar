@@ -20,3 +20,7 @@ FaunaRoutineClips exposes immutable original per-species routine definitions: id
 
 ### Recumbent rest (requires Core animations v1 rev0)
 All 17 REST clips now lower the whole rig, fold four legs and four shins, pose the head and tail, and hold the recumbent posture with restrained breathing. Core applies `ground_root` support correction to the baked hierarchy and owns entry/exit, cancellation, priority and sync. No second sleep clock, collision change or gameplay sleep mechanic. The client attenuates ordinary look/gait from Core playback. Eyes retain existing textures. Static geometry is not in-game visual certification.
+
+
+### Compatibility with published Core 1.5.8
+Fauna requires `worldlogic:fauna_ecology` v1 rev3 and `worldlogic:animations` v1 rev0. It registers all original attack and species-routine clips with Core's existing `registerClip` contract. The addon reads Core's authoritative `BehaviorSnapshot.mode()` and maps it to the appropriate species clip; Core alone owns clip playback, time, priority, blending and synchronization through `play`, `stop` and `playback`. No Core API extension, source modification or replacement Core JAR is required.
