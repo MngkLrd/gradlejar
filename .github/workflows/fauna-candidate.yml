@@ -61,6 +61,25 @@ jobs:
           unzip -p "$jarfile" META-INF/neoforge.mods.toml | grep -q 'modId="worldlogic_fauna"'
           sha256sum "$jarfile"
 
+      - name: Run dedicated-server Core 1.5.8 integration scenario
+        env:
+          FAUNA_JAR: projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.0.jar
+          CORE_JAR: ${{ runner.temp }}/worldlogic-core/worldlogic-neoforge-mc1.21.1-1.5.8.jar
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from tools.qa.server import run
+          report = {"qa_level": 0, "checks": []}
+          project = {"slug": "worldlogic-fauna", "minecraft": "1.21.1", "loader": "neoforge"}
+          qa = {"loader_version": "21.1.262", "scenario": "tools/qa/scenarios/worldlogic-fauna.json"}
+          run(project, qa, Path(os.environ["FAUNA_JAR"]), Path("fauna-server-qa"), report,
+              extra_jars=(Path(os.environ["CORE_JAR"]),))
+          if report.get("qa_level") != 4:
+              raise SystemExit("Dedicated-server scenario did not reach QA-4")
+          print("FAUNA_CORE_REV0_SERVER_QA_PASSED", report)
+          PY
+
       - name: Upload unapproved test candidate (not a release)
         if: always()
         uses: actions/upload-artifact@v4
