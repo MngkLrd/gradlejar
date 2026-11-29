@@ -134,9 +134,23 @@ public final class WorldLogicAnimationClient{
  private static boolean playerMotionEligible(Player p){
   return p.isAlive()&&p.onGround()&&!p.isSleeping()&&!p.isPassenger()&&!p.isFallFlying()&&!p.isInWater()&&!p.isInLava()&&!p.onClimbable()&&!TreeDescentSync.clientGripping(p);
  }
+ private static boolean playerAirEligible(Player p){
+  return p.isAlive()&&!p.onGround()&&!p.isSleeping()&&!p.isPassenger()&&!p.isFallFlying()&&!p.isInWater()&&!p.isInLava()&&!p.onClimbable()&&!TreeDescentSync.clientGripping(p);
+ }
+ private static void playerAirPose(Scope scope,Map<String,ModelPart> rig,Player p){
+  float vertical=clamp((float)p.getDeltaMovement().y,-.75f,.75f);
+  float weight=clamp(Math.abs(vertical)*1.5f,.12f,1f);
+  float lean=clamp(-vertical*.26f,-.20f,.20f);
+  scope.apply(rig.get("body"),new Pose(0,0,0,lean,0,0,0,0,0),weight);
+  scope.apply(rig.get("head"),new Pose(0,0,0,-lean*.38f,0,0,0,0,0),weight);
+  scope.apply(rig.get("left_arm"),rot(-.18f,0,-.08f),weight);
+  scope.apply(rig.get("right_arm"),rot(-.18f,0,.08f),weight);
+  scope.apply(rig.get("left_leg"),rot(.10f,0,0),weight);
+  scope.apply(rig.get("right_leg"),rot(.10f,0,0),weight);
+ }
  private static float playerMove(Player p,float partial){
   float animation=clamp(p.walkAnimation.speed(partial),0,1);
-  float physical=clamp((float)p.getDeltaMovement().horizontalDistance()*4f,0,1);
+  float physical=clamp((float)p.getDeltaMovement().horizontalDistance()*5f,0,1);
   return Math.max(animation,physical);
  }
  private static Inertia inertia(Player p){
@@ -147,12 +161,12 @@ public final class WorldLogicAnimationClient{
     Vec3 velocity=position.subtract(state.position),acceleration=velocity.subtract(state.velocity);
     double yaw=Math.toRadians(p.getYRot());
     Vec3 forward=new Vec3(-Math.sin(yaw),0,Math.cos(yaw)),right=new Vec3(Math.cos(yaw),0,Math.sin(yaw));
-    float targetPitch=clamp((float)-acceleration.dot(forward)*3.0f,-.15f,.15f);
-    float targetRoll=clamp((float)-acceleration.dot(right)*2.6f,-.11f,.11f);
-    float targetTwist=clamp(-wrapDegrees(p.getYRot()-state.yaw)*.0028f,-.10f,.10f);
-    state.pitch+=(targetPitch-state.pitch)*.38f;
-    state.roll+=(targetRoll-state.roll)*.38f;
-    state.twist+=(targetTwist-state.twist)*.32f;
+    float targetPitch=clamp((float)-acceleration.dot(forward)*4.0f,-.20f,.20f);
+    float targetRoll=clamp((float)-acceleration.dot(right)*3.2f,-.16f,.16f);
+    float targetTwist=clamp(-wrapDegrees(p.getYRot()-state.yaw)*.0035f,-.14f,.14f);
+    state.pitch+=(targetPitch-state.pitch)*.42f;
+    state.roll+=(targetRoll-state.roll)*.42f;
+    state.twist+=(targetTwist-state.twist)*.36f;
     state.velocity=velocity;
    }else{
     state.pitch*=.45f;state.roll*=.45f;state.twist*=.45f;state.velocity=Vec3.ZERO;
@@ -168,14 +182,22 @@ public final class WorldLogicAnimationClient{
   return Pose.ZERO;
  }
  private static Optional<Pose> samplePlayerMotion(Player p,String bone,float partial){
-  if(!playerMotionEligible(p)||p.hurtTime>0)return Optional.empty();
+  if(p.hurtTime>0)return Optional.empty();
+  if(playerAirEligible(p)){
+   if(!bone.equals("main_hand")&&!bone.equals("off_hand"))return Optional.empty();
+   float vertical=clamp((float)p.getDeltaMovement().y,-.75f,.75f),weight=clamp(Math.abs(vertical)*1.5f,0,1);
+   if(weight<=.02f)return Optional.empty();
+   float side=bone.equals("main_hand")?1:-1;
+   return Optional.of(new Pose(0,0,0,clamp(-vertical*.16f,-.12f,.12f),0,side*.08f*weight,0,0,0));
+  }
+  if(!playerMotionEligible(p))return Optional.empty();
   float move=playerMove(p,partial),phase=WorldLogicAnimations.locomotionPhase(p.walkAnimation.position(partial));
   var weights=WorldLogicAnimations.locomotionWeights(PLAYER_PROFILE,move);
   Pose pose=Pose.ZERO.lerp(sampleLoop(PLAYER_WALK,bone,phase),weights.walk());
   pose=pose.lerp(sampleLoop(PLAYER_RUN,bone,phase),weights.run());
   if(bone.equals("main_hand")||bone.equals("off_hand")){
    Inertia i=inertia(p);float side=bone.equals("main_hand")?1:-1;
-   Pose lag=new Pose(0,0,0,i.pitch*.22f,i.twist*.38f,i.roll*.24f*side,0,0,0);
+   Pose lag=new Pose(0,0,0,i.pitch*.32f,i.twist*.50f,i.roll*.30f*side,0,0,0);
    pose=add(pose,lag,Math.min(1,move+.15f));
   }
   return pose.equals(Pose.ZERO)?Optional.empty():Optional.of(pose);
@@ -205,8 +227,10 @@ public final class WorldLogicAnimationClient{
     Inertia lag=inertia(player);
     scope.apply(rig.get("body"),new Pose(0,0,0,lag.pitch,lag.twist,lag.roll,0,0,0),strength);
     scope.apply(rig.get("head"),new Pose(0,0,0,-lag.pitch*.38f,-lag.twist*.68f,-lag.roll*.42f,0,0,0),strength);
-    scope.apply(rig.get("left_arm"),new Pose(0,0,0,0,0,lag.roll*.10f,0,0,0),strength);
-    scope.apply(rig.get("right_arm"),new Pose(0,0,0,0,0,-lag.roll*.10f,0,0,0),strength);
+    scope.apply(rig.get("left_arm"),new Pose(0,0,0,0,0,lag.roll*.18f,0,0,0),strength);
+    scope.apply(rig.get("right_arm"),new Pose(0,0,0,0,0,-lag.roll*.18f,0,0,0),strength);
+   }else if(playerAirEligible(player)&&player.hurtTime==0){
+    playerAirPose(scope,rig,player);
    }
   }else if(e.hurtTime==0&&!e.isInWater()&&e.onGround()&&!(e instanceof Wolf w&&w.isInSittingPose())){
    float calm=1-move;float strength=playback.isPresent()?.25f:1;
