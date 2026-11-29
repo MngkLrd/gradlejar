@@ -25,14 +25,30 @@ final class AquaSpearMotion {
    case THROW->track(bone,k(0,p(0,0,0,-.08f,0,side*.02f)),k(3,p(0,0,0,-.52f,0,side*.10f)),k(6,p(0,0,0,.32f,0,-side*.08f)),k(10,p(0,0,0,.16f,0,-side*.04f)),k(13,p(0,0,0,.04f,0,0)),k(16,Pose.ZERO));
   };
  }
+ private static Track body(float side,Action a){
+  return switch(a){
+   case ROAST->track("body",k(0,Pose.ZERO),k(12,p(0,0,0,.025f,0,side*.015f)),k(24,p(0,0,0,.035f,0,0)),k(36,p(0,0,0,.025f,0,-side*.015f)),k(48,Pose.ZERO));
+   case LOAD->track("body",k(0,Pose.ZERO),k(5,p(0,0,0,.03f,0,side*.025f)),k(9,p(0,0,0,.055f,0,side*.045f)),k(13,p(0,0,0,.025f,0,side*.015f)),k(18,Pose.ZERO));
+   case UNLOAD->track("body",k(0,Pose.ZERO),k(5,p(0,0,0,-.02f,0,-side*.02f)),k(9,p(0,0,0,-.045f,0,-side*.04f)),k(13,p(0,0,0,-.02f,0,-side*.01f)),k(18,Pose.ZERO));
+   case THROW->track("body",k(0,p(0,0,0,-.04f,0,side*.025f)),k(3,p(0,0,0,-.12f,0,side*.07f)),k(6,p(0,0,0,.08f,0,-side*.06f)),k(10,p(0,0,0,.04f,0,-side*.02f)),k(13,p(0,0,0,.015f,0,0)),k(16,Pose.ZERO));
+  };
+ }
+ private static Track head(float side,Action a){
+  return switch(a){
+   case ROAST->track("head",k(0,Pose.ZERO),k(12,p(0,0,0,-.015f,0,-side*.01f)),k(24,p(0,0,0,-.02f,0,0)),k(36,p(0,0,0,-.015f,0,side*.01f)),k(48,Pose.ZERO));
+   case LOAD->track("head",k(0,Pose.ZERO),k(5,p(0,0,0,-.05f,0,-side*.02f)),k(10,p(0,0,0,-.07f,0,-side*.03f)),k(14,p(0,0,0,-.025f,0,0)),k(18,Pose.ZERO));
+   case UNLOAD->track("head",k(0,Pose.ZERO),k(5,p(0,0,0,.025f,0,side*.02f)),k(10,p(0,0,0,.04f,0,side*.03f)),k(14,p(0,0,0,.02f,0,0)),k(18,Pose.ZERO));
+   case THROW->track("head",k(0,p(0,0,0,.02f,0,-side*.02f)),k(3,p(0,0,0,.06f,0,-side*.04f)),k(6,p(0,0,0,-.04f,0,side*.04f)),k(10,p(0,0,0,-.02f,0,side*.02f)),k(13,Pose.ZERO),k(16,Pose.ZERO));
+  };
+ }
  private static Clip make(Action a,InteractionHand hand,HumanoidArm arm){
   float side=arm==HumanoidArm.RIGHT?1:-1;
   String handBone=hand==InteractionHand.MAIN_HAND?"main_hand":"off_hand";
   String otherHand=hand==InteractionHand.MAIN_HAND?"off_hand":"main_hand";
   String armBone=side>0?"right_arm":"left_arm",otherArm=side>0?"left_arm":"right_arm";
-  var tracks=new ArrayList<Track>();tracks.add(arm(armBone,side,a));
+  var tracks=new ArrayList<Track>();tracks.add(arm(armBone,side,a));tracks.add(body(side,a));tracks.add(head(side,a));
   switch(a){
-   case ROAST->tracks.add(track(handBone,k(0,p(0,0,0,.025f,0,side*.025f)),k(12,p(-side*.18f,.12f,-.35f,.055f,side*.018f,side*.04f)),k(24,p(0,.18f,-.12f,.018f,0,side*.015f)),k(36,p(side*.18f,.12f,.12f,-.015f,-side*.018f,-side*.015f)),k(48,p(0,0,0,.025f,0,side*.025f))));
+   case ROAST->tracks.add(track(handBone,k(0,p(0,0,0,.025f,0,side*.025f)),k(12,p(-side*.65f,1.1f,-.8f,.10f,side*.025f,side*.07f)),k(24,p(0,1.7f,-.3f,.04f,0,side*.02f)),k(36,p(side*.65f,1.1f,.4f,-.04f,-side*.025f,-side*.07f)),k(48,p(0,0,0,.025f,0,side*.025f))));
    case LOAD->{
     tracks.add(track(handBone,k(0,Pose.ZERO),k(4,p(0,0,-.12f,.025f,0,side*.02f)),k(9,p(0,0,-.10f,.015f,0,side*.015f)),k(14,Pose.ZERO),k(18,Pose.ZERO)));
     tracks.add(track(otherHand,k(0,Pose.ZERO),k(3,p(-side*1.1f,-.35f,-.9f,.12f,0,-side*.10f)),k(7,p(-side*2.1f,-.1f,-1.7f,.24f,side*.06f,-side*.16f)),k(10,p(-side*1.4f,.12f,-1.0f,.10f,0,-side*.08f)),k(14,p(-side*.35f,.05f,-.3f,.03f,0,-side*.02f)),k(18,Pose.ZERO)));
