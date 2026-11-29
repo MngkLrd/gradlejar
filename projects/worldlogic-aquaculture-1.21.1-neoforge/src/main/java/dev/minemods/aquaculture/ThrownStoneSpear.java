@@ -1,22 +1,58 @@
 package dev.minemods.aquaculture;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.*;
+
 public final class ThrownStoneSpear extends ThrowableItemProjectile {
+ private static final EntityDataAccessor<Boolean> LODGED=SynchedEntityData.defineId(ThrownStoneSpear.class,EntityDataSerializers.BOOLEAN);
  private boolean recoverable;
+ private BlockPos anchor;
  public ThrownStoneSpear(EntityType<? extends ThrownStoneSpear> type,Level level){super(type,level);}
  @Override protected Item getDefaultItem(){return Aquaculture.STONE_SPEAR.get();}
+ @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(LODGED,false);}
+ public boolean lodged(){return entityData.get(LODGED);}
  public void setRecoverable(boolean value){recoverable=value;}
  @Override protected void onHitEntity(EntityHitResult hit){
   if(!level().isClientSide&&hit.getEntity() instanceof Fish f&&f.isAlive())f.hurt(damageSources().thrown(this,getOwner()),7.0f);
  }
- @Override protected void onHit(HitResult hit){super.onHit(hit);if(!level().isClientSide)finish();}
+ @Override protected void onHit(HitResult hit){
+  if(lodged())return;
+  super.onHit(hit);
+  if(level().isClientSide)return;
+  if(hit instanceof BlockHitResult block){
+   Vec3 v=getDeltaMovement();if(v.lengthSqr()<1e-8)v=new Vec3(0,-1,0);
+   Vec3 dir=v.normalize();setYRot((float)Math.toDegrees(Math.atan2(dir.x,dir.z)));setXRot((float)Math.toDegrees(Math.atan2(dir.y,dir.horizontalDistance())));yRotO=getYRot();xRotO=getXRot();
+   anchor=block.getBlockPos().immutable();Vec3 pos=block.getLocation().subtract(dir.scale(.22));
+   setPos(pos.x,pos.y,pos.z);setDeltaMovement(Vec3.ZERO);entityData.set(LODGED,true);setNoGravity(true);
+  }else if(hit.getType()==HitResult.Type.ENTITY)finish();
+ }
  private void finish(){if(isRemoved())return;if(recoverable){recoverable=false;spawnAtLocation(getItem().copy());}discard();}
- @Override public void tick(){super.tick();if(!level().isClientSide&&!isRemoved()&&tickCount>200)finish();}
- @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putBoolean("Recoverable",recoverable);}
- @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);recoverable=tag.getBoolean("Recoverable");}
+ @Override public boolean isPickable(){return lodged();}
+ @Override public InteractionResult interact(Player player,InteractionHand hand){
+  if(!lodged())return InteractionResult.PASS;
+  if(!level().isClientSide){
+   if(recoverable){ItemStack item=getItem().copy();if(!player.getInventory().add(item))return InteractionResult.FAIL;recoverable=false;}
+   discard();player.swing(hand,true);
+  }
+  return InteractionResult.sidedSuccess(level().isClientSide);
+ }
+ @Override public void tick(){
+  if(lodged()){
+   super.baseTick();setDeltaMovement(Vec3.ZERO);
+   if(!level().isClientSide&&anchor!=null&&level().hasChunkAt(anchor)&&level().getBlockState(anchor).getCollisionShape(level(),anchor).isEmpty())finish();
+   return;
+  }
+  super.tick();if(!level().isClientSide&&!isRemoved()&&!lodged()&&tickCount>200)finish();
+ }
+ @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putBoolean("Recoverable",recoverable);tag.putBoolean("Lodged",lodged());if(anchor!=null)tag.putLong("Anchor",anchor.asLong());}
+ @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);recoverable=tag.getBoolean("Recoverable");entityData.set(LODGED,tag.getBoolean("Lodged"));if(tag.contains("Anchor"))anchor=BlockPos.of(tag.getLong("Anchor"));if(lodged()){setNoGravity(true);setDeltaMovement(Vec3.ZERO);}}
 }

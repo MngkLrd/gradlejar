@@ -10,10 +10,22 @@ public final class StoneSpear extends Item {
  @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.SPEAR;}
  @Override public int getUseDuration(ItemStack stack,LivingEntity entity){return 72000;}
  @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
-  ItemStack stack=player.getItemInHand(hand);player.startUsingItem(hand);return InteractionResultHolder.consume(stack);
+  ItemStack stack=player.getItemInHand(hand);
+  if(!SpearSkewer.contents(stack).isEmpty()){
+   if(!player.getItemInHand(hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND).isEmpty())return InteractionResultHolder.fail(stack);
+   if(SpearSkewer.heat(level,player))return InteractionResultHolder.consume(stack);
+   if(!level.isClientSide){ItemStack fish=SpearSkewer.unload(stack);if(!fish.isEmpty()){player.getInventory().add(fish);if(!fish.isEmpty())player.drop(fish,false);player.swing(hand,true);}}
+   return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
+  }
+  player.startUsingItem(hand);return InteractionResultHolder.consume(stack);
+ }
+ @Override public void inventoryTick(ItemStack stack,Level level,net.minecraft.world.entity.Entity entity,int slot,boolean selected){
+  if(!level.isClientSide&&entity instanceof Player player&&(player.getMainHandItem()==stack||player.getOffhandItem()==stack)&&!SpearSkewer.contents(stack).isEmpty()&&SpearSkewer.heat(level,player)){
+   if(SpearSkewer.heatTick(stack,level.getGameTime()))player.displayClientMessage(net.minecraft.network.chat.Component.translatable("aquaculture.skewer.ready"),true);
+  }
  }
  @Override public void releaseUsing(ItemStack stack,Level level,LivingEntity user,int timeLeft){
-  if(!(user instanceof Player player)||getUseDuration(stack,user)-timeLeft<8||level.isClientSide)return;
+  if(!(user instanceof Player player)||getUseDuration(stack,user)-timeLeft<8||level.isClientSide||!SpearSkewer.contents(stack).isEmpty())return;
   var projectile=Aquaculture.SPEAR_PROJECTILE.get().create(level);if(projectile==null)return;
   projectile.setOwner(player);projectile.setPos(player.getX(),player.getEyeY()-.15,player.getZ());
   ItemStack carried=stack.copyWithCount(1);boolean recover=!player.getAbilities().instabuild;

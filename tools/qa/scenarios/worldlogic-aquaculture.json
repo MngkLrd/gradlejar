@@ -3345,6 +3345,413 @@
           "name": "Real fishing: exact diagonal spear recipe, registered projectile, reachable live fish capture and duplicate negative controls"
         }
       ]
+    },
+    {
+      "id": "whole-fish-skewer",
+      "kind": "mechanic",
+      "subject": "Whole fish cooking and skewer transaction",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-pike",
+      "kind": "item",
+      "subject": "aquaculture:cooked_pike",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-perch",
+      "kind": "item",
+      "subject": "aquaculture:cooked_perch",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-crucian_carp",
+      "kind": "item",
+      "subject": "aquaculture:cooked_crucian_carp",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-carp",
+      "kind": "item",
+      "subject": "aquaculture:cooked_carp",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-roach",
+      "kind": "item",
+      "subject": "aquaculture:cooked_roach",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-bream",
+      "kind": "item",
+      "subject": "aquaculture:cooked_bream",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-trout",
+      "kind": "item",
+      "subject": "aquaculture:cooked_trout",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-grayling",
+      "kind": "item",
+      "subject": "aquaculture:cooked_grayling",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-char",
+      "kind": "item",
+      "subject": "aquaculture:cooked_char",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-taimen",
+      "kind": "item",
+      "subject": "aquaculture:cooked_taimen",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-whitefish",
+      "kind": "item",
+      "subject": "aquaculture:cooked_whitefish",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-burbot",
+      "kind": "item",
+      "subject": "aquaculture:cooked_burbot",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-catfish",
+      "kind": "item",
+      "subject": "aquaculture:cooked_catfish",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-tench",
+      "kind": "item",
+      "subject": "aquaculture:cooked_tench",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-loach",
+      "kind": "item",
+      "subject": "aquaculture:cooked_loach",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-rotan",
+      "kind": "item",
+      "subject": "aquaculture:cooked_rotan",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-rudd",
+      "kind": "item",
+      "subject": "aquaculture:cooked_rudd",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-bowfin",
+      "kind": "item",
+      "subject": "aquaculture:cooked_bowfin",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-piranha",
+      "kind": "item",
+      "subject": "aquaculture:cooked_piranha",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-arapaima",
+      "kind": "item",
+      "subject": "aquaculture:cooked_arapaima",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-tilapia",
+      "kind": "item",
+      "subject": "aquaculture:cooked_tilapia",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-pacu",
+      "kind": "item",
+      "subject": "aquaculture:cooked_pacu",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-snakehead",
+      "kind": "item",
+      "subject": "aquaculture:cooked_snakehead",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-electric_eel",
+      "kind": "item",
+      "subject": "aquaculture:cooked_electric_eel",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-atlantic_cod",
+      "kind": "item",
+      "subject": "aquaculture:cooked_atlantic_cod",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-herring",
+      "kind": "item",
+      "subject": "aquaculture:cooked_herring",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-mackerel",
+      "kind": "item",
+      "subject": "aquaculture:cooked_mackerel",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-halibut",
+      "kind": "item",
+      "subject": "aquaculture:cooked_halibut",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-haddock",
+      "kind": "item",
+      "subject": "aquaculture:cooked_haddock",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-flounder",
+      "kind": "item",
+      "subject": "aquaculture:cooked_flounder",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-tuna",
+      "kind": "item",
+      "subject": "aquaculture:cooked_tuna",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-barracuda",
+      "kind": "item",
+      "subject": "aquaculture:cooked_barracuda",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-grouper",
+      "kind": "item",
+      "subject": "aquaculture:cooked_grouper",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-snapper",
+      "kind": "item",
+      "subject": "aquaculture:cooked_snapper",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-mahi_mahi",
+      "kind": "item",
+      "subject": "aquaculture:cooked_mahi_mahi",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
+    },
+    {
+      "id": "cooked-whole-parrotfish",
+      "kind": "item",
+      "subject": "aquaculture:cooked_parrotfish",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload"
+        }
+      ]
     }
   ],
   "steps": [
@@ -3363,7 +3770,7 @@
     {
       "name": "Creative content: 36 catches, 44 typed spawn eggs, registered tab and vanilla natural spawn filtering with manual/custom controls",
       "command": "aquaculture content_selftest",
-      "expect": "AQUA_CONTENT_153_PASS",
+      "expect": "AQUA_CONTENT_189_PASS",
       "assertion": true
     },
     {
@@ -3395,6 +3802,12 @@
       "name": "Core directed river: species flow preferences, actual swimming intention, undirected and dry controls",
       "command": "aquaculture river_selftest",
       "expect": "AQUA_RIVER_CURRENT_PASS",
+      "assertion": true
+    },
+    {
+      "name": "Whole cooked fish all 36, native cooking, cooked yield, three-slot skewer 300 ticks, save and unload",
+      "command": "aquaculture skewer_selftest",
+      "expect": "AQUA_SKEWER_PASS",
       "assertion": true
     },
     {

@@ -37,19 +37,24 @@ final class FishPortions {
   return item;
  }
  static List<ItemStack> split(ItemStack whole,Species s){
-  int grams=edibleGrams(whole,s);if(grams<1)return List.of();
-  List<ItemStack> out=new ArrayList<>();int full=grams/PORTION_G;
-  while(full>0){int n=Math.min(full,64);ItemStack st=stack(s,AquaApi.Preparation.RAW,PORTION_G);st.setCount(n);out.add(st);full-=n;}
-  if(grams%PORTION_G>0)out.add(stack(s,AquaApi.Preparation.RAW,grams%PORTION_G));
+  boolean cooked=WholeFishCooking.cookedSpecies(whole)==s;
+  int grams=cooked?WholeFishCooking.cookedGrams(whole,s):edibleGrams(whole,s);if(grams<1)return List.of();
+  int size=cooked?80:PORTION_G;var prep=cooked?AquaApi.Preparation.COOKED:AquaApi.Preparation.RAW;
+  List<ItemStack> out=new ArrayList<>();int full=grams/size;
+  while(full>0){int n=Math.min(full,64);ItemStack st=stack(s,prep,size);st.setCount(n);out.add(st);full-=n;}
+  if(grams%size>0)out.add(stack(s,prep,grams%size));
   return List.copyOf(out);
  }
  static ItemStack cook(ItemStack raw,ItemStack expected){
+  Species whole=WholeFishCooking.rawSpecies(raw);
+  if(whole!=null)return expected.is(Aquaculture.COOKED_WHOLE.get(whole.id()).get())?WholeFishCooking.cook(raw,whole):ItemStack.EMPTY;
   var p=AquaApi.foodPortion(raw);if(p.isEmpty()||p.get().preparation()!=AquaApi.Preparation.RAW)return ItemStack.EMPTY;
   Species s=Species.BY_ID.get(p.get().speciesId());
   if(s==null||!expected.is(Aquaculture.COOKED_PORTIONS.get(s.id()).get()))return ItemStack.EMPTY;
   return stack(s,AquaApi.Preparation.COOKED,Math.max(1,p.get().edibleMassGrams()*4/5));
  }
  static ItemStack preview(ItemStack expected){
+  Species whole=WholeFishCooking.cookedSpecies(expected);if(whole!=null)return WholeFishCooking.cook(WholeFishCooking.example(whole),whole);
   if(!(expected.getItem() instanceof FishPortion p)||p.preparation!=AquaApi.Preparation.COOKED)return ItemStack.EMPTY;
   return stack(p.species,AquaApi.Preparation.COOKED,80);
  }

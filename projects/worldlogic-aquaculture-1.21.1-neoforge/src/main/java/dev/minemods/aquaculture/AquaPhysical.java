@@ -18,6 +18,10 @@ final class AquaPhysical {
  static void register(){
   for(Species s:Species.ALL)PhysicalMaterials.registerIndividualItemProvider(
    ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,"raw_"+s.id()),stack->individual(stack,s));
+  for(Species s:Species.ALL)PhysicalMaterials.registerIndividualItemProvider(ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,"cooked_"+s.id()),stack->{
+   var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();var mass=FishMass.read(tag,s);
+   return mass.isPresent()&&WholeFishCooking.cookedGrams(stack,s)>0?Optional.of(new PhysicalMaterials.IndividualItem(mass.getAsDouble(),List.of())):Optional.empty();
+  });
   for(Species s:Species.ALL)for(String prefix:List.of("raw_","cooked_"))PhysicalMaterials.registerIndividualItemProvider(ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,prefix+s.id()+"_portion"),AquaPhysical::portion);
  }
  private static Optional<PhysicalMaterials.IndividualItem> portion(ItemStack stack){

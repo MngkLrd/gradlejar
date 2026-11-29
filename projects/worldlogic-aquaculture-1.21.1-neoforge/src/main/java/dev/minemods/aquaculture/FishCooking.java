@@ -15,6 +15,7 @@ final class FishCooking {
  static final Supplier<RecipeSerializer<?>> SMOKE=SERIALIZERS.register("portion_smoking",()->new SimpleCookingSerializer<>(Smoke::new,100));
  static final Supplier<RecipeSerializer<?>> CAMP=SERIALIZERS.register("portion_campfire",()->new SimpleCookingSerializer<>(Camp::new,600));
  private static boolean valid(SingleRecipeInput input){
+  Species whole=WholeFishCooking.rawSpecies(input.item());if(whole!=null)return FishPortions.edibleGrams(input.item().copyWithCount(1),whole)>0;
   return AquaApi.foodPortion(input.item()).filter(p->p.preparation()==AquaApi.Preparation.RAW).isPresent();
  }
  static final class Smelt extends SmeltingRecipe {

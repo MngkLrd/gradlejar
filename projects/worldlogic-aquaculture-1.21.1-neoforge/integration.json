@@ -13,7 +13,7 @@
     {
       "id": "worldlogic_aqua:food_portion",
       "version": 1,
-      "revision": 0,
+      "revision": 1,
       "domains": [
         "aquatic_food_portion"
       ],
@@ -24,7 +24,8 @@
       "source_paths": [
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/api/AquaApi.java",
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/FishPortion.java",
-        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/FishPortions.java"
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/FishPortions.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/WholeFishCooking.java"
       ],
       "operations": [
         {
@@ -121,7 +122,9 @@
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/FishCooking.java",
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/RawFish.java",
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/api/AquaApi.java",
-        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/FishMass.java"
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/FishMass.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/WholeFishCooking.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/SpearSkewer.java"
       ],
       "provides": [
         "worldlogic_aqua:food_portion"

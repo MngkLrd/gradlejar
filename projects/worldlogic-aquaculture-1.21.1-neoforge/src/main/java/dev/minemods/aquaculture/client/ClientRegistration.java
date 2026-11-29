@@ -14,7 +14,12 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 @EventBusSubscriber(modid=Aquaculture.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class ClientRegistration {
  private static ModelLayerLocation layer(Species s){return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,s.id()),"main");}
+ @SubscribeEvent public static void extensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e){
+  e.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions(){private SpearItemRenderer renderer;@Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer(){if(renderer==null)renderer=new SpearItemRenderer();return renderer;}},Aquaculture.STONE_SPEAR.get());
+ }
+ @SubscribeEvent public static void itemProperties(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e){e.enqueueWork(()->net.minecraft.client.renderer.item.ItemProperties.register(Aquaculture.STONE_SPEAR.get(),ResourceLocation.fromNamespaceAndPath(Aquaculture.ID,"throwing"),(stack,level,user,seed)->user!=null&&user.isUsingItem()&&user.getUseItem()==stack&&SpearSkewer.contents(stack).isEmpty()?1:0));}
  @SubscribeEvent public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e){
+  e.registerLayerDefinition(SpearMesh.LAYER,SpearMesh::layer);
   for(MarineSpecies s:MarineSpecies.values())e.registerLayerDefinition(MarineRenderer.layer(s),()->MarineModel.layer(s));
   for(String style:RoeRenderer.STYLES)e.registerLayerDefinition(RoeRenderer.location(style),()->RoeRenderer.layer(style));
   for(var s:Species.ALL)e.registerLayerDefinition(layer(s),()->AquaFishModel.layer(FishVisualGeometry.get(s.id())));

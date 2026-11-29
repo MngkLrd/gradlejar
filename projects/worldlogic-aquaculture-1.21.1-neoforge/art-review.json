@@ -3219,6 +3219,80 @@
         "context_view": "Transparent pixel-art item on dark field, handheld model and fixed display context supplied; client render not run.",
         "context_type": "icon_family"
       }
+    },
+    "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/resources/assets/aquaculture/textures/item/fish_food_atlas.png": {
+      "sha256": "57d60d8b36b8f0448efca828bc5bca2bfe58903e5710f8150571186643490cdd",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/cod",
+          "minecraft": "1.21.1",
+          "sha256": "5a4cddbf3f573fb1d63b0d9cbc3c5166287a07ad8f4cf84ac44c83ce28cf5911"
+        }
+      ],
+      "comparison": "Original 108 distinct 16x16 cells: 36 raw cuts, 36 cooked cuts, 36 whole cooked variants derived only from Aqua's existing whole raw icons. Species order is explicit in the item models. Actual atlas inspected; no vanilla pixels copied.",
+      "findings": {
+        "silhouette": "Five cut families: long, flat, steak, rounded and ribbon-like. Whole cooked retains the original fish silhouette and fins.",
+        "cluster_structure": "Contiguous flesh, connective bands and skin; individual color ramps and thicker vs thinner cuts.",
+        "micro_contrast": "Localized pale upper band and darker boundary give contrast without scattered noise.",
+        "light_and_volume": "Highlights on cut planes and darker skin edges; thicker steaks have broader cut surfaces. Whole fish recolor preserves existing value hierarchy.",
+        "material_continuity": "Flesh colors form related ramps; skin edge follows the same diagonal rather than detached marks.",
+        "edge_variation": "Narrow pointed end and broad rounded shoulder have stepped contour and transparent negative space.",
+        "variant_identity": "All 108 RGBA cells have distinct digests. Warm cooked edges contrast with raw pink/cream flesh, and whole cooked shapes preserve species identity.",
+        "vanilla_comparison": "Native 16x16 angled placement similar to minecraft:item/cod; deliberately removes intact fish anatomy.",
+        "functional_material_cues": "Raw and cooked cuts read as exposed fish flesh; whole cooked retains head and tail."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/cod",
+        "reference_minecraft": "1.21.1",
+        "custom_reason": "Whole fish / fillet anatomy has no applicable bread/apple rule in pinned atlas; target-version fish item is a direct role comparator.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets PNG inspected and SHA-256 calculated; official client SHA-1 not independently checked.",
+        "applied_pattern": "Angled compact sprite, connected light clusters, skin edge and readable transparent silhouette.",
+        "reference_limit": "Vanilla comparator is intact fish rather than a cut serving; no silhouette copied.",
+        "native_view": "Actual 256x128 atlas with native 16x16 cells reviewed as a sheet; each cell explicitly referenced by model UV. No real client rendering.",
+        "context_view": "108 family variants; whole fish retains existing outline and warmer cooked color, raw/cooked portion silhouettes remain identifiable.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/resources/assets/aquaculture/textures/entity/stone_spear.png": {
+      "sha256": "088dd87f3591e745e0b030bb5bbad6e31a50b03f247fe5e156125c7d836397ee",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/stone_sword",
+          "minecraft": "1.21.1",
+          "sha256": "07aecbf30be9ccac9f4dec994f3cf75384596e9c1308ff75ba2dd1f73c990851"
+        }
+      ],
+      "comparison": "Original 64x32 UV atlas for actual cuboid shaft, lashing and stepped chipped stone point. TFG uploaded 0.9.36 uses separately rendered javelin; reference only, no copied pixels or mesh.",
+      "findings": {
+        "silhouette": "Separate slender 24-pixel shaft, 3-pixel binding, 5-pixel broad chipped base, 3-pixel bevel and 1-pixel tip in explicit 3D geometry.",
+        "cluster_structure": "UV islands aligned to the named cuboids; restrained wood planes, lashing planes and stone bevel colors.",
+        "micro_contrast": "Pale tip edge stands against darker grey chip; restrained wood highlight against brown shadow.",
+        "light_and_volume": "Top-right stone bevel is brighter, bottom-left edge and shaft underside darker.",
+        "material_continuity": "Connected cuboid side ramps for wood, fiber and stone. Transparent unused atlas area.",
+        "edge_variation": "Chipped tip steps by individual pixels while shaft remains narrow and straight.",
+        "variant_identity": "No trident prongs or sword crossguard; single tapered point.",
+        "vanilla_comparison": "Stone sword uses the same bottom-left to top-right orientation and material contrast, not the same silhouette.",
+        "functional_material_cues": "Binding visibly connects distinct stone and wood volumes."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/stone_sword",
+        "reference_minecraft": "1.21.1",
+        "custom_reason": "A primitive thrown spear has no exact vanilla item analogue; stone sword is a close same-material diagonal tool comparator.",
+        "reference_source": "Actual version-pinned misode/mcmeta 1.21.1-assets stone sword PNG, viewed and SHA-256 verified.",
+        "applied_pattern": "Readable diagonal tool silhouette, small stone bevel cluster and restrained wood ramp.",
+        "reference_limit": "Sword geometry differs from shaft and tip; custom flight uses the original item sprite.",
+        "native_view": "Actual original 64x32 RGBA UV sheet inspected at 8x nearest-neighbor and compared with original source sprite; native mesh dimensions inspected. No graphical client evidence.",
+        "context_view": "Shaft, bindings and 3 stone volumes share one UV and render in hand, projectile and lodged state. Fish payload separately rendered.",
+        "context_type": "model_uv"
+      }
     }
   }
 }
