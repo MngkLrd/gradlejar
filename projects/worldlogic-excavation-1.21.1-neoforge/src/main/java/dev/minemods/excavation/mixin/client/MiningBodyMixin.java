@@ -36,9 +36,9 @@ public abstract class MiningBodyMixin{
             target.add(main.x-off.x,main.y-off.y,main.z-off.z);
             float len=target.length();
             if(len>.001f){
-                float pitch=(float)Math.asin(Math.max(-1,Math.min(1,target.z/len)));
+                float gripPitch=(float)Math.asin(Math.max(-1,Math.min(1,target.z/len)));
                 float roll=(float)Math.atan2(-target.x,target.y);
-                off.xRot=off.xRot*(1-w)+pitch*w;
+                off.xRot=off.xRot*(1-w)+gripPitch*w;
                 off.yRot=off.yRot*(1-w);
                 off.zRot=off.zRot*(1-w)+roll*w;
             }
