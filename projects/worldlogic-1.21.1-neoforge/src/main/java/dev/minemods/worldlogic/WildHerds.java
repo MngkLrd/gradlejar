@@ -27,6 +27,7 @@ public final class WildHerds {
   if(t==EntityType.SHEEP)return new Profile(20,5,1.08,60);
   if(t==EntityType.PIG)return new Profile(16,5,1.02,80);
   if(t==EntityType.CHICKEN)return new Profile(12,4,1.0,75);
+  if(t==EntityType.WOLF)return new Profile(24,7,1.04,80);
   var custom=FaunaRuntime.profile(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t)).orElse(null);
   if(custom!=null&&!custom.biomes().isEmpty()&&custom.social()!=dev.minemods.worldlogic.api.WorldLogicFauna.Social.SOLITARY)return new Profile(20,5,1.05,70);
   return null;

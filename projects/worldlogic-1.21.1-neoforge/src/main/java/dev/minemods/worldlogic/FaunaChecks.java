@@ -61,6 +61,12 @@ final class FaunaChecks{
   wolf.getPersistentData().putInt("worldlogic_hunger",60);require(FaunaRuntime.canHunt(wolf,sheep),"hungry explicit prey");
   require(!FaunaRuntime.canHunt(wolf,a),"unlisted prey");
   require(FaunaInteractions.settings(wolf).packHunting()&&!FaunaInteractions.settings(a).packHunting(),"species specific pack opt-in");
+  require(FaunaRuntime.canReproduce(wolf),"wild wolf native lifecycle");
+  var bull1=EntityType.COW.create(l);var bull2=EntityType.COW.create(l);require(bull1!=null&&bull2!=null,"rival fixtures");
+  bull1.getPersistentData().putBoolean(FaunaSocial.SEX,false);bull2.getPersistentData().putBoolean(FaunaSocial.SEX,false);
+  require(FaunaInteractions.rivalEligible(bull1,bull2,l.getGameTime()),"adult male rivalry");
+  require(FaunaInteractions.winner(bull1,bull2)==FaunaInteractions.winner(bull2,bull1),"deterministic contest winner");
+  bull2.getPersistentData().putBoolean(FaunaSocial.SEX,true);require(!FaunaInteractions.rivalEligible(bull1,bull2,l.getGameTime()),"no rivalry with female");
   for(int count=1;count<=8;count++)require(java.util.Arrays.stream(FaunaInteractions.shares(65,count)).sum()==65,"one finite kill credit");
   var i=api.interactions(wolf).orElseThrow();require(i.huntTarget().isEmpty()&&i.profile().maxPack()==4,"actual interaction snapshot");
   a.getPersistentData().putLong(FaunaInteractions.DEFEAT,l.getGameTime()+100);require(FaunaInteractions.defeated(a,l.getGameTime())&&!FaunaInteractions.defeated(a,l.getGameTime()+100),"persisted surrender cooldown");

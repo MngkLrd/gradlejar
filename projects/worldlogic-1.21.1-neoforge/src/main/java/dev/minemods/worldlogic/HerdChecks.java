@@ -13,7 +13,7 @@ final class HerdChecks {
   var origin=l.getSharedSpawnPos();double x=origin.getX(),y=origin.getY()+2,z=origin.getZ();
   a.setUUID(new UUID(0,20));b.setUUID(new UUID(0,10));c.setUUID(new UUID(0,1));sheep.setUUID(new UUID(0,0));
   a.setPos(x,y,z);b.setPos(x+9,y,z);c.setPos(x+40,y,z);sheep.setPos(x+8,y,z);
-  require(WildHerds.profile(EntityType.WOLF)==null&&WildHerds.profile(EntityType.COD)==null,"no predators or Aqua ownership");
+  require(WildHerds.profile(EntityType.WOLF)!=null&&WildHerds.profile(EntityType.COD)==null,"wolf pack cohesion and Aqua ownership");
   require(WildHerds.leader(a,List.of(c,sheep,b))==b,"stable local same-species leader");
   require(WildHerds.follow(a,b),"separated follower");
   b.setPos(x+2,y,z);require(!WildHerds.follow(a,b),"spacing prevents crowding");

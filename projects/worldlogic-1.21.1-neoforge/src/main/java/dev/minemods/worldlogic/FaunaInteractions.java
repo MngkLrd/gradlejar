@@ -53,13 +53,13 @@ public final class FaunaInteractions{
    !(attacker instanceof Player p&&(p.isCreative()||p.isSpectator()));
  }
  static boolean defending(PathfinderMob m,LivingEntity target){
-  var s=STATES.get(m);return s!=null&&s.defenseTarget&&s.threat!=null&&s.threat.equals(target.getUUID())&&s.guardUntil>m.level().getGameTime();
+  var s=STATES.get(m);return target!=null&&s!=null&&s.defenseTarget&&s.threat!=null&&s.threat.equals(target.getUUID())&&s.guardUntil>m.level().getGameTime();
  }
  static boolean guarding(PathfinderMob m){var s=STATES.get(m);return s!=null&&s.guardUntil>m.level().getGameTime();}
  static boolean defeated(PathfinderMob m,long now){return m.getPersistentData().getLong(DEFEAT)>now;}
  static boolean rivalEligible(PathfinderMob a,PathfinderMob b,long now){
   return a!=b&&a.getType()==b.getType()&&adult(a)&&adult(b)&&settings(a).rivalry()&&settings(b).rivalry()&&
-   FaunaSocial.sex(a)==Sex.MALE&&FaunaSocial.sex(b)==Sex.MALE&&FaunaRuntime.hunger(a)<60&&FaunaRuntime.hunger(b)<60&&
+   FaunaSocial.sex(a)==Sex.MALE&&FaunaSocial.sex(b)==Sex.MALE&&a.getTarget()==null&&b.getTarget()==null&&!Ecology.panicked(a,now)&&!Ecology.panicked(b,now)&&FaunaRuntime.hunger(a)<60&&FaunaRuntime.hunger(b)<60&&
    FaunaSocial.fatigue(a)<65&&FaunaSocial.fatigue(b)<65&&!defeated(a,now)&&!defeated(b,now)&&!guarding(a)&&!guarding(b);
  }
  static double contestStrength(PathfinderMob m){return FaunaSocial.rank(m)+20*m.getHealth()/Math.max(1,m.getMaxHealth())-FaunaSocial.fatigue(m)*.2-FaunaRuntime.hunger(m)*.15;}
@@ -86,7 +86,9 @@ public final class FaunaInteractions{
   for(String key:List.of(FaunaBehavior.PARENT,FaunaSocial.SIRE)){
    var id=FaunaSocial.relation(child,key).orElse(null);
    if(!(living(l,id) instanceof PathfinderMob parent)||!active(parent)||!adult(parent)||!ownChild(parent,child)||parent.distanceToSqr(child)>16*16||!validThreat(parent,attacker)||settings(parent).defense()==Defense.NONE)continue;
-   var s=state(parent);s.child=child.getUUID();s.threat=attacker.getUUID();s.guardUntil=l.getGameTime()+160;
+   var s=state(parent);
+   if(s.defenseTarget&&parent.getTarget()!=null&&!parent.getTarget().getUUID().equals(attacker.getUUID()))continue;
+   s.child=child.getUUID();s.threat=attacker.getUUID();s.guardUntil=l.getGameTime()+160;
    FaunaBehavior.remember(child,attacker.position(),l.getGameTime(),120);
    // Defensive intent is separate from food targets; never commandeer a different fight.
    if(settings(parent).defense()==Defense.DEFEND&&parent.getTarget()==null&&parent.hasLineOfSight(attacker)&&parent.distanceToSqr(attacker)<=64){
@@ -128,7 +130,10 @@ public final class FaunaInteractions{
  }
  static void install(PathfinderMob m){
   var p=FaunaRuntime.profile(m);var settings=settings(m);var access=(MobGoalsAccess)m;
-  if(settings.packHunting()&&!p.prey().isEmpty())access.worldlogic$targets().addGoal(3,new HuntGoal(m));
+  if(settings.packHunting()&&!p.prey().isEmpty()){
+   access.worldlogic$targets().addGoal(3,new HuntGoal(m));
+   access.worldlogic$goals().addGoal(2,new FlankGoal(m));
+  }
   if(settings.defense()!=Defense.NONE)access.worldlogic$goals().addGoal(2,new GuardGoal(m));
   if(settings.rivalry())access.worldlogic$goals().addGoal(3,new RivalGoal(m));
  }
@@ -143,19 +148,42 @@ public final class FaunaInteractions{
   @Override public boolean canUse(){
    if(!active(m)||!(m.level() instanceof ServerLevel l)||m.getTarget()!=null||guarding(m)||FaunaRuntime.hunger(m)<45||FaunaSocial.fatigue(m)>75)return false;
    long now=l.getGameTime();if(now<next)return false;next=now+60+m.getRandom().nextInt(30);chosen=null;
-   var nearby=l.getEntitiesOfClass(PathfinderMob.class,m.getBoundingBox().inflate(16,6,16),a->a!=m&&a.getType()==m.getType()&&a.getTarget()!=null);
+   var nearby=l.getEntitiesOfClass(PathfinderMob.class,m.getBoundingBox().inflate(48,12,48),a->a!=m&&a.getType()==m.getType()&&a.getTarget()!=null);
+   var members=new HashMap<UUID,Integer>();
+   for(var ally:nearby){var prey=ally.getTarget();if(prey!=null&&hunting(ally,prey))members.merge(prey.getUUID(),1,Integer::sum);}
    int n=0;for(var ally:nearby){if(n++>=12)break;var prey=ally.getTarget();if(prey==null||!canJoin(m,ally,prey))continue;
-    int count=1;for(var other:nearby)if(other!=ally&&hunting(other,prey)&&other.getTarget()==prey)count++;
-    if(count<settings(m).maxPack()){chosen=prey;break;}
+    if(members.getOrDefault(prey.getUUID(),0)<settings(m).maxPack()){chosen=prey;break;}
    }
    if(chosen==null){double best=HUNT_RANGE*HUNT_RANGE;int count=0;for(var prey:l.getEntitiesOfClass(LivingEntity.class,m.getBoundingBox().inflate(HUNT_RANGE,6,HUNT_RANGE),e->FaunaRuntime.canHunt(m,e))){
-    if(count++>=24)break;double score=m.distanceToSqr(prey)*( .65+.35*prey.getHealth()/Math.max(1,prey.getMaxHealth()));if(score<best&&m.hasLineOfSight(prey)){best=score;chosen=prey;}
+    if(count++>=24)break;if(members.getOrDefault(prey.getUUID(),0)>=settings(m).maxPack())continue;double score=m.distanceToSqr(prey)*( .65+.35*prey.getHealth()/Math.max(1,prey.getMaxHealth()));if(score<best&&m.hasLineOfSight(prey)){best=score;chosen=prey;}
    }}
    return chosen!=null;
   }
   @Override public void start(){until=m.level().getGameTime()+240;var s=state(m);s.prey=chosen.getUUID();s.huntUntil=until;m.setTarget(chosen);}
   @Override public boolean canContinueToUse(){return active(m)&&chosen!=null&&m.getTarget()==chosen&&!guarding(m)&&m.level().getGameTime()<until&&FaunaSocial.fatigue(m)<85&&FaunaRuntime.canHunt(m,chosen);}
-  @Override public void stop(){var s=state(m);if(m.getTarget()==chosen&&m.getLastHurtByMob()!=chosen&&!defending(m,chosen))m.setTarget(null);s.prey=null;s.huntUntil=0;chosen=null;}
+  @Override public void stop(){var s=state(m);if(chosen!=null&&m.getTarget()==chosen&&m.getLastHurtByMob()!=chosen&&!defending(m,chosen))m.setTarget(null);s.prey=null;s.huntUntil=0;chosen=null;}
+ }
+ /** Short, interruptible lateral approach. Vanilla melee owns the actual attack. */
+ static final class FlankGoal extends Goal{
+  final PathfinderMob m;LivingEntity prey;Vec3 dest;long next,until;
+  FlankGoal(PathfinderMob m){this.m=m;setFlags(EnumSet.of(Flag.MOVE));}
+  @Override public boolean canUse(){
+   if(!active(m)||!(m.level() instanceof ServerLevel l)||guarding(m))return false;
+   var target=m.getTarget();long now=l.getGameTime();
+   if(now<next||target==null||!hunting(m,target)||!FaunaRuntime.canHunt(m,target)||m.getLastHurtByMob()==target||m.distanceToSqr(target)<81)return false;
+   next=now+120;
+   var nearby=l.getEntitiesOfClass(PathfinderMob.class,m.getBoundingBox().inflate(16,5,16),a->a!=m&&a.getType()==m.getType()&&a.getTarget()==target&&hunting(a,target));
+   if(nearby.stream().noneMatch(a->a.getUUID().compareTo(m.getUUID())<0))return false;
+   Vec3 toward=target.position().subtract(m.position());double horizontal=Math.sqrt(toward.x*toward.x+toward.z*toward.z);if(horizontal<1)return false;
+   double side=(m.getUUID().getLeastSignificantBits()&1L)==0?1:-1;
+   Vec3 flank=target.position().add(-toward.z/horizontal*side*5,0,toward.x/horizontal*side*5);
+   Vec3 best=null;double score=m.position().distanceToSqr(flank);
+   for(int i=0;i<5;i++){Vec3 v=LandRandomPos.getPos(m,10,4);if(v==null||!WildHerds.loaded(l,v)||v.distanceToSqr(target.position())<16)continue;double d=v.distanceToSqr(flank);if(d<score){score=d;best=v;}}
+   if(best==null)return false;dest=best;prey=target;return true;
+  }
+  @Override public void start(){until=m.level().getGameTime()+60;m.getNavigation().moveTo(dest.x,dest.y,dest.z,1.12);}
+  @Override public boolean canContinueToUse(){return active(m)&&prey!=null&&m.getTarget()==prey&&hunting(m,prey)&&FaunaRuntime.canHunt(m,prey)&&m.distanceToSqr(prey)>36&&!guarding(m)&&m.level().getGameTime()<until&&!m.getNavigation().isDone();}
+  @Override public void stop(){m.getNavigation().stop();dest=null;prey=null;}
  }
  static final class GuardGoal extends Goal{
   final PathfinderMob m;Vec3 dest;long next;
@@ -177,8 +205,9 @@ public final class FaunaInteractions{
   RivalGoal(PathfinderMob m){this.m=m;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
   @Override public boolean canUse(){
    if(!FaunaBehavior.valid(m)||!(m.level() instanceof ServerLevel l)||!adult(m)||guarding(m)||Ecology.panicked(m,l.getGameTime()))return false;
-   long now=l.getGameTime();var s=state(m);if(now<next)return false;next=now+100+m.getRandom().nextInt(60);
+   long now=l.getGameTime();var s=state(m);
    if(s.rivalUntil<=now){
+    if(now<next)return false;next=now+100+m.getRandom().nextInt(60);
     if(!FaunaRuntime.seasonAllows(l,m.blockPosition())||FaunaSocial.sex(m)!=Sex.MALE||defeated(m,now)||m.getPersistentData().getLong(CONTEST)>now)return false;
     boolean female=!l.getEntitiesOfClass(PathfinderMob.class,m.getBoundingBox().inflate(10,4,10),a->a.getType()==m.getType()&&FaunaSocial.sex(a)==Sex.FEMALE&&FaunaRuntime.fertile(a,FaunaRuntime.profile(a))).isEmpty();
     if(!female)return false;
@@ -195,7 +224,7 @@ public final class FaunaInteractions{
   @Override public boolean canContinueToUse(){return active(m)&&rival!=null&&rival.isAlive()&&m.getTarget()==null&&!guarding(m)&&!Ecology.panicked(m,m.level().getGameTime())&&state(m).rivalUntil>m.level().getGameTime();}
   @Override public void tick(){
    if(rival==null)return;m.getLookControl().setLookAt(rival,30,30);
-   if(!state(m).contestWinner&&m.distanceToSqr(rival)>=25)finishContest(m,rival,m.level().getGameTime());
+   if(!state(m).contestWinner&&m.distanceToSqr(rival)>=25&&m.getNavigation().isDone())finishContest(m,rival,m.level().getGameTime());
   }
   @Override public void stop(){m.getNavigation().stop();rival=null;dest=null;FaunaBehavior.stopMode(m,Mode.RIVAL);}
  }

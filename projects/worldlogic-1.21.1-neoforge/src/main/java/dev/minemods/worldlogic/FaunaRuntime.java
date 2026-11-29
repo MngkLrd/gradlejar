@@ -93,7 +93,7 @@ public final class FaunaRuntime {
   var h=habitat(l,m.blockPosition(),BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));
   if(h.isPresent()&&h.get().climateKnown()&&!h.get().suitable())e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
  }
- static boolean nativeBirth(PathfinderMob m){return m.getType()==EntityType.COW||m.getType()==EntityType.SHEEP||m.getType()==EntityType.PIG||m.getType()==EntityType.CHICKEN;}
+ static boolean nativeBirth(PathfinderMob m){return m.getType()==EntityType.COW||m.getType()==EntityType.SHEEP||m.getType()==EntityType.PIG||m.getType()==EntityType.CHICKEN||m.getType()==EntityType.WOLF||m.getType()==EntityType.FOX;}
  static boolean canReproduce(PathfinderMob m){return nativeBirth(m)||adapter(m)!=null;}
  static boolean fertile(PathfinderMob m,Profile p){
   return canReproduce(m)&&(!(m instanceof Animal a)||!a.isBaby()&&a.getAge()==0)&&!managed(m)&&m.isAlive()&&stage(m,p)==LifeStage.ADULT&&hunger(m)<35&&!FaunaInteractions.defeated(m,m.level().getGameTime())&&FaunaSocial.fatigue(m)<70&&m.getHealth()>=m.getMaxHealth()*.8&&m.getPersistentData().getLong(COOL)<=0&&m.getPersistentData().getLong(PREG)<=0&&m.getTarget()==null&&!Ecology.panicked(m,m.level().getGameTime());
@@ -198,7 +198,7 @@ public final class FaunaRuntime {
   if(!(m instanceof PathfinderMob a)||target==null||!(m.level() instanceof ServerLevel l)||!active(l)||managed(a))return false;
   var p=profile(a);if(p==null||p.prey().isEmpty()||a.getLastHurtByMob()==target||FaunaInteractions.defending(a,target))return false;
   var listed=p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()));
-  return listed?!canHunt(a,target):target instanceof Animal;
+  return listed?(!canHunt(a,target)||FaunaInteractions.settings(a).packHunting()&&!FaunaInteractions.hunting(a,target)):target instanceof Animal;
  }
  static int trust(PathfinderMob m,UUID observer){
   if(observer==null)return 0;
