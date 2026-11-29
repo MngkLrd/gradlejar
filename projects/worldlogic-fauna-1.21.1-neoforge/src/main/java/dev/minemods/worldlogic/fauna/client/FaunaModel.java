@@ -114,16 +114,18 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         if(tailTip!=null)tailTip.yRot+=Mth.sin(phase*.5f-1.1f)*tailSwing*a*.25f;
     }
     private static void addEyes(PartDefinition head,float halfWidth,float eyeY,float frontZ,float headDepth,boolean side) {
-        CubeListBuilder left=CubeListBuilder.create().texOffs(0,0).addBox(0,0,0,1,1,1);
-        CubeListBuilder right=CubeListBuilder.create().texOffs(0,0).addBox(0,0,0,1,1,1);
         if(side) {
+            CubeListBuilder left=CubeListBuilder.create().texOffs(0,0).addBox(0,0,0,.1f,1,1);
+            CubeListBuilder right=CubeListBuilder.create().texOffs(0,0).addBox(0,0,0,.1f,1,1);
             float z=frontZ+headDepth*.5f-.5f;
-            head.addOrReplaceChild("eye_l",left,PartPose.offset(-halfWidth-1f,eyeY-.5f,z));
+            head.addOrReplaceChild("eye_l",left,PartPose.offset(-halfWidth-.1f,eyeY-.5f,z));
             head.addOrReplaceChild("eye_r",right,PartPose.offset(halfWidth,eyeY-.5f,z));
         } else {
+            CubeListBuilder left=CubeListBuilder.create().texOffs(0,0).addBox(0,0,0,1,1,.1f);
+            CubeListBuilder right=CubeListBuilder.create().texOffs(0,0).addBox(0,0,0,1,1,.1f);
             float x=Math.max(.75f,halfWidth*.55f);
-            head.addOrReplaceChild("eye_l",left,PartPose.offset(x-.5f,eyeY-.5f,frontZ-1f));
-            head.addOrReplaceChild("eye_r",right,PartPose.offset(-x-.5f,eyeY-.5f,frontZ-1f));
+            head.addOrReplaceChild("eye_l",left,PartPose.offset(x-.5f,eyeY-.5f,frontZ-.1f));
+            head.addOrReplaceChild("eye_r",right,PartPose.offset(-x-.5f,eyeY-.5f,frontZ-.1f));
         }
     }
     private static LayerDefinition red_deer(boolean sideEyes) {
