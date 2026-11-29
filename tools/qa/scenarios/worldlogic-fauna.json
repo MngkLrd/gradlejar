@@ -11,205 +11,205 @@
     },
     {
       "name": "Summon red_deer",
-      "command": "summon worldlogic_fauna:red_deer 0 100 0",
+      "command": "summon worldlogic_fauna:red_deer 1 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify red_deer exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:red_deer,distance=..256]",
+      "command": "execute positioned 1 100 1 if entity @e[type=worldlogic_fauna:red_deer,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon brown_bear",
-      "command": "summon worldlogic_fauna:brown_bear 0 100 0",
+      "command": "summon worldlogic_fauna:brown_bear 4 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify brown_bear exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:brown_bear,distance=..256]",
+      "command": "execute positioned 4 100 1 if entity @e[type=worldlogic_fauna:brown_bear,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon wild_boar",
-      "command": "summon worldlogic_fauna:wild_boar 0 100 0",
+      "command": "summon worldlogic_fauna:wild_boar 7 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify wild_boar exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:wild_boar,distance=..256]",
+      "command": "execute positioned 7 100 1 if entity @e[type=worldlogic_fauna:wild_boar,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon lynx",
-      "command": "summon worldlogic_fauna:lynx 0 100 0",
+      "command": "summon worldlogic_fauna:lynx 10 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify lynx exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:lynx,distance=..256]",
+      "command": "execute positioned 10 100 1 if entity @e[type=worldlogic_fauna:lynx,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon red_squirrel",
-      "command": "summon worldlogic_fauna:red_squirrel 0 100 0",
+      "command": "summon worldlogic_fauna:red_squirrel 13 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify red_squirrel exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:red_squirrel,distance=..256]",
+      "command": "execute positioned 13 100 1 if entity @e[type=worldlogic_fauna:red_squirrel,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon moose",
-      "command": "summon worldlogic_fauna:moose 0 100 0",
+      "command": "summon worldlogic_fauna:moose 1 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify moose exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:moose,distance=..256]",
+      "command": "execute positioned 1 100 4 if entity @e[type=worldlogic_fauna:moose,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon european_bison",
-      "command": "summon worldlogic_fauna:european_bison 0 100 0",
+      "command": "summon worldlogic_fauna:european_bison 4 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify european_bison exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:european_bison,distance=..256]",
+      "command": "execute positioned 4 100 4 if entity @e[type=worldlogic_fauna:european_bison,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon african_wild_dog",
-      "command": "summon worldlogic_fauna:african_wild_dog 0 100 0",
+      "command": "summon worldlogic_fauna:african_wild_dog 7 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify african_wild_dog exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:african_wild_dog,distance=..256]",
+      "command": "execute positioned 7 100 4 if entity @e[type=worldlogic_fauna:african_wild_dog,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon reindeer",
-      "command": "summon worldlogic_fauna:reindeer 0 100 0",
+      "command": "summon worldlogic_fauna:reindeer 10 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify reindeer exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:reindeer,distance=..256]",
+      "command": "execute positioned 10 100 4 if entity @e[type=worldlogic_fauna:reindeer,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon saiga",
-      "command": "summon worldlogic_fauna:saiga 0 100 0",
+      "command": "summon worldlogic_fauna:saiga 13 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify saiga exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:saiga,distance=..256]",
+      "command": "execute positioned 13 100 4 if entity @e[type=worldlogic_fauna:saiga,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon snow_leopard",
-      "command": "summon worldlogic_fauna:snow_leopard 0 100 0",
+      "command": "summon worldlogic_fauna:snow_leopard 1 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify snow_leopard exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:snow_leopard,distance=..256]",
+      "command": "execute positioned 1 100 7 if entity @e[type=worldlogic_fauna:snow_leopard,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon badger",
-      "command": "summon worldlogic_fauna:badger 0 100 0",
+      "command": "summon worldlogic_fauna:badger 4 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify badger exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:badger,distance=..256]",
+      "command": "execute positioned 4 100 7 if entity @e[type=worldlogic_fauna:badger,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon wolverine",
-      "command": "summon worldlogic_fauna:wolverine 0 100 0",
+      "command": "summon worldlogic_fauna:wolverine 7 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify wolverine exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:wolverine,distance=..256]",
+      "command": "execute positioned 7 100 7 if entity @e[type=worldlogic_fauna:wolverine,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon musk_ox",
-      "command": "summon worldlogic_fauna:musk_ox 0 100 0",
+      "command": "summon worldlogic_fauna:musk_ox 10 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify musk_ox exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:musk_ox,distance=..256]",
+      "command": "execute positioned 10 100 7 if entity @e[type=worldlogic_fauna:musk_ox,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon lemming",
-      "command": "summon worldlogic_fauna:lemming 0 100 0",
+      "command": "summon worldlogic_fauna:lemming 13 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify lemming exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:lemming,distance=..256]",
+      "command": "execute positioned 13 100 7 if entity @e[type=worldlogic_fauna:lemming,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon wildebeest",
-      "command": "summon worldlogic_fauna:wildebeest 0 100 0",
+      "command": "summon worldlogic_fauna:wildebeest 1 100 10 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify wildebeest exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:wildebeest,distance=..256]",
+      "command": "execute positioned 1 100 10 if entity @e[type=worldlogic_fauna:wildebeest,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
     {
       "name": "Summon spotted_hyena",
-      "command": "summon worldlogic_fauna:spotted_hyena 0 100 0",
+      "command": "summon worldlogic_fauna:spotted_hyena 4 100 10 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
       "expect": "Summoned",
       "assertion": true
     },
     {
       "name": "Verify spotted_hyena exists",
-      "command": "execute if entity @e[type=worldlogic_fauna:spotted_hyena,distance=..256]",
+      "command": "execute positioned 4 100 10 if entity @e[type=worldlogic_fauna:spotted_hyena,tag=fauna_qa_fixture,distance=..1]",
       "expect": "Test passed",
       "assertion": true
     },
@@ -218,6 +218,10 @@
       "command": "worldlogic_fauna qa integration",
       "expect": "FAUNA_CORE_INTEGRATION_PASSED",
       "assertion": true
+    },
+    {
+      "command": "kill @e[tag=fauna_qa_fixture]",
+      "expect": "Killed"
     }
   ],
   "coverage": [
@@ -299,7 +303,7 @@
     {
       "id": "core-fauna-integration",
       "kind": "mechanic",
-      "subject": "Core profiles, adapters, sex, behavior settings, juvenile/old/adult presentation, unknown region; explicit interaction profiles; Core clip registration and unspawned action rejection",
+      "subject": "Core profiles, adapters, sex, behavior settings, juvenile/old/adult presentation, unknown region; explicit interaction profiles; Core clip registration and unspawned action rejection; reject self/cross-species/juvenile mating, self/passive/juvenile melee; juvenile presentation NBT restore and adult attribute restoration",
       "checks": [
         {
           "backend": "server",
