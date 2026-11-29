@@ -178,6 +178,8 @@ public final class Excavation {
         ServerLevel level=(ServerLevel)player.level();
         if(!level.getServer().isSameThread())throw new IllegalStateException("Server thread required");
         if(level.isOutsideBuildHeight(pos)||!level.hasChunkAt(pos)||!player.isAlive()||player.isCreative()||player.isSpectator()||player.isUsingItem()||!player.mayBuild()||!level.mayInteract(player,pos))return reject(ExcavationApi.Status.DENIED,level,pos);
+        Cadence last=LAST.get(player);
+        if(last!=null&&player.tickCount>=last.lastTick()&&player.tickCount-last.lastTick()<last.gap())return reject(ExcavationApi.Status.COOLDOWN,level,pos);
         HitResult hit=player.pick(player.blockInteractionRange(),1f,false);
         if(!(hit instanceof BlockHitResult bh)||hit.getType()!=HitResult.Type.BLOCK||!bh.getBlockPos().equals(pos))return reject(ExcavationApi.Status.DENIED,level,pos);
         BlockState state=level.getBlockState(pos);
@@ -194,8 +196,7 @@ public final class Excavation {
         var timing=timingFrom(player,pos,spec,original,tool,inspected).orElse(null);
         if(timing==null)return reject(ExcavationApi.Status.WRONG_TOOL,level,pos);
         int required=timing.hits();
-        Cadence last=LAST.get(player);
-        if(last!=null&&player.tickCount>=last.lastTick()&&player.tickCount-last.lastTick()<last.gap())return reject(ExcavationApi.Status.COOLDOWN,level,pos);
+
         // When the ray strikes an interior shoulder, keep cutting from the actual entry face.
         Direction face=entryFace(player,pos,bh.getDirection());
         var location=bh.getLocation();

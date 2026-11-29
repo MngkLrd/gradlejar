@@ -90,13 +90,14 @@ public final class NotchGeometry {
         int preferredV=Math.max(0,Math.min(15,v+((hash&2)==0?offset:-offset)));
         int bestU=-1,bestV=-1,bestD=0,best=999;
         for(int a=0;a<16;a++)for(int b=0;b<16;b++){
-            int d=0;while(d<16&&!voxels[column(face,a,b,d)])d++;
-            if(d==16)continue;
+            int d=0;while(d<14&&!voxels[column(face,a,b,d)])d++;
+            if(d==14)continue;
             int score=(a-preferredU)*(a-preferredU)+(b-preferredV)*(b-preferredV);
             if(score<best){best=score;bestU=a;bestV=b;bestD=d;}
         }
         if(bestU<0)throw new IllegalStateException("No solid rock remaining");
-        int depth=Math.min(16,bestD+Math.max(1,strength+1+Math.floorMod(hash>>>4,3)));
+        // Retain the last two texels on a one-sided bore; spread onto neighboring material instead.
+        int depth=Math.min(14,bestD+Math.max(1,strength+1+Math.floorMod(hash>>>4,3)));
         int radius=2+Math.floorMod(hash>>>8,3);
         int stamp=face|(bestU<<3)|(bestV<<7)|(depth<<11)|(radius<<16);
         return encoded+String.format(java.util.Locale.ROOT,"%05x",stamp);
