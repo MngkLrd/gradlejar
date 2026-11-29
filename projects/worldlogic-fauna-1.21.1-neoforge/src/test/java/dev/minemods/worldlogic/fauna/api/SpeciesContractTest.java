@@ -15,6 +15,14 @@ public final class SpeciesContractTest {
             check(profile.response() != FaunaSpecies.Response.AVOID || profile.attack() == 0,"non-aggressive prey");
         }
         check(FaunaSpecies.find("minecraft:wolf").isEmpty(),"no vanilla override");
+        for (var profile : FaunaSpecies.all()) {
+            var expected = profile.width() >= 1.4f || profile.height() > 1.9f
+                ? FaunaEyePolicy.Placement.LATERAL : FaunaEyePolicy.Placement.FRONT;
+            check(FaunaEyePolicy.placement(profile) == expected, "species eye placement policy");
+        }
+        check(FaunaEyePolicy.placement(FaunaSpecies.WILDEBEEST) == FaunaEyePolicy.Placement.FRONT, "wildebeest forward eyes");
+        check(FaunaEyePolicy.placement(FaunaSpecies.AFRICAN_WILD_DOG) == FaunaEyePolicy.Placement.FRONT, "wild dog forward eyes");
+        check(FaunaEyePolicy.placement(FaunaSpecies.MOOSE) == FaunaEyePolicy.Placement.LATERAL, "moose lateral eyes");
         check(FaunaSpecies.find(null).isEmpty(),"null query");
         check(FaunaSpecies.RED_DEER.preyHints().isEmpty(),"herbivore no prey");
         check(FaunaSpecies.LYNX.preyHints().contains(FaunaSpecies.RED_SQUIRREL.id()),"lynx prey hint");
