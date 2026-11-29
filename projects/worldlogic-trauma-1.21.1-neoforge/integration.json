@@ -195,7 +195,7 @@
         "worldlogic:metabolism_physiology",
         "worldlogic:thermal_status"
       ],
-      "integration_review": "Core #270 and #244; Hydration #271; Trauma #239 and #266. Existing clinical ownership and optional legacy APIs preserved. Core #270 material registry, TreeChopper #203 axe-only guards; observe actual destroyBlock completion, never BreakEvent probes. Hit zones use actual NeoForge ProjectileImpactEvent EntityHitResult coordinates, body yaw, neutral centerline trunk fallback and short post-accepted-hit cooldown; no Core damage hook or foreign state writes."
+      "integration_review": "Core #270 and #244; Hydration #271; Trauma #239 and #266. Existing clinical ownership and optional legacy APIs preserved. Core #270 material registry, TreeChopper #203 axe-only guards; observe actual destroyBlock completion, never BreakEvent probes. Hit zones use actual NeoForge ProjectileImpactEvent EntityHitResult coordinates, body yaw, neutral centerline trunk fallback and short post-accepted-hit cooldown; no Core damage hook or foreign state writes. 0.10.1: exact ProjectileImpactEvent contact points, anatomical left/right from body yaw, neutral trunk centerline, server melee approach ray; LivingIncomingDamageEvent sets post-attack ticks to zero after native immunity checks. LivingDamageEvent.Pre leaves a 0.001 accepted backing pulse so hurt() reports success; the player health/absorption snapshot is flushed at EntityTickEvent.Post after hurt returns. No Core changes."
     },
     {
       "id": "medicine_processing",

@@ -707,8 +707,7 @@
       "assertions": [
         "TR-HIT-LOCATION"
       ],
-      "state": "NOT_RUN",
-      "reason": "0.10.1 exact build requires fresh evidence",
+      "state": "PASS",
       "targets": [
         "neoforge-mc1.21.1"
       ]
