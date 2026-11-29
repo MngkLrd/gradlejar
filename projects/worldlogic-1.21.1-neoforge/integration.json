@@ -512,7 +512,7 @@
     {
       "id": "worldlogic:animations",
       "version": 1,
-      "revision": 2,
+      "revision": 3,
       "domains": [
         "animations"
       ],
@@ -530,14 +530,15 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/WolfAnimationAccess.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/LivingAnimationMixin.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationJson.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/FirstPersonAnimationMixin.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/FirstPersonAnimationMixin.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationChecks.java"
       ],
       "operations": [
         {
           "id": "register_clip",
           "kind": "extension",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
-          "semantics": "Immutable namespaced bounded keyframe clips registered on both sides."
+          "semantics": "Immutable namespaced bounded keyframe clips registered on both sides; supports linear, smooth, step and loop-aware Catmull-Rom interpolation with smoothstep fade envelopes."
         },
         {
           "id": "play",
@@ -580,6 +581,12 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
           "semantics": "Read species motion profile; no profile preserves existing motion."
+        },
+        {
+          "id": "sample_track",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Sample a bounded keyframe track with optional loop-aware cubic Hermite tangents; existing curve modes retain their semantics."
         }
       ]
     }
