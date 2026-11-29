@@ -1,7 +1,7 @@
 package dev.minemods.worldlogic.fauna.animation;
 
 import java.util.*;
-import dev.minemods.worldlogic.api.WorldLogicAnimations.Routine;
+import dev.minemods.worldlogic.fauna.animation.FaunaRoutineClips.Routine;
 import dev.minemods.worldlogic.fauna.api.*;
 import dev.minemods.worldlogic.api.WorldLogicAnimations.Pose;
 
