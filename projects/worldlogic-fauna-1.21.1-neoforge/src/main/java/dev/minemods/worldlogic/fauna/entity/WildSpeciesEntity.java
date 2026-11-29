@@ -146,11 +146,14 @@ public final class WildSpeciesEntity extends PathfinderMob {
         return switch(profile().path()){
             case "brown_bear", "wolverine" -> SoundEvents.POLAR_BEAR_AMBIENT;
             case "badger" -> SoundEvents.FOX_AMBIENT;
-            case "musk_ox", "wildebeest" -> SoundEvents.COW_AMBIENT;
+            case "musk_ox" -> SoundEvents.COW_AMBIENT;
+            // Interim non-cow placeholder; replace with the licensed Connochaetes call in the audio pass.
+            case "wildebeest" -> SoundEvents.GOAT_AMBIENT;
             case "spotted_hyena" -> SoundEvents.WOLF_AMBIENT;
             case "moose", "european_bison", "reindeer" -> SoundEvents.COW_AMBIENT;
             case "saiga" -> SoundEvents.GOAT_AMBIENT;
-            case "african_wild_dog" -> SoundEvents.WOLF_AMBIENT;
+            // Fox vocalizations are a closer temporary canid placeholder than wolf howling.
+            case "african_wild_dog" -> SoundEvents.FOX_AMBIENT;
             case "wild_boar" -> SoundEvents.PIG_AMBIENT;
             case "lynx", "snow_leopard" -> SoundEvents.CAT_AMBIENT;
             default -> null;
@@ -160,11 +163,12 @@ public final class WildSpeciesEntity extends PathfinderMob {
         return switch(profile().path()){
             case "brown_bear", "wolverine" -> SoundEvents.POLAR_BEAR_HURT;
             case "badger" -> SoundEvents.FOX_HURT;
-            case "musk_ox", "wildebeest" -> SoundEvents.COW_HURT;
+            case "musk_ox" -> SoundEvents.COW_HURT;
+            case "wildebeest" -> SoundEvents.GOAT_HURT;
             case "spotted_hyena" -> SoundEvents.WOLF_HURT;
             case "moose", "european_bison", "reindeer" -> SoundEvents.COW_HURT;
             case "saiga" -> SoundEvents.GOAT_HURT;
-            case "african_wild_dog" -> SoundEvents.WOLF_HURT;
+            case "african_wild_dog" -> SoundEvents.FOX_HURT;
             case "wild_boar" -> SoundEvents.PIG_HURT;
             case "lynx", "snow_leopard" -> SoundEvents.CAT_HURT;
             case "red_squirrel", "lemming" -> SoundEvents.RABBIT_HURT;
@@ -175,11 +179,12 @@ public final class WildSpeciesEntity extends PathfinderMob {
         return switch(profile().path()){
             case "brown_bear", "wolverine" -> SoundEvents.POLAR_BEAR_DEATH;
             case "badger" -> SoundEvents.FOX_DEATH;
-            case "musk_ox", "wildebeest" -> SoundEvents.COW_DEATH;
+            case "musk_ox" -> SoundEvents.COW_DEATH;
+            case "wildebeest" -> SoundEvents.GOAT_DEATH;
             case "spotted_hyena" -> SoundEvents.WOLF_DEATH;
             case "moose", "european_bison", "reindeer" -> SoundEvents.COW_DEATH;
             case "saiga" -> SoundEvents.GOAT_DEATH;
-            case "african_wild_dog" -> SoundEvents.WOLF_DEATH;
+            case "african_wild_dog" -> SoundEvents.FOX_DEATH;
             case "wild_boar" -> SoundEvents.PIG_DEATH;
             case "lynx", "snow_leopard" -> SoundEvents.CAT_DEATH;
             case "red_squirrel", "lemming" -> SoundEvents.RABBIT_DEATH;
