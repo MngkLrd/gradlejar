@@ -1,0 +1,46 @@
+package dev.minemods.worldlogic.api;
+
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.PathfinderMob;
+import dev.minemods.worldlogic.FaunaRuntime;
+
+/** Core-owned land ecology. Addons provide immutable species declarations, not duplicate physiology. */
+public final class WorldLogicFauna {
+ private WorldLogicFauna(){}
+ public static final int API_VERSION=1,API_REVISION=0;
+ public enum Diet{HERBIVORE,OMNIVORE,CARNIVORE}
+ public enum Social{HERD,FAMILY,SOLITARY}
+ public enum LifeStage{JUVENILE,ADULT,OLD}
+ public record Profile(Diet diet,Social social,Set<ResourceLocation> biomes,Set<ResourceLocation> food,Set<ResourceLocation> prey,
+   int maturityDays,int lifespanDays,int gestationDays,int birthIntervalDays,int groupLimit,boolean taming,
+   double minThermal,double maxThermal,double minMoisture,double maxMoisture){
+  public Profile{
+   Objects.requireNonNull(diet);Objects.requireNonNull(social);
+   biomes=Set.copyOf(biomes);food=Set.copyOf(food);prey=Set.copyOf(prey);
+   if(maturityDays<1||maturityDays>120||lifespanDays<=maturityDays+4||lifespanDays>1000||gestationDays<1||gestationDays>60||
+      birthIntervalDays<2||birthIntervalDays>120||groupLimit<2||groupLimit>32||
+      !Double.isFinite(minThermal)||!Double.isFinite(maxThermal)||minThermal< -1||maxThermal>1||minThermal>maxThermal||
+      !Double.isFinite(minMoisture)||!Double.isFinite(maxMoisture)||minMoisture<0||maxMoisture>1||minMoisture>maxMoisture||
+      diet==Diet.HERBIVORE&&!prey.isEmpty())throw new IllegalArgumentException("Invalid ecology profile");
+  }
+ }
+ public record Snapshot(ResourceLocation species,LifeStage stage,long ageTicks,int hunger,int trust,boolean managed,
+                        long pregnancyTicks,long breedingCooldownTicks,boolean nativeReproduction){}
+ public record Habitat(ResourceLocation biome,boolean suitable,boolean climateKnown,String reason){}
+ public interface Contract{
+  void registerSpecies(ResourceLocation species,Profile profile);
+  Optional<Profile> profile(ResourceLocation species);
+  Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer);
+  Optional<Habitat> habitat(ServerLevel level,BlockPos pos,ResourceLocation species);
+ }
+ public static final WorldLogicCapabilities.Key<Contract> KEY=new WorldLogicCapabilities.Key<>(ResourceLocation.fromNamespaceAndPath("worldlogic","fauna_ecology"),1,Contract.class);
+ public static void register(){WorldLogicCapabilities.register(KEY,API_REVISION,"worldlogic",new Contract(){
+  public void registerSpecies(ResourceLocation species,Profile profile){FaunaRuntime.registerSpecies(species,profile);}
+  public Optional<Profile> profile(ResourceLocation species){return FaunaRuntime.profile(species);}
+  public Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer){return FaunaRuntime.snapshot(animal,observer);}
+  public Optional<Habitat> habitat(ServerLevel level,BlockPos pos,ResourceLocation species){return FaunaRuntime.habitat(level,pos,species);}
+ });}
+}

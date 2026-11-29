@@ -31,7 +31,7 @@ public final class WildHerds {
  static boolean managed(Animal a){return a.getPersistentData().getBoolean(MANAGED)||a.hasCustomName()||a.isLeashed()||a.isPersistenceRequired()||a.isVehicle()||a.isPassenger()||a.isInLove();}
  static boolean eligible(Animal a){
   return Rules.on("wild_herds")&&a.level() instanceof ServerLevel l&&l.dimension().equals(Level.OVERWORLD)
-   &&NaturalWaterGeneration.enabled(l.getChunkSource().getGenerator())&&profile(a.getType())!=null&&a.isAlive()&&!a.isBaby()
+   &&profile(a.getType())!=null&&a.isAlive()&&!a.isBaby()
    &&!managed(a)&&!a.isInWater()&&!a.isInLava()&&!a.isOnFire()&&a.getTarget()==null&&!Ecology.panicked(a,l.getGameTime());
  }
  public static void join(EntityJoinLevelEvent e){
@@ -61,7 +61,7 @@ public final class WildHerds {
   HerdGoal(Animal a){this.a=a;p=profile(a.getType());setFlags(EnumSet.of(Flag.MOVE));}
   @Override public boolean canUse(){
    if(!(a.level() instanceof ServerLevel l))return false;
-   if(a.isInLove()||a.isLeashed()||a.hasCustomName()||a.isPersistenceRequired())markManaged(a);
+   if(a.isLeashed()||a.hasCustomName()||a.isPersistenceRequired())markManaged(a);
    if(!eligible(a))return false;
    long now=l.getGameTime();if(next<0){next=now+a.getRandom().nextInt(40);return false;}if(now<next)return false;next=now+p.interval()+a.getRandom().nextInt(30);
    // Limit to a local, already loaded, same-species neighbourhood.
@@ -74,11 +74,12 @@ public final class WildHerds {
    }else{
     // Leaders feed/rest in place, or walk to a nearby natural land target.
     // Hungry animals prefer grass; the existing AnimalCare tick owns satiety.
-    if(a.getRandom().nextInt(3)==0){following=null;return false;}
+    if(a.getRandom().nextInt(FaunaRuntime.hunger(a)<40?3:5)==0){following=null;return false;}
     Vec3 best=null;
     for(int i=0;i<3;i++){
      Vec3 v=LandRandomPos.getPos(a,10,4);
      if(v==null||!loaded(l,v))continue;
+     if(FaunaRuntime.home(a).distSqr(BlockPos.containing(v))>48*48)continue;
      BlockPos q=BlockPos.containing(v);
      if(!l.getFluidState(q).isEmpty())continue;
      if(best==null)best=v;
