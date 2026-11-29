@@ -96,16 +96,19 @@ public final class WorldLogicAnimationClient{
    state.previous=state.current;state.previousAt=state.lastTick;state.changed=now;state.previousWeight=state.current==null?0:1;
   }
   state.current=next;state.lastTick=now;
+  float incomingDuration=5;boolean incomingSmooth=false;
   if(state.previous!=null){
    var old=state.previous;var previousClip=AnimationRuntime.clip(old.clip()).orElse(null);
    boolean grounded=previousClip!=null&&groundedClip(previousClip);
    float duration=grounded&&e.onGround()&&!e.isInWater()&&e.hurtTime==0&&e.getDeltaMovement().horizontalDistanceSqr()<=.0025?Math.max(5,Math.min(12,previousClip.fadeOutTicks())):5;
+   incomingDuration=duration;incomingSmooth=grounded;
    float since=Math.max(0,now-state.changed+partial),factor=1-(grounded?smooth(since/duration):Math.min(1,since/duration));
    if(previousClip==null||factor<=0||old.remainingTicks()<=Math.max(0,now-state.previousAt)||grounded&&(!e.onGround()||e.isInWater()))state.previous=null;
    else apply(scope,rig,previousClip,old.elapsedTicks()+Math.max(0,now-state.previousAt)+partial,old.remainingTicks()-Math.max(0,now-state.previousAt)-partial,factor*state.previousWeight);
   }
   if(next!=null){
-   float factor=state.previous==null?1:Math.min(1,Math.max(0,now-state.changed+partial)/5);
+   float progress=Math.max(0,now-state.changed+partial)/incomingDuration;
+   float factor=state.previous==null?1:incomingSmooth?smooth(progress):Math.min(1,progress);
    AnimationRuntime.clip(next.clip()).ifPresent(clip->{if(!groundedClip(clip)||e.onGround()&&!e.isInWater())apply(scope,rig,clip,next.elapsedTicks()+partial,next.remainingTicks()-partial,factor);});
   }else if(state.previous==null)TRANSITIONS.remove(e);
  }
