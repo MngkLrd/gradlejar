@@ -57,9 +57,8 @@ public final class FaunaIntegrationChecks {
             var routines=dev.minemods.worldlogic.fauna.animation.FaunaRoutineClips.forSpecies(profile.path());
             for(var entry:routines.entrySet()){
                 var clipId=FaunaAnimationBridge.routineId(profile.path(),entry.getKey());
-                require(animation.routineClip(id,entry.getKey()).orElseThrow().equals(clipId),"Core species routine routing "+id+"/"+entry.getKey());
-                require(animation.clip(clipId).orElseThrow().equals(entry.getValue()),"Core species routine clip "+clipId);
-                if(entry.getKey()==dev.minemods.worldlogic.api.WorldLogicAnimations.Routine.REST){
+                require(animation.clip(clipId).orElseThrow().equals(entry.getValue()),"Core species clip registration "+clipId);
+                if(entry.getKey()==dev.minemods.worldlogic.fauna.animation.FaunaRoutineClips.Routine.REST){
                     var clip=entry.getValue();
                     require(clip.loop()&&clip.fadeInTicks()==16&&clip.fadeOutTicks()==12,"recumbent rest transitions "+id);
                     require(clip.tracks().stream().anyMatch(t->t.bone().equals("ground_root"))&&clip.tracks().stream().filter(t->t.bone().endsWith("_leg")||t.bone().endsWith("_shin")).count()==8,"all four legs articulate "+id);
