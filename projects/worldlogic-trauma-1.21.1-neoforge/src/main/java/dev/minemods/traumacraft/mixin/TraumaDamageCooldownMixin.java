@@ -25,14 +25,19 @@ public abstract class TraumaDamageCooldownMixin {
     @Inject(method = "hurt", at = @At("HEAD"))
     private void traumacraft$clearPhysicalHitCooldown(DamageSource source, float amount,
             CallbackInfoReturnable<Boolean> cir) {
-        if (!((Object)this instanceof ServerPlayer player)
-                || !WorldLogicBridge.injuryEnabled(player)
+        if ((Object)this instanceof ServerPlayer player) clearPhysicalCooldown(player, source);
+    }
+
+    /** Shared policy entry point, also exercised by the server regression suite. */
+    public static void clearPhysicalCooldown(ServerPlayer player, DamageSource source) {
+        if (!WorldLogicBridge.injuryEnabled(player)
                 || player.isInvulnerable()
                 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || dev.minemods.traumacraft.health.VitalityBridge.engineFatalSource(source)) return;
         boolean physical = source.is(DamageTypeTags.IS_PROJECTILE)
                 || source.is(DamageTypeTags.IS_FALL)
                 || source.getEntity() != null;
-        if (physical && invulnerableTime > 0) invulnerableTime = 0;
+        if (physical && ((LivingEntity)(Object)player).invulnerableTime > 0)
+            ((LivingEntity)(Object)player).invulnerableTime = 0;
     }
 }
