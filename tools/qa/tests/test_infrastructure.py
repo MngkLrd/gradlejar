@@ -161,6 +161,27 @@ class P4Tests(unittest.TestCase):
             r=inspect(jar)
             self.assertEqual(len(r["errors"]),1)
             self.assertEqual(len(r["warnings"]),1)
+    def test_patchouli_book_namespace_does_not_claim_peer_textures(self):
+        from tools.qa.assets import inspect
+        with tempfile.TemporaryDirectory() as tmp:
+            jar=Path(tmp)/"addon.jar"
+            metadata='[[mods]]\nmodId="addon"\n[[dependencies.addon]]\nmodId="core"\ntype="optional"\n'
+            with zipfile.ZipFile(jar,"w") as z:
+                z.writestr("META-INF/neoforge.mods.toml",metadata)
+                z.writestr("assets/core/","")
+                z.writestr("assets/core/patchouli_books/field_guide/en_us/entries/addon/start.json","{}")
+                z.writestr("assets/addon/models/item/pebble.json",'{"textures":{"layer0":"core:block/limestone","layer1":"addon:item/missing"}}')
+                z.writestr("assets/unrelated/patchouli_books/book/en_us/entries/x.json","{}")
+                z.writestr("assets/addon/models/item/negative.json",'{"textures":{"layer0":"unrelated:item/missing"}}')
+            r=inspect(jar)
+            self.assertEqual(len(r["errors"]),2)
+            self.assertEqual(len(r["warnings"]),1)
+            self.assertIn("assets/core/textures/block/limestone.png",r["warnings"][0]["reason"])
+            with zipfile.ZipFile(jar,"a") as z:
+                z.writestr("assets/core/models/item/local.json",'{}')
+            r=inspect(jar)
+            self.assertEqual(len(r["errors"]),3)
+            self.assertEqual(len(r["warnings"]),0)
     def test_performance_parser(self):
         from tools.qa.performance import parse_tick_query,summarize
         self.assertEqual(parse_tick_query("Target tick rate: 20.0\nAverage time per tick: 3.45 ms"),{"mspt":3.45,"target_tps":20.0})
