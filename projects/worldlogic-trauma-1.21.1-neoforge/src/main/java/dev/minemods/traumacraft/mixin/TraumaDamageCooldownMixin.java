@@ -1,10 +1,7 @@
 package dev.minemods.traumacraft.mixin;
 
-import dev.minemods.traumacraft.integration.WorldLogicBridge;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Clear only the post-hit timer before that check; vanilla immunity, armor,
  * shields and the remainder of the damage pipeline still execute normally.
  */
-@Mixin(LivingEntity.class)
+@Mixin(net.minecraft.world.entity.LivingEntity.class)
 public abstract class TraumaDamageCooldownMixin {
     @Inject(method = "hurt", at = @At("HEAD"))
     private void traumacraft$clearPhysicalHitCooldown(DamageSource source, float amount,
             CallbackInfoReturnable<Boolean> cir) {
-        if ((Object)this instanceof ServerPlayer player) clearPhysicalCooldown(player, source);
+        if ((Object)this instanceof ServerPlayer player) dev.minemods.traumacraft.combat.PhysicalHitCooldown.clear(player, source);
     }
 
     /** Shared policy entry point, also exercised by the server regression suite. */
