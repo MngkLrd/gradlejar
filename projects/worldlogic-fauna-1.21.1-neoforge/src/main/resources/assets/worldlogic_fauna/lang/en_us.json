@@ -8,5 +8,11 @@
   "entity.worldlogic_fauna.lynx": "Lynx",
   "item.worldlogic_fauna.lynx_spawn_egg": "Lynx Spawn Egg",
   "entity.worldlogic_fauna.red_squirrel": "Red Squirrel",
-  "item.worldlogic_fauna.red_squirrel_spawn_egg": "Red Squirrel Spawn Egg"
+  "item.worldlogic_fauna.red_squirrel_spawn_egg": "Red Squirrel Spawn Egg",
+  "entity.worldlogic_fauna.moose": "Moose",
+  "item.worldlogic_fauna.moose_spawn_egg": "Moose Spawn Egg",
+  "entity.worldlogic_fauna.european_bison": "European Bison",
+  "item.worldlogic_fauna.european_bison_spawn_egg": "European Bison Spawn Egg",
+  "entity.worldlogic_fauna.african_wild_dog": "African Wild Dog",
+  "item.worldlogic_fauna.african_wild_dog_spawn_egg": "African Wild Dog Spawn Egg"
 }

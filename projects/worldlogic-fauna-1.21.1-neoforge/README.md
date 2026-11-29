@@ -10,3 +10,6 @@ Core interaction profiles: deer and boar opt into ritual rivalry; deer/squirrel 
 Static model hierarchy and UV allocation verified for all five revised species (122 cuboids). Standalone Java 21 compilation of exact FaunaSpecies and FaunaInteractionPresets Git blobs passed; 48 valid and 96 invalid interaction configurations and five species invariants checked. This is not a full NeoForge build or graphical test.
 
 Build candidate Core 1.5.8 artifact available from Build Hub 46257772120, artifact 15309500309. Full Fauna NeoForge compilation and client QA still pending; local environment has no Gradle/dependency network. No finished Fauna JAR.
+
+## Eight-species content expansion
+Moose, European bison, African wild dog add three original articulated models and textures, spawn eggs, biome modifier tags, provisional loot and native melee follow-through clips. The wild dog is the first addon pack-hunter, cap four, prey rabbit/sheep/chicken. Core controls actual hunting and interactions. Moose has male-only adult antlers. Existing five registry IDs unchanged. All new tuning provisional; server/client build and Art Review Lock remain unverified.

@@ -19,7 +19,10 @@ public final class FaunaInteractionPresets {
         FaunaSpecies.BROWN_BEAR.id(),new Preset(false,1,Defense.DEFEND,false),
         FaunaSpecies.WILD_BOAR.id(),new Preset(false,1,Defense.DEFEND,true),
         FaunaSpecies.LYNX.id(),new Preset(false,1,Defense.DEFEND,false),
-        FaunaSpecies.RED_SQUIRREL.id(),new Preset(false,1,Defense.ESCORT,false)
+        FaunaSpecies.RED_SQUIRREL.id(),new Preset(false,1,Defense.ESCORT,false),
+        FaunaSpecies.MOOSE.id(),new Preset(false,1,Defense.DEFEND,true),
+        FaunaSpecies.EUROPEAN_BISON.id(),new Preset(false,1,Defense.DEFEND,true),
+        FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(true,4,Defense.DEFEND,false)
     );
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}

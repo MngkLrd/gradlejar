@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "worldlogic_fauna:lynx"
+    "worldlogic_fauna:lynx",
+    "worldlogic_fauna:african_wild_dog"
   ]
 }

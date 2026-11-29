@@ -33,7 +33,16 @@ public final class FaunaMotionClips {
             track("right_front_leg",10,2,rot(-.45f,0,-.10f)),
             track("right_front_shin",10,2,rot(.38f,0,0)),
             track("left_ear",10,3,rot(0,0,.19f)),
-            track("right_ear",10,3,rot(0,0,-.19f))))
+            track("right_ear",10,3,rot(0,0,-.19f)))),
+        "moose",new Clip(12,false,0,3,List.of(
+            track("neck",12,3,rot(.30f,0,0)),track("skull",12,3,rot(.18f,.08f,0)),
+            track("left_front_leg",12,3,rot(-.26f,0,0)),track("left_front_shin",12,3,rot(.28f,0,0)))),
+        "european_bison",new Clip(12,false,0,3,List.of(
+            track("neck",12,3,rot(.20f,0,0)),track("skull",12,3,rot(.32f,0,0)),
+            track("left_ear",12,3,rot(0,0,.15f)),track("right_ear",12,3,rot(0,0,-.15f)))),
+        "african_wild_dog",new Clip(10,false,0,3,List.of(
+            track("skull",10,2,rot(.27f,0,0)),track("jaw",10,2,rot(.42f,0,0)),
+            track("left_ear",10,3,rot(0,0,.18f)),track("right_ear",10,3,rot(0,0,-.18f))))
     );
     public static Map<String,Clip> attacks(){return ATTACKS;}
     public static Optional<Clip> attack(String species){return Optional.ofNullable(species==null?null:ATTACKS.get(species));}

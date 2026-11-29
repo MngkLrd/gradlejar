@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 public final class FaunaSpecies {
     public static final String NAMESPACE = "worldlogic_fauna";
     public static final int API_VERSION = 1;
-    public static final int API_REVISION = 4;
+    public static final int API_REVISION = 5;
     public enum Diet { HERBIVORE, OMNIVORE, CARNIVORE }
     public enum Social { HERD, SOLITARY, FAMILY }
     public enum Response { AVOID, DEFEND }
@@ -51,7 +51,13 @@ public final class FaunaSpecies {
     public static final Profile RED_SQUIRREL = new Profile(NAMESPACE+":red_squirrel", Diet.OMNIVORE, Social.SOLITARY, Response.AVOID,
         0.35f, 0.40f, 6, 0.34, 0, 14, set("minecraft:wheat_seeds","minecraft:sweet_berries"), set("woodland","taiga"),
         set(), 0xA5542D,0xE2B890);
-    private static final List<Profile> ALL = List.of(RED_DEER, BROWN_BEAR, WILD_BOAR, LYNX, RED_SQUIRREL);
+    public static final Profile MOOSE = new Profile(NAMESPACE+":moose", Diet.HERBIVORE, Social.SOLITARY, Response.DEFEND,
+        1.35f, 2.05f, 38, 0.28, 6, 20, set("minecraft:apple","minecraft:wheat"), set("woodland","wetland","taiga"), set(), 0x49392b,0xb7a088);
+    public static final Profile EUROPEAN_BISON = new Profile(NAMESPACE+":european_bison", Diet.HERBIVORE, Social.HERD, Response.DEFEND,
+        1.55f, 1.8f, 44, 0.24, 7, 18, set("minecraft:wheat","minecraft:apple"), set("woodland","meadow"), set(), 0x513b2b,0x92734f);
+    public static final Profile AFRICAN_WILD_DOG = new Profile(NAMESPACE+":african_wild_dog", Diet.CARNIVORE, Social.FAMILY, Response.DEFEND,
+        0.75f, 0.83f, 20, 0.34, 4, 24, set("minecraft:rabbit","minecraft:mutton","minecraft:chicken"), set("savanna","scrub","grassland"), set("minecraft:rabbit","minecraft:sheep","minecraft:chicken"), 0x4a3830,0xc49b59);
+    private static final List<Profile> ALL = List.of(RED_DEER, BROWN_BEAR, WILD_BOAR, LYNX, RED_SQUIRREL, MOOSE, EUROPEAN_BISON, AFRICAN_WILD_DOG);
     private static final Map<String, Profile> BY_ID = ALL.stream().collect(Collectors.toUnmodifiableMap(Profile::id, p -> p));
     public static List<Profile> all() { return ALL; }
     public static Optional<Profile> find(String id) { return Optional.ofNullable(id == null ? null : BY_ID.get(id)); }

@@ -13,7 +13,7 @@
     {
       "id": "worldlogic_fauna:species_content",
       "version": 1,
-      "revision": 4,
+      "revision": 5,
       "domains": [
         "species_content"
       ],
@@ -138,7 +138,7 @@
         "worldlogic:capability_discovery",
         "worldlogic:animations"
       ],
-      "integration_review": "Core v1 rev2 owns ecology, social/sex state, perception, fear, rest and routine decisions. Five species register behavior presets; presentation reads sex and current mode with staggered bounded sampling. Removed player avoidance goal; retain lower-priority panic for injury/fire and defensive melee. Core-only natural spawn and previous lifecycle adapters preserved. Joint compile/runtime and client review pending. Core rev3 opt-in ritual rivalry deer/boar; escort deer/squirrel; defense bear/boar/lynx. No addon pack hunting or duplicated parent/rival state. Core 1.5.8 animation runtime now applies shared routine modes and additive secondary animation; Fauna registers five rigs and three accepted-hit species clips. Removed independent POSE byte, routine mode queries and attackTime animation. Species locomotion remains model-native baseline per Core contract. No damage schedule change. Joint tests pending."
+      "integration_review": "Core v1 rev2 owns ecology, social/sex state, perception, fear, rest and routine decisions. Five species register behavior presets; presentation reads sex and current mode with staggered bounded sampling. Removed player avoidance goal; retain lower-priority panic for injury/fire and defensive melee. Core-only natural spawn and previous lifecycle adapters preserved. Joint compile/runtime and client review pending. Core rev3 opt-in ritual rivalry deer/boar; escort deer/squirrel; defense bear/boar/lynx. No addon pack hunting or duplicated parent/rival state. Core 1.5.8 animation runtime now applies shared routine modes and additive secondary animation; Fauna registers five rigs and three accepted-hit species clips. Removed independent POSE byte, routine mode queries and attackTime animation. Species locomotion remains model-native baseline per Core contract. No damage schedule change. Joint tests pending. Three additional species: moose (solitary, antlered males), European bison (herd), African wild dog (family, pack hunt up to 4). Existing Core profile/interaction/animation registration reused. No new AI controller."
     }
   ],
   "tests": [

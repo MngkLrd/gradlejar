@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "worldlogic_fauna:red_deer"
+    "worldlogic_fauna:red_deer",
+    "worldlogic_fauna:moose",
+    "worldlogic_fauna:european_bison"
   ]
 }

@@ -20,7 +20,10 @@ public final class FaunaBehaviorPresets {
         FaunaSpecies.BROWN_BEAR.id(),new Preset(Activity.ANY,false,false,96,18),
         FaunaSpecies.WILD_BOAR.id(),new Preset(Activity.NIGHT,true,false,48,16),
         FaunaSpecies.LYNX.id(),new Preset(Activity.NIGHT,false,false,96,22),
-        FaunaSpecies.RED_SQUIRREL.id(),new Preset(Activity.DAY,false,true,24,12)
+        FaunaSpecies.RED_SQUIRREL.id(),new Preset(Activity.DAY,false,true,24,12),
+        FaunaSpecies.MOOSE.id(),new Preset(Activity.ANY,true,false,96,20),
+        FaunaSpecies.EUROPEAN_BISON.id(),new Preset(Activity.DAY,true,false,80,18),
+        FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(Activity.ANY,false,false,112,24)
     );
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}

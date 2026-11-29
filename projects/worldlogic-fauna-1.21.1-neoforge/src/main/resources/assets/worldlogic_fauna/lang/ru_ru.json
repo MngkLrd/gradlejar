@@ -8,5 +8,11 @@
   "entity.worldlogic_fauna.lynx": "Рысь",
   "item.worldlogic_fauna.lynx_spawn_egg": "Яйцо призыва: Рысь",
   "entity.worldlogic_fauna.red_squirrel": "Рыжая белка",
-  "item.worldlogic_fauna.red_squirrel_spawn_egg": "Яйцо призыва: Рыжая белка"
+  "item.worldlogic_fauna.red_squirrel_spawn_egg": "Яйцо призыва: Рыжая белка",
+  "entity.worldlogic_fauna.moose": "Лось",
+  "item.worldlogic_fauna.moose_spawn_egg": "Яйцо призыва: Лось",
+  "entity.worldlogic_fauna.european_bison": "Европейский зубр",
+  "item.worldlogic_fauna.european_bison_spawn_egg": "Яйцо призыва: Европейский зубр",
+  "entity.worldlogic_fauna.african_wild_dog": "Гиеновидная собака",
+  "item.worldlogic_fauna.african_wild_dog_spawn_egg": "Яйцо призыва: Гиеновидная собака"
 }

@@ -70,6 +70,42 @@
       "assertion": true
     },
     {
+      "name": "Summon moose",
+      "command": "summon worldlogic_fauna:moose 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify moose exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:moose,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon european_bison",
+      "command": "summon worldlogic_fauna:european_bison 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify european_bison exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:european_bison,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon african_wild_dog",
+      "command": "summon worldlogic_fauna:african_wild_dog 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify african_wild_dog exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:african_wild_dog,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
       "name": "Core registered profiles and lifecycle adapters",
       "command": "worldlogic_fauna qa integration",
       "expect": "FAUNA_CORE_INTEGRATION_PASSED",
@@ -160,6 +196,51 @@
         {
           "backend": "server",
           "name": "Core registered profiles and lifecycle adapters"
+        }
+      ]
+    },
+    {
+      "id": "entity-moose",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:moose",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon moose"
+        },
+        {
+          "backend": "server",
+          "name": "Verify moose exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-european_bison",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:european_bison",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon european_bison"
+        },
+        {
+          "backend": "server",
+          "name": "Verify european_bison exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-african_wild_dog",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:african_wild_dog",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon african_wild_dog"
+        },
+        {
+          "backend": "server",
+          "name": "Verify african_wild_dog exists"
         }
       ]
     }

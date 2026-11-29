@@ -6,7 +6,7 @@ public final class SpeciesContractTest {
     }
     public static void main(String[] args) {
         var ids = new HashSet<String>();
-        check(FaunaSpecies.all().size() == 5, "five profiles");
+        check(FaunaSpecies.all().size() == 8, "eight profiles");
         for (var profile : FaunaSpecies.all()) {
             check(ids.add(profile.id()),"unique id");
             check(FaunaSpecies.find(profile.id()).orElseThrow() == profile,"lookup identity");
@@ -52,7 +52,8 @@ public final class SpeciesContractTest {
         check(FaunaInteractionPresets.all().keySet().equals(ids),"one interaction profile per species");
         for(var p:FaunaSpecies.all()){
             var x=FaunaInteractionPresets.find(p.id()).orElseThrow();
-            check(!x.packHunting()&&x.maxPack()==1,"no current pack hunters");
+            check(x.packHunting()==(p==FaunaSpecies.AFRICAN_WILD_DOG)&&x.maxPack()==(p==FaunaSpecies.AFRICAN_WILD_DOG?4:1),"explicit wild dog pack opt-in");
+            check(!x.packHunting()||(!p.preyHints().isEmpty()&&p.diet()==FaunaSpecies.Diet.CARNIVORE),"pack requires carnivore prey");
             check(x.defense()!=FaunaInteractionPresets.Defense.DEFEND||p.attack()>0,"defense requires melee");
         }
         check(FaunaInteractionPresets.find(FaunaSpecies.RED_DEER.id()).orElseThrow().rivalry(),"deer rivalry");
