@@ -59,8 +59,10 @@ public final class HitLocationChecks {
         arrow.setOwner(shooter);
         arrow.setBaseDamage(2.0);
         arrow.setDeltaMovement(new Vec3(0, 0, 1));
-        // Deliberately keep the arrow entity on the centerline. The captured EntityHitResult must win.
-        arrow.setPos(player.getX(), player.getY() + .9, player.getZ());
+        // The projectile must be a live level entity, as it is during an actual skeleton shot.
+        arrow.setPos(player.getX() - 1.5, point.y, player.getZ());
+        arrow.setDeltaMovement(new Vec3(1, 0, 0));
+        check(level.addFreshEntity(arrow), label + ": arrow fixture could not enter the server level");
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
         boolean accepted = player.hurt(player.damageSources().arrow(arrow, shooter), 2.0F);
@@ -86,6 +88,8 @@ public final class HitLocationChecks {
         BodyState body = BodyStates.get(player);
         Skeleton shooter = EntityType.SKELETON.create(level);
         check(shooter != null, "skeleton fixture creation");
+        shooter.setNoAi(true);
+        check(level.addFreshEntity(shooter), "skeleton fixture could not enter the server level");
         try {
             body.reset();
             player.setXRot(0);
