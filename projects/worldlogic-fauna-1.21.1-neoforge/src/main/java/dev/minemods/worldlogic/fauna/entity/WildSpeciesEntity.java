@@ -146,8 +146,9 @@ public final class WildSpeciesEntity extends PathfinderMob {
         return switch(profile().path()){
             case "brown_bear", "wolverine" -> SoundEvents.POLAR_BEAR_AMBIENT;
             case "badger" -> SoundEvents.FOX_AMBIENT;
-            case "musk_ox", "wildebeest" -> SoundEvents.COW_AMBIENT;
-            case "spotted_hyena" -> SoundEvents.WOLF_AMBIENT;
+            case "musk_ox" -> SoundEvents.COW_AMBIENT;
+            // No cow substitute: a species-authentic wildebeest call is being added as an asset.
+            case "spotted_hyena" -> null; // Hyena laughter/whoops are not wolf howls.
             case "moose", "european_bison", "reindeer" -> SoundEvents.COW_AMBIENT;
             case "saiga" -> SoundEvents.GOAT_AMBIENT;
             case "african_wild_dog" -> SoundEvents.WOLF_AMBIENT;
@@ -160,8 +161,9 @@ public final class WildSpeciesEntity extends PathfinderMob {
         return switch(profile().path()){
             case "brown_bear", "wolverine" -> SoundEvents.POLAR_BEAR_HURT;
             case "badger" -> SoundEvents.FOX_HURT;
-            case "musk_ox", "wildebeest" -> SoundEvents.COW_HURT;
-            case "spotted_hyena" -> SoundEvents.WOLF_HURT;
+            case "musk_ox" -> SoundEvents.COW_HURT;
+            case "wildebeest", "spotted_hyena" -> null; // Awaiting species-authentic clips.
+            case "spotted_hyena" -> null;
             case "moose", "european_bison", "reindeer" -> SoundEvents.COW_HURT;
             case "saiga" -> SoundEvents.GOAT_HURT;
             case "african_wild_dog" -> SoundEvents.WOLF_HURT;
@@ -175,8 +177,9 @@ public final class WildSpeciesEntity extends PathfinderMob {
         return switch(profile().path()){
             case "brown_bear", "wolverine" -> SoundEvents.POLAR_BEAR_DEATH;
             case "badger" -> SoundEvents.FOX_DEATH;
-            case "musk_ox", "wildebeest" -> SoundEvents.COW_DEATH;
-            case "spotted_hyena" -> SoundEvents.WOLF_DEATH;
+            case "musk_ox" -> SoundEvents.COW_DEATH;
+            case "wildebeest", "spotted_hyena" -> null;
+            case "spotted_hyena" -> null;
             case "moose", "european_bison", "reindeer" -> SoundEvents.COW_DEATH;
             case "saiga" -> SoundEvents.GOAT_DEATH;
             case "african_wild_dog" -> SoundEvents.WOLF_DEATH;
