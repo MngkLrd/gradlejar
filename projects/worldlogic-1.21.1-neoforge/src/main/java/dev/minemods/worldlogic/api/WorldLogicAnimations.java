@@ -8,7 +8,7 @@ import dev.minemods.worldlogic.AnimationRuntime;
 /** Common API. No client class references; safe on a dedicated server. */
 public final class WorldLogicAnimations{
  private WorldLogicAnimations(){}
- public static final int API_VERSION=1,API_REVISION=2;
+ public static final int API_VERSION=1,API_REVISION=3;
  /** Core-selected visual routines; never gameplay commands. */
  public enum Routine{IDLE,FORAGE,REST,GUARD,RIVAL}
  /** Additive locomotion loops; actual vanilla walk phase drives playback, not a second movement controller. */
@@ -21,7 +21,7 @@ public final class WorldLogicAnimations{
  }
  private static float smooth(float t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
  public static float locomotionPhase(float limbPosition){if(!Float.isFinite(limbPosition))return 0;double cycle=limbPosition*.6662/(Math.PI*2);return (float)(cycle-Math.floor(cycle));}
- public enum Curve{LINEAR,SMOOTH,STEP}
+ public enum Curve{LINEAR,SMOOTH,CATMULL_ROM,STEP}
  /** Additive model-space translation (pixels), rotation (radians), scale delta. */
  public record Pose(float x,float y,float z,float rx,float ry,float rz,float sx,float sy,float sz){
   public static final Pose ZERO=new Pose(0,0,0,0,0,0,0,0,0);
@@ -36,19 +36,54 @@ public final class WorldLogicAnimations{
  }
  public record Track(String bone,List<Keyframe> frames){
   public Track{Objects.requireNonNull(bone);frames=List.copyOf(frames);if(!bone.matches("[a-z0-9_./-]{1,64}")||frames.isEmpty()||frames.size()>128)throw new IllegalArgumentException("Track");float last=-1;for(var k:frames){if(k.tick()<=last)throw new IllegalArgumentException("Keyframe order");last=k.tick();}}
-  public Pose sample(float tick){
-   var first=frames.getFirst();if(tick<=first.tick())return first.pose();
-   int lo=0,hi=frames.size()-1;if(tick>=frames.getLast().tick())return frames.getLast().pose();
+  public Pose sample(float tick){return sample(tick,false);}
+  /** Samples a loop-aware cubic segment when the clip repeats. */
+  public Pose sample(float tick,boolean loop){
+   var first=frames.getFirst();var last=frames.getLast();
+   if(!Float.isFinite(tick))tick=first.tick();
+   if(tick<=first.tick())return first.pose();
+   if(tick>=last.tick())return last.pose();
+   int lo=0,hi=frames.size()-1;
    while(hi-lo>1){int mid=(lo+hi)/2;if(frames.get(mid).tick()<=tick)lo=mid;else hi=mid;}
    var a=frames.get(lo);var b=frames.get(hi);float t=(tick-a.tick())/(b.tick()-a.tick());
-   t=switch(a.curve()){case LINEAR->t;case SMOOTH->t*t*(3-2*t);case STEP->0;};return a.pose().lerp(b.pose(),t);
+   if(a.curve()==Curve.CATMULL_ROM){
+    boolean periodic=loop&&frames.size()>2&&first.tick()==0&&first.pose().equals(last.pose());
+    Keyframe before=null,after=null;float beforeTick=a.tick(),afterTick=b.tick();
+    if(lo>0){before=frames.get(lo-1);beforeTick=before.tick();}
+    else if(periodic){before=frames.get(frames.size()-2);beforeTick=before.tick()-last.tick();}
+    if(hi<frames.size()-1){after=frames.get(hi+1);afterTick=after.tick();}
+    else if(periodic){after=frames.get(1);afterTick=after.tick()+last.tick();}
+    return cubic(before,a,b,after,t,beforeTick,afterTick,before!=null,after!=null);
+   }
+   t=switch(a.curve()){case LINEAR->t;case SMOOTH->t*t*(3-2*t);case STEP->0;case CATMULL_ROM->t;};
+   return a.pose().lerp(b.pose(),t);
+  }
+  private static Pose cubic(Keyframe before,Keyframe a,Keyframe b,Keyframe after,float t,float beforeTick,float afterTick,boolean hasBefore,boolean hasAfter){
+   float t0=beforeTick,t1=a.tick(),t2=b.tick(),t3=afterTick,dt=t2-t1;
+   Pose p0=before==null?a.pose():before.pose(),p3=after==null?b.pose():after.pose();
+   return new Pose(
+    hermite(p0.x(),a.pose().x(),b.pose().x(),p3.x(),t,t0,t1,t2,t3,hasBefore,hasAfter),
+    hermite(p0.y(),a.pose().y(),b.pose().y(),p3.y(),t,t0,t1,t2,t3,hasBefore,hasAfter),
+    hermite(p0.z(),a.pose().z(),b.pose().z(),p3.z(),t,t0,t1,t2,t3,hasBefore,hasAfter),
+    hermite(p0.rx(),a.pose().rx(),b.pose().rx(),p3.rx(),t,t0,t1,t2,t3,hasBefore,hasAfter),
+    hermite(p0.ry(),a.pose().ry(),b.pose().ry(),p3.ry(),t,t0,t1,t2,t3,hasBefore,hasAfter),
+    hermite(p0.rz(),a.pose().rz(),b.pose().rz(),p3.rz(),t,t0,t1,t2,t3,hasBefore,hasAfter),
+    hermite(p0.sx(),a.pose().sx(),b.pose().sx(),p3.sx(),t,t0,t1,t2,t3,hasBefore,hasAfter),
+    hermite(p0.sy(),a.pose().sy(),b.pose().sy(),p3.sy(),t,t0,t1,t2,t3,hasBefore,hasAfter),
+    hermite(p0.sz(),a.pose().sz(),b.pose().sz(),p3.sz(),t,t0,t1,t2,t3,hasBefore,hasAfter));
+  }
+  private static float hermite(float p0,float p1,float p2,float p3,float t,float t0,float t1,float t2,float t3,boolean hasBefore,boolean hasAfter){
+   float dt=t2-t1,m1=hasBefore?(p2-p0)/(t2-t0):0,m2=hasAfter?(p3-p1)/(t3-t1):0;
+   float tSq=t*t,tCu=tSq*t;
+   return (2*tCu-3*tSq+1)*p1+(tCu-2*tSq+t)*dt*m1+(-2*tCu+3*tSq)*p2+(tCu-tSq)*dt*m2;
   }
  }
  public record Clip(int lengthTicks,boolean loop,int fadeInTicks,int fadeOutTicks,List<Track> tracks){
   public Clip{tracks=List.copyOf(tracks);if(lengthTicks<1||lengthTicks>1200||fadeInTicks<0||fadeOutTicks<0||fadeInTicks+fadeOutTicks>lengthTicks||tracks.isEmpty()||tracks.size()>64)throw new IllegalArgumentException("Clip");
    Set<String> seen=new HashSet<>();for(var t:tracks)if(!seen.add(t.bone())||t.frames().getLast().tick()>lengthTicks)throw new IllegalArgumentException("Duplicate bone or out of range keyframe");}
   public float time(float elapsed){return loop?Math.max(0,elapsed)%lengthTicks:Math.max(0,Math.min(lengthTicks,elapsed));}
-  public float weight(float elapsed,float remaining){return Math.max(0,Math.min(1,Math.min(fadeInTicks==0?1:elapsed/fadeInTicks,fadeOutTicks==0?1:remaining/fadeOutTicks)));}
+  public float weight(float elapsed,float remaining){return Math.min(fadeInTicks==0?1:smooth(elapsed/fadeInTicks),fadeOutTicks==0?1:smooth(remaining/fadeOutTicks));}
+  private static float smooth(float t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
  }
  public record Playback(ResourceLocation clip,UUID token,int priority,long elapsedTicks,long remainingTicks){}
  public interface Contract{

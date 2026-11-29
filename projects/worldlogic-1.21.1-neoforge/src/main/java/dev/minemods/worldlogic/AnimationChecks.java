@@ -34,15 +34,25 @@ final class AnimationChecks{
   var clip=api.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")).orElseThrow();
   var playerWalk=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/walk")).orElseThrow();
   var playerRun=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/run")).orElseThrow();
-  for(var motion:List.of(playerWalk,playerRun)){
-   require(motion.loop()&&motion.tracks().stream().map(Track::bone).collect(java.util.stream.Collectors.toSet()).containsAll(Set.of("body","head","left_arm","right_arm","main_hand","off_hand")),"player locomotion rig coverage");
-   require(motion.tracks().stream().allMatch(t->t.frames().getFirst().pose().equals(t.frames().getLast().pose())),"seamless player locomotion loops");
+   var playerIdle=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/idle")).orElseThrow();
+   require(WorldLogicAnimations.API_REVISION==3&&WorldLogicCapabilities.find(WorldLogicAnimations.KEY,3).isPresent(),"animation capability revision 3");
+  for(var motion:List.of(playerIdle,playerWalk,playerRun)){
+   require(motion.loop()&&motion.tracks().stream().map(Track::bone).collect(java.util.stream.Collectors.toSet()).containsAll(Set.of("body","head","left_arm","right_arm","main_hand","off_hand")),"player idle/locomotion rig coverage");
+   require(motion.tracks().stream().allMatch(t->t.frames().getFirst().pose().equals(t.frames().getLast().pose())),"seamless player idle/locomotion loops");
   }
-  var walkArm=playerWalk.tracks().stream().filter(t->t.bone().equals("left_arm")).findFirst().orElseThrow();
+  var idleBody=playerIdle.tracks().stream().filter(t->t.bone().equals("body")).findFirst().orElseThrow();
+   require(idleBody.frames().size()>=5&&idleBody.frames().stream().anyMatch(f->f.curve()==Curve.CATMULL_ROM),"multi-phase cubic idle breathing");
+   var spline=new Track("test",List.of(new Keyframe(0,new Pose(0,0,0,0,0,0,0,0,0),Curve.CATMULL_ROM),new Keyframe(2.5f,new Pose(0,0,0,1,0,0,0,0,0),Curve.CATMULL_ROM),new Keyframe(5,new Pose(0,0,0,0,0,0,0,0,0),Curve.CATMULL_ROM),new Keyframe(7.5f,new Pose(0,0,0,-1,0,0,0,0,0),Curve.CATMULL_ROM),new Keyframe(10,new Pose(0,0,0,0,0,0,0,0,0),Curve.CATMULL_ROM)));
+   float nearStart=spline.sample(.01f,true).rx(),nearEnd=spline.sample(9.99f,true).rx();
+   float startSlope=(spline.sample(.01f,true).rx()-spline.sample(0,true).rx())/.01f;
+   float endSlope=(spline.sample(10,true).rx()-spline.sample(9.99f,true).rx())/.01f;
+   require(Math.abs(nearStart-nearEnd)<.01f&&Math.abs(startSlope-endSlope)<.02f,"periodic cubic interpolation has a continuous loop seam");
+   require(Math.abs(playerIdle.weight(0,96))<.00001&&Math.abs(playerIdle.weight(96,0))<.00001,"smooth action fade endpoints");
+   var walkArm=playerWalk.tracks().stream().filter(t->t.bone().equals("left_arm")).findFirst().orElseThrow();
   var walkBody=playerWalk.tracks().stream().filter(t->t.bone().equals("body")).findFirst().orElseThrow();
   var runArm=playerRun.tracks().stream().filter(t->t.bone().equals("left_arm")).findFirst().orElseThrow();
-  require(walkArm.frames().stream().anyMatch(f->Math.abs(f.pose().rx())>=.22f)&&walkBody.frames().stream().anyMatch(f->Math.abs(f.pose().y())>=.8f),"visible walk secondary motion");
-  require(runArm.frames().stream().anyMatch(f->Math.abs(f.pose().rx())>=.40f),"visible run secondary motion");
+  require(walkArm.frames().stream().anyMatch(f->Math.abs(f.pose().rx())>=.03f)&&walkBody.frames().stream().anyMatch(f->Math.abs(f.pose().y())>=.15f),"subtle continuous walk secondary motion");
+  require(runArm.frames().stream().anyMatch(f->Math.abs(f.pose().rx())>=.06f),"subtle continuous run secondary motion");
   var species=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_fixture");
   var custom=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_loop");
   var action=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_action");

@@ -25,27 +25,38 @@ public final class AnimationRuntime{
  private static ResourceLocation id(String name){return ResourceLocation.fromNamespaceAndPath("worldlogic",name);}
  private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
  private static Track track(String bone,int length,Pose middle){return new Track(bone,List.of(new Keyframe(0,ZERO,Curve.SMOOTH),new Keyframe(length*.5f,middle,Curve.SMOOTH),new Keyframe(length,ZERO,Curve.SMOOTH)));}
- private static Track loop(String bone,int length,Pose a,Pose b){return new Track(bone,List.of(new Keyframe(0,a,Curve.SMOOTH),new Keyframe(length*.5f,b,Curve.SMOOTH),new Keyframe(length,a,Curve.SMOOTH)));}
+ private static Track loop(String bone,int length,Pose a,Pose b){return new Track(bone,List.of(new Keyframe(0,a,Curve.CATMULL_ROM),new Keyframe(length*.5f,b,Curve.CATMULL_ROM),new Keyframe(length,a,Curve.CATMULL_ROM)));}
+ private static Track gait(String bone,int length,Pose p0,Pose p25,Pose p50,Pose p75){
+  return new Track(bone,List.of(new Keyframe(0,p0,Curve.CATMULL_ROM),new Keyframe(length*.25f,p25,Curve.CATMULL_ROM),new Keyframe(length*.5f,p50,Curve.CATMULL_ROM),new Keyframe(length*.75f,p75,Curve.CATMULL_ROM),new Keyframe(length,p0,Curve.CATMULL_ROM)));
+ }
  static{
   CLIPS.put(id("animal/forage"),new Clip(32,true,5,5,List.of(loop("head",32,rot(.30f,0,0),rot(.62f,0,0)))));
   CLIPS.put(id("animal/rest"),new Clip(48,true,8,8,List.of(loop("head",48,rot(.18f,0,0),rot(.22f,0,0)),loop("body",48,new Pose(0,0,0,0,0,0,0,.012f,0),new Pose(0,0,0,0,0,0,0,.028f,0)))));
   CLIPS.put(id("animal/alert"),new Clip(24,true,4,4,List.of(loop("head",24,rot(-.12f,-.12f,0),rot(-.12f,.12f,0)))));
   CLIPS.put(id("animal/rival"),new Clip(24,true,4,4,List.of(loop("head",24,rot(.16f,0,-.045f),rot(.28f,0,.045f)))));
+  CLIPS.put(id("player/idle"),new Clip(96,true,0,0,List.of(
+   gait("body",96,new Pose(0,0,0,.002f,0,0,0,.001f,0),new Pose(0,-.035f,0,-.003f,0,.002f,0,.005f,0),new Pose(0,.015f,0,.002f,0,0,0,.001f,0),new Pose(0,.025f,0,.004f,0,-.002f,0,-.003f,0)),
+   gait("head",96,rot(-.002f,0,0),rot(-.004f,.007f,-.002f),rot(-.001f,0,0),rot(.003f,-.008f,.002f)),
+   gait("left_arm",96,rot(.002f,0,.002f),rot(.006f,0,.004f),rot(0,0,0),rot(-.006f,0,-.004f)),
+   gait("right_arm",96,rot(-.002f,0,-.002f),rot(-.006f,0,-.004f),rot(0,0,0),rot(.006f,0,.004f)),
+   gait("main_hand",96,rot(.002f,0,.001f),rot(.009f,0,.003f),rot(0,0,0),rot(-.008f,0,-.003f)),
+   gait("off_hand",96,rot(-.002f,0,-.001f),rot(-.009f,0,-.003f),rot(0,0,0),rot(.008f,0,.003f))
+  )));
   CLIPS.put(id("player/walk"),new Clip(24,true,0,0,List.of(
-   loop("body",24,new Pose(0,.90f,0,.045f,0,.040f,0,.025f,0),new Pose(0,-.90f,0,.045f,0,-.040f,0,-.025f,0)),
-   loop("head",24,new Pose(0,0,0,-.020f,.038f,-.020f,0,0,0),new Pose(0,0,0,-.020f,-.038f,.020f,0,0,0)),
-   loop("left_arm",24,rot(.24f,0,.040f),rot(-.24f,0,-.040f)),
-   loop("right_arm",24,rot(-.24f,0,-.040f),rot(.24f,0,.040f)),
-   loop("main_hand",24,rot(.28f,0,.055f),rot(-.28f,0,-.055f)),
-   loop("off_hand",24,rot(-.28f,0,-.055f),rot(.28f,0,.055f))
+   gait("body",24,new Pose(0,0,0,.018f,0,0,0,0,0),new Pose(0,-.20f,0,.012f,0,.014f,0,.003f,0),new Pose(0,.035f,0,.020f,0,0,0,0,0),new Pose(0,-.20f,0,.012f,0,-.014f,0,.003f,0)),
+   gait("head",24,rot(-.004f,0,0),rot(-.010f,.002f,-.006f),rot(-.004f,0,0),rot(-.010f,-.002f,.006f)),
+   gait("left_arm",24,rot(0,0,0),rot(.035f,0,.008f),rot(0,0,0),rot(-.035f,0,-.008f)),
+   gait("right_arm",24,rot(0,0,0),rot(-.035f,0,-.008f),rot(0,0,0),rot(.035f,0,.008f)),
+   gait("main_hand",24,rot(0,0,0),rot(.045f,0,.010f),rot(0,0,0),rot(-.045f,0,-.010f)),
+   gait("off_hand",24,rot(0,0,0),rot(-.045f,0,-.010f),rot(0,0,0),rot(.045f,0,.010f))
   )));
   CLIPS.put(id("player/run"),new Clip(16,true,0,0,List.of(
-   loop("body",16,new Pose(0,1.20f,0,-.140f,0,.070f,0,.030f,0),new Pose(0,-1.20f,0,-.140f,0,-.070f,0,-.030f,0)),
-   loop("head",16,new Pose(0,0,0,.055f,.045f,-.030f,0,0,0),new Pose(0,0,0,.055f,-.045f,.030f,0,0,0)),
-   loop("left_arm",16,rot(.42f,0,.075f),rot(-.42f,0,-.075f)),
-   loop("right_arm",16,rot(-.42f,0,-.075f),rot(.42f,0,.075f)),
-   loop("main_hand",16,rot(.50f,0,.095f),rot(-.50f,0,-.095f)),
-   loop("off_hand",16,rot(-.50f,0,-.095f),rot(.50f,0,.095f))
+   gait("body",16,new Pose(0,0,0,-.055f,0,0,0,0,0),new Pose(0,-.38f,0,-.075f,0,.024f,0,.006f,0),new Pose(0,.12f,0,-.060f,0,0,0,0,0),new Pose(0,-.38f,0,-.075f,0,-.024f,0,.006f,0)),
+   gait("head",16,rot(.018f,0,0),rot(.025f,.003f,-.008f),rot(.018f,0,0),rot(.025f,-.003f,.008f)),
+   gait("left_arm",16,rot(0,0,0),rot(.065f,0,.012f),rot(0,0,0),rot(-.065f,0,-.012f)),
+   gait("right_arm",16,rot(0,0,0),rot(-.065f,0,-.012f),rot(0,0,0),rot(.065f,0,.012f)),
+   gait("main_hand",16,rot(0,0,0),rot(.075f,0,.015f),rot(0,0,0),rot(-.075f,0,-.015f)),
+   gait("off_hand",16,rot(0,0,0),rot(-.075f,0,-.015f),rot(0,0,0),rot(.075f,0,.015f))
   )));
   CLIPS.put(id("player/tool_test"),new Clip(20,false,3,4,List.of(track("right_arm",20,rot(-.8f,0,.1f)),track("left_arm",20,rot(-.35f,0,-.12f)))));
  }
