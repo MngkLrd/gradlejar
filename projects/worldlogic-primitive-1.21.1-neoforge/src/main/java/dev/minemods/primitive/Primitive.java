@@ -7,6 +7,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.*;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -25,10 +28,12 @@ public final class Primitive {
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(ID);
     public static final DeferredItem<Item> FLAKE=ITEMS.register("flint_flake",()->new Item(new Item.Properties().durability(16)));
     public static final DeferredItem<Item> LASH=ITEMS.register("plant_lashing",()->new Item(new Item.Properties()));
-    public static final DeferredItem<PickaxeItem> PICK=ITEMS.register("flint_pickaxe",()->new PickaxeItem(Tiers.STONE,
-        new Item.Properties().durability(48).attributes(PickaxeItem.createAttributes(Tiers.STONE,1.0F,-2.8F))));
-    public static final DeferredItem<ShovelItem> DIG=ITEMS.register("digging_stick",()->new ShovelItem(Tiers.WOOD,
-        new Item.Properties().durability(24).attributes(ShovelItem.createAttributes(Tiers.WOOD,1.5F,-3.0F))));
+    private static final Tier FLINT_TIER=new SimpleTier(BlockTags.INCORRECT_FOR_STONE_TOOL,48,3.0F,1.0F,5,()->Ingredient.of(FLAKE.get()));
+    private static final Tier DIG_TIER=new SimpleTier(BlockTags.INCORRECT_FOR_WOODEN_TOOL,24,1.8F,0.0F,5,()->Ingredient.of(Items.STICK));
+    public static final DeferredItem<PickaxeItem> PICK=ITEMS.register("flint_pickaxe",()->new PickaxeItem(FLINT_TIER,
+        new Item.Properties().attributes(PickaxeItem.createAttributes(FLINT_TIER,1.0F,-2.8F))));
+    public static final DeferredItem<ShovelItem> DIG=ITEMS.register("digging_stick",()->new ShovelItem(DIG_TIER,
+        new Item.Properties().attributes(ShovelItem.createAttributes(DIG_TIER,1.5F,-3.0F))));
     public Primitive(IEventBus bus){
         ITEMS.register(bus);
         bus.addListener(Primitive::setup);
