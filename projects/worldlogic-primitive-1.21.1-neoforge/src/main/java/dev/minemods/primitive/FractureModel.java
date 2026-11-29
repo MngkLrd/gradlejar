@@ -53,7 +53,9 @@ public final class FractureModel {
         double swordMount=mesh.min().x()+(mesh.max().x()-mesh.min().x())*.19;
         if(blade)offset=new FractureGeometry.V(.5,.32-swordMount*scale,.5);
         final var origin=offset;
-        java.util.function.Function<FractureGeometry.V,FractureGeometry.V> rotate=v->blade?new FractureGeometry.V(-v.y(),v.x(),v.z()):v;
+        // Hoe turns the broad edge into a horizontal working blade; no geometry substitution.
+        boolean hoe=hafted&&kind==FractureGeometry.ToolKind.HOE;
+        java.util.function.Function<FractureGeometry.V,FractureGeometry.V> rotate=v->blade?new FractureGeometry.V(-v.y(),v.x(),v.z()):hoe?new FractureGeometry.V(v.x(),-v.z(),v.y()):v;
         java.util.function.Function<FractureGeometry.V,FractureGeometry.V> point=v->rotate.apply(v).mul(scale).add(origin);
         for(var f:FractureGeometry.mesh(s).faces()){
             var v=f.vertices();for(int i=1;i+1<v.size();i++)triangle(quads,point.apply(v.getFirst()),point.apply(v.get(i)),point.apply(v.get(i+1)),rotate.apply(f.normal()),rock);

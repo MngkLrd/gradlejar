@@ -103,7 +103,7 @@ public final class FractureClient {
         }
         @Override public void render(GuiGraphics g,int mx,int my,float dt){
             g.fill(0,0,width,height,0xda151917);g.fill(9,24,width-9,height-32,0xff262b28);
-            fitted(g,title,13,10,width-26,0xffe6e1d3);
+            fitted(g,title,13,10,Math.max(30,width-140),0xffe6e1d3);
             if(System.nanoTime()<statusUntil)fitted(g,status,13,25,width/2-20,0xffe6c591);
             var s=shape();if(s==null){g.drawCenteredString(font,tr("initializing"),width/2,height/2,0xffdddddd);return;}
             var polygons=polygons(s);var selected=pressed>=0?locked:target(polygons,mx,my);

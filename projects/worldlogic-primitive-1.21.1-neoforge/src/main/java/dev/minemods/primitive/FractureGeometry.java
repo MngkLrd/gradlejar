@@ -260,7 +260,7 @@ public final class FractureGeometry {
         double edgeX=m.min.x+length*.82,midX=m.min.x+length*.58;
         double edgeY=widthAt(m,edgeX,false),edgeZ=widthAt(m,edgeX,true);
         double midY=widthAt(m,midX,false),midZ=widthAt(m,midX,true);
-        double flat=clamp(1-Math.min(midY,midZ)/Math.max(.001,Math.max(midY,midZ)));
+        double flat=clamp(1-midZ/Math.max(.001,midY));
         double taper=clamp(1-Math.min(edgeY,edgeZ)/Math.max(.10,Math.min(midY,midZ)));
         double headWidth=clamp(edgeY/.80),headMass=clamp(q.remaining/.75);
         double mountX=kind==ToolKind.SWORD?m.min.x+length*.19:0;
