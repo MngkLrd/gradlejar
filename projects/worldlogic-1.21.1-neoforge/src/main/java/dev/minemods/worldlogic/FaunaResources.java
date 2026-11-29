@@ -102,13 +102,13 @@ public final class FaunaResources{
   var a=EntityType.WOLF.create(l);var b=EntityType.WOLF.create(l);if(a==null||b==null)throw new IllegalStateException("scavenger fixture");
   var key=FaunaBehavior.id(a);var old=FOOD.put(key,new ScavengingProfile(Set.of(BuiltInRegistries.ITEM.getKey(Items.BEEF))));
   var policy=SHELTERS.put(key,new ShelterProfile(8));
-  var pos=new BlockPos(4,111,4);var saved=new LinkedHashMap<BlockPos,BlockState>();var worldState=WorldState.get(l);long floorKey=pos.below().asLong();boolean floorWasPlaced=worldState.placed.contains(floorKey);ItemEntity food=null;ItemEntity wrong=null;
+  var pos=new BlockPos(12,250,12);var saved=new LinkedHashMap<BlockPos,BlockState>();var worldState=WorldState.get(l);long floorKey=pos.below().asLong();boolean floorWasPlaced=worldState.placed.contains(floorKey);ItemEntity food=null;ItemEntity wrong=null;
   try{
-   for(int x=2;x<=6;x++)for(int z=2;z<=6;z++)for(int y=110;y<=114;y++){var q=new BlockPos(x,y,z);saved.put(q,l.getBlockState(q));l.setBlock(q,(y==110||y==113?Blocks.STONE:Blocks.AIR).defaultBlockState(),2|16);}
-   a.moveTo(4.5,111,4.5,0,0);b.moveTo(5.5,111,4.5,0,0);a.setOnGround(true);b.setOnGround(true);
+   for(int x=10;x<=14;x++)for(int z=10;z<=14;z++)for(int y=249;y<=253;y++){var q=new BlockPos(x,y,z);saved.put(q,l.getBlockState(q));l.setBlock(q,(y==249||y==252?Blocks.STONE:Blocks.AIR).defaultBlockState(),2|16);}
+   a.moveTo(12.5,250,12.5,0,0);b.moveTo(13.5,250,12.5,0,0);a.setOnGround(true);b.setOnGround(true);
    if(!l.addFreshEntity(a)||!l.addFreshEntity(b))throw new IllegalStateException("scavenger live animal insertion");
    a.getPersistentData().putInt("worldlogic_hunger",80);b.getPersistentData().putInt("worldlogic_hunger",80);
-   food=new ItemEntity(l,4.5,111.25,4.8,new ItemStack(Items.BEEF,1));wrong=new ItemEntity(l,4.5,111.25,4.8,new ItemStack(Items.STICK,1));
+   food=new ItemEntity(l,12.5,250.25,12.8,new ItemStack(Items.BEEF,1));wrong=new ItemEntity(l,4.5,111.25,4.8,new ItemStack(Items.STICK,1));
    food.setPickUpDelay(0);wrong.setPickUpDelay(0);
    if(!l.addFreshEntity(food)||!l.addFreshEntity(wrong))throw new IllegalStateException("scavenger item insertion");
    if(!usesActualFood(a)||!scavengeEligible(a,food)||scavengeEligible(a,wrong)||!claim(a,food)||available(b,food))throw new IllegalStateException("scavenger eligible item and exclusive claim");
@@ -121,8 +121,9 @@ public final class FaunaResources{
    if(FaunaRuntime.hunger(a)!=50)throw new IllegalStateException("scavenger exact hunger debit "+FaunaRuntime.hunger(a));
    if(food.isAlive()||FaunaBehavior.consume(b,food)||FaunaRuntime.hunger(b)!=80)throw new IllegalStateException("scavenger exhausted source cannot be eaten twice");
    wrong.discard();worldState.placed.add(floorKey);worldState.setDirty();
-   if(!shelterSite(a,pos)||shelterSite(a,new BlockPos(29000000,111,29000000)))throw new IllegalStateException("covered natural/built shelter and unloaded rejection");
-   var roof=new BlockPos(4,113,4);l.setBlock(roof,Blocks.AIR.defaultBlockState(),2|16);if(shelterSite(a,pos))throw new IllegalStateException("open shelter rejected");l.setBlock(roof,Blocks.STONE.defaultBlockState(),2|16);
+   if(!shelterSite(a,pos)){var box=a.getBoundingBox().deflate(.001);throw new IllegalStateException("covered shelter rejected: cover="+covered(l,pos,box)+" collision="+l.noCollision(a,box)+" floor="+l.getBlockState(pos.below())+" roof="+l.getBlockState(pos.above(2))+" policy="+shelter(a));}
+   if(shelterSite(a,new BlockPos(29000000,250,29000000)))throw new IllegalStateException("unloaded shelter accepted");
+   var roof=pos.above(2);l.setBlock(roof,Blocks.AIR.defaultBlockState(),2|16);if(shelterSite(a,pos))throw new IllegalStateException("open shelter rejected");l.setBlock(roof,Blocks.STONE.defaultBlockState(),2|16);
    l.setBlock(pos,Blocks.LAVA.defaultBlockState(),2|16);if(shelterSite(a,pos))throw new IllegalStateException("unsafe shelter rejected");
   }finally{if(food!=null){release(a,food);release(b,food);food.discard();}if(wrong!=null)wrong.discard();a.discard();b.discard();saved.forEach((q,state)->l.setBlock(q,state,2|16));if(floorWasPlaced)worldState.placed.add(floorKey);else worldState.placed.remove(floorKey);worldState.setDirty();if(old==null)FOOD.remove(key);else FOOD.put(key,old);if(policy==null)SHELTERS.remove(key);else SHELTERS.put(key,policy);}
  }
