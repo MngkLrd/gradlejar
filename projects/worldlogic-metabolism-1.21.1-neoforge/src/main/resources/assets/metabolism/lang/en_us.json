@@ -121,5 +121,9 @@
   "metabolism.stat.overeating": "Overeating",
   "metabolism.help.overeating": "Overfilling reduces digestion and recovery efficiency. It gradually subsides.",
   "metabolism.stat.rest_time": "Rest recovery",
-  "metabolism.help.rest_time": "Time to recover the full stamina bar at stationary rest with current nutrition (20 TPS). Effort interrupts recovery."
+  "metabolism.help.rest_time": "Time to recover the full stamina bar at stationary rest with current nutrition (20 TPS). Effort interrupts recovery.",
+  "metabolism.stat.digestion_rate": "Digestion throughput",
+  "metabolism.help.digestion_rate": "Calories processed from food currently in the stomach per second. It is not a free energy source.",
+  "metabolism.stat.emergency_recovery": "Critical-energy buffer",
+  "metabolism.help.emergency_recovery": "When stored energy is low, the body prioritizes processing food already in the stomach. This prevents a medical/environmental penalty cascade; it does not create calories and fades out as reserves recover."
 }

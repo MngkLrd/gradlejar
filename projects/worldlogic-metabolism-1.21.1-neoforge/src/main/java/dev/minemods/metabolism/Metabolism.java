@@ -136,7 +136,7 @@ public final class Metabolism {
  private static void clonePlayer(PlayerEvent.Clone e){if(e.getEntity() instanceof ServerPlayer p&&e.getOriginal() instanceof ServerPlayer old)store(p,e.isWasDeath()?new MetabolicModel.State():state(old));}
  private static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)MetabolismSync.send(p);}
  private static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){POS.remove(p);DRINKS.remove(p);REST.remove(p);}}
- private static String status(ServerPlayer p){var s=state(p);return String.format(Locale.ROOT,"Metabolism quality=%.0f energy=%.0f stomach=%.1f toxin=%.1f deficient=%d critical=%d recovery=%.3f",100*s.quality(),100*s.energy(),s.stomach,100*s.toxin,s.deficient(),s.critical(),s.recovery());}
+ private static String status(ServerPlayer p){var s=state(p);return String.format(Locale.ROOT,"Metabolism quality=%.0f energy=%.0f stomach=%.1f toxin=%.1f deficient=%d critical=%d recovery=%.3f digestion=%.2f kcal/s absorption=%.2f thermal=%.2f emergency=%.0f%% digestive=%.2f hydration=%.2f",100*s.quality(),100*s.energy(),s.stomach,100*s.toxin,s.deficient(),s.critical(),s.recovery(),s.digestionRate(),s.absorptionEfficiency(),s.thermalCost(),100*s.emergencyRecoveryFactor(),s.digestiveFunction,s.hydrationFactor());}
  private static void foodTooltip(ItemTooltipEvent e){FoodProfiles.profile(e.getItemStack(),e.getEntity()).ifPresent(f->{var meal=f.meal();var n=meal.nutrients();var list=e.getToolTip();
   list.add(Component.translatable("metabolism.food.energy",Math.round(meal.kcal())).withStyle(ChatFormatting.GOLD));
   if(!f.known()){list.add(Component.translatable("metabolism.food.unknown").withStyle(ChatFormatting.GRAY));return;}

@@ -136,7 +136,15 @@ public final class ModelChecks {
   require(Math.abs(dAbs/hAbs-.4)<1e-6&&Math.abs((.4-damagedGut.toxin)/(.4-healthyGut.toxin)-.25)<1e-6,"organ factors applied once to throughput and clearance");
   var stopped=new MetabolicModel.State();stopped.organInputs(true,0,0);stopped.toxin=.3;var blocked=MetabolicModel.consume(stopped,new MetabolicModel.Meal(100,n,0,1),true);
   require(blocked.quickKcal()==0&&blocked.requestedPoints()==0&&MetabolicModel.tick(stopped,0)==0&&stopped.toxin==.3,"zero digestive/hepatic function blocks own pathways");
-  stopped.organInputs(false,0,0);require(stopped.digestionRate()>0&&stopped.digestiveFunction==1&&stopped.hepaticFunction==1,"missing provider restores neutral");
+  var criticalEnergy=new MetabolicModel.State();criticalEnergy.fast=0;criticalEnergy.reserve=0;criticalEnergy.stomach=MetabolicModel.STOMACH_MAX;criticalEnergy.queuedEnergy=MetabolicModel.STOMACH_MAX;criticalEnergy.toxin=.9;criticalEnergy.water=20;criticalEnergy.salts=90;criticalEnergy.bodyC=31.5;criticalEnergy.organInputs(true,0,0);
+   double energyBefore=criticalEnergy.energy(),rescueRate=criticalEnergy.digestionRate(),rescueAbsorption=criticalEnergy.absorptionEfficiency();
+   double rescuedKcal=MetabolicModel.tick(criticalEnergy,0);
+   require(criticalEnergy.emergencyRecoveryFactor()==1&&rescueRate>=4.5-1e-8&&rescueAbsorption>=.78-1e-8&&rescuedKcal>2.61&&criticalEnergy.energy()>energyBefore,"critical energy recovers from queued food under organ failure, dehydration, toxins and maximum thermal stress");
+   var noFood=new MetabolicModel.State();noFood.fast=0;noFood.reserve=0;noFood.toxin=.9;noFood.water=20;noFood.salts=90;noFood.bodyC=31.5;noFood.organInputs(true,0,0);
+   require(MetabolicModel.tick(noFood,0)==0&&noFood.energy()==0&&noFood.emergencyRecoveryFactor()==0,"emergency recovery never creates calories without food");
+   var midEnergy=new MetabolicModel.State();midEnergy.fast=MetabolicModel.FAST_MAX*.5;midEnergy.reserve=MetabolicModel.FAT_MAX*.5;midEnergy.stomach=500;midEnergy.queuedEnergy=500;
+   require(midEnergy.emergencyRecoveryFactor()>0&&midEnergy.emergencyRecoveryFactor()<1,"critical-energy recovery fades in continuously");
+   stopped.organInputs(false,0,0);require(stopped.digestionRate()>0&&stopped.digestiveFunction==1&&stopped.hepaticFunction==1,"missing provider restores neutral");
   stopped.organInputs(true,Double.NaN,.5);require(!stopped.organInputsAvailable&&stopped.digestiveFunction==1,"invalid organ input neutral");
   var transientOrgans=Metabolism.decode(Metabolism.encode(damagedGut));require(!transientOrgans.organInputsAvailable&&transientOrgans.digestiveFunction==1&&transientOrgans.hepaticFunction==1,"organ state not copied to save");
   var toxin=new MetabolicModel.State();MetabolicModel.ingest(toxin,new MetabolicModel.Meal(100,n,.5,1),true);

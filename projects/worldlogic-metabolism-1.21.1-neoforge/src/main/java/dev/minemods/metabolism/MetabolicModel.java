@@ -45,13 +45,28 @@ public final class MetabolicModel {
   public double fastHours(){return fast/Math.max(1,burn);}
   public double totalHours(){return (fast+.85*reserve)/Math.max(1,burn);}
   public double digestiveHours(){return stomach/Math.max(.01,digestionRate())/50;}
-  public double digestionRate(){return BASE_DIGEST_KCAL_PER_SECOND*digestiveFunction*mealComfort()*hydrationFactor()*(1-.5*toxin)*(.7+.3*Math.min(1,adequacy(3)));}
+  /** Critical-energy rescue is available only while real food is queued; it never creates calories. */
+  public double emergencyRecoveryFactor(){
+   if(stomach<=1e-8||queuedEnergy<=1e-8)return 0;
+   double t=clamp((.55-energy())/.20,0,1);return t*t*(3-2*t);
+  }
+  /** Mechanical digestion uses organ function, stomach comfort and fiber once. Hydration/toxins belong to absorption. */
+  public double digestionRate(){
+   double normal=BASE_DIGEST_KCAL_PER_SECOND*digestiveFunction*mealComfort()*(.7+.3*Math.min(1,adequacy(3)));
+   double rescue=emergencyRecoveryFactor();
+   return normal+(Math.max(normal,BASE_DIGEST_KCAL_PER_SECOND*.90)-normal)*rescue;
+  }
   public double adequacy(int i){return clamp(stores[i],0,1.5);}
   public double quality(){double sum=0,min=1;for(int i=0;i<N;i++){double v=Math.min(1,adequacy(i));sum+=v;min=Math.min(min,v);}return .65*sum/N+.35*min;}
   public double energy(){return clamp(.75*fast/FAST_MAX+.25*reserve/FAT_MAX,0,1);}
   public double recovery(){return clamp((.35+.65*quality())*(.45+.55*energy())*(1-.65*toxin),.1,1);}
   public double resistance(){return clamp((.5+.5*quality())*(1-.5*toxin),.1,1);}
-  public double absorptionEfficiency(){return clamp(absorption*(1-.4*toxin)*hydrationFactor()*mealComfort(),.15,1);}
+  /** Hydration and toxins affect absorption once. Emergency processing preserves the food's intrinsic absorption rating. */
+  public double absorptionEfficiency(){
+   double normal=clamp(absorption*(.65+.35*hydrationFactor())*(.75+.25*(1-toxin)),.15,1);
+   double rescue=emergencyRecoveryFactor(),floor=Math.max(.15,absorption*.78);
+   return normal+(Math.max(normal,floor)-normal)*rescue;
+  }
  }
  /** Admin food refill is not an increase in body fat or a foreign medical cure. */
  public static void restoreNutrition(State s,boolean clearDisorders){
