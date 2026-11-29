@@ -139,6 +139,12 @@
       "expect": "TRAUMAQA adminrestore PASS",
       "assertion": true,
       "name": "TR-ADMIN-RESTORE: anatomical and clinical reset, persistence, invalid input and repeat"
+    },
+    {
+      "command": "traumaqa barehand",
+      "expect": "TRAUMAQA barehand PASS",
+      "assertion": true,
+      "name": "TR-BARE-HAND: materials, 35/100 percent, bleeding threshold, actual destruction and exclusions"
     }
   ],
   "coverage": [
@@ -1007,6 +1013,20 @@
         {
           "backend": "server",
           "name": "TR-ADMIN-RESTORE: anatomical and clinical reset, persistence, invalid input and repeat"
+        }
+      ]
+    },
+    {
+      "id": "tr-bare-hand-mining",
+      "kind": "mechanic",
+      "subject": "Actual server block destruction only; local dominant arm; wood 35%, stone 100%, 20% bleed roll, tool/dirt/creative/probe exclusions",
+      "targets": [
+        "neoforge-mc1.21.1"
+      ],
+      "checks": [
+        {
+          "backend": "server",
+          "name": "TR-BARE-HAND: materials, 35/100 percent, bleeding threshold, actual destruction and exclusions"
         }
       ]
     }

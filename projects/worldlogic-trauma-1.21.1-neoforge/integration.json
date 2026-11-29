@@ -13,7 +13,7 @@
     {
       "id": "worldlogic:trauma_status",
       "version": 1,
-      "revision": 8,
+      "revision": 9,
       "domains": [
         "anatomical_injury",
         "clinical_physiology",
@@ -68,6 +68,12 @@
           "kind": "query",
           "entrypoint": "dev.minemods.traumacraft.api.TraumaApi",
           "semantics": "Regional contamination and infection, read-only indications"
+        },
+        {
+          "id": "bare_hand_risk",
+          "kind": "query",
+          "entrypoint": "dev.minemods.traumacraft.api.TraumaApi",
+          "semantics": "Pure preview of injury fraction and bleeding probability for the original block and empty main hand"
         }
       ]
     }
@@ -167,7 +173,9 @@
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/integration/ThermalBridge.java",
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/integration/MetabolismBridge.java",
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/integration/OrganSupport.java",
-        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/disease/WaterIllness.java"
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/disease/WaterIllness.java",
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/health/BareHandMining.java",
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/mixin/BareHandMiningMixin.java"
       ],
       "provides": [
         "worldlogic:trauma_status"
@@ -179,7 +187,7 @@
         "worldlogic:metabolism_physiology",
         "worldlogic:thermal_status"
       ],
-      "integration_review": "Core #270 and #244; Hydration #271; Trauma #239 and #266. Existing clinical ownership and optional legacy APIs preserved."
+      "integration_review": "Core #270 and #244; Hydration #271; Trauma #239 and #266. Existing clinical ownership and optional legacy APIs preserved. Core #270 material registry, TreeChopper #203 axe-only guards; observe actual destroyBlock completion, never BreakEvent probes."
     },
     {
       "id": "medicine_processing",

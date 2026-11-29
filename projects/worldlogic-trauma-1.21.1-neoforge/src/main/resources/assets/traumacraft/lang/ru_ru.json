@@ -256,5 +256,7 @@
   "tooltip.traumacraft.mix.legacy": "Неопознанное сырьё.",
   "tooltip.traumacraft.mix.unknown": "Неопознанное сырьё.",
   "traumacraft.processing.mix": "Приготовление лекарства в руках",
-  "traumacraft.processing.mix1": "Возьми порошок в основную руку, указанный компонент во вторую. Нажми ПКМ."
+  "traumacraft.processing.mix1": "Возьми порошок в основную руку, указанный компонент во вторую. Нажми ПКМ.",
+  "mining.traumacraft.wood": "Дерево победило: рабочая рука получила травму.",
+  "mining.traumacraft.stone": "Камень не оценил твой героизм. Рабочая рука выведена из строя."
 }

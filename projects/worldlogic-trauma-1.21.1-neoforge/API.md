@@ -4,3 +4,6 @@ Hydration #220: optional rev5 exact same-tick 250 mB quote + commit on washed-lo
 
 ## Revision 8: local wound state
 `woundStatus(ServerPlayer, Zone)` returns an immutable contamination (0–100), infection and rinse/disinfection indications. Read-only; treatments remain server-authoritative item interactions. Existing revision 7 methods unchanged.
+
+## Revision 9: bare-hand mining injury preview
+`bareHandRisk(BlockState, ItemStack)` returns immutable material class, fraction of maximum main-arm HP and bleeding probability. Pure preview, not authorization or an injury command. Actual injury occurs once on completed server block destruction with an empty main hand. No foreign stamina or protection mutation.

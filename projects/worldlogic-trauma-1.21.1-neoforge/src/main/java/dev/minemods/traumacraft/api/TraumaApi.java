@@ -13,7 +13,13 @@ import java.util.EnumSet;
 /** Public server-thread API. Immutable snapshots; no internal NBT or mutable state exposed. */
 public final class TraumaApi {
     public static final int API_VERSION=1;
-    public static final int API_REVISION=8;
+    public static final int API_REVISION=9;
+    public record BareHandRisk(String material,float armDamageFraction,float bleedingChance){}
+    /** Pure preview: original block and held item, no permission, energy, or injury mutation. */
+    public static BareHandRisk bareHandRisk(net.minecraft.world.level.block.state.BlockState state,net.minecraft.world.item.ItemStack held){
+        var h=BareHandMining.risk(state,held);
+        return new BareHandRisk(h.name(),h.damageFraction,h.bleedingChance());
+    }
     public enum Zone { HEAD,CHEST,ABDOMEN,LEFT_ARM,RIGHT_ARM,LEFT_LEG,RIGHT_LEG }
     public enum Injury { CONTUSION,CUT,PUNCTURE,LACERATION,BURN,FROSTBITE }
     public record Region(Zone zone,float health,float maximum,float function,int bleeding,boolean fractured,boolean stabilized,Set<Injury> injuries){

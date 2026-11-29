@@ -256,5 +256,7 @@
   "tooltip.traumacraft.mix.legacy": "Unidentified material.",
   "tooltip.traumacraft.mix.unknown": "Unidentified material.",
   "traumacraft.processing.mix": "Prepare medicine in your hands",
-  "traumacraft.processing.mix1": "Hold powder in main hand and the listed ingredient in offhand. Press RMB."
+  "traumacraft.processing.mix1": "Hold powder in main hand and the listed ingredient in offhand. Press RMB.",
+  "mining.traumacraft.wood": "The wood won: your working arm is injured.",
+  "mining.traumacraft.stone": "The stone was not impressed. Your working arm is disabled."
 }
