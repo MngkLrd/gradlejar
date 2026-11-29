@@ -32,6 +32,7 @@ public final class TraumaCraft {
         bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.event.DeathReports::onDeath);
         bus.addListener(EventPriority.LOWEST,VitalityBridge::onHeal);
         bus.addListener(TraumaEvents::onPlayerTick);
+        bus.addListener(EventPriority.LOWEST,TraumaEvents::onLevelTick);
         bus.addListener(EventPriority.HIGHEST,FunctionEvents::attack);
         bus.addListener(EventPriority.HIGHEST,FunctionEvents::breakBlock);
         bus.addListener(EventPriority.LOWEST,FunctionEvents::jump);

@@ -10,12 +10,14 @@ import dev.minemods.traumacraft.disease.WaterIllness;
 import dev.minemods.traumacraft.medical.TreatmentManager;
 import dev.minemods.traumacraft.network.ModNetwork;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
@@ -30,8 +32,10 @@ public final class TraumaEvents {
             BackingHealth receipt=it.next();
             if(receipt.player()!=player) continue;
             it.remove();
-            player.setHealth(Math.min(receipt.health(),player.getMaxHealth()));
-            player.setAbsorptionAmount(receipt.absorption());
+            if(player.isAlive()&&!player.isRemoved()) {
+                player.setHealth(Math.min(receipt.health(),player.getMaxHealth()));
+                player.setAbsorptionAmount(receipt.absorption());
+            }
             if(!all) break;
         }
         if(pending.isEmpty()) BACKING_HEALTH.remove();
@@ -199,6 +203,12 @@ public final class TraumaEvents {
         remaining=woundOverflow(b,BodyPart.CHEST,remaining,kind);
         woundOverflow(b,BodyPart.HEAD,remaining,kind);
     }
+    /** Final same-tick flush after every entity (including arrows) has finished ticking in this level. */
+    public static void onLevelTick(LevelTickEvent.Post e) {
+        if(e.getLevel() instanceof ServerLevel level)
+            for(ServerPlayer player:level.players()) flushBackingHealth(player);
+    }
+
     public static void onPlayerTick(EntityTickEvent.Post e) {
         if(!(e.getEntity() instanceof ServerPlayer p)) return;
         // Restore only after hurt() has returned; otherwise vanilla projectiles treat the hit as rejected.
