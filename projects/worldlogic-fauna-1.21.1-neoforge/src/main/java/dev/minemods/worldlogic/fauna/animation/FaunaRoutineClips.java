@@ -18,22 +18,22 @@ public final class FaunaRoutineClips {
         return new Tuning(style,neck,jaw,mid,tip,idle,rest,forage,alert,rival,ear,tail,restPitch,feedingPitch,alertPitch,contest);
     }
     private static final Map<String,Tuning> TUNING=Map.ofEntries(
-        Map.entry("red_deer",t(Style.BROWSER,true,false,false,false,54,76,44,32,28,.26f,.10f,.16f,.78f,-.21f,.31f)),
+        Map.entry("red_deer",t(Style.BROWSER,true,false,false,false,54,76,44,32,28,.26f,.10f,.16f,1.58f,-.21f,.31f)),
         Map.entry("brown_bear",t(Style.BEAR,true,true,false,false,76,94,0,42,0,.09f,.04f,.25f,0,-.16f,0)),
         Map.entry("wild_boar",t(Style.ROOTER,false,true,false,true,43,64,28,30,24,.21f,.25f,.19f,.42f,-.10f,.28f)),
         Map.entry("lynx",t(Style.FELINE,false,true,false,true,48,82,0,27,0,.24f,.13f,.24f,0,-.08f,0)),
         Map.entry("red_squirrel",t(Style.RODENT,false,false,true,true,26,48,0,18,0,.23f,.32f,.11f,0,-.17f,0)),
-        Map.entry("moose",t(Style.BROWSER,true,false,false,false,69,92,55,38,34,.18f,.06f,.19f,.73f,-.18f,.24f)),
-        Map.entry("european_bison",t(Style.GRAZER,true,false,false,true,71,96,46,36,32,.14f,.19f,.23f,.52f,-.13f,.26f)),
+        Map.entry("moose",t(Style.BROWSER,true,false,false,false,69,92,55,38,34,.18f,.06f,.19f,1.46f,-.18f,.24f)),
+        Map.entry("european_bison",t(Style.GRAZER,true,false,false,true,71,96,46,36,32,.14f,.19f,.23f,.92f,-.13f,.26f)),
         Map.entry("african_wild_dog",t(Style.CANID,true,true,false,true,38,63,0,22,0,.27f,.30f,.19f,0,-.20f,0)),
-        Map.entry("reindeer",t(Style.BROWSER,true,false,false,false,58,80,40,31,30,.20f,.08f,.18f,.69f,-.19f,.29f)),
-        Map.entry("saiga",t(Style.GRAZER,true,false,false,false,34,58,32,20,23,.19f,.11f,.13f,.55f,-.23f,.22f)),
+        Map.entry("reindeer",t(Style.BROWSER,true,false,false,false,58,80,40,31,30,.20f,.08f,.18f,1.48f,-.19f,.29f)),
+        Map.entry("saiga",t(Style.GRAZER,true,false,false,false,34,58,32,20,23,.19f,.11f,.13f,1.12f,-.23f,.22f)),
         Map.entry("snow_leopard",t(Style.FELINE,false,true,true,true,62,90,0,31,0,.16f,.34f,.27f,0,-.09f,0)),
         Map.entry("badger",t(Style.MUSTELID,false,true,false,false,42,68,0,26,0,.12f,.09f,.20f,0,-.07f,0)),
         Map.entry("wolverine",t(Style.MUSTELID,false,true,false,true,39,73,0,24,0,.16f,.21f,.22f,0,-.12f,0)),
-        Map.entry("musk_ox",t(Style.GRAZER,true,false,false,false,82,108,58,43,38,.08f,.06f,.21f,.47f,-.10f,.23f)),
+        Map.entry("musk_ox",t(Style.GRAZER,true,false,false,false,82,108,58,43,38,.08f,.06f,.21f,.95f,-.10f,.23f)),
         Map.entry("lemming",t(Style.RODENT,false,false,false,false,22,44,20,17,0,.14f,.04f,.09f,.18f,-.12f,0)),
-        Map.entry("wildebeest",t(Style.GRAZER,true,false,false,true,47,70,37,29,25,.22f,.26f,.17f,.61f,-.16f,.32f)),
+        Map.entry("wildebeest",t(Style.GRAZER,true,false,false,true,47,70,37,29,25,.22f,.26f,.17f,1.30f,-.16f,.32f)),
         Map.entry("spotted_hyena",t(Style.HYENA,false,true,false,true,46,75,0,25,0,.25f,.18f,.21f,0,-.06f,0))
     );
     private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
@@ -58,8 +58,15 @@ public final class FaunaRoutineClips {
     private static Clip idle(Tuning t){
         int n=t.idle();var out=new ArrayList<Track>();
         float turn=switch(t.style()){case RODENT->.19f;case FELINE,CANID,HYENA->.12f;case BROWSER->.09f;default->.055f;};
-        out.add(cycle("skull",n,Pose.ZERO,rot(-.035f,turn,.02f),rot(.025f,0,0),rot(-.015f,-turn,-.02f)));
-        ears(out,n,0,t.ear());tail(out,n,t,t.tail()*.65f,0);
+        switch(t.style()){
+            case ROOTER -> out.add(cycle("skull",n,rot(.08f,0,0),rot(.16f,turn,0),rot(.07f,0,0),rot(.14f,-turn,0)));
+            case BEAR -> out.add(cycle("skull",n,Pose.ZERO,rot(-.12f,turn,0),rot(-.09f,0,0),rot(.035f,-turn,0)));
+            case RODENT -> out.add(cycle("skull",n,Pose.ZERO,rot(-.07f,turn,.025f),rot(.03f,-turn*.4f,0),rot(-.055f,-turn,-.025f)));
+            case FELINE -> out.add(cycle("skull",n,Pose.ZERO,rot(-.035f,turn,.02f),rot(-.035f,turn,.02f),rot(.015f,-turn*.6f,-.02f)));
+            case CANID,HYENA -> out.add(cycle("skull",n,Pose.ZERO,rot(-.06f,turn,.075f),rot(-.04f,turn*.7f,.045f),rot(.02f,-turn,-.03f)));
+            default -> out.add(cycle("skull",n,Pose.ZERO,rot(-.035f,turn,.02f),rot(.025f,0,0),rot(-.015f,-turn,-.02f)));
+        }
+        ears(out,n,0,t.ear());tail(out,n,t,t.tail()*.65f,t.style()==Style.RODENT&&t.mid()?-.10f:0);
         return loop(n,5,out);
     }
     private static Clip rest(Tuning t){
@@ -75,8 +82,11 @@ public final class FaunaRoutineClips {
         int n=t.forage();var out=new ArrayList<Track>();float p=t.feedingPitch();
         switch(t.style()){
             case BROWSER,GRAZER -> {
+                // Long, upright necks rotate farther than a horizontal bovid neck.
+                // Compensate at the skull so the muzzle remains forward/down, not reversed.
+                float compensation=Math.max(0,p-1.15f);
                 out.add(cycle("neck",n,rot(p*.80f,0,0),rot(p,.06f,0),rot(p*.92f,-.035f,0),rot(p*.83f,0,0)));
-                out.add(cycle("skull",n,rot(.12f,0,0),rot(.23f,0,0),rot(.15f,.03f,0),rot(.24f,0,0)));
+                out.add(cycle("skull",n,rot(.08f-compensation*.75f,0,0),rot(.13f-compensation,0,0),rot(.10f-compensation*.85f,.03f,0),rot(.17f-compensation*.8f,0,0)));
             }
             case ROOTER -> {
                 out.add(cycle("skull",n,rot(p*.6f,-.17f,0),rot(p,.18f,.04f),rot(p*.85f,-.18f,-.04f),rot(p*.7f,0,0)));
