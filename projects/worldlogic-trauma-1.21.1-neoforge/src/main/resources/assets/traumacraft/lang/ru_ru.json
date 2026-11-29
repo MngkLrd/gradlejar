@@ -240,7 +240,7 @@
   "tooltip.traumacraft.effect.plantain": "Свежая загрязнённая рана: очищает, если нет сильного кровотечения или инфекции.",
   "tooltip.traumacraft.mix.plantain": "ПКМ: порошок в основной руке, повязка во второй.",
   "tooltip.traumacraft.effect.calendula": "Ранняя обработка: высушенный состав защищает от развития инфекции.",
-  "tooltip.traumacraft.mix.calendula": "ПКМ: порошок в основной руке, повязка во второй. Сначала высуши растение.",
+  "tooltip.traumacraft.mix.calendula": "Высуши. ПКМ с повязкой — компресс, со смолой или сотами — антисептик.",
   "tooltip.traumacraft.effect.water_mint": "Кишечное заболевание: поддержка на 90 секунд.",
   "tooltip.traumacraft.mix.water_mint": "ПКМ: полностью высушенный порошок + пустая бутылочка во второй руке.",
   "tooltip.traumacraft.effect.marshmallow": "Кишечное заболевание: поддержка на 120 секунд.",

@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "traumacraft:rag_dressing",
       "link_recipe": true,
-      "text": "Congratulations! You survived the hit. Now try surviving the next two minutes. Four fiber units make a rag dressing. It stops light bleeding, not heavy bleeding."
+      "text": "Congratulations! You survived the hit. Now try surviving the next two minutes. Four fiber units make a rag dressing. It stops light bleeding, not heavy bleeding. You can also make one dressing from a wool block."
     },
     {
       "type": "patchouli:text",

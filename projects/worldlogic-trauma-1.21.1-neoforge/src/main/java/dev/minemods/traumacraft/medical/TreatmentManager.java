@@ -65,6 +65,7 @@ public final class TreatmentManager {
     }
 
     /** Cleanup on logout or respawn without sending packets to a closed connection. */
+    public static boolean active(ServerPlayer player){return ACTIVE.containsKey(player.getUUID());}
     public static void forget(ServerPlayer player) {
         ACTIVE.remove(player.getUUID());
     }

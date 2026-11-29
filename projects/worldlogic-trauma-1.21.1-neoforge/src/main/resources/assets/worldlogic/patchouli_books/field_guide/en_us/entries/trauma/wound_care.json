@@ -16,6 +16,10 @@
     {
       "type": "patchouli:text",
       "text": "For infection, use antiseptic. It works gradually over 120 seconds. Repeating while active is unnecessary. Your confidence alone won't scare the wound into healing."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The Nether is far away? In this game you can make antiseptic from fully dried calendula powder and Terrarian pine resin or honeycomb. Powder in main hand, resin or honeycomb in offhand. RMB."
     }
   ]
 }

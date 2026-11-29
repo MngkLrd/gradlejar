@@ -60,9 +60,11 @@ public final class CorePresentation {
   for(var s:HerbSpecies.values())if(s.botanical()){
    for(int dry:new int[]{0,HerbSpecies.DRY_SECONDS}){
     var powder=HerbSpecies.powder(s,1,dry);
-    for(var substrate:List.of(new ItemStack(ModItems.RAG_DRESSING.get()),new ItemStack(Items.GLASS_BOTTLE))){
+    var substrates=new ArrayList<>(List.of(new ItemStack(ModItems.RAG_DRESSING.get()),new ItemStack(Items.GLASS_BOTTLE)));
+    BuiltInRegistries.ITEM.getTag(dev.minemods.traumacraft.item.BotanicalPowderItem.MEDICAL_RESIN).ifPresent(tag->tag.stream().map(h->new ItemStack(h.value())).forEach(substrates::add));
+    for(var substrate:substrates){
      var out=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,substrate);
-     if(!out.isEmpty())result.add(new WorldLogicRecipes.ProcessingRecipe(id("mix_"+s.id()+"_"+dry),"traumacraft.processing.mix",List.of(slot(INPUT,List.of(powder)),slot(INPUT,List.of(substrate)),slot(OUTPUT,List.of(out))),List.of("traumacraft.processing.mix1")));
+     if(!out.isEmpty())result.add(new WorldLogicRecipes.ProcessingRecipe(id("mix_"+s.id()+"_"+dry+"_"+BuiltInRegistries.ITEM.getKey(substrate.getItem()).getNamespace()+"_"+BuiltInRegistries.ITEM.getKey(substrate.getItem()).getPath()),"traumacraft.processing.mix",List.of(slot(INPUT,List.of(powder)),slot(INPUT,List.of(substrate)),slot(OUTPUT,List.of(out))),List.of("traumacraft.processing.mix1")));
     }
    }
   }

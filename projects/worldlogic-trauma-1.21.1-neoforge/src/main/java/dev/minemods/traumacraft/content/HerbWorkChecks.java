@@ -107,6 +107,9 @@ public final class HerbWorkChecks {
                 check(topical?poultice.is(ModItems.HERBAL_POULTICE.get())&&HerbSpecies.read(poultice)==species:poultice.isEmpty(),"topical species only");
                 var extract=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(Items.GLASS_BOTTLE));
                 check(topical?extract.isEmpty():extract.is(ModItems.HERBAL_EXTRACT.get())&&HerbSpecies.read(extract)==species,"dried oral species only");
+                var resin=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(Items.HONEYCOMB));
+                check(species==HerbSpecies.CALENDULA?resin.is(ModItems.ANTISEPTIC.get()):resin.isEmpty(),"only dry calendula makes primitive antiseptic");
+                check(dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(HerbSpecies.powder(species,1,0),new ItemStack(Items.HONEYCOMB)).isEmpty(),"raw powder cannot make antiseptic");
                 check(dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(Items.STICK)).isEmpty(),"wrong substrate rejected");
                 powders.forEach(ItemEntity::discard);
             }

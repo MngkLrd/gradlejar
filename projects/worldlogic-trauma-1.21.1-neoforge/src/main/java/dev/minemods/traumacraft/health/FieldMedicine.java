@@ -56,7 +56,8 @@ public final class FieldMedicine {
     }
     public static boolean rinse(ServerPlayer p){
         if(!WorldLogicBridge.active(p)||!WorldLogicBridge.canTreat(p)||!p.isAlive()||p.isCreative()||p.isSpectator())return false;
-        if(!p.getMainHandItem().is(ModItems.RAG_DRESSING.get()))return false;
+        if(!p.getMainHandItem().is(ModItems.RAG_DRESSING.get())||p.isSprinting()||dev.minemods.traumacraft.climb.ClimbManager.active(p)||dev.minemods.traumacraft.medical.TreatmentManager.active(p))return false;
+        if(WorldLogicBridge.functionsEnabled(p)&&(!PhysicalFunction.canUse(BodyStates.get(p),WorldLogicBridge.armForHand(p,InteractionHand.MAIN_HAND),false)||!PhysicalFunction.canUse(BodyStates.get(p),WorldLogicBridge.armForHand(p,InteractionHand.OFF_HAND),false)))return false;
         var b=BodyStates.get(p);BodyPart chosen=null;
         for(var part:BodyPart.values())if(b.canRinse(part)&&(chosen==null||b.contamination(part)>b.contamination(chosen)))chosen=part;
         if(chosen==null)return false;
@@ -93,6 +94,20 @@ public final class FieldMedicine {
         var willow=new ItemStack(ModItems.HERBAL_EXTRACT.get());HerbSpecies.write(willow,HerbSpecies.WILLOW_BARK,180);
         check(apply(p,b,willow,BodyPart.CHEST)&&b.painkillerTicks()==1200,"willow relief");
         b.reset();check(!canApply(p,b,antiseptic,arm)&&!canApply(p,b,willow,BodyPart.CHEST),"healthy rejected");
+        if(!SurfaceWater.transactional()&&!net.neoforged.fml.ModList.get().isLoaded("hydration")){
+            var actual=BodyStates.get(p);actual.reset();
+            var main=p.getMainHandItem();var off=p.getOffhandItem();
+            try{
+                p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ModItems.RAG_DRESSING.get(),2));
+                p.setItemInHand(InteractionHand.OFF_HAND,net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION,net.minecraft.world.item.alchemy.Potions.WATER));
+                check(!rinse(p)&&p.getOffhandItem().is(Items.POTION),"healthy rinse does not consume");
+                actual.wound(arm,5,WoundKind.CUT);actual.setBleeding(arm,2);
+                check(!rinse(p)&&p.getOffhandItem().is(Items.POTION),"severe bleed rejects water");
+                actual.stopBleeding(arm);
+                check(rinse(p)&&p.getOffhandItem().is(Items.GLASS_BOTTLE)&&p.getMainHandItem().getCount()==2&&actual.contamination(arm)==0,"actual rinse consumes one water bottle, keeps dressing");
+                check(!rinse(p),"empty bottle and clean wound rejected");
+            }finally{p.setItemInHand(InteractionHand.MAIN_HAND,main);p.setItemInHand(InteractionHand.OFF_HAND,off);actual.reset();}
+        }
         var illness=new dev.minemods.traumacraft.disease.DiseaseModel.State(dev.minemods.traumacraft.disease.DiseaseModel.Kind.GASTROENTERITIS,1,.5,0,1,0,0);
         try{
             for(var species:new HerbSpecies[]{HerbSpecies.WATER_MINT,HerbSpecies.MARSHMALLOW}){

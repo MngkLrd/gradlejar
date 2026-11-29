@@ -19,6 +19,7 @@ public final class PrimitiveRecipeChecks {
     }
     public static void verify(ServerLevel l){
         verify(l,"rag_dressing_from_string",CraftingInput.of(2,2,List.of(new ItemStack(Items.STRING),new ItemStack(Items.STRING),new ItemStack(Items.STRING),new ItemStack(Items.STRING))),ModItems.RAG_DRESSING.get(),1);
+        verify(l,"rag_dressing_from_wool",CraftingInput.of(1,1,List.of(new ItemStack(Items.WHITE_WOOL))),ModItems.RAG_DRESSING.get(),1);
         verify(l,"bandage_from_rag",CraftingInput.of(2,1,List.of(new ItemStack(ModItems.RAG_DRESSING.get()),new ItemStack(Items.STRING))),ModItems.BANDAGE.get(),1);
         verify(l,"splint",CraftingInput.of(2,1,List.of(new ItemStack(Items.STICK),new ItemStack(Items.STRING))),ModItems.SPLINT.get(),1);
         check(!recipe(l,"bandage_from_rag").matches(CraftingInput.of(2,1,List.of(new ItemStack(Items.PAPER),new ItemStack(Items.STRING))),l),"reject non-dressing");

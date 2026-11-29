@@ -17,12 +17,14 @@ import java.util.List;
 /** Typed botanical material is deliberately separate from legacy generic crushed herbs. */
 public final class BotanicalPowderItem extends Item {
     public BotanicalPowderItem(Properties p){super(p);}
+    public static final net.minecraft.tags.TagKey<Item> MEDICAL_RESIN=net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("traumacraft","medical_resin"));
     public static ItemStack prepare(ItemStack powder,ItemStack dressing){
         if(!powder.is(ModItems.BOTANICAL_POWDER.get()))return ItemStack.EMPTY;
         var species=HerbSpecies.read(powder);
         boolean topical=switch(species){case CHAMOMILE,YARROW,PLANTAIN,CALENDULA -> true;default -> false;};
         boolean oral=switch(species){case WATER_MINT,MARSHMALLOW,WILLOW_BARK -> true;default -> false;};
         if(species==HerbSpecies.CALENDULA&&HerbSpecies.dry(powder)!=HerbSpecies.DRY_SECONDS)return ItemStack.EMPTY;
+        if(species==HerbSpecies.CALENDULA&&dressing.is(MEDICAL_RESIN))return new ItemStack(ModItems.ANTISEPTIC.get());
         if(!(topical&&dressing.is(ModItems.RAG_DRESSING.get()))&&!(oral&&dressing.is(Items.GLASS_BOTTLE)&&HerbSpecies.dry(powder)==HerbSpecies.DRY_SECONDS))return ItemStack.EMPTY;
         var out=new ItemStack(topical?ModItems.HERBAL_POULTICE.get():ModItems.HERBAL_EXTRACT.get());
         HerbSpecies.write(out,species,HerbSpecies.dry(powder));return out;
