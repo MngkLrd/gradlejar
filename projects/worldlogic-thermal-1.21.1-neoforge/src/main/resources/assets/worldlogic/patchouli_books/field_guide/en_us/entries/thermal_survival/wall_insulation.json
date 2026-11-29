@@ -1,5 +1,5 @@
 {
-  "name": "Exterior insulation",
+  "name": "Insulation without a fire",
   "category": "worldlogic:thermal_survival",
   "icon": "worldlogic_thermal:straw_insulation",
   "sortnum": 4,
@@ -8,11 +8,11 @@
       "type": "patchouli:spotlight",
       "item": "worldlogic_thermal:straw_insulation",
       "link_recipe": true,
-      "text": "Place clay or straw cladding on the OUTSIDE of a solid horizontal wall face. Inside furniture can still touch the wall. Only covered faces reduce heat loss."
+      "text": "Clad your wall from the OUTSIDE. Do not trade furniture space for insulation. Clay and straw reduce loss only through covered faces."
     },
     {
       "type": "patchouli:text",
-      "text": "Clay is unfired and nonflammable. Straw provides stronger insulation but burns like hay. If the support or cladding disappears, its insulation disappears too. A room must still be enclosed."
+      "text": "Clay needs no firing and does not burn. Straw insulates better but burns like hay. Break the wall or cladding and lose its effect. A house fire is not a heating plan."
     },
     {
       "type": "patchouli:crafting",

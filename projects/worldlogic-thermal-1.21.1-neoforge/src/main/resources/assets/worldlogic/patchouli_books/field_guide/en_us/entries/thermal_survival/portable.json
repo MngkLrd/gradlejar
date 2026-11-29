@@ -1,5 +1,5 @@
 {
-  "name": "Portable warmth and cooling",
+  "name": "Pocket climate",
   "category": "worldlogic:thermal_survival",
   "icon": "worldlogic_thermal:hot_stone",
   "sortnum": 9,
@@ -8,16 +8,20 @@
       "type": "patchouli:spotlight",
       "item": "worldlogic_thermal:hot_stone",
       "link_recipe": true,
-      "text": "Right-click an active heat source with a hot stone, leather warmer or insulated flask. Keep the charged item in your hotbar. Charcoal warmer additionally consumes coal or charcoal from offhand."
+      "text": "Right-click active heat with a warmer, hot stone or flask. Keep it in the hotbar. A charcoal warmer needs coal in offhand. In your backpack it is just a souvenir."
     },
     {
       "type": "patchouli:text",
       "title": "First protection",
-      "text": "In heat, first seek shade, remove excess insulation, avoid sprinting and drink. In cold, avoid water and wind, shelter and wear dry clothing. Then craft portable warming or cooling items."
+      "text": "Two plant bundles make a fan. Right-click in air, keep it in the hotbar and repeat after charge expires. Shade and rest help. You still need water."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_hand_fan"
     },
     {
       "type": "patchouli:text",
-      "text": "Cool a compatible pack on ice or full snow. Wet cloth uses water in a cauldron; a hand fan works by right-click. Charge decays over time and the strongest item wins, not a sum of all items."
+      "text": "Cool a compatible pack on ice or full snow. Wet cloth uses water in a cauldron. Charge decays. Only the strongest item counts: ten fans will not turn you into an air conditioner."
     },
     {
       "type": "patchouli:crafting",

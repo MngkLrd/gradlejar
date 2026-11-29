@@ -1,5 +1,5 @@
 {
-  "name": "Forest canopy",
+  "name": "Canopy: economy resort",
   "category": "worldlogic:thermal_survival",
   "icon": "worldlogic_thermal:leaf_canopy",
   "sortnum": 3,
@@ -8,15 +8,19 @@
       "type": "patchouli:spotlight",
       "item": "worldlogic_thermal:leaf_canopy",
       "link_recipe": true,
-      "text": "Four leaf inputs in the player grid make two canopy blocks. Use ordinary leaves or collected Terrarian forest litter, fallen leaves and needles."
+      "text": "Four portions of leaves, needles or litter make two panels. No leaves? Three plant bundles and a stick also make two. A resort in your inventory."
     },
     {
       "type": "patchouli:text",
-      "text": "Attach panels above your head to a nearby tree or other block. They shade and reduce rain wetting and wind but do not form a sealed room. They burn; keep fire away."
+      "text": "Place panels overhead. They provide shade and reduce rain wetting and wind, but open sides leak cold. Two tall walls add wind protection. Try not to set the roof on fire."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "worldlogic_thermal:leaf_canopy"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_fiber_canopy"
     },
     {
       "type": "patchouli:multiblock",
@@ -42,7 +46,7 @@
           "L": "#minecraft:logs"
         }
       },
-      "text": "Example roof beside a trunk. Open sides mean it is not an enclosed room."
+      "text": "Attach the canopy by a trunk. Great nature views, zero stars for airtightness. Body heat needs an enclosed room."
     }
   ],
   "flag": "mod:worldlogic_thermal"

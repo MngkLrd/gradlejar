@@ -1,5 +1,5 @@
 {
-  "name": "First clothing",
+  "name": "Dress to survive",
   "category": "worldlogic:thermal_survival",
   "icon": "worldlogic_thermal:straw_cape",
   "sortnum": 7,
@@ -8,7 +8,7 @@
       "type": "patchouli:spotlight",
       "item": "worldlogic_thermal:straw_cape",
       "link_recipe": true,
-      "text": "Emergency cape: four raw plant bundles in the 2×2 grid. No stone, workbench, spindle or thread. Modest temporary protection; full garments are warmer."
+      "text": "Four raw bundles in the 2×2 grid make an emergency cape. Not haute couture, but warmer. Full garments are better, and wet clothing protects less."
     },
     {
       "type": "patchouli:crafting",
@@ -16,7 +16,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "For full garments, process bundles on stone into fiber, then thread and cloth. Woven coat, leggings, hood and boots need a workbench. Dry clothes protect better."
+      "text": "In heat, use three bundles for a hat. In cold, protect your feet: two raw bundles and two cleaned fibers make grass boots. Then move on to cloth and a full set."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_sun_hat"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_grass_boots"
     },
     {
       "type": "patchouli:crafting",

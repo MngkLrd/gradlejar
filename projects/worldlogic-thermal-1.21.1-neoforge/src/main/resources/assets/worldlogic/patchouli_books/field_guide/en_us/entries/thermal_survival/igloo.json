@@ -1,5 +1,5 @@
 {
-  "name": "Snow shelters",
+  "name": "Igloo: free housing",
   "category": "worldlogic:thermal_survival",
   "icon": "minecraft:snow_block",
   "sortnum": 2,
@@ -8,7 +8,44 @@
       "type": "patchouli:spotlight",
       "item": "minecraft:snow_block",
       "link_recipe": true,
-      "text": "No shovel: sneak + right-click a snow layer or full snow block with an empty main hand. Pick up drops. Four snowballs pack into one block in the 2×2 inventory grid."
+      "text": "Shovel? Not today. Sneak and empty-hand right-click snow. Each layer gives a snowball; a full block gives a block. Pick up drops. Four snowballs make one block in your inventory."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Igloo: 16 blocks",
+      "enable_visualize": true,
+      "multiblock": {
+        "pattern": [
+          [
+            "___",
+            "_S_",
+            "_S_",
+            "___"
+          ],
+          [
+            "_S_",
+            "S S",
+            "S S",
+            "_S_"
+          ],
+          [
+            "_S_",
+            "S0S",
+            "S S",
+            "_S_"
+          ],
+          [
+            "___",
+            "_S_",
+            "_S_",
+            "___"
+          ]
+        ],
+        "mapping": {
+          "S": "minecraft:snow_block"
+        }
+      },
+      "text": "Budget edition: 1×2×2 inside, sixteen snow blocks. Leave a two-high entrance and close it from within."
     },
     {
       "type": "patchouli:multiblock",
@@ -45,22 +82,22 @@
         }
       },
       "enable_visualize": true,
-      "text": "2×2×2 inside: four floor, four roof, sixteen walls. Leave a two-high entrance, then close from within."
+      "text": "Deluxe edition: 2×2×2 inside, 24 snow blocks. Floor, roof and four walls. Leave a two-high entrance, then block it from inside."
     },
     {
       "type": "patchouli:text",
       "title": "Construction",
-      "text": "Use existing snow drifts and slopes for some walls. Fill gaps. No workbench, wood, bedding, fire or shovel required. Ice is a poorer insulator."
+      "text": "A drift is free real estate. Use it as a wall and fill gaps. No wood, bench, shovel or bedding needed. Ice insulates worse than snow."
     },
     {
       "type": "patchouli:text",
       "title": "Check the room",
-      "text": "Close the entrance and open Room: it should report volume 8. Body heat warms the air gradually. Empty igloos do not heat themselves. Severe cold may still be dangerous."
+      "text": "Seal the entrance and check Room: volume four or eight blocks. Your body heat accumulates. An empty igloo produces no heat. In extreme cold, shelter alone may not suffice."
     },
     {
       "type": "patchouli:text",
       "title": "When snow is scarce",
-      "text": "If snow is sparse, dig a small cavity in soil or a drift and close its entrance with full blocks. Do not spend the first minutes on a large house. Powder snow is not a wall."
+      "text": "Low on snow? Dig a cavity in a drift or soil and seal it with full blocks. Powder snow won't do. Nobody is handing out architectural awards anyway."
     }
   ],
   "flag": "mod:worldlogic_thermal"

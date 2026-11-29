@@ -1,5 +1,5 @@
 {
-  "name": "First minutes: survival",
+  "name": "First minutes: stay alive",
   "category": "worldlogic:thermal_survival",
   "icon": "minecraft:compass",
   "sortnum": 0,
@@ -8,22 +8,22 @@
       "type": "patchouli:spotlight",
       "item": "minecraft:snowball",
       "link_recipe": true,
-      "text": "Do not start with a long crafting chain. Reduce exposure first. Check Body and Weather, then choose actions for the biome."
+      "text": "Congratulations! You are alive. For now. Before founding an industrial empire, check Body and Weather. Deal with what can kill you first."
     },
     {
       "type": "patchouli:text",
       "title": "Polar desert",
-      "text": "Polar spawn: 1) sneak + empty-hand right-click snow. 2) collect blocks or pack four snowballs. 3) seal a small cavity. 4) check Room. Do not search for wood before shelter."
+      "text": "Snow everywhere, no trees? Enjoy your one-way Arctic vacation. Sneak + empty-hand right-click snow; four snowballs make a block. Gather 16 blocks or use a drift. Seal yourself inside."
     },
     {
       "type": "patchouli:text",
       "title": "Forest and tundra",
-      "text": "Forest: seek tree cover, collect four leaf inputs for two canopy panels. In dry cold gather grass for a cape. Wind requires walls, not just a roof."
+      "text": "Grass? Empty-hand right-click. Four bundles make a cape. Four leaf inputs make two panels. Hide behind two tall walls in the wind. Your house can look awful. You just need to be alive."
     },
     {
       "type": "patchouli:text",
       "title": "Heat and water",
-      "text": "Heat: shade, light clothing, water, less sprinting. In cold avoid getting wet and swimming. Water can chill the body even at mild air temperatures."
+      "text": "Desert? Stop sprinting: you are not a rotisserie chicken. Gather grass or dead bushes: three bundles for a hat, two for a fan. Rest in shade, find water. Check for cold after sunset."
     }
   ],
   "flag": "mod:worldlogic_thermal"
