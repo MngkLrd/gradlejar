@@ -61,10 +61,20 @@ public final class FractureGeometry {
         var distinct=new ArrayList<V>();for(V v:out)if(distinct.stream().noneMatch(u->u.sub(v).len()<1e-7))distinct.add(v);
         return distinct;
     }
+    private record MeshKey(int seed,List<Plane> cuts){}
+    private static final Map<MeshKey,Mesh> MESH_CACHE=new LinkedHashMap<>(32,.75f,true);
+    private static final Map<Shape,Quality> QUALITY_CACHE=new LinkedHashMap<>(32,.75f,true);
     public static Mesh mesh(Shape s){
+        var key=new MeshKey(s.seed(),s.cuts());
+        synchronized(MESH_CACHE){var hit=MESH_CACHE.get(key);if(hit!=null)return hit;}
+        var computed=computeMesh(s);
+        synchronized(MESH_CACHE){MESH_CACHE.put(key,computed);if(MESH_CACHE.size()>256)MESH_CACHE.remove(MESH_CACHE.keySet().iterator().next());}
+        return computed;
+    }
+    private static Mesh computeMesh(Shape s){
         List<Plane> p=planes(s);var faces=new ArrayList<Face>();var unique=new ArrayList<V>();
         for(int i=0;i<p.size();i++){
-            Plane f=p.get(i);V n=f.n().unit();double offset=f.offset()/f.n().len();
+            Plane f=p.get(i);if(p.subList(0,i).contains(f))continue;V n=f.n().unit();double offset=f.offset()/f.n().len();
             V u=n.cross(Math.abs(n.y)<.8?new V(0,1,0):new V(1,0,0)).unit(),v=n.cross(u).unit(),c=n.mul(offset);
             List<V> poly=new ArrayList<>(List.of(c.sub(u.mul(3)).sub(v.mul(3)),c.add(u.mul(3)).sub(v.mul(3)),c.add(u.mul(3)).add(v.mul(3)),c.sub(u.mul(3)).add(v.mul(3))));
             for(int j=0;j<p.size()&&poly.size()>=3;j++)if(j!=i)poly=clip(poly,p.get(j));
@@ -126,6 +136,12 @@ public final class FractureGeometry {
     }
     /** Functional shape scoring: neither an exact target silhouette nor a single universal quality multiplier. */
     public static Quality quality(Shape s){
+        synchronized(QUALITY_CACHE){var hit=QUALITY_CACHE.get(s);if(hit!=null)return hit;}
+        var computed=computeQuality(s);
+        synchronized(QUALITY_CACHE){QUALITY_CACHE.put(s,computed);if(QUALITY_CACHE.size()>256)QUALITY_CACHE.remove(QUALITY_CACHE.keySet().iterator().next());}
+        return computed;
+    }
+    private static Quality computeQuality(Shape s){
         Mesh m=mesh(s);double remaining=clamp(m.volume/mesh(fresh(s.seed)).volume),integrity=1-s.damage/1000d;
         double length=m.max.x-m.min.x;double mid=(m.min.x+m.max.x)/2;
         double thick=clamp(Math.min(widthAt(m,mid,true)/.86,widthAt(m,mid,false)/1.02));

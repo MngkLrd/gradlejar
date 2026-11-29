@@ -29,9 +29,47 @@ final class PrimitiveQA {
         p.setShiftKeyDown(true);
         for(Item item:List.of(Items.FLINT,Items.STICK,Items.SUGAR_CANE,Items.VINE,Primitive.FLAKE.get()))p.getCooldowns().removeCooldown(item);
     }
+    private static FractureGeometry.Shape fixture(){
+        var random=new java.util.Random(27);
+        for(int trial=0;trial<20;trial++){
+            var shape=FractureGeometry.fresh(trial);
+            for(int i=0;i<16;i++){
+                var m=FractureGeometry.mesh(shape);var face=m.faces().get(random.nextInt(m.faces().size()));
+                var h=FractureGeometry.strike(shape,face.plane(),face.center(),.3+random.nextDouble()*.4,30+random.nextInt(30),1);
+                if(h.result()==FractureGeometry.Result.SHATTER)break;shape=h.shape();
+                if(FractureGeometry.quality(shape).usable())return shape;
+            }
+        }
+        throw new IllegalStateException("no usable fixture");
+    }
     private static void run(ServerLevel l,String name){
         var api=WorldLogicCapabilities.find(PrimitiveApi.KEY,0).orElseThrow();
         var p=FakePlayerFactory.getMinecraft(l);
+        // These two commands intentionally retain the same fake-player held stack across actual server ticks.
+        if(name.equals("fracture-start")){
+            FractureApi.cancel(p);
+            equip(p,new ItemStack(Primitive.BLANK.get()),new ItemStack(Items.FLINT));
+            p.getCooldowns().removeCooldown(Primitive.BLANK.get());
+            FractureApi.initialize(p.getMainHandItem(),p);
+            var s=FractureData.read(p.getMainHandItem()).orElseThrow();var f=FractureGeometry.mesh(s).faces().getFirst();
+            check(FractureApi.start(p,s.revision(),999,f.center(),42)==FractureApi.Outcome.REJECTED,"invalid face");
+            check(FractureApi.start(p,s.revision()+1,f.plane(),f.center(),42)==FractureApi.Outcome.REJECTED,"stale revision");
+            check(FractureApi.start(p,s.revision(),f.plane(),f.center(),42)==FractureApi.Outcome.STARTED,"valid start");
+            check(FractureApi.start(p,s.revision(),f.plane(),f.center(),42)==FractureApi.Outcome.REJECTED,"duplicate start");
+            return;
+        }
+        if(name.equals("fracture-release")){
+            try{
+                var old=FractureData.read(p.getMainHandItem()).orElseThrow();
+                var result=FractureApi.release(p,old.revision());
+                check(result==FractureApi.Outcome.CHIP||result==FractureApi.Outcome.CRACK||result==FractureApi.Outcome.GLANCE||result==FractureApi.Outcome.SHATTER,"valid release rejected "+result);
+                if(result!=FractureApi.Outcome.SHATTER){var now=FractureData.read(p.getMainHandItem()).orElseThrow();check(now.revision()==old.revision()+1,"revision did not advance");}
+                else check(p.getMainHandItem().isEmpty(),"shattered blank survived");
+                check(FractureApi.release(p,old.revision())==FractureApi.Outcome.REJECTED,"duplicate release accepted");
+                check(p.getOffhandItem().is(Items.FLINT)&&p.getOffhandItem().getCount()==1,"hammer lost");
+            }finally{FractureApi.cancel(p);p.getInventory().clearContent();p.setShiftKeyDown(false);}
+            return;
+        }
         try{
             switch(name){
                 case "knap" -> {
@@ -81,6 +119,18 @@ final class PrimitiveQA {
                     check(l.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,wrong,l).isEmpty(),"wrong binding accepted");
                 }
                 case "fracture-geometry" -> FractureVerification.run();
+                case "fracture-assembly" -> {
+                    equip(p,new ItemStack(Primitive.BLANK.get()),new ItemStack(Items.FLINT));
+                    p.getCooldowns().removeCooldown(Primitive.BLANK.get());
+                    var shape=fixture();FractureData.write(p.getMainHandItem(),shape);
+                    check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.REJECTED,"assembled without resources");
+                    p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Items.STRING,2));
+                    check(FractureApi.assemble(p,shape.revision()+1)==FractureApi.Outcome.REJECTED,"assembled stale data");
+                    check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.ASSEMBLED,"valid haft failed");
+                    check(p.getMainHandItem().is(Primitive.PICK.get())&&FractureData.read(p.getMainHandItem()).orElseThrow().equals(shape),"head lost");
+                    check(p.getInventory().countItem(Items.STICK)==1&&p.getInventory().countItem(Items.STRING)==1,"incorrect material consumption");
+                    check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.REJECTED,"double assembly");
+                }
                 case "fracture-item" -> {
                     var shape=FractureGeometry.fresh(5);var blank=new ItemStack(Primitive.BLANK.get());FractureData.write(blank,shape);
                     check(FractureData.read(blank.copy()).orElseThrow().equals(shape),"copy did not preserve shape");

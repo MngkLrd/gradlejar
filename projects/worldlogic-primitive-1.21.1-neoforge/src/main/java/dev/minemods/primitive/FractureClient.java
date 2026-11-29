@@ -86,7 +86,7 @@ public final class FractureClient {
             var polygons=polygons(s);var selected=target(polygons,mx,my);
             for(var p:polygons)fill(g,p,selected!=null&&p.face==selected.face?0xffa79876:p.color);
             if(selected!=null){P at=project(selected.point);g.fill((int)at.x-2,(int)at.y-2,(int)at.x+3,(int)at.y+3,0xffffd990);}
-            var q=cachedQuality;int x=(int)(width*.72),y=32;
+            var q=cachedQuality;int x=Math.max(width/2+20,width-116),y=29;
             y=stat(g,x,y,"sharp",q.sharpness());y=stat(g,x,y,"thickness",q.thickness());y=stat(g,x,y,"integrity",q.integrity());y=stat(g,x,y,"balance",q.balance());y=stat(g,x,y,"mount",q.mounting());y=stat(g,x,y,"remaining",q.remaining());
             g.drawString(font,tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,0xffe6e1d3,false);
             g.drawString(font,tr("angle",angle),13,height-59,0xffddd4bf,false);
@@ -96,7 +96,7 @@ public final class FractureClient {
             int bx=width-110,by=height-56;g.fill(bx,by,width-12,by+19,q.usable()?0xff5d7757:0xff414541);
             g.drawCenteredString(font,tr("haft"),(bx+width-12)/2,by+5,0xffeeeeee);
         }
-        private int stat(GuiGraphics g,int x,int y,String key,double amount){g.drawString(font,tr(key),x,y,0xffc7c9bd,false);int w=Math.max(20,width-x-14);g.fill(x,y+10,x+w,y+13,0xff424844);g.fill(x,y+10,x+(int)(w*amount),y+13,0xff9aab79);return y+18;}
+        private int stat(GuiGraphics g,int x,int y,String key,double amount){g.drawString(font,tr(key),x,y,0xffc7c9bd,false);int w=Math.max(20,width-x-14);g.fill(x,y+9,x+w,y+11,0xff424844);g.fill(x,y+9,x+(int)(w*amount),y+11,0xff9aab79);return y+14;}
         @Override public boolean mouseClicked(double x,double y,int button){
             var s=shape();if(s==null)return false;
             if(button==1){rotating=true;return true;}
@@ -116,6 +116,6 @@ public final class FractureClient {
         @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
             if(pressed<0)angle=Math.max(0,Math.min(85,angle+(int)Math.signum(vertical)*3));return true;
         }
-        @Override public void removed(){simple(3,0);pressed=-1;super.removed();}
+        @Override public void removed(){if(minecraft!=null&&minecraft.getConnection()!=null)simple(3,0);pressed=-1;super.removed();}
     }
 }

@@ -100,6 +100,39 @@
           "name": "fracture-item"
         }
       ]
+    },
+    {
+      "id": "fracture-start",
+      "kind": "mechanic",
+      "subject": "Actual server start validates contact and stale revisions",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-start"
+        }
+      ]
+    },
+    {
+      "id": "fracture-release",
+      "kind": "mechanic",
+      "subject": "Actual server ticks, authoritative release and duplicate prevention",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-release"
+        }
+      ]
+    },
+    {
+      "id": "fracture-assembly",
+      "kind": "mechanic",
+      "subject": "Native assembly consumes handle and binding once",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-assembly"
+        }
+      ]
     }
   ],
   "steps": [
@@ -156,6 +189,27 @@
       "expect": "Primitive QA PASS fracture-item",
       "assertion": true,
       "name": "fracture-item"
+    },
+    {
+      "command": "wlprimitive qa fracture-start",
+      "expect": "Primitive QA PASS fracture-start",
+      "assertion": true,
+      "name": "fracture-start"
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "command": "wlprimitive qa fracture-release",
+      "expect": "Primitive QA PASS fracture-release",
+      "assertion": true,
+      "name": "fracture-release"
+    },
+    {
+      "command": "wlprimitive qa fracture-assembly",
+      "expect": "Primitive QA PASS fracture-assembly",
+      "assertion": true,
+      "name": "fracture-assembly"
     }
   ]
 }
