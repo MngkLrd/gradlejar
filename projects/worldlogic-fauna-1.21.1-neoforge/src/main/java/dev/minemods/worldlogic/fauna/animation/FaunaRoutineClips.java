@@ -1,0 +1,128 @@
+package dev.minemods.worldlogic.fauna.animation;
+
+import dev.minemods.worldlogic.api.WorldLogicAnimations.*;
+import dev.minemods.worldlogic.fauna.api.*;
+import java.util.*;
+
+/** Original, species-authored additive motion. Core is the sole routine clock, selector and player. */
+public final class FaunaRoutineClips {
+    private FaunaRoutineClips(){}
+    private enum Style { BROWSER, GRAZER, ROOTER, RODENT, BEAR, FELINE, CANID, MUSTELID, HYENA }
+    // Durations in ticks; rotations in radians. All optional joints match FaunaModel.
+    private record Tuning(Style style,boolean neck,boolean jaw,boolean mid,boolean tip,
+                          int idle,int rest,int forage,int alert,int rival,
+                          float ear,float tail,float restPitch,float feedingPitch,float alertPitch,float contest){}
+    private static Tuning t(Style style,boolean neck,boolean jaw,boolean mid,boolean tip,
+                            int idle,int rest,int forage,int alert,int rival,
+                            float ear,float tail,float restPitch,float feedingPitch,float alertPitch,float contest){
+        return new Tuning(style,neck,jaw,mid,tip,idle,rest,forage,alert,rival,ear,tail,restPitch,feedingPitch,alertPitch,contest);
+    }
+    private static final Map<String,Tuning> TUNING=Map.ofEntries(
+        Map.entry("red_deer",t(Style.BROWSER,true,false,false,false,54,76,44,32,28,.26f,.10f,.16f,.78f,-.21f,.31f)),
+        Map.entry("brown_bear",t(Style.BEAR,true,true,false,false,76,94,0,42,0,.09f,.04f,.25f,0,-.16f,0)),
+        Map.entry("wild_boar",t(Style.ROOTER,false,true,false,true,43,64,28,30,24,.21f,.25f,.19f,.42f,-.10f,.28f)),
+        Map.entry("lynx",t(Style.FELINE,false,true,false,true,48,82,0,27,0,.24f,.13f,.24f,0,-.08f,0)),
+        Map.entry("red_squirrel",t(Style.RODENT,false,false,true,true,26,48,0,18,0,.23f,.32f,.11f,0,-.17f,0)),
+        Map.entry("moose",t(Style.BROWSER,true,false,false,false,69,92,55,38,34,.18f,.06f,.19f,.73f,-.18f,.24f)),
+        Map.entry("european_bison",t(Style.GRAZER,true,false,false,true,71,96,46,36,32,.14f,.19f,.23f,.52f,-.13f,.26f)),
+        Map.entry("african_wild_dog",t(Style.CANID,true,true,false,true,38,63,0,22,0,.27f,.30f,.19f,0,-.20f,0)),
+        Map.entry("reindeer",t(Style.BROWSER,true,false,false,false,58,80,40,31,30,.20f,.08f,.18f,.69f,-.19f,.29f)),
+        Map.entry("saiga",t(Style.GRAZER,true,false,false,false,34,58,32,20,23,.19f,.11f,.13f,.55f,-.23f,.22f)),
+        Map.entry("snow_leopard",t(Style.FELINE,false,true,true,true,62,90,0,31,0,.16f,.34f,.27f,0,-.09f,0)),
+        Map.entry("badger",t(Style.MUSTELID,false,true,false,false,42,68,0,26,0,.12f,.09f,.20f,0,-.07f,0)),
+        Map.entry("wolverine",t(Style.MUSTELID,false,true,false,true,39,73,0,24,0,.16f,.21f,.22f,0,-.12f,0)),
+        Map.entry("musk_ox",t(Style.GRAZER,true,false,false,false,82,108,58,43,38,.08f,.06f,.21f,.47f,-.10f,.23f)),
+        Map.entry("lemming",t(Style.RODENT,false,false,false,false,22,44,20,17,0,.14f,.04f,.09f,.18f,-.12f,0)),
+        Map.entry("wildebeest",t(Style.GRAZER,true,false,false,true,47,70,37,29,25,.22f,.26f,.17f,.61f,-.16f,.32f)),
+        Map.entry("spotted_hyena",t(Style.HYENA,false,true,false,true,46,75,0,25,0,.25f,.18f,.21f,0,-.06f,0))
+    );
+    private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
+    private static Pose breath(float y){return new Pose(0,0,0,0,0,0,0,y,0);}
+    /** Quarter phases permit asymmetrical anticipation/settle, with exact loop seams. */
+    private static Track cycle(String bone,int n,Pose a,Pose b,Pose c,Pose d){
+        return new Track(bone,List.of(new Keyframe(0,a,Curve.SMOOTH),
+            new Keyframe(n*.25f,b,Curve.SMOOTH),new Keyframe(n*.5f,c,Curve.SMOOTH),
+            new Keyframe(n*.75f,d,Curve.SMOOTH),new Keyframe(n,a,Curve.SMOOTH)));
+    }
+    private static Track wave(String bone,int n,Pose a,Pose b){return cycle(bone,n,a,b,b,a);}
+    private static Clip loop(int n,int fade,List<Track> tracks){return new Clip(n,true,fade,fade,tracks);}
+    private static void ears(List<Track> out,int n,float x,float a){
+        out.add(cycle("left_ear",n,rot(x,0,0),rot(x,-a*.45f,a),rot(x,0,0),rot(x,a*.16f,-a*.18f)));
+        out.add(cycle("right_ear",n,rot(x,0,0),rot(x,0,0),rot(x,a*.45f,-a),rot(x,-a*.12f,a*.18f)));
+    }
+    private static void tail(List<Track> out,int n,Tuning t,float a,float pitch){
+        out.add(cycle("tail",n,rot(pitch,0,0),rot(pitch,a,0),rot(pitch,0,0),rot(pitch,-a,0)));
+        if(t.mid())out.add(cycle("tail_mid",n,rot(0,-a*.35f,0),rot(0,0,0),rot(0,a*.6f,0),rot(0,0,0)));
+        if(t.tip())out.add(cycle("tail_tip",n,rot(0,-a*.22f,0),rot(0,-a*.3f,0),rot(0,a*.22f,0),rot(0,a*.3f,0)));
+    }
+    private static Clip idle(Tuning t){
+        int n=t.idle();var out=new ArrayList<Track>();
+        float turn=switch(t.style()){case RODENT->.19f;case FELINE,CANID,HYENA->.12f;case BROWSER->.09f;default->.055f;};
+        out.add(cycle("skull",n,Pose.ZERO,rot(-.035f,turn,.02f),rot(.025f,0,0),rot(-.015f,-turn,-.02f)));
+        ears(out,n,0,t.ear());tail(out,n,t,t.tail()*.65f,0);
+        return loop(n,5,out);
+    }
+    private static Clip rest(Tuning t){
+        int n=t.rest();var out=new ArrayList<Track>();float p=t.restPitch();
+        if(t.neck())out.add(wave("neck",n,rot(p*.60f,0,0),rot(p*.72f,0,0)));
+        out.add(wave("skull",n,rot(t.neck()?p*.40f:p,0,.035f),rot(t.neck()?p*.45f:p+.025f,0,.035f)));
+        out.add(wave("body",n,breath(.012f),breath(t.style()==Style.BEAR?.035f:.025f)));
+        ears(out,n,.06f,t.ear()*.23f);
+        tail(out,n,t,t.tail()*.12f,t.style()==Style.FELINE?.12f:0);
+        return loop(n,8,out);
+    }
+    private static Clip forage(Tuning t){
+        int n=t.forage();var out=new ArrayList<Track>();float p=t.feedingPitch();
+        switch(t.style()){
+            case BROWSER,GRAZER -> {
+                out.add(cycle("neck",n,rot(p*.80f,0,0),rot(p,.06f,0),rot(p*.92f,-.035f,0),rot(p*.83f,0,0)));
+                out.add(cycle("skull",n,rot(.12f,0,0),rot(.23f,0,0),rot(.15f,.03f,0),rot(.24f,0,0)));
+            }
+            case ROOTER -> {
+                out.add(cycle("skull",n,rot(p*.6f,-.17f,0),rot(p,.18f,.04f),rot(p*.85f,-.18f,-.04f),rot(p*.7f,0,0)));
+                out.add(cycle("jaw",n,Pose.ZERO,rot(.12f,0,0),Pose.ZERO,rot(.08f,0,0)));
+            }
+            case RODENT -> out.add(cycle("skull",n,rot(p,0,0),rot(p*.65f,.06f,0),rot(p,0,0),rot(p*.65f,-.06f,0)));
+            default -> throw new IllegalStateException("Unsupported ground forage style "+t.style());
+        }
+        ears(out,n,0,t.ear()*.42f);tail(out,n,t,t.tail()*.32f,0);
+        return loop(n,5,out);
+    }
+    private static Clip guard(Tuning t){
+        int n=t.alert();var out=new ArrayList<Track>();float p=t.alertPitch();
+        if(t.neck())out.add(wave("neck",n,rot(p*.45f,0,0),rot(p*.6f,0,0)));
+        float turn=t.style()==Style.RODENT?.22f:t.style()==Style.CANID?.16f:.10f;
+        out.add(cycle("skull",n,rot(p,0,0),rot(p,-turn,0),rot(p*.85f,0,0),rot(p,turn,0)));
+        ears(out,n,t.style()==Style.FELINE?-.12f:-.06f,t.ear()*.52f);
+        if(t.jaw())out.add(wave("jaw",n,Pose.ZERO,rot(t.style()==Style.HYENA?.13f:.06f,0,0)));
+        tail(out,n,t,t.tail()*.35f,t.style()==Style.CANID?-.18f:0);
+        return loop(n,4,out);
+    }
+    private static Clip rival(Tuning t){
+        int n=t.rival();var out=new ArrayList<Track>();float p=t.contest();
+        if(t.neck())out.add(cycle("neck",n,rot(p*.45f,0,0),rot(p,0,0),rot(p*.65f,0,0),rot(p*.48f,0,0)));
+        out.add(cycle("skull",n,rot(p*.42f,-.09f,0),rot(p*.7f,.06f,.045f),rot(p*.4f,.09f,0),rot(p*.55f,-.06f,-.045f)));
+        if(t.style()==Style.ROOTER)out.add(wave("jaw",n,Pose.ZERO,rot(.1f,0,0)));
+        ears(out,n,.035f,t.ear()*.55f);tail(out,n,t,t.tail()*.55f,0);
+        return loop(n,4,out);
+    }
+    private static Map<String,Map<Routine,Clip>> build(){
+        var all=new LinkedHashMap<String,Map<Routine,Clip>>();
+        for(var p:FaunaSpecies.all()){
+            var t=Objects.requireNonNull(TUNING.get(p.path()),p.path());
+            var clips=new EnumMap<Routine,Clip>(Routine.class);
+            clips.put(Routine.IDLE,idle(t));clips.put(Routine.REST,rest(t));
+            if(FaunaBehaviorPresets.find(p.id()).orElseThrow().groundForaging())clips.put(Routine.FORAGE,forage(t));
+            var interaction=FaunaInteractionPresets.find(p.id()).orElseThrow();
+            if(interaction.defense()!=FaunaInteractionPresets.Defense.NONE)clips.put(Routine.GUARD,guard(t));
+            if(interaction.rivalry())clips.put(Routine.RIVAL,rival(t));
+            all.put(p.path(),Map.copyOf(clips));
+        }
+        if(!all.keySet().equals(TUNING.keySet()))throw new IllegalStateException("Routine tuning catalog mismatch");
+        return Map.copyOf(all);
+    }
+    private static final Map<String,Map<Routine,Clip>> CLIPS=build();
+    public static Map<String,Map<Routine,Clip>> all(){return CLIPS;}
+    public static Map<Routine,Clip> forSpecies(String species){return species==null?Map.of():CLIPS.getOrDefault(species,Map.of());}
+    public static String path(String species,Routine routine){return "animal/"+species+"/"+routine.name().toLowerCase(Locale.ROOT);}
+}
