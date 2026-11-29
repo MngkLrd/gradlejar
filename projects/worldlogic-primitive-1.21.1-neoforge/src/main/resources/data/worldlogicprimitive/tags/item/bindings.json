@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogicprimitive:plant_lashing",
+    {
+      "id": "worldlogicterrain:flax_fiber",
+      "required": false
+    },
+    {
+      "id": "worldlogic_thermal:dry_fiber",
+      "required": false
+    },
+    {
+      "id": "worldlogic_thermal:plant_thread",
+      "required": false
+    }
+  ]
+}

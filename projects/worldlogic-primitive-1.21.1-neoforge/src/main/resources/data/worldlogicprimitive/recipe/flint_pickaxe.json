@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "worldlogicprimitive:flint_flake"
+    },
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "tag": "worldlogicprimitive:bindings"
+    }
+  ],
+  "result": {
+    "id": "worldlogicprimitive:flint_pickaxe",
+    "count": 1
+  }
+}

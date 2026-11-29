@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "name": "WorldLogic Primitive 0.5.1",
+  "coverage": [
+    {
+      "id": "knap",
+      "kind": "mechanic",
+      "subject": "Flint knapping",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "knap"
+        }
+      ]
+    },
+    {
+      "id": "two-flints",
+      "kind": "mechanic",
+      "subject": "Flint hammer alternative",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "two-flints"
+        }
+      ]
+    },
+    {
+      "id": "carve",
+      "kind": "mechanic",
+      "subject": "Pointed digging stick",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "carve"
+        }
+      ]
+    },
+    {
+      "id": "strip",
+      "kind": "mechanic",
+      "subject": "Plant lashing",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "strip"
+        }
+      ]
+    },
+    {
+      "id": "invalid",
+      "kind": "mechanic",
+      "subject": "Invalid action has no side effects",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "invalid"
+        }
+      ]
+    },
+    {
+      "id": "pickaxe",
+      "kind": "recipe",
+      "subject": "Flint pickaxe recipe and native tier",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "pickaxe"
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "kind": "mechanic",
+      "subject": "Core material and JEI catalog integration",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "integration"
+        }
+      ]
+    },
+    {
+      "id": "fracture-geometry",
+      "kind": "mechanic",
+      "subject": "Bounded deterministic solid clipping, conservation, varied quality and failure",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-geometry"
+        }
+      ]
+    },
+    {
+      "id": "fracture-item",
+      "kind": "mechanic",
+      "subject": "Item persistence, Core physical mass and actual native tool component attributes",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-item"
+        }
+      ]
+    },
+    {
+      "id": "fracture-start",
+      "kind": "mechanic",
+      "subject": "Actual server start validates contact and stale revisions",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-start"
+        }
+      ]
+    },
+    {
+      "id": "fracture-release",
+      "kind": "mechanic",
+      "subject": "Actual server ticks, authoritative release and duplicate prevention",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-release"
+        }
+      ]
+    },
+    {
+      "id": "fracture-assembly",
+      "kind": "mechanic",
+      "subject": "Native assembly consumes handle and binding once",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-assembly"
+        }
+      ]
+    },
+    {
+      "id": "fracture-directed",
+      "kind": "mechanic",
+      "subject": "Azimuth, deterministic preview, edge stress, local crack amplification, mass-bounded salvage",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-directed"
+        }
+      ]
+    },
+    {
+      "id": "fracture-cracks-save",
+      "kind": "mechanic",
+      "subject": "Schema 1 migration and localized crack state save round trip",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-cracks-save"
+        }
+      ]
+    },
+    {
+      "id": "fracture-tool-profiles",
+      "kind": "mechanic",
+      "subject": "All four independent role profiles, variation and integrity regression",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-tool-profiles"
+        }
+      ]
+    },
+    {
+      "id": "fracture-tool-assembly",
+      "kind": "mechanic",
+      "subject": "Four native items, role selection, conservation, class, tags and speed",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-tool-assembly"
+        }
+      ]
+    },
+    {
+      "id": "fracture-materials",
+      "kind": "mechanic",
+      "subject": "Six source blank recipes, Core mass, persisted material identity and plant-only binding",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-materials"
+        }
+      ]
+    },
+    {
+      "id": "fracture-repeat-assembly",
+      "kind": "mechanic",
+      "subject": "Two successive tools assembled from separate fresh workpieces without stale rejection",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-repeat-assembly"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "command": "wlprimitive qa knap",
+      "expect": "Primitive QA PASS knap",
+      "assertion": true,
+      "name": "knap"
+    },
+    {
+      "command": "wlprimitive qa two-flints",
+      "expect": "Primitive QA PASS two-flints",
+      "assertion": true,
+      "name": "two-flints"
+    },
+    {
+      "command": "wlprimitive qa carve",
+      "expect": "Primitive QA PASS carve",
+      "assertion": true,
+      "name": "carve"
+    },
+    {
+      "command": "wlprimitive qa strip",
+      "expect": "Primitive QA PASS strip",
+      "assertion": true,
+      "name": "strip"
+    },
+    {
+      "command": "wlprimitive qa invalid",
+      "expect": "Primitive QA PASS invalid",
+      "assertion": true,
+      "name": "invalid"
+    },
+    {
+      "command": "wlprimitive qa pickaxe",
+      "expect": "Primitive QA PASS pickaxe",
+      "assertion": true,
+      "name": "pickaxe"
+    },
+    {
+      "command": "wlprimitive qa integration",
+      "expect": "Primitive QA PASS integration",
+      "assertion": true,
+      "name": "integration"
+    },
+    {
+      "command": "wlprimitive qa fracture-geometry",
+      "expect": "Primitive QA PASS fracture-geometry",
+      "assertion": true,
+      "name": "fracture-geometry"
+    },
+    {
+      "command": "wlprimitive qa fracture-item",
+      "expect": "Primitive QA PASS fracture-item",
+      "assertion": true,
+      "name": "fracture-item"
+    },
+    {
+      "command": "wlprimitive qa fracture-start",
+      "expect": "Primitive QA PASS fracture-start",
+      "assertion": true,
+      "name": "fracture-start"
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "command": "wlprimitive qa fracture-release",
+      "expect": "Primitive QA PASS fracture-release",
+      "assertion": true,
+      "name": "fracture-release"
+    },
+    {
+      "command": "wlprimitive qa fracture-assembly",
+      "expect": "Primitive QA PASS fracture-assembly",
+      "assertion": true,
+      "name": "fracture-assembly"
+    },
+    {
+      "command": "wlprimitive qa fracture-directed",
+      "expect": "Primitive QA PASS fracture-directed",
+      "assertion": true,
+      "name": "fracture-directed"
+    },
+    {
+      "command": "wlprimitive qa fracture-cracks-save",
+      "expect": "Primitive QA PASS fracture-cracks-save",
+      "assertion": true,
+      "name": "fracture-cracks-save"
+    },
+    {
+      "command": "wlprimitive qa fracture-tool-profiles",
+      "expect": "Primitive QA PASS fracture-tool-profiles",
+      "assertion": true,
+      "name": "fracture-tool-profiles"
+    },
+    {
+      "command": "wlprimitive qa fracture-tool-assembly",
+      "expect": "Primitive QA PASS fracture-tool-assembly",
+      "assertion": true,
+      "name": "fracture-tool-assembly"
+    },
+    {
+      "command": "wlprimitive qa fracture-materials",
+      "expect": "Primitive QA PASS fracture-materials",
+      "assertion": true,
+      "name": "fracture-materials"
+    },
+    {
+      "command": "wlprimitive qa fracture-repeat-assembly",
+      "expect": "Primitive QA PASS fracture-repeat-assembly",
+      "assertion": true,
+      "name": "fracture-repeat-assembly"
+    }
+  ]
+}

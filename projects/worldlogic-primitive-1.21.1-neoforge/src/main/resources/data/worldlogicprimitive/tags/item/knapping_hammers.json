@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:flint",
+    "minecraft:stone",
+    "minecraft:cobblestone",
+    "minecraft:calcite",
+    "worldlogic:shale",
+    "minecraft:cobbled_deepslate"
+  ]
+}
