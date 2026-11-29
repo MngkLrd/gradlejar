@@ -73,7 +73,7 @@ final class FaunaPopulation extends SavedData{
   if(residents.size()>=4)return;
   var spawnState=l.getChunkSource().getLastSpawnState();
   if(spawnState==null)return;
-  int globalCap=Math.max(2,MobCategory.CREATURE.getMaxInstancesPerChunk()*spawnState.getSpawnableChunkCount()/289);
+  int globalCap=MobCategory.CREATURE.getMaxInstancesPerChunk()*spawnState.getSpawnableChunkCount()/289;
   int remaining=globalCap-spawnState.getMobCategoryCounts().getInt(MobCategory.CREATURE);
   if(remaining<=0)return;
   for(int attempt=0;attempt<12;attempt++){

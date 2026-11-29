@@ -378,7 +378,7 @@
     {
       "id": "worldlogic:fauna_ecology",
       "version": 1,
-      "revision": 0,
+      "revision": 3,
       "domains": [
         "fauna_ecology"
       ],
@@ -390,7 +390,12 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/api/WorldLogicFauna.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaRuntime.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/WildHerds.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaPopulation.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaPopulation.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaBehavior.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaSocial.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaDecision.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaForage.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaInteractions.java"
       ],
       "operations": [
         {
@@ -422,6 +427,42 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
           "semantics": "Bounded fully loaded regional population; unknown counts are -1."
+        },
+        {
+          "id": "register_behavior",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Register species activity, ground foraging, fear and bounded perception/home ranges."
+        },
+        {
+          "id": "behavior",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Read current Core movement mode, remaining danger memory, parent, home and actual species behavior settings."
+        },
+        {
+          "id": "individual",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Stable sex, caution, maturity-based social rank, rest debt, seasonal partner, sire, validated-on-reuse shelter and pasture memory."
+        },
+        {
+          "id": "forage_reserve",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Loaded-only remaining shared abstract grass reserve (0–24), empty for unloaded or invalid position; not kilograms of biomass."
+        },
+        {
+          "id": "register_interactions",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Species opt-in for coordinated hunt group size, offspring defense mode and ritual male rivalry."
+        },
+        {
+          "id": "interactions",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Read interaction profile, actual hunt target, protected child, rival and surrender cooldown."
         }
       ]
     }
@@ -761,13 +802,18 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaRuntime.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaChecks.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaPopulation.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/FaunaTargetMixin.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/FaunaTargetMixin.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaBehavior.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaSocial.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaDecision.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaForage.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaInteractions.java"
       ],
       "provides": [
         "worldlogic:fauna_ecology"
       ],
       "consumes": [],
-      "integration_review": "Core owns shared land profiles, bounded habitat, herd movement, lifecycle, hunger and trust. Autonomous gestation/birth and conservative recovery initially vanilla cows/sheep/pigs/chickens only; Fauna PathfinderMob content can register now and consume snapshots and custom herd/hunt goals; custom juvenile adapter pending. Aqua untouched."
+      "integration_review": "Core owns shared land profiles, bounded habitat, herd movement, lifecycle, hunger and trust. Autonomous gestation/birth and conservative recovery initially vanilla cows/sheep/pigs/chickens only; Fauna PathfinderMob content can register now and consume snapshots and custom herd/hunt goals; custom juvenile adapter pending. Aqua untouched. Phase C: finite threat memory, predator/player perception, native MOVE goal escape, parent identity/follow, rest and food seeking, species-specific ground feeding; existing legacy herd panic delegated for registered wild animals. Phase D: sex-specific breeding, known first-degree kin exclusion, seasonal family associations, stable social rank, individual caution, persisted rest debt and location memory; scored available routine choices with explicit safety goal priority. Phase E: coordinated explicit prey acquisition, bounded lateral approaches, finite kill satiation shared among nearby actual participants, event-driven parent protection and non-damaging seasonal male contests; legacy scent navigation excluded for active fauna. Native wolves and foxes also reproduce via their native offspring factory; no forced spawning or new resources. Custom species opt in through interaction profile."
     }
   ],
   "tests": [
