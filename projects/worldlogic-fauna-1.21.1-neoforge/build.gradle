@@ -30,6 +30,7 @@ def coreJar = providers.gradleProperty('worldlogicCoreJar').orElse(providers.env
 dependencies {
     if (coreJar.isPresent()) {
         compileOnly files(coreJar.get())
+        testCompileOnly files(coreJar.get())
         runtimeOnly files(coreJar.get())
     }
 }
