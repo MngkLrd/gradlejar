@@ -698,12 +698,20 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/WildHerds.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/HerdChecks.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/MobGoalsAccess.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimalCare.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimalCare.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/dry_savanna.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/humid_savanna.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/prairie.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/tallgrass_prairie.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/temperate_steppe.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/subtropical_grassland.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/temperate_deciduous_forest.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/mixed_forest.json"
       ],
       "provides": [],
       "consumes": [],
       "no_public_surface_reason": "Phase A internal vanilla land-animal AI; no stable Fauna addon contract claimed until population/lifecycle API is implemented.",
-      "integration_review": "Existing AnimalCare remains hunger authority, Ecology owns panic. Vanilla panic/breed/tempt and baby follow remain. Aqua unaffected. Explicit new wild immigration/reproduction, predator satiation, age and taming API not yet implemented."
+      "integration_review": "Existing AnimalCare remains hunger authority, Ecology owns panic. Vanilla panic/breed/tempt and baby follow remain. Aqua unaffected. Explicit new wild immigration/reproduction, predator satiation, age and taming API not yet implemented. Actual loaded biome registry checks open-land spawn group ranges and creature probability. Player food interaction marks managed livestock; no custom spawn injection."
     }
   ],
   "tests": [

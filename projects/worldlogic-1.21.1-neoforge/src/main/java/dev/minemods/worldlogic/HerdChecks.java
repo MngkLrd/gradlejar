@@ -21,6 +21,12 @@ final class HerdChecks {
   b.getPersistentData().remove("worldlogic_herd_managed");b.setAge(-24000);require(!WildHerds.follow(a,b),"baby retains parent goal");b.setAge(0);
   Ecology.panic(b,l.getGameTime()+100);require(!WildHerds.follow(a,b),"panic overrides cohesion");
   var goal=new WildHerds.HerdGoal(a);require(goal.getFlags().contains(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE),"single movement owner");
+  var biomes=l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+  for(String id:List.of("dry_savanna","humid_savanna","prairie","tallgrass_prairie","temperate_steppe","subtropical_grassland")){
+   var biome=biomes.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("worldlogic",id));
+   require(biome!=null&&biome.getMobSettings().getCreatureProbability()>=.15f,"actual creature probability "+id);
+   require(biome.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.CREATURE).unwrap().stream().anyMatch(s->s.type==EntityType.COW&&s.maxCount>=6&&s.minCount>=3),"actual cattle group configuration "+id);
+  }
   org.slf4j.LoggerFactory.getLogger("WorldLogic").info("WORLDLOGIC_HERD_CHECKS_PASSED");
  }
 }

@@ -57,13 +57,13 @@ public final class WildHerds {
   return l.hasChunkAt(BlockPos.containing(v));
  }
  static final class HerdGoal extends Goal{
-  final Animal a;final Profile p;long next,until;Animal following;Vec3 destination;
+  final Animal a;final Profile p;long next=-1,until;Animal following;Vec3 destination;
   HerdGoal(Animal a){this.a=a;p=profile(a.getType());setFlags(EnumSet.of(Flag.MOVE));}
   @Override public boolean canUse(){
    if(!(a.level() instanceof ServerLevel l))return false;
    if(a.isInLove()||a.isLeashed()||a.hasCustomName()||a.isPersistenceRequired())markManaged(a);
    if(!eligible(a))return false;
-   long now=l.getGameTime();if(now<next)return false;next=now+p.interval()+a.getRandom().nextInt(30);
+   long now=l.getGameTime();if(next<0){next=now+a.getRandom().nextInt(40);return false;}if(now<next)return false;next=now+p.interval()+a.getRandom().nextInt(30);
    // Limit to a local, already loaded, same-species neighbourhood.
    var nearby=l.getEntitiesOfClass(Animal.class,a.getBoundingBox().inflate(p.radius(),5,p.radius()),b->b!=a&&b.getType()==a.getType()&&eligible(b));
    if(nearby.isEmpty())return false;
