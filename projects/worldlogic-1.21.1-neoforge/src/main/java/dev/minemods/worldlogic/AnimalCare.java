@@ -25,7 +25,8 @@ public final class AnimalCare {
   int next=grazing?Math.max(0,v-2):Math.min(100,v+1);if(next!=v)a.getPersistentData().putInt(KEY,next);
  }
  public static void interact(PlayerInteractEvent.EntityInteract e){
-  if(e.isCanceled()||!Rules.on("animal_hunger")||!(e.getTarget() instanceof Animal a)||!farm(a)||a.isBaby()||!Survival.active(e.getEntity()))return;
+  if(e.isCanceled()||!Rules.on("animal_hunger")||!(e.getTarget() instanceof Animal a)||!farm(a)||a.isBaby()||!(a.level() instanceof ServerLevel)||!Survival.active(e.getEntity()))return;
+  if(a.isFood(e.getItemStack()))WildHerds.markManaged(a); // player-managed livestock, including vanilla feeding
   int h=hunger(a);if(h<60)return;Player p=e.getEntity();
   if(a.isFood(e.getItemStack())){
    // Feeding a hungry adult restores condition before normal breeding can resume.

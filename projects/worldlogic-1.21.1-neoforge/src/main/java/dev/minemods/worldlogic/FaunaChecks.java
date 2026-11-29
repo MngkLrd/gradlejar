@@ -1,0 +1,59 @@
+package dev.minemods.worldlogic;
+import java.util.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.resources.ResourceLocation;
+import dev.minemods.worldlogic.api.WorldLogicFauna;
+import dev.minemods.worldlogic.api.WorldLogicCapabilities;
+final class FaunaChecks{
+ private static void require(boolean b,String s){if(!b)throw new IllegalStateException("fauna: "+s);}
+ private static void verifyLive(ServerLevel l,WorldLogicFauna.Profile profile){
+  var a=EntityType.COW.create(l);var b=EntityType.COW.create(l);require(a!=null&&b!=null,"live herd entities");
+  var origin=new net.minecraft.core.BlockPos(2,111,6);var saved=new java.util.LinkedHashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
+  var created=new java.util.ArrayList<net.minecraft.world.entity.PathfinderMob>();
+  try{
+   for(int x=1;x<=14;x++)for(int z=3;z<=10;z++)for(int y=110;y<=113;y++){
+    var pos=new net.minecraft.core.BlockPos(x,y,z);saved.put(pos,l.getBlockState(pos));l.setBlock(pos,y==110?net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState():net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2|16);
+   }
+   a.setUUID(new UUID(20,2));b.setUUID(new UUID(20,1));a.moveTo(2.5,111,6.5,0,0);b.moveTo(11.5,111,6.5,0,0);
+   require(l.addFreshEntity(a)&&l.addFreshEntity(b),"live herd insertion");
+   var goal=new WildHerds.HerdGoal(a);goal.next=0;
+   require(goal.canUse()&&goal.following==b,"actual loaded group leader selection");goal.start();
+   require(!a.getNavigation().isDone(),"actual navigable follower path");goal.stop();
+   require(FaunaRuntime.birth(l,a,profile),"actual live offspring spawn");
+   var children=l.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,a.getBoundingBox().inflate(3),c->c!=a&&c!=b&&c.isBaby()&&c.getPersistentData().getBoolean("worldlogic_fauna_wild_birth"));
+   created.addAll(children);require(children.size()==1&&FaunaRuntime.age(children.getFirst(),profile)==0,"one actual juvenile");
+  }finally{a.discard();b.discard();created.forEach(net.minecraft.world.entity.Entity::discard);saved.forEach((pos,state)->l.setBlock(pos,state,2|16));}
+ }
+ static void verify(ServerLevel l,Animal a,Animal b){
+  FaunaPopulation.verify(l);
+  var api=WorldLogicCapabilities.find(WorldLogicFauna.KEY,0).orElseThrow();
+  var p=api.profile(ResourceLocation.withDefaultNamespace("cow")).orElseThrow();
+  require(api.profile(ResourceLocation.withDefaultNamespace("cod")).isEmpty(),"aquatic owner excluded");
+  FaunaRuntime.init(a,p);var initial=api.snapshot(a,null).orElseThrow();
+  require(initial.stage()==WorldLogicFauna.LifeStage.ADULT&&initial.nativeReproduction(),"existing adult migration");
+  require(FaunaRuntime.fertile(a,p),"healthy wild adult");
+  a.getPersistentData().putInt("worldlogic_hunger",85);require(!FaunaRuntime.fertile(a,p),"hungry animal fertility gate");
+  FaunaRuntime.feed(a,65);require(FaunaRuntime.hunger(a)==20,"same hunger authority");
+  a.getPersistentData().putLong(FaunaRuntime.PREG,500);FaunaRuntime.elapse(a.getPersistentData(),FaunaRuntime.PREG,200);
+  require(api.snapshot(a,null).orElseThrow().pregnancyTicks()==300,"persisted tick gestation");
+  var observer=new UUID(10,11);var stranger=new UUID(10,12);
+  require(FaunaRuntime.changeTrust(a,observer,1000,8,true)&&!FaunaRuntime.changeTrust(a,observer,1100,8,true),"interaction cooldown");
+  require(api.snapshot(a,observer).orElseThrow().trust()==8&&api.snapshot(a,stranger).orElseThrow().trust()==0,"per-player trust");
+  require(FaunaRuntime.changeTrust(a,observer,1200,100,true)&&FaunaRuntime.trust(a,observer)==100,"bounded trust");
+  FaunaRuntime.changeTrust(a,observer,1200,-20,false);require(FaunaRuntime.trust(a,observer)==80,"aggression lowers trust");
+  a.getPersistentData().putLong(FaunaRuntime.AGE,FaunaRuntime.life(a,p));
+  require(api.snapshot(a,observer).orElseThrow().stage()==WorldLogicFauna.LifeStage.OLD&&!FaunaRuntime.fertile(a,p),"old age fertility gate");
+  var wolf=EntityType.WOLF.create(l);require(wolf!=null,"wolf fixture");wolf.setPos(b.getX(),b.getY(),b.getZ());
+  var sheep=EntityType.SHEEP.create(l);require(sheep!=null,"sheep fixture");sheep.setPos(b.getX()+3,b.getY(),b.getZ());
+  require(!FaunaRuntime.canHunt(wolf,sheep),"sated predator");
+  wolf.getPersistentData().putInt("worldlogic_hunger",60);require(FaunaRuntime.canHunt(wolf,sheep),"hungry explicit prey");
+  require(!FaunaRuntime.canHunt(wolf,a),"unlisted prey");
+  require(api.habitat(l,new net.minecraft.core.BlockPos(29000000,80,29000000),ResourceLocation.withDefaultNamespace("cow")).isEmpty(),"no force-loaded habitat lookup");
+  var unknown=api.population(l,new net.minecraft.core.BlockPos(29000000,80,29000000),ResourceLocation.withDefaultNamespace("cow")).orElseThrow();
+  require(!unknown.fullyLoaded()&&unknown.wild()==-1&&unknown.managed()==-1,"unknown population is not zero");
+  verifyLive(l,p);
+  org.slf4j.LoggerFactory.getLogger("WorldLogic").info("WORLDLOGIC_FAUNA_CHECKS_PASSED");
+ }
+}

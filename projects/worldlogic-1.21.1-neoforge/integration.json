@@ -374,6 +374,56 @@
           "semantics": "Canonical registered mineral specimen and intended processing product, no new recipes."
         }
       ]
+    },
+    {
+      "id": "worldlogic:fauna_ecology",
+      "version": 1,
+      "revision": 0,
+      "domains": [
+        "fauna_ecology"
+      ],
+      "entrypoints": [
+        "dev.minemods.worldlogic.api.WorldLogicFauna"
+      ],
+      "documentation": "projects/worldlogic-1.21.1-neoforge/API.md",
+      "source_paths": [
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/api/WorldLogicFauna.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaRuntime.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/WildHerds.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaPopulation.java"
+      ],
+      "operations": [
+        {
+          "id": "register_species",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Register a namespaced immutable land species profile before entity joins; no vanilla override."
+        },
+        {
+          "id": "snapshot",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Server-thread species, life stage, age ticks, hunger, observer trust and reproduction status."
+        },
+        {
+          "id": "habitat",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Loaded-only biome, regional climate and solid land substrate suitability."
+        },
+        {
+          "id": "register_lifecycle",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Register a child factory and stage visual callback; Core owns conception, age, pregnancy and insertion."
+        },
+        {
+          "id": "population",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Bounded fully loaded regional population; unknown counts are -1."
+        }
+      ]
     }
   ],
   "consumes": [
@@ -691,6 +741,33 @@
       "consumes": [],
       "no_public_surface_reason": "Internal generation-only material correction; existing soil API, registry and worldgen contracts unchanged.",
       "integration_review": "Tropical dry/humid savanna and coastal sand corrected before vegetation placement. No biome/height or save migration. Terrarian sees actual corrected substrate; volcanic deposits retained."
+    },
+    {
+      "id": "wild_herds",
+      "source_paths": [
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/WildHerds.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/HerdChecks.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/MobGoalsAccess.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimalCare.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/dry_savanna.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/humid_savanna.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/prairie.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/tallgrass_prairie.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/temperate_steppe.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/subtropical_grassland.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/temperate_deciduous_forest.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/resources/data/worldlogic/worldgen/biome/mixed_forest.json",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/api/WorldLogicFauna.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaRuntime.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaChecks.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaPopulation.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/FaunaTargetMixin.java"
+      ],
+      "provides": [
+        "worldlogic:fauna_ecology"
+      ],
+      "consumes": [],
+      "integration_review": "Core owns shared land profiles, bounded habitat, herd movement, lifecycle, hunger and trust. Autonomous gestation/birth and conservative recovery initially vanilla cows/sheep/pigs/chickens only; Fauna PathfinderMob content can register now and consume snapshots and custom herd/hunt goals; custom juvenile adapter pending. Aqua untouched."
     }
   ],
   "tests": [
@@ -806,6 +883,14 @@
         "worldlogic:hydration_physiology",
         "worldlogic:thermal_status",
         "worldlogic:metabolism_physiology"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-neoforge.json",
+      "status": "implemented"
+    },
+    {
+      "id": "worldlogic.fauna.ecology",
+      "capabilities": [
+        "worldlogic:fauna_ecology"
       ],
       "ref": "tools/qa/scenarios/worldlogic-neoforge.json",
       "status": "implemented"

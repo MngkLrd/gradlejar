@@ -24,7 +24,9 @@
     "NativeWaterEntityMixin",
     "SoilFarmlandMixin",
     "RockHardnessMixin",
-    "CompletedMiningMixin"
+    "CompletedMiningMixin",
+    "MobGoalsAccess",
+    "FaunaTargetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -44,7 +44,7 @@ public final class PredatorEcology {
  }
  public static void hunt(net.neoforged.neoforge.event.tick.EntityTickEvent.Post e){
   if(!(e.getEntity() instanceof Mob m)||!(m.level() instanceof ServerLevel l)||m.tickCount%40!=0||m.getTarget()!=null||!m.isAlive()||!m.getNavigation().isDone())return;
-  boolean wild=predator(m);if(!wild&&!(m instanceof Zombie)&&!(m instanceof Spider))return;
+  boolean wild=predator(m);if(wild&&m instanceof net.minecraft.world.entity.PathfinderMob a&&FaunaRuntime.active(l)&&FaunaRuntime.profile(a)!=null&&FaunaRuntime.hunger(a)<45)return;if(!wild&&!(m instanceof Zombie)&&!(m instanceof Spider))return;
   long now=l.getGameTime();if(NEXT.getOrDefault(m,0L)>now)return;
   if(Rules.on("blood_trail")){
    var trails=TRAILS.get(l);Trace best=null;double dist=144;Tracking tracking=TRACKING.get(m);if(tracking!=null&&tracking.until<=now){TRACKING.remove(m);tracking=null;}
