@@ -1,0 +1,21 @@
+{
+  "name": "Halibut",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_halibut",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 27,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_halibut",
+      "text": "Halibut rests near the bed. The ocean has a flat surprise.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:halibut",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() cool sea.$(br)$(bold)Temperature:$() -2–17 °C.$(br)$(bold)Salt:$() 20–39 g/kg.$(br)$(bold)Depth:$() 5+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 160–660 g."
+    }
+  ]
+}

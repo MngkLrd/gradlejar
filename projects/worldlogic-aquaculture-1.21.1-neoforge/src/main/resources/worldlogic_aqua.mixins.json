@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.minemods.aquaculture.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FishImmersionMixin",
+    "FishAirMixin",
+    "FishingHookMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

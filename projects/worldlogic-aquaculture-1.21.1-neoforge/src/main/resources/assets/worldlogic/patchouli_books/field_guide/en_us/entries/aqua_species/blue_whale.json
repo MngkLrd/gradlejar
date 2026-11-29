@@ -1,0 +1,19 @@
+{
+  "name": "Blue whale",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:blue_whale_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 40,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:blue_whale",
+      "scale": 0.1,
+      "text": "Blue whale is enormous. Do not obstruct its surfacing."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Habitat:$() sea, at least 22 g/kg salt.$(br)Temperature 0–29 °C.$(br)Depth 12+ blocks.$(br)Length up to 20 m.$(br)Not ordinary fishing prey. Keep your distance."
+    }
+  ]
+}

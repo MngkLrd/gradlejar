@@ -1,0 +1,21 @@
+{
+  "name": "Bowfin",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_bowfin",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_bowfin",
+      "text": "Bowfin looks ancient. Your fashion review is not required.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:bowfin",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() wetlands and quiet waters.$(br)$(bold)Temperature:$() 10–31 °C.$(br)$(bold)Salt:$() 0–4 g/kg.$(br)$(bold)Depth:$() 2+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 160–600 g."
+    }
+  ]
+}

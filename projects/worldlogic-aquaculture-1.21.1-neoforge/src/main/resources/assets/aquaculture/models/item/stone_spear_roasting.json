@@ -1,0 +1,24 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "aquaculture:item/stone_spear"
+  },
+  "base": {
+    "parent": "aquaculture:item/stone_spear_in_hand"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "aquaculture:item/stone_spear_icon"
+    },
+    "ground": {
+      "parent": "aquaculture:item/stone_spear_icon"
+    },
+    "fixed": {
+      "parent": "aquaculture:item/stone_spear_icon"
+    },
+    "none": {
+      "parent": "aquaculture:item/stone_spear_icon"
+    }
+  }
+}

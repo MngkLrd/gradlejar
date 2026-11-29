@@ -1,0 +1,21 @@
+{
+  "name": "Grouper",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_grouper",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 32,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_grouper",
+      "text": "Grouper likes warm shelter. Do not turn its house into a fish shop.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:grouper",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() warm sea.$(br)$(bold)Temperature:$() 20–34 °C.$(br)$(bold)Salt:$() 24–40 g/kg.$(br)$(bold)Depth:$() 4+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 180–800 g."
+    }
+  ]
+}

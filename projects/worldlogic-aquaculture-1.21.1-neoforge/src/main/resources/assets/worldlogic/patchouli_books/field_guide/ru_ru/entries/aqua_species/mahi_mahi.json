@@ -1,0 +1,21 @@
+{
+  "name": "Махи-махи",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_mahi_mahi",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 34,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_mahi_mahi",
+      "text": "Махи-махи блестит ярче твоих планов на обед. И плавает быстрее.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:mahi_mahi",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() тёплое море.$(br)$(bold)Температура:$() 20…34 °C.$(br)$(bold)Соль:$() 25–40 г/кг.$(br)$(bold)Глубина:$() от 5 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 160–660 г."
+    }
+  ]
+}

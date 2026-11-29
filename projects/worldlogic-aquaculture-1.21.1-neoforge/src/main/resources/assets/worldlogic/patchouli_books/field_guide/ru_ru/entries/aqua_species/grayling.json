@@ -1,0 +1,21 @@
+{
+  "name": "Хариус",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_grayling",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_grayling",
+      "text": "Хариус демонстрирует плавник, словно выиграл конкурс красоты. Не мешай ему с дистанции.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:grayling",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() холодная пресная вода.$(br)$(bold)Температура:$() 0…17 °C.$(br)$(bold)Соль:$() 0–2 г/кг.$(br)$(bold)Глубина:$() от 1 бл.$(br)$(bold)Корм:$() планктон.$(br)$(bold)Масса:$() 100–200 г."
+    }
+  ]
+}

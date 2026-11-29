@@ -1,0 +1,19 @@
+{
+  "name": "Filleting and cooking",
+  "category": "worldlogic:aqua_fishing",
+  "icon": "aquaculture:raw_perch_portion",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_perch",
+      "text": "Whole catch in main hand, shears in offhand. Sneak and use. One to four adult servings; bones and viscera discarded."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:cooked_perch_portion",
+      "text": "Cook a raw portion in a furnace, smoker or campfire. Water loss reduces mass. Metabolism owns nutritional values."
+    }
+  ]
+}

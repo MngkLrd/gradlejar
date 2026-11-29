@@ -1,0 +1,21 @@
+{
+  "name": "Common carp",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_carp",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_carp",
+      "text": "Carp takes its time. Loud hunters will leave with an empty stomach.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:carp",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() temperate freshwater.$(br)$(bold)Temperature:$() 8–30 °C.$(br)$(bold)Salt:$() 0–4 g/kg.$(br)$(bold)Depth:$() 2+ blocks.$(br)$(bold)Food:$() aquatic plants.$(br)$(bold)Mass:$() 200–1000 g."
+    }
+  ]
+}

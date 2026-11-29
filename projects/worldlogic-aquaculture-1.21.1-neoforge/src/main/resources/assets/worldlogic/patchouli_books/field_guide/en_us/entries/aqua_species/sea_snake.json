@@ -1,0 +1,19 @@
+{
+  "name": "Sea snake",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:sea_snake_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 41,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:sea_snake",
+      "scale": 0.65,
+      "text": "Sea snake breathes air and retaliates. Do not pet unfamiliar ropes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Habitat:$() sea, at least 22 g/kg salt.$(br)Temperature 22–36 °C.$(br)Depth 2+ blocks.$(br)Length up to 1.5 m.$(br)Not ordinary fishing prey. Keep your distance."
+    }
+  ]
+}

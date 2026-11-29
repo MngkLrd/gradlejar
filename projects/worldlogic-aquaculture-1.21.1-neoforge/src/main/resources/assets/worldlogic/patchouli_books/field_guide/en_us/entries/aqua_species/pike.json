@@ -1,0 +1,21 @@
+{
+  "name": "Northern pike",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_pike",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_pike",
+      "text": "Pike: an ambush expert with teeth. Do not impersonate a log that suddenly learned to sprint.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:pike",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() temperate freshwater.$(br)$(bold)Temperature:$() 3–24 °C.$(br)$(bold)Salt:$() 0–3 g/kg.$(br)$(bold)Depth:$() 2+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 160–760 g."
+    }
+  ]
+}

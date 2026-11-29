@@ -1,0 +1,21 @@
+{
+  "name": "Yellowfin tuna",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_tuna",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 30,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_tuna",
+      "text": "Tuna is fast; the shore is far. Plan accordingly.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:tuna",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() warm sea.$(br)$(bold)Temperature:$() 19–34 °C.$(br)$(bold)Salt:$() 25–40 g/kg.$(br)$(bold)Depth:$() 5+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 160–660 g."
+    }
+  ]
+}

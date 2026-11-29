@@ -1,0 +1,21 @@
+{
+  "name": "Желтопёрый тунец",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_tuna",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 30,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_tuna",
+      "text": "Тунец — быстрый океанский хищник. За ним не беги: даже берег далеко.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:tuna",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() тёплое море.$(br)$(bold)Температура:$() 19…34 °C.$(br)$(bold)Соль:$() 25–40 г/кг.$(br)$(bold)Глубина:$() от 5 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 160–660 г."
+    }
+  ]
+}

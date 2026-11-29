@@ -25,7 +25,7 @@ public final class Balance {
   long last,downUntil,cooldown,jumpAt=-100,failedUntil,started;
   boolean sprint,ground,owned;
   float roll;
-  double jumpY,jumpSpeed;
+  double jumpY,jumpSpeed,descent,run;
  }
  private static final Map<Player,State> STATES=new WeakHashMap<>();
  private static State state(Player p){return STATES.computeIfAbsent(p,k->new State());}
@@ -46,8 +46,9 @@ public final class Balance {
   BlockPos pos=p.getOnPos();var b=l.getBlockState(pos);
   return b.is(Blocks.ICE)||b.is(Blocks.PACKED_ICE)||b.is(Blocks.BLUE_ICE)||b.is(Blocks.FROSTED_ICE)||Rules.on("slippery_rain")&&Material.block(b,"slippery")&&l.isRainingAt(pos.above());
  }
+ static boolean fallReasonEnabled(String reason){return switch(reason){case "slope"->Rules.on("downhill_falls");case "jump"->Rules.on("failed_jump_falls");default->true;};}
  private static void fall(ServerLevel l,Player p,State s,Vec3 dir,String reason,double severity,boolean injured){
-  if(s.owned||p.getForcedPose()!=null||!eligible(p))return;
+  if(!fallReasonEnabled(reason)||s.owned||p.getForcedPose()!=null||!eligible(p))return;
   long now=l.getGameTime();s.started=now;s.downUntil=now+Math.min(75,duration(severity,injured)+(Rules.on("ground_recovery")?GroundHazards.recoveryExtra(p):0)+(int)(Trauma.load(p)*.08));s.cooldown=s.downUntil+60;s.owned=true;
   s.fallDirection=dir.multiply(1,0,1).normalize();s.roll=dir.cross(p.getLookAngle()).y>=0?18:-18;
   p.stopUsingItem();p.setSprinting(false);p.setForcedPose(Pose.SWIMMING);p.setPose(Pose.SWIMMING);
@@ -68,14 +69,14 @@ public final class Balance {
  }
  public static void tick(PlayerTickEvent.Post e){
   Player p=e.getEntity();if(!(p.level() instanceof ServerLevel l))return;State s=state(p);long now=l.getGameTime();
-  if(!eligible(p)||!Rules.on("physical_falls")){release(p,s);s.position=null;return;}
+  if(!eligible(p)||!Rules.on("physical_falls")){release(p,s);s.position=null;s.descent=s.run=0;return;}
   if(s.owned){
    if(now>=s.downUntil||p.getForcedPose()!=Pose.SWIMMING){release(p,s);}
    else{p.setSprinting(false);if(p.isUsingItem())p.stopUsingItem();Vec3 v=p.getDeltaMovement();double damping=canCrawl(p)?.9:.65;p.setDeltaMovement(v.x*damping,v.y,v.z*damping);ImpactDynamics.rollDown(l,p);if(now-s.started==8&&p instanceof ServerPlayer sp)RuleSync.send(sp);}
    s.position=p.position();s.last=now;s.ground=p.onGround();s.sprint=false;return;
   }
   if(s.position==null||s.last!=now-1||p.position().distanceToSqr(s.position)>4){
-   s.position=p.position();s.velocity=Vec3.ZERO;s.last=now;s.ground=p.onGround();s.sprint=p.isSprinting();s.failedUntil=0;s.jumpAt=-100;return;
+   s.position=p.position();s.velocity=Vec3.ZERO;s.last=now;s.ground=p.onGround();s.sprint=p.isSprinting();s.failedUntil=0;s.jumpAt=-100;s.descent=s.run=0;return;
   }
   Vec3 delta=p.position().subtract(s.position),previous=s.velocity;double speed=previous.horizontalDistance(),current=delta.horizontalDistance();
   boolean injured=Rules.on("injured_balance")&&Survival.injured(p,now);
@@ -93,7 +94,7 @@ public final class Balance {
    boolean front=current<speed*.5&&blocked(l,p,box,forward.scale(.18),0);
    boolean obstacle=x||z||front;
    boolean step=obstacle&&!blocked(l,p,box,forward.scale(.18),.62);
-   if(obstacle&&airborneJump){s.failedUntil=now+16;}
+   if(obstacle&&airborneJump){s.failedUntil=Rules.on("failed_jump_falls")?now+16:0;}
    else if(obstacle&&!step){
     if(p.onGround()&&s.ground&&s.sprint&&delta.y<.10){
      fall(l,p,s,forward,"collision",Math.min(1.4,speed/min*.55),injured);
@@ -113,7 +114,15 @@ public final class Balance {
    // No random falls on flat terrain: require a sudden vertical step or drop and measurable loss of speed.
    if(rough&&rise>=.23&&rise<=.65&&current<speed*.72&&risk>=.35)fall(l,p,s,previous,"rough",Math.min(1.1,risk),injured);
   }
-  if(!s.owned&&p.onGround()&&!s.ground&&s.failedUntil>0&&s.failedUntil>=now&&now>=s.cooldown&&p.getY()<s.jumpY+.50&&!p.isShiftKeyDown()){
+  // Exclude jumps, walking, sneaking and large teleport steps. Risk is accumulated from actual travel.
+  if(!Rules.on("downhill_falls")||p.isShiftKeyDown()||now-s.jumpAt<=20||delta.y< -1.35||delta.y>.35){s.descent=s.run=0;}
+  else{s.descent=s.descent*.84+Math.max(0,-delta.y);s.run=s.run*.84+current;}
+  if(!s.owned&&Rules.on("downhill_falls")&&now>=s.cooldown&&p.onGround()&&!p.isShiftKeyDown()&&(s.sprint||p.isSprinting())){
+   double risk=GroundMotion.downhillRisk(Math.max(speed,current),s.descent,s.run,slick(l,p),injured,fatigue);
+   if(risk>=.78){fall(l,p,s,previous.horizontalDistance()>.04?previous:delta,"slope",risk,injured);s.descent=s.run=0;}
+  }
+  if(!Rules.on("failed_jump_falls"))s.failedUntil=0;
+  if(Rules.on("failed_jump_falls")&&!s.owned&&p.onGround()&&!s.ground&&s.failedUntil>0&&s.failedUntil>=now&&now>=s.cooldown&&p.getY()<s.jumpY+.50&&!p.isShiftKeyDown()){
    Vec3 dir=previous.horizontalDistance()>.04?previous:p.getLookAngle();fall(l,p,s,dir,"jump",.6,injured);
   }
   if(p.onGround()&&!s.ground)s.failedUntil=0;
@@ -137,6 +146,7 @@ public final class Balance {
  public static void interact(PlayerInteractEvent e){if(e instanceof net.neoforged.bus.api.ICancellableEvent c&&down(e.getEntity()))c.setCanceled(true);}
  public static void use(LivingEntityUseItemEvent.Start e){if(e.getEntity() instanceof Player p&&down(p))e.setCanceled(true);}
  public static void breakSpeed(PlayerEvent.BreakSpeed e){if(down(e.getEntity()))e.setNewSpeed(0);}
+ static void adminRestore(Player p){State s=STATES.remove(p);if(s!=null)release(p,s);}
  public static void logout(PlayerEvent.PlayerLoggedOutEvent e){State s=STATES.remove(e.getEntity());if(s!=null&&s.owned&&e.getEntity().getForcedPose()==Pose.SWIMMING)e.getEntity().setForcedPose(null);}
  public static boolean debug(Player p){if(!eligible(p)||!Rules.on("physical_falls")||p.getForcedPose()!=null)return false;State s=state(p);fall((ServerLevel)p.level(),p,s,p.getLookAngle(),"debug",.5,Survival.injured(p,p.level().getGameTime()));return s.owned;}
 }

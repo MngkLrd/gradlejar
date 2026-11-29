@@ -1,0 +1,7 @@
+{
+  "name": "Fish and marine wildlife",
+  "description": "Your field atlas: 36 fish and eight large animals. Find them and learn what not to touch.",
+  "icon": "aquaculture:raw_perch",
+  "sortnum": 74,
+  "flag": "mod:worldlogic_aqua"
+}

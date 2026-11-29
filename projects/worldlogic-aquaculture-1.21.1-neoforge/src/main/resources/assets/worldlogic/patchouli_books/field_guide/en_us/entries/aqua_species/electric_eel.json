@@ -1,0 +1,21 @@
+{
+  "name": "Electric eel",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_electric_eel",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 23,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_electric_eel",
+      "text": "Electric eel is a long tropical hunter. No free electricity promised.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:electric_eel",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() warm freshwater.$(br)$(bold)Temperature:$() 22–34 °C.$(br)$(bold)Salt:$() 0–2 g/kg.$(br)$(bold)Depth:$() 3+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 140–500 g."
+    }
+  ]
+}

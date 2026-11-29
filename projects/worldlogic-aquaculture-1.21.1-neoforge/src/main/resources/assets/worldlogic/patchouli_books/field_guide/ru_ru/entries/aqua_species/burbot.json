@@ -1,0 +1,21 @@
+{
+  "name": "Налим",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_burbot",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_burbot",
+      "text": "Налим ищет дно. Если не видишь его, он не обязан подниматься к тебе на собеседование.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:burbot",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() холодная пресная вода.$(br)$(bold)Температура:$() 0…18 °C.$(br)$(bold)Соль:$() 0–3 г/кг.$(br)$(bold)Глубина:$() от 3 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 160–600 г."
+    }
+  ]
+}

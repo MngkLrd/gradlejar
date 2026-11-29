@@ -1,0 +1,19 @@
+{
+  "name": "Синий кит",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:blue_whale_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 40,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:blue_whale",
+      "scale": 0.1,
+      "text": "Синий кит огромен, но твой ужин не в его меню. Не мешай всплывать."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Где:$() море, солёность от 22 г/кг.$(br)Температура 0…29 °C.$(br)Глубина от 12 блоков.$(br)Длина до 20 м.$(br)Это не обычный улов. Держи дистанцию."
+    }
+  ]
+}

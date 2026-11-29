@@ -1,0 +1,24 @@
+{
+  "name": "Каменное копьё",
+  "category": "worldlogic:aqua_fishing",
+  "icon": "aquaculture:stone_spear",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aquaculture:stone_spear",
+      "text": "Две палки, булыжник и немного надежды. Диагональ на верстаке."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:stone_spear",
+      "text": "Зажми ПКМ, прицелься и отпусти. Копьё поражает рыб и других животных. Воткнулось? Подбери его по ПКМ. Прочность: 48 бросков."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:cooked_perch",
+      "text": "Рыба в основной руке, копьё во второй. ПКМ — насади до трёх рыб. Подойди к огню, зажми ПКМ на 15 секунд и дождись готовности. Отпусти и нажми снова, чтобы снять рыбу. Shift + ПКМ снимает сырую."
+    }
+  ]
+}

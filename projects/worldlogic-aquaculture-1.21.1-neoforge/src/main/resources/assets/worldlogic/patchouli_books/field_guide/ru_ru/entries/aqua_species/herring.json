@@ -1,0 +1,21 @@
+{
+  "name": "Сельдь",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_herring",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_herring",
+      "text": "Сельдь ходит косяками. Найдёшь одну — не спугни остальных своим гениальным заплывом.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:herring",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() прохладное море.$(br)$(bold)Температура:$() -2…19 °C.$(br)$(bold)Соль:$() 10–38 г/кг.$(br)$(bold)Глубина:$() от 2 бл.$(br)$(bold)Корм:$() планктон.$(br)$(bold)Масса:$() 80–200 г."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Manta ray",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:manta_ray_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 43,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:manta_ray",
+      "scale": 0.5128205128205129,
+      "text": "Manta filters plankton. Give it room to pass."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Habitat:$() sea, at least 22 g/kg salt.$(br)Temperature 17–36 °C.$(br)Depth 5+ blocks.$(br)Length up to 3.9 m.$(br)Not ordinary fishing prey. Keep your distance."
+    }
+  ]
+}

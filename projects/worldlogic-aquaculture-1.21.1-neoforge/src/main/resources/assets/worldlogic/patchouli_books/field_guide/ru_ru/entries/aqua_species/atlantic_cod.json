@@ -1,0 +1,21 @@
+{
+  "name": "Атлантическая треска",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_atlantic_cod",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 24,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_atlantic_cod",
+      "text": "Треска любит прохладное море. За ней придётся немного поплавать.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:atlantic_cod",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() прохладное море.$(br)$(bold)Температура:$() -2…18 °C.$(br)$(bold)Соль:$() 18–38 г/кг.$(br)$(bold)Глубина:$() от 4 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 160–600 г."
+    }
+  ]
+}

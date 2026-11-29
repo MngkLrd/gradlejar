@@ -1,0 +1,21 @@
+{
+  "name": "Ротан",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_rotan",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_rotan",
+      "text": "Ротан маленький, но характером не мелочится.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:rotan",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() болота и тихие воды.$(br)$(bold)Температура:$() 1…30 °C.$(br)$(bold)Соль:$() 0–3 г/кг.$(br)$(bold)Глубина:$() от 1 бл.$(br)$(bold)Корм:$() донные беспозвоночные.$(br)$(bold)Масса:$() 60–200 г."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Narwhal",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:narwhal_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 38,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:narwhal",
+      "scale": 0.4166666666666667,
+      "text": "Narwhal surfaces for air. The tusk is not your ice pick."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Habitat:$() sea, at least 22 g/kg salt.$(br)Temperature -2–12 °C.$(br)Depth 5+ blocks.$(br)Length up to 4.8 m.$(br)Not ordinary fishing prey. Keep your distance."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Щука",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_pike",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_pike",
+      "text": "Щука — зубастая хозяйка засады. Не шевелись как бревно, которое внезапно научилось бегать.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:pike",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() умеренная пресная вода.$(br)$(bold)Температура:$() 3…24 °C.$(br)$(bold)Соль:$() 0–3 г/кг.$(br)$(bold)Глубина:$() от 2 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 160–760 г."
+    }
+  ]
+}

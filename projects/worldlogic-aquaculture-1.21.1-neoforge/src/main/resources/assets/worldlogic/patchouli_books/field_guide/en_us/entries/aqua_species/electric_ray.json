@@ -1,0 +1,19 @@
+{
+  "name": "Electric ray",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:electric_ray_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 42,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:electric_ray",
+      "scale": 0.65,
+      "text": "Electric ray charges a defensive shock. It is not a battery."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Habitat:$() sea, at least 22 g/kg salt.$(br)Temperature 7–32 °C.$(br)Depth 3+ blocks.$(br)Length up to 1.1 m.$(br)Not ordinary fishing prey. Keep your distance."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Удочка и руки",
+  "category": "worldlogic:aqua_fishing",
+  "icon": "minecraft:fishing_rod",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:fishing_rod",
+      "text": "Кидай поплавок рядом с живой рыбой. В пустом водоёме из воздуха ужин не появится. Не спугни стаю — шум здесь не помощник."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Маленькую взрослую рыбу можно схватить пустой рукой без Shift, если она не напугана и ты совсем рядом. Shift + пустая рука — осмотр, не ловля."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Humpback whale",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:humpback_whale_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 39,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:humpback_whale",
+      "scale": 0.16666666666666666,
+      "text": "Humpback filters plankton and breathes air. Admire from a distance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Habitat:$() sea, at least 22 g/kg salt.$(br)Temperature 0–31 °C.$(br)Depth 9+ blocks.$(br)Length up to 12 m.$(br)Not ordinary fishing prey. Keep your distance."
+    }
+  ]
+}

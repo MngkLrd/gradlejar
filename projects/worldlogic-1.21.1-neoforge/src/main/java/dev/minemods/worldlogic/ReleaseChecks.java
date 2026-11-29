@@ -9,6 +9,10 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public final class ReleaseChecks {
  private static void check(boolean ok,String detail){if(!ok)throw new IllegalStateException("World Logic test failed: "+detail);}
  public static void run(){
+  AnimationChecks.verify();
+  PhysicalMaterialChecks.verify();
+  TreeDescent.verify();
+  RiverCurrent.verify();GroundMotion.verify();NaturalDarkness.verify();
   check(Rules.keys().size()>=115,"rule count");
   check(EnvironmentPhysics.crampedFactor(2,true)<EnvironmentPhysics.crampedFactor(2,false),"cramped mining geometry");
   check(EnvironmentPhysics.swingFactor(2)<EnvironmentPhysics.swingFactor(0),"weapon clearance");
@@ -38,7 +42,15 @@ public final class ReleaseChecks {
   check(Expedition.restRecovery(true)>Expedition.restRecovery(false),"shelter rest");
   check(Rules.addonSummary().contains("hydration=")&&Rules.addonSummary().contains("worldlogicterrain="),"all five addon ownership records");
   var baseline=Rules.preset("realistic");
-  for(String key:Rules.keys())check(Boolean.parseBoolean(baseline.get(key))==!key.equals("modeled_weather"),"realism default "+key);
+  for(String key:Rules.keys())check(Boolean.parseBoolean(baseline.get(key))==!java.util.Set.of("modeled_weather","downhill_falls","failed_jump_falls").contains(key),"realism default "+key);
+  var savedRules=Rules.snapshot();
+  try{
+   Rules.apply(baseline);
+   check(!Balance.fallReasonEnabled("slope")&&!Balance.fallReasonEnabled("jump"),"disabled downhill and failed jump falls");
+   check(Rules.on("physical_falls")&&Rules.on("heavy_landing")&&Balance.fallReasonEnabled("landing")&&Balance.fallReasonEnabled("collision"),"unrelated fall and impact mechanics retained");
+   var diagnostic=new java.util.LinkedHashMap<>(baseline);diagnostic.put("downhill_falls","true");diagnostic.put("failed_jump_falls","true");Rules.apply(diagnostic);
+   check(Balance.fallReasonEnabled("slope")&&Balance.fallReasonEnabled("jump"),"diagnostic reenable only");
+  }finally{Rules.apply(savedRules);}
   for(String family:Rules.tuningKeys())check(Double.parseDouble(baseline.get("strength."+family))==1,"realism intensity "+family);
   for(String retired:new String[]{"light","hardcore","custom"}){
    boolean rejected=false;try{Rules.preset(retired);}catch(IllegalArgumentException ex){rejected=true;}
@@ -58,6 +70,16 @@ public final class ReleaseChecks {
   verifyWorld(l);
  }
  public static void verifyWorld(net.minecraft.server.level.ServerLevel l){
+  AnimationChecks.verifyWorld(l);
+  PolarClimateAudit.verify(l);
+  PhysicalMaterialChecks.verifyLoaded(l);
+  ExcavationChecks.verify(l);
+  HealChecks.verify(l);
+  HerdChecks.verify(l);
+  HostileSpawnPolicy.verify(l);
+  ExertionModifiers.verify(net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l));
+  CoreCreativeTab.verify(l);
+  GuideCatalog.verify(l);
   check(Material.block(Blocks.GLASS.defaultBlockState(),"glass"),"glass tag");
   check(Material.block(Blocks.IRON_BLOCK.defaultBlockState(),"ricochet_metal"),"metal tag");
   check(Material.item(new ItemStack(Items.GLASS_BOTTLE),"fragile_cargo"),"fragile cargo tag");

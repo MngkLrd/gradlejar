@@ -1,0 +1,7 @@
+{
+  "name": "Fishing and cooking",
+  "description": "From a stick to dinner. No fish out of thin air.",
+  "icon": "aquaculture:stone_spear",
+  "sortnum": 75,
+  "flag": "mod:worldlogic_aqua"
+}

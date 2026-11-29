@@ -1,0 +1,21 @@
+{
+  "name": "Red snapper",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_snapper",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 33,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_snapper",
+      "text": "Snapper brightens warm seas. Red does not mean cooked.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:snapper",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() warm sea.$(br)$(bold)Temperature:$() 19–34 °C.$(br)$(bold)Salt:$() 22–40 g/kg.$(br)$(bold)Depth:$() 2+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 140–400 g."
+    }
+  ]
+}

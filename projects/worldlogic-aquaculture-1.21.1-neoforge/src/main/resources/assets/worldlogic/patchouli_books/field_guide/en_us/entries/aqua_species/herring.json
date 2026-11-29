@@ -1,0 +1,21 @@
+{
+  "name": "Atlantic herring",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_herring",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_herring",
+      "text": "Herring schools. Do not scatter the crowd with your brilliant dive.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:herring",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() cool sea.$(br)$(bold)Temperature:$() -2–19 °C.$(br)$(bold)Salt:$() 10–38 g/kg.$(br)$(bold)Depth:$() 2+ blocks.$(br)$(bold)Food:$() plankton.$(br)$(bold)Mass:$() 80–200 g."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Таймень",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_taimen",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_taimen",
+      "text": "Таймень — большая рыба, не большой запас еды. Не пытайся открыть мясокомбинат.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:taimen",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() холодная пресная вода.$(br)$(bold)Температура:$() 1…19 °C.$(br)$(bold)Соль:$() 0–2 г/кг.$(br)$(bold)Глубина:$() от 3 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 200–800 г."
+    }
+  ]
+}

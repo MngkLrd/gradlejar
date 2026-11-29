@@ -1,0 +1,21 @@
+{
+  "name": "Amur sleeper",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_rotan",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_rotan",
+      "text": "Amur sleeper is small, not modest.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:rotan",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() wetlands and quiet waters.$(br)$(bold)Temperature:$() 1–30 °C.$(br)$(bold)Salt:$() 0–3 g/kg.$(br)$(bold)Depth:$() 1+ blocks.$(br)$(bold)Food:$() benthos.$(br)$(bold)Mass:$() 60–200 g."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Горбатый кит",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:humpback_whale_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 39,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:humpback_whale",
+      "scale": 0.16666666666666666,
+      "text": "Горбатый кит фильтрует планктон и дышит воздухом. Любуйся с дистанции."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Где:$() море, солёность от 22 г/кг.$(br)Температура 0…31 °C.$(br)Глубина от 9 блоков.$(br)Длина до 12 м.$(br)Это не обычный улов. Держи дистанцию."
+    }
+  ]
+}

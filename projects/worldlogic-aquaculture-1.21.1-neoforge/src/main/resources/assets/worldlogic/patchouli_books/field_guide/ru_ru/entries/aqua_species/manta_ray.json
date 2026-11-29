@@ -1,0 +1,19 @@
+{
+  "name": "Манта",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:manta_ray_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 43,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:manta_ray",
+      "scale": 0.5128205128205129,
+      "text": "Манта фильтрует планктон. Дай ей проплыть, не устраивай подводную пробку."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Где:$() море, солёность от 22 г/кг.$(br)Температура 17…36 °C.$(br)Глубина от 5 блоков.$(br)Длина до 3.9 м.$(br)Это не обычный улов. Держи дистанцию."
+    }
+  ]
+}

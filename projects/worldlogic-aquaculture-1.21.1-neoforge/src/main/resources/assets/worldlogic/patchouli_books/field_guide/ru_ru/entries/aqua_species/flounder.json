@@ -1,0 +1,21 @@
+{
+  "name": "Камбала",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_flounder",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 29,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_flounder",
+      "text": "Камбала смотрит на мир с одной стороны. В отличие от тебя, она имеет на это право.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:flounder",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() прохладное море.$(br)$(bold)Температура:$() -2…23 °C.$(br)$(bold)Соль:$() 8–39 г/кг.$(br)$(bold)Глубина:$() от 1 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 100–330 г."
+    }
+  ]
+}

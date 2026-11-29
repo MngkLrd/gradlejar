@@ -1,0 +1,21 @@
+{
+  "name": "Burbot",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_burbot",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_burbot",
+      "text": "Burbot stays down. It will not surface for your job interview.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:burbot",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() cold freshwater.$(br)$(bold)Temperature:$() 0–18 °C.$(br)$(bold)Salt:$() 0–3 g/kg.$(br)$(bold)Depth:$() 3+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 160–600 g."
+    }
+  ]
+}

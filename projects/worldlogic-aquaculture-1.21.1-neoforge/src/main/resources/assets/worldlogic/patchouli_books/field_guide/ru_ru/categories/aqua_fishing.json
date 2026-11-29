@@ -1,0 +1,7 @@
+{
+  "name": "Рыбалка и кухня",
+  "description": "От палки до ужина. Без рыбы из воздуха.",
+  "icon": "aquaculture:stone_spear",
+  "sortnum": 75,
+  "flag": "mod:worldlogic_aqua"
+}

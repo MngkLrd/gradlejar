@@ -1,0 +1,21 @@
+{
+  "name": "Arctic char",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_char",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_char",
+      "text": "Char likes cold resorts. You shiver; it celebrates.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:char",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() cold freshwater.$(br)$(bold)Temperature:$() 0–15 °C.$(br)$(bold)Salt:$() 0–6 g/kg.$(br)$(bold)Depth:$() 2+ blocks.$(br)$(bold)Food:$() plankton.$(br)$(bold)Mass:$() 140–360 g."
+    }
+  ]
+}

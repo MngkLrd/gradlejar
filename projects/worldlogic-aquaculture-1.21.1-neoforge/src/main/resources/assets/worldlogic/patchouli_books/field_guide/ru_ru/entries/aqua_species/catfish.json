@@ -1,0 +1,21 @@
+{
+  "name": "Сом",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_catfish",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 12,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_catfish",
+      "text": "Сом носит усы. Не значит, что он согласится на дружескую беседу.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:catfish",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() болота и тихие воды.$(br)$(bold)Температура:$() 8…30 °C.$(br)$(bold)Соль:$() 0–3 г/кг.$(br)$(bold)Глубина:$() от 3 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 200–800 г."
+    }
+  ]
+}

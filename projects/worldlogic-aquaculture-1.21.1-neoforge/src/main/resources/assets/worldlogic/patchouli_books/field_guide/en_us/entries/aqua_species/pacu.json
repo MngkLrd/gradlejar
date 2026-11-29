@@ -1,0 +1,21 @@
+{
+  "name": "Pacu",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_pacu",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 21,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_pacu",
+      "text": "Pacu likes plants. Not every toothy creature wants to eat you.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:pacu",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() warm freshwater.$(br)$(bold)Temperature:$() 22–34 °C.$(br)$(bold)Salt:$() 0–3 g/kg.$(br)$(bold)Depth:$() 3+ blocks.$(br)$(bold)Food:$() aquatic plants.$(br)$(bold)Mass:$() 200–1000 g."
+    }
+  ]
+}

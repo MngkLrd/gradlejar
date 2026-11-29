@@ -1,0 +1,24 @@
+{
+  "name": "Stone spear",
+  "category": "worldlogic:aqua_fishing",
+  "icon": "aquaculture:stone_spear",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aquaculture:stone_spear",
+      "text": "Two sticks, cobblestone and a little hope. Arrange them diagonally."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:stone_spear",
+      "text": "Hold Use, aim and release. A real spear damages fish and other animals. Retrieve a lodged spear with Use. Durability: 48 throws."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:cooked_perch",
+      "text": "Fish in main hand, spear in offhand. Use to load up to three. Aim over a nearby fire and hold Use for 15 seconds. Release, then use again to remove cooked fish. Sneak-use removes raw fish."
+    }
+  ]
+}

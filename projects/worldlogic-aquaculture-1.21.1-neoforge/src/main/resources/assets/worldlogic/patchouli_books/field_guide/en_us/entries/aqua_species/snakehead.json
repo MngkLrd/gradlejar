@@ -1,0 +1,21 @@
+{
+  "name": "Snakehead",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_snakehead",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_snakehead",
+      "text": "Snakehead lurks near shore. Watch the water, not your reflection.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:snakehead",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() warm freshwater.$(br)$(bold)Temperature:$() 17–34 °C.$(br)$(bold)Salt:$() 0–5 g/kg.$(br)$(bold)Depth:$() 1+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 160–600 g."
+    }
+  ]
+}

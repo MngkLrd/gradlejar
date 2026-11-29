@@ -1,0 +1,21 @@
+{
+  "name": "Roach",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_roach",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_roach",
+      "text": "Roach travels with friends. Leave enough adults for the next generation.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:roach",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() temperate freshwater.$(br)$(bold)Temperature:$() 2–25 °C.$(br)$(bold)Salt:$() 0–6 g/kg.$(br)$(bold)Depth:$() 1+ blocks.$(br)$(bold)Food:$() aquatic plants.$(br)$(bold)Mass:$() 90–200 g."
+    }
+  ]
+}

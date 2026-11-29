@@ -42,6 +42,7 @@ final class MarineEcology {
    if(!id.startsWith("polar"))require(features.get(9).stream().anyMatch(h->h.unwrapKey().map(k->k.location().getPath().startsWith("seagrass_")).orElse(false)),"vanilla seagrass "+id);
   }
   MarinePlants.verify(l);
+  ReefTerrain.verify(l);
   require(PhysicalBiomeReconciliation.continental(80,63,false,false)>.4,"dry land cannot be ocean");
   require(PhysicalBiomeReconciliation.continental(40,63,true,false)<-.55,"submerged ocean floor");
   require(PhysicalBiomeReconciliation.continental(64,63,false,true)==-.20,"narrow physical shore");
@@ -58,7 +59,22 @@ final class MarineEcology {
    var sea=NaturalFluids.get(WaterKind.SEA).block.get().defaultBlockState();
    for(var q:List.of(p,p.above(),p.below()))l.setBlock(q,sea,2);
    require(submerged(l,p)&&surface(l,p),"native seawater column");
-   require(SpawnPlacements.checkSpawnRules(EntityType.COD,l,MobSpawnType.NATURAL,p,l.random),"actual registered cod predicate");
+   if(net.neoforged.fml.ModList.get().isLoaded("worldlogic_aqua")){
+    // Aqua owns replacement candidates and rejects only natural/chunk-generation vanilla fish.
+    // Test the actual registered predicate, not a bypass of the consumer's event.
+    var fish=List.of(EntityType.COD,EntityType.SALMON,EntityType.TROPICAL_FISH,EntityType.PUFFERFISH);
+    for(var type:fish){
+     require(!SpawnPlacements.checkSpawnRules(type,l,MobSpawnType.NATURAL,p,l.random),"Aqua vanilla natural suppression "+type);
+     var manual=new net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck(type,l,MobSpawnType.SPAWN_EGG,p,l.random,true);
+     net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(manual);
+     require(manual.getPlacementCheckResult(),"Aqua manual spawn preserved "+type);
+    }
+    var key=ResourceLocation.fromNamespaceAndPath("aquaculture","perch");
+    var replacement=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElseThrow(()->new IllegalStateException("marine: Aqua replacement perch absent"));
+    var custom=new net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck(replacement,l,MobSpawnType.NATURAL,p,l.random,true);
+    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(custom);
+    require(custom.getPlacementCheckResult(),"Aqua custom placement not vetoed");
+   }else require(SpawnPlacements.checkSpawnRules(EntityType.COD,l,MobSpawnType.NATURAL,p,l.random),"actual registered cod predicate");
    require(SpawnPlacements.checkSpawnRules(EntityType.SQUID,l,MobSpawnType.NATURAL,p,l.random),"actual registered squid predicate");
    l.setBlock(p.above(),Blocks.AIR.defaultBlockState(),2);
    require(!submerged(l,p)&&!surface(l,p),"air negative control");
@@ -95,8 +111,8 @@ final class MarineEcology {
     if(MarinePlants.isPlant(b)){plants++;if(nativeSea(l,p))nativePlants++;else if(b.getFluidState().getType()==net.minecraft.world.level.material.Fluids.WATER)vanillaPlantWater++;}
    }
    var bed=chunk.getBlockState(p.set(wx,h,wz));
-   if(GeologyGeneration.rock(bed))stone++;
-   else if(bed.is(Blocks.SAND)||bed.is(Blocks.GRAVEL)||bed.is(Blocks.CLAY)||bed.is(Blocks.RED_SAND))sediment++;
+   if(GeologyGeneration.rock(bed)||ReefTerrain.coral(bed))stone++;
+   else if(bed.is(net.minecraft.tags.BlockTags.SAND)||bed.is(Blocks.GRAVEL)||bed.is(Blocks.CLAY))sediment++;
    else if(bed.is(Blocks.DIRT)||bed.is(Blocks.GRASS_BLOCK)||bed.is(Blocks.COARSE_DIRT))dirt++;
   }
   return "MARINE_AUDIT ocean="+ocean+" wet="+wet+" wrongLand="+wrongLand+" sea="+sea+" stone="+stone+" sediment="+sediment+" dirt="+dirt+" habitat="+habitat+" plants="+plants+" nativePlants="+nativePlants+" vanillaPlantWater="+vanillaPlantWater;
