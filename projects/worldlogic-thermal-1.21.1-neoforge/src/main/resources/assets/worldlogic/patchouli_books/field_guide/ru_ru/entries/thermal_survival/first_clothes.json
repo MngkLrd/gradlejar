@@ -1,5 +1,5 @@
 {
-  "name": "Первая одежда",
+  "name": "Одежда, чтобы дожить",
   "category": "worldlogic:thermal_survival",
   "icon": "worldlogic_thermal:straw_cape",
   "sortnum": 7,
@@ -8,7 +8,7 @@
       "type": "patchouli:spotlight",
       "item": "worldlogic_thermal:straw_cape",
       "link_recipe": true,
-      "text": "Аварийная накидка: 4 свежих растительных пучка в сетке 2×2. Не требует камня, верстака, веретена или нитей. Это слабая временная защита; полноценная одежда теплее."
+      "text": "Четыре сырых пучка в сетке 2×2 — аварийная накидка. Не высокая мода, зато тебе теплее. Она уступает полноценной одежде и хуже работает мокрой."
     },
     {
       "type": "patchouli:crafting",
@@ -16,7 +16,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Для полноценной одежды обработайте сырьё на камне, сделайте нить и полотно. Накидка из полотна, штаны, капюшон и обувь требуют верстака. Сухая одежда лучше влажной."
+      "text": "В жаре возьми три пучка на шляпу. От холода защити ноги: два сырых пучка и два очищенных волокна дают травяную обувь. Затем переходи к полотну и полной одежде."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_sun_hat"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_grass_boots"
     },
     {
       "type": "patchouli:crafting",
