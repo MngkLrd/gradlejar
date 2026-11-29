@@ -10,6 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.phys.Vec3;
+import dev.minemods.worldlogic.api.WorldLogicAnimations;
 import net.neoforged.fml.ModList;
 import dev.minemods.worldlogic.AnimationRuntime;
 import dev.minemods.worldlogic.TreeDescentSync;
@@ -27,6 +29,12 @@ public final class WorldLogicAnimationClient{
  private static final boolean EXTERNAL_CEM=ModList.get().isLoaded("entity_model_features")||ModList.get().isLoaded("optifine");
  private static final Scope EMPTY=new Scope();
  private static final Map<LivingEntity,Transition> TRANSITIONS=new WeakHashMap<>();
+ private static final ResourceLocation PLAYER_WALK=ResourceLocation.fromNamespaceAndPath("worldlogic","player/walk");
+ private static final ResourceLocation PLAYER_RUN=ResourceLocation.fromNamespaceAndPath("worldlogic","player/run");
+ private static final LocomotionProfile PLAYER_PROFILE=new LocomotionProfile(PLAYER_WALK,Optional.of(PLAYER_RUN),.45f,.84f);
+ private static final Map<Player,PlayerMotion> PLAYER_MOTION=new WeakHashMap<>();
+ private static final class PlayerMotion{long tick=-1;Vec3 position,velocity=Vec3.ZERO;float yaw,pitch,roll,twist;}
+ private record Inertia(float pitch,float roll,float twist){};
  private static final class Transition{Playback current,previous;long lastTick,changed,previousAt;float previousWeight;}
  public static void registerRig(EntityType<?> type,Function<EntityModel<?>,Map<String,ModelPart>> binder){
   Objects.requireNonNull(type);Objects.requireNonNull(binder);if(RIGS.putIfAbsent(type,binder)!=null)throw new IllegalArgumentException("Duplicate rig "+type);
@@ -64,9 +72,15 @@ public final class WorldLogicAnimationClient{
  /** Sample the same active clip for custom item/hand renderers without a model binding. */
  public static Optional<Pose> sample(LivingEntity e,String bone,float partial){
   if(!Float.isFinite(partial))return Optional.empty();partial=Math.max(0,Math.min(1,partial));
-  var playback=AnimationRuntime.playback(e);if(playback.isEmpty())return Optional.empty();var a=playback.get();var clip=AnimationRuntime.clip(a.clip()).orElse(null);if(clip==null)return Optional.empty();
-  float elapsed=a.elapsedTicks()+partial,remaining=a.remainingTicks()-partial;
-  for(var track:clip.tracks())if(track.bone().equals(bone))return Optional.of(Pose.ZERO.lerp(track.sample(clip.time(elapsed)),clip.weight(elapsed,remaining)));
+  var playback=AnimationRuntime.playback(e);
+  if(playback.isPresent()){
+   var a=playback.get();var clip=AnimationRuntime.clip(a.clip()).orElse(null);
+   if(clip!=null){
+    float elapsed=a.elapsedTicks()+partial,remaining=a.remainingTicks()-partial;
+    for(var track:clip.tracks())if(track.bone().equals(bone))return Optional.of(Pose.ZERO.lerp(track.sample(clip.time(elapsed)),clip.weight(elapsed,remaining)));
+   }
+  }
+  if(e instanceof Player player)return samplePlayerMotion(player,bone,partial);
   return Optional.empty();
  }
  private static void blend(Scope scope,Map<String,ModelPart> rig,LivingEntity e,Optional<Playback> playback,float partial){
@@ -89,6 +103,57 @@ public final class WorldLogicAnimationClient{
  private static void motionLoop(Scope scope,Map<String,ModelPart> rig,ResourceLocation id,float phase,float weight){
   if(weight<=0)return;AnimationRuntime.clip(id).ifPresent(clip->{float tick=phase*clip.lengthTicks();for(var track:clip.tracks())scope.apply(rig.get(track.bone()),track.sample(tick),weight);});
  }
+ private static float clamp(float v,float min,float max){return Math.max(min,Math.min(max,v));}
+ private static float wrapDegrees(float value){value%=360;if(value>=180)value-=360;if(value< -180)value+=360;return value;}
+ private static boolean playerMotionEligible(Player p){
+  return p.isAlive()&&p.onGround()&&!p.isSleeping()&&!p.isPassenger()&&!p.isFallFlying()&&!p.isInWater()&&!p.isInLava()&&!p.onClimbable()&&!TreeDescentSync.clientGripping(p);
+ }
+ private static float playerMove(Player p,float partial){
+  float animation=clamp(p.walkAnimation.speed(partial),0,1);
+  float physical=clamp((float)p.getDeltaMovement().horizontalDistance()*4f,0,1);
+  return Math.max(animation,physical);
+ }
+ private static Inertia inertia(Player p){
+  var state=PLAYER_MOTION.computeIfAbsent(p,k->new PlayerMotion());
+  if(state.tick!=p.tickCount){
+   Vec3 position=p.position();
+   if(state.position!=null&&p.tickCount>state.tick&&p.tickCount-state.tick<=2){
+    Vec3 velocity=position.subtract(state.position),acceleration=velocity.subtract(state.velocity);
+    double yaw=Math.toRadians(p.getYRot());
+    Vec3 forward=new Vec3(-Math.sin(yaw),0,Math.cos(yaw)),right=new Vec3(Math.cos(yaw),0,Math.sin(yaw));
+    float targetPitch=clamp((float)-acceleration.dot(forward)*2.5f,-.12f,.12f);
+    float targetRoll=clamp((float)-acceleration.dot(right)*2.2f,-.09f,.09f);
+    float targetTwist=clamp(-wrapDegrees(p.getYRot()-state.yaw)*.0022f,-.08f,.08f);
+    state.pitch+=(targetPitch-state.pitch)*.42f;
+    state.roll+=(targetRoll-state.roll)*.42f;
+    state.twist+=(targetTwist-state.twist)*.34f;
+    state.velocity=velocity;
+   }else{
+    state.pitch*=.45f;state.roll*=.45f;state.twist*=.45f;state.velocity=Vec3.ZERO;
+   }
+   state.position=position;state.yaw=p.getYRot();state.tick=p.tickCount;
+  }
+  return new Inertia(state.pitch,state.roll,state.twist);
+ }
+ private static Pose sampleLoop(ResourceLocation id,String bone,float phase){
+  var clip=AnimationRuntime.clip(id).orElse(null);if(clip==null)return Pose.ZERO;
+  float tick=clip.time(phase*clip.lengthTicks());
+  for(var track:clip.tracks())if(track.bone().equals(bone))return track.sample(tick);
+  return Pose.ZERO;
+ }
+ private static Optional<Pose> samplePlayerMotion(Player p,String bone,float partial){
+  if(!playerMotionEligible(p)||p.hurtTime>0)return Optional.empty();
+  float move=playerMove(p,partial),phase=WorldLogicAnimations.locomotionPhase(p.walkAnimation.position(partial));
+  var weights=WorldLogicAnimations.locomotionWeights(PLAYER_PROFILE,move);
+  Pose pose=Pose.ZERO.lerp(sampleLoop(PLAYER_WALK,bone,phase),weights.walk());
+  pose=pose.lerp(sampleLoop(PLAYER_RUN,bone,phase),weights.run());
+  if(bone.equals("main_hand")||bone.equals("off_hand")){
+   Inertia i=inertia(p);float side=bone.equals("main_hand")?1:-1;
+   Pose lag=new Pose(0,0,0,i.pitch*.22f,i.twist*.38f,i.roll*.24f*side,0,0,0);
+   pose=pose.lerp(lag,Math.min(1,move+.15f));
+  }
+  return pose.equals(Pose.ZERO)?Optional.empty():Optional.of(pose);
+ }
  private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
  /** Called once after vanilla setupAnim. No persistent modification of renderer model parts. */
  public static Scope render(LivingEntity e,EntityModel<?> model,float partial){
@@ -101,14 +166,27 @@ public final class WorldLogicAnimationClient{
   float age=e.tickCount+partial;float seed=(e.getUUID().getLeastSignificantBits()&1023)*.031f;
   float move=Math.max(0,Math.min(1,e.walkAnimation.speed(partial)));
   var playback=AnimationRuntime.playback(e);
-  // Preserve vanilla primary gait. Secondary breathing and head/tail inertia are additive,
-  // individually phased and reduced in water, air, injury and explicit actions.
-  if(!(e instanceof Player)&&e.hurtTime==0&&!e.isInWater()&&e.onGround()&&!(e instanceof Wolf w&&w.isInSittingPose())){
+  // Player gait is additive to vanilla legs. Real displacement drives a damped torso/head
+  // counter-movement, so starts, braking and direction changes carry visible inertia.
+  if(e instanceof Player player){
+   if(playerMotionEligible(player)&&player.hurtTime==0){
+    float playerMove=playerMove(player,partial),phase=WorldLogicAnimations.locomotionPhase(player.walkAnimation.position(partial));
+    var weights=WorldLogicAnimations.locomotionWeights(PLAYER_PROFILE,playerMove);
+    float strength=playback.map(a->a.priority()>0?.18f:1f).orElse(1f);
+    motionLoop(scope,rig,PLAYER_WALK,phase,weights.walk()*strength);
+    motionLoop(scope,rig,PLAYER_RUN,phase,weights.run()*strength);
+    Inertia lag=inertia(player);
+    scope.apply(rig.get("body"),new Pose(0,0,0,lag.pitch,lag.twist,lag.roll,0,0,0),strength);
+    scope.apply(rig.get("head"),new Pose(0,0,0,-lag.pitch*.38f,-lag.twist*.68f,-lag.roll*.42f,0,0,0),strength);
+    scope.apply(rig.get("left_arm"),new Pose(0,0,0,0,0,lag.roll*.10f,0,0,0),strength);
+    scope.apply(rig.get("right_arm"),new Pose(0,0,0,0,0,-lag.roll*.10f,0,0,0),strength);
+   }
+  }else if(e.hurtTime==0&&!e.isInWater()&&e.onGround()&&!(e instanceof Wolf w&&w.isInSittingPose())){
    float calm=1-move;float strength=playback.isPresent()?.25f:1;
    var locomotion=AnimationRuntime.locomotion(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
    if(locomotion.isPresent()&&playback.map(a->a.priority()==0).orElse(true)){
-    var profile=locomotion.get();var weights=dev.minemods.worldlogic.api.WorldLogicAnimations.locomotionWeights(profile,move);
-    float phase=dev.minemods.worldlogic.api.WorldLogicAnimations.locomotionPhase(e.walkAnimation.position(partial));
+    var profile=locomotion.get();var weights=WorldLogicAnimations.locomotionWeights(profile,move);
+    float phase=WorldLogicAnimations.locomotionPhase(e.walkAnimation.position(partial));
     motionLoop(scope,rig,profile.walk(),phase,weights.walk()*strength);
     if(profile.run().isPresent())motionLoop(scope,rig,profile.run().get(),phase,weights.run()*strength);
     strength*=1-weights.total(); // do not double generic secondary motion over an authored layer

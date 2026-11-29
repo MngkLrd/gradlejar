@@ -14,6 +14,9 @@ public final class GroundMotion{
  private GroundMotion(){}
  public static boolean wet(Level level,BlockPos pos){return level.isRainingAt(pos.above());}
  public static float retention(BlockState s,float vanilla,boolean wet,boolean inertia,boolean slippery,double movement,double weather){
+  return retention(s,vanilla,wet,inertia,slippery,movement,weather,0);
+ }
+ public static float retention(BlockState s,float vanilla,boolean wet,boolean inertia,boolean slippery,double movement,double weather,double horizontalSpeed){
   if(!Float.isFinite(vanilla))return vanilla;
   // Preserve unusual custom friction, including slime, honey and existing ice.
   if(vanilla<.50f||vanilla>.91f)return vanilla;
@@ -26,6 +29,8 @@ public final class GroundMotion{
    else if(Material.block(s,"ricochet_stone")||Material.block(s,"ricochet_metal")||Material.block(s,"glass"))target=.76f;
    else target=.69f;
    target=(float)(vanilla+(target-vanilla)*Math.min(1.5,Math.max(0,movement)));
+   double momentum=Double.isFinite(horizontalSpeed)?Math.max(0,Math.min(1,(horizontalSpeed-.025)/.115)):0;
+   target+=(float)(.025*momentum);
   }
   if(wet&&slippery&&(Material.block(s,"slippery")||s.is(Blocks.MUD)||s.is(Blocks.CLAY)||s.is(Blocks.PACKED_MUD)))
    target=Math.max(target,(float)Math.min(.94,vanilla+.25*Math.max(0,weather)));
@@ -34,7 +39,7 @@ public final class GroundMotion{
  public static float effective(Level level,BlockPos pos,BlockState s,Entity entity,float vanilla){
   if(!(entity instanceof Player player)||player.isCreative()||player.isSpectator()||player.getAbilities().flying||player.isInWater()||player.onClimbable())return vanilla;
   boolean client=level.isClientSide;
-  return retention(s,vanilla,wet(level,pos),RuleSync.inertia(client),RuleSync.friction(client),RuleSync.movement(client),RuleSync.weather(client));
+  return retention(s,vanilla,wet(level,pos),RuleSync.inertia(client),RuleSync.friction(client),RuleSync.movement(client),RuleSync.weather(client),player.getDeltaMovement().horizontalDistance());
  }
  public static Optional<WorldLogicApi.GroundTraction> sample(ServerLevel l,BlockPos pos,Entity entity){
   if(l.isOutsideBuildHeight(pos)||!l.hasChunkAt(pos)||entity.level()!=l)return Optional.empty();
@@ -51,7 +56,9 @@ public final class GroundMotion{
   float rock=retention(Blocks.STONE.defaultBlockState(),.6f,false,true,true,1,1);
   float sand=retention(Blocks.SAND.defaultBlockState(),.6f,false,true,true,1,1);
   float wet=retention(Blocks.STONE.defaultBlockState(),.6f,true,true,true,1,1);
-  if(rock<=sand||wet<rock||retention(Blocks.ICE.defaultBlockState(),.98f,true,true,true,1,1)!=.98f||retention(Blocks.STONE.defaultBlockState(),.6f,false,false,false,1,1)!=.6f)throw new IllegalStateException("ground traction controls");
+  float still=retention(Blocks.STONE.defaultBlockState(),.6f,false,true,true,1,1,0);
+  float moving=retention(Blocks.STONE.defaultBlockState(),.6f,false,true,true,1,1,.14);
+  if(rock<=sand||wet<rock||moving<=still||moving-still>.0261f||retention(Blocks.ICE.defaultBlockState(),.98f,true,true,true,1,1)!=.98f||retention(Blocks.STONE.defaultBlockState(),.6f,false,false,false,1,1,.14)!=.6f)throw new IllegalStateException("ground traction / speed-sensitive inertia controls");
   if(downhillRisk(.18,1,1,true,true,90)!=0||downhillRisk(.35,0,1,true,true,90)!=0||downhillRisk(.33,1.1,1.4,false,false,0)<.8)throw new IllegalStateException("downhill risk controls");
  }
 }

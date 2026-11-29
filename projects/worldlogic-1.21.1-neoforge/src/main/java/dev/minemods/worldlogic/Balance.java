@@ -47,6 +47,9 @@ public final class Balance {
   return b.is(Blocks.ICE)||b.is(Blocks.PACKED_ICE)||b.is(Blocks.BLUE_ICE)||b.is(Blocks.FROSTED_ICE)||Rules.on("slippery_rain")&&Material.block(b,"slippery")&&l.isRainingAt(pos.above());
  }
  static boolean fallReasonEnabled(String reason){return switch(reason){case "slope"->Rules.on("downhill_falls");case "jump"->Rules.on("failed_jump_falls");default->true;};}
+ static boolean failedJumpLanding(boolean enabled,boolean owned,boolean grounded,boolean wasGrounded,long failedUntil,long now,long cooldown,double y,double jumpY,boolean sneaking){
+  return enabled&&!owned&&grounded&&!wasGrounded&&failedUntil>0&&failedUntil>=now&&now>=cooldown&&y<jumpY+.50&&!sneaking;
+ }
  private static void fall(ServerLevel l,Player p,State s,Vec3 dir,String reason,double severity,boolean injured){
   if(!fallReasonEnabled(reason)||s.owned||p.getForcedPose()!=null||!eligible(p))return;
   long now=l.getGameTime();s.started=now;s.downUntil=now+Math.min(75,duration(severity,injured)+(Rules.on("ground_recovery")?GroundHazards.recoveryExtra(p):0)+(int)(Trauma.load(p)*.08));s.cooldown=s.downUntil+60;s.owned=true;
@@ -94,7 +97,7 @@ public final class Balance {
    boolean front=current<speed*.5&&blocked(l,p,box,forward.scale(.18),0);
    boolean obstacle=x||z||front;
    boolean step=obstacle&&!blocked(l,p,box,forward.scale(.18),.62);
-   if(obstacle&&airborneJump){s.failedUntil=Rules.on("failed_jump_falls")?now+16:0;}
+   if(obstacle&&airborneJump){s.failedUntil=Rules.on("failed_jump_falls")?now+24:0;}
    else if(obstacle&&!step){
     if(p.onGround()&&s.ground&&s.sprint&&delta.y<.10){
      fall(l,p,s,forward,"collision",Math.min(1.4,speed/min*.55),injured);
@@ -122,7 +125,7 @@ public final class Balance {
    if(risk>=.78){fall(l,p,s,previous.horizontalDistance()>.04?previous:delta,"slope",risk,injured);s.descent=s.run=0;}
   }
   if(!Rules.on("failed_jump_falls"))s.failedUntil=0;
-  if(Rules.on("failed_jump_falls")&&!s.owned&&p.onGround()&&!s.ground&&s.failedUntil>0&&s.failedUntil>=now&&now>=s.cooldown&&p.getY()<s.jumpY+.50&&!p.isShiftKeyDown()){
+  if(failedJumpLanding(Rules.on("failed_jump_falls"),s.owned,p.onGround(),s.ground,s.failedUntil,now,s.cooldown,p.getY(),s.jumpY,p.isShiftKeyDown())){
    Vec3 dir=previous.horizontalDistance()>.04?previous:p.getLookAngle();fall(l,p,s,dir,"jump",.6,injured);
   }
   if(p.onGround()&&!s.ground)s.failedUntil=0;

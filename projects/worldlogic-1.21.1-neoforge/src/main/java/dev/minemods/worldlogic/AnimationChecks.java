@@ -26,6 +26,12 @@ final class AnimationChecks{
  static void verify(){
   var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,2).orElseThrow();
   var clip=api.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")).orElseThrow();
+  var playerWalk=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/walk")).orElseThrow();
+  var playerRun=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/run")).orElseThrow();
+  for(var motion:List.of(playerWalk,playerRun)){
+   require(motion.loop()&&motion.tracks().stream().map(Track::bone).collect(java.util.stream.Collectors.toSet()).containsAll(Set.of("body","head","left_arm","right_arm","main_hand","off_hand")),"player locomotion rig coverage");
+   require(motion.tracks().stream().allMatch(t->t.frames().getFirst().pose().equals(t.frames().getLast().pose())),"seamless player locomotion loops");
+  }
   var species=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_fixture");
   var custom=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_loop");
   var action=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_action");

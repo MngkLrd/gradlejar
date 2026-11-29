@@ -17,7 +17,7 @@ public final class Rules {
  public static Map<String,String> preset(String name){
   if(!name.equals("realistic"))throw new IllegalArgumentException("Unknown preset");
   Map<String,String> m=new LinkedHashMap<>();m.put("preset",name);
-  for(String k:KEYS)m.put(k,Boolean.toString(!Set.of("modeled_weather","downhill_falls","failed_jump_falls").contains(k)));
+  for(String k:KEYS)m.put(k,Boolean.toString(!Set.of("modeled_weather","downhill_falls").contains(k)));
   for(String k:tuningKeys())m.put("strength."+k,Double.toString(1.0));
   return m;
  }

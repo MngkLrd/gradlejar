@@ -330,3 +330,13 @@ Operator `/worldlogic climate_audit` reports actual loaded biome, coordinates, s
 
 ## Animation API v1 rev2 — species locomotion layers (development)
 `registerLocomotion(species, LocomotionProfile(walk, Optional<run>, runStart, runFull))` after common clip registration on both sides. Clip IDs must use species namespace, be loops, and every track starts at 0 and ends at length with identical poses. `locomotion(species)` reads the opt-in profile. The client samples a common normalized phase from actual vanilla limb position (0.6662 radians/unit), fades in from normalized limb speed .04 to .30, blends walk to optional run across the declared thresholds, attenuates during automatic routines and suppresses authored locomotion during explicit priority actions. The native model still owns primary leg gait; use additive secondary head/body/tail/ear or small gait corrections, not a replacement gait. Generic secondary motion fades out proportionally when authored motion takes over; no profile preserves original behavior. No network protocol change or gameplay timing change. Core API revision remains 28 for this unpublished iteration. Graphical client QA is still required.
+
+## Core 7 — player locomotion and JEI screen coexistence
+
+The built-in animation registry now includes worldlogic:player/walk and worldlogic:player/run. The client applies these as secondary torso, head and arm layers after vanilla setupAnim; vanilla remains authoritative for primary leg gait. First-person main/off-hand samples use the same phase. A client-local damped displacement sampler adds short counter-lean and torso/head lag on acceleration, braking and yaw changes. Explicit action clips retain priority. No new packets, gameplay timing or server-side animation controller.
+
+ground_inertia retains the existing per-surface vanilla travel-friction model and adds a small speed-dependent retention term while grounded. This is intentionally bounded; it does not add weight/encumbrance or alter air/water movement.
+
+When JEI's ingredient list is displayed, Core temporarily hides its right-side navigation rail so the two overlays cannot occupy the same screen region. The JEI runtime visibility query is optional and clears when JEI unloads; the normal rail returns when the list is hidden. No JEI classes are linked from Core screens outside the optional plugin.
+
+Visual client verification remains required: first/third-person walk and sprint, acceleration/braking/turning, action-animation overlap, inventory at several GUI scales with JEI shown/hidden, and the JEI recipe view.

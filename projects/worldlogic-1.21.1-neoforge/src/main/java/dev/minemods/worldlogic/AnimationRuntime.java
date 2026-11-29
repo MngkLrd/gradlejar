@@ -31,6 +31,22 @@ public final class AnimationRuntime{
   CLIPS.put(id("animal/rest"),new Clip(48,true,8,8,List.of(loop("head",48,rot(.18f,0,0),rot(.22f,0,0)),loop("body",48,new Pose(0,0,0,0,0,0,0,.012f,0),new Pose(0,0,0,0,0,0,0,.028f,0)))));
   CLIPS.put(id("animal/alert"),new Clip(24,true,4,4,List.of(loop("head",24,rot(-.12f,-.12f,0),rot(-.12f,.12f,0)))));
   CLIPS.put(id("animal/rival"),new Clip(24,true,4,4,List.of(loop("head",24,rot(.16f,0,-.045f),rot(.28f,0,.045f)))));
+  CLIPS.put(id("player/walk"),new Clip(24,true,0,0,List.of(
+   loop("body",24,new Pose(0,.18f,0,.012f,0,.014f,0,.006f,0),new Pose(0,-.18f,0,.012f,0,-.014f,0,-.006f,0)),
+   loop("head",24,new Pose(0,0,0,-.006f,.012f,-.006f,0,0,0),new Pose(0,0,0,-.006f,-.012f,.006f,0,0,0)),
+   loop("left_arm",24,rot(.035f,0,.012f),rot(-.035f,0,-.012f)),
+   loop("right_arm",24,rot(-.035f,0,-.012f),rot(.035f,0,.012f)),
+   loop("main_hand",24,rot(.055f,0,.018f),rot(-.055f,0,-.018f)),
+   loop("off_hand",24,rot(-.055f,0,-.018f),rot(.055f,0,.018f))
+  )));
+  CLIPS.put(id("player/run"),new Clip(16,true,0,0,List.of(
+   loop("body",16,new Pose(0,.38f,0,-.075f,0,.038f,0,.012f,0),new Pose(0,-.38f,0,-.075f,0,-.038f,0,-.012f,0)),
+   loop("head",16,new Pose(0,0,0,.022f,.016f,-.012f,0,0,0),new Pose(0,0,0,.022f,-.016f,.012f,0,0,0)),
+   loop("left_arm",16,rot(.105f,0,.026f),rot(-.105f,0,-.026f)),
+   loop("right_arm",16,rot(-.105f,0,-.026f),rot(.105f,0,.026f)),
+   loop("main_hand",16,rot(.135f,0,.035f),rot(-.135f,0,-.035f)),
+   loop("off_hand",16,rot(-.135f,0,-.035f),rot(.135f,0,.035f))
+  )));
   CLIPS.put(id("player/tool_test"),new Clip(20,false,3,4,List.of(track("right_arm",20,rot(-.8f,0,.1f)),track("left_arm",20,rot(-.35f,0,-.12f)))));
  }
  public static void registerAddon(ResourceLocation id,Clip clip){

@@ -117,6 +117,7 @@ public final class TabRail {
    }
    safe=inv.getMenu().getCarried().isEmpty()&&x+TabLayout.SIZE<=screen.width;
   }
+  safe=TabLayout.rightRailAllowed(safe,GuideJeiLookup.ingredientListDisplayed());
   int rows=safe?TabLayout.capacity(available):0,size=TabLayout.pageSize(rail.tabs.size(),rows);
   rail.page=TabLayout.clampPage(rail.page,rail.tabs.size(),size);
   boolean paged=size>0&&rail.tabs.size()>size;
