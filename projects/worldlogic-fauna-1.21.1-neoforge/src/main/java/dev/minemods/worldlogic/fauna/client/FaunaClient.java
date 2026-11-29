@@ -1,5 +1,6 @@
 package dev.minemods.worldlogic.fauna.client;
 import dev.minemods.worldlogic.fauna.FaunaMod;
+import dev.minemods.worldlogic.api.client.WorldLogicAnimationClient;
 import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -12,7 +13,11 @@ public final class FaunaClient {
             for(var p:FaunaSpecies.all()) e.registerLayerDefinition(FaunaModel.layer(p),()->FaunaModel.createLayer(p));
         });
         bus.addListener((EntityRenderersEvent.RegisterRenderers e)->{
-            FaunaMod.types().forEach((p,t)->e.registerEntityRenderer(t.get(),ctx->new FaunaRenderer(ctx,p)));
+            FaunaMod.types().forEach((p,t)->{
+                e.registerEntityRenderer(t.get(),ctx->new FaunaRenderer(ctx,p));
+                WorldLogicAnimationClient.registerRig(t.get(),model->
+                    model instanceof FaunaModel fauna?fauna.animationRig():java.util.Map.of());
+            });
         });
     }
 }

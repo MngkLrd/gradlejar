@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import dev.minemods.worldlogic.api.WorldLogicFauna;
 import dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets;
 import dev.minemods.worldlogic.fauna.integration.CoreFaunaBridge;
+import dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge;
 import net.minecraft.server.level.ServerLevel;
 import dev.minemods.worldlogic.fauna.FaunaMod;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -33,7 +34,6 @@ import net.minecraft.world.damagesource.DamageSource;
 public final class WildSpeciesEntity extends PathfinderMob {
     private static final EntityDataAccessor<Byte> STAGE=SynchedEntityData.defineId(WildSpeciesEntity.class,EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SEX=SynchedEntityData.defineId(WildSpeciesEntity.class,EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Byte> POSE=SynchedEntityData.defineId(WildSpeciesEntity.class,EntityDataSerializers.BYTE);
     public WildSpeciesEntity(EntityType<? extends WildSpeciesEntity> type, Level level, FaunaSpecies.Profile profile) {
         super(type, level);
         if (profile.response() == FaunaSpecies.Response.AVOID) {
@@ -66,36 +66,23 @@ public final class WildSpeciesEntity extends PathfinderMob {
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder){
         super.defineSynchedData(builder);builder.define(STAGE,(byte)1);
-        builder.define(SEX,(byte)0);builder.define(POSE,(byte)0);
+        builder.define(SEX,(byte)0);
     }
     /** Presentation only; Core remains the only source of age and lifecycle progression. */
     @Override public boolean isBaby(){return entityData.get(STAGE)==0;}
     // Vanilla SCALE is the single size multiplier; never apply a second baby scale.
     @Override public float getAgeScale(){return 1.0f;}
-    // Sex and pose are derived network presentation bytes, never saved as another authority.
+    // Sex is a derived network presentation byte, never saved as another authority.
     public boolean isMale(){return entityData.get(SEX)==2;}
     public boolean hasAntlers(){return profile()==FaunaSpecies.RED_DEER&&!isBaby()&&isMale();}
-    public boolean restingPose(){return entityData.get(POSE)==1;}
-    public boolean foragingPose(){return entityData.get(POSE)==2;}
-    public boolean rivalPose(){return entityData.get(POSE)==3;}
-    public boolean guardPose(){return entityData.get(POSE)==4;}
     public void applyCoreSex(WorldLogicFauna.Sex sex){
         if(level().isClientSide)throw new IllegalStateException("Server presentation only");
         entityData.set(SEX,(byte)(sex==WorldLogicFauna.Sex.MALE?2:1));
     }
-    public void applyCoreMode(WorldLogicFauna.Mode mode){
-        if(level().isClientSide)throw new IllegalStateException("Server presentation only");
-        boolean stationary=onGround()&&getNavigation().isDone()&&getTarget()==null&&!isInWater()&&!isOnFire();
-        byte pose=stationary?(byte)(mode==WorldLogicFauna.Mode.REST?1:mode==WorldLogicFauna.Mode.FORAGE?2:mode==WorldLogicFauna.Mode.RIVAL?3:mode==WorldLogicFauna.Mode.GUARD?4:0):0;
-        entityData.set(POSE,pose);
-    }
     @Override public void tick(){
         super.tick();
-        if(!level().isClientSide&&isAlive()){
-            // Spread snapshot queries over entity IDs; sex is immutable after initial Core migration.
-            if(tickCount==1||Math.floorMod(tickCount+getId(),10)==0)
-                CoreFaunaBridge.syncPresentation(this,entityData.get(SEX)==0||Math.floorMod(tickCount+getId(),200)==0);
-        }
+        if(!level().isClientSide&&isAlive()&&(tickCount==1||entityData.get(SEX)==0||Math.floorMod(tickCount+getId(),200)==0))
+            CoreFaunaBridge.syncSex(this);
     }
     public boolean isOld(){return entityData.get(STAGE)==2;}
     public WildSpeciesEntity createOffspring(ServerLevel level){
@@ -125,7 +112,12 @@ public final class WildSpeciesEntity extends PathfinderMob {
         }
     }
     @Override public void setTarget(LivingEntity target){super.setTarget(isBaby()?null:target);}
-    @Override public boolean doHurtTarget(Entity target){return !isBaby()&&super.doHurtTarget(target);}
+    @Override public boolean doHurtTarget(Entity target){
+        if(isBaby())return false;
+        boolean accepted=super.doHurtTarget(target);
+        if(accepted)FaunaAnimationBridge.acceptedHit(this);
+        return accepted;
+    }
     @Override protected boolean shouldDropLoot(){return !isBaby() && super.shouldDropLoot();}
     public static boolean canSpawn(EntityType<WildSpeciesEntity> type,LevelAccessor level,MobSpawnType reason,BlockPos pos,RandomSource random){
         if(reason!=MobSpawnType.NATURAL&&reason!=MobSpawnType.CHUNK_GENERATION)return true;

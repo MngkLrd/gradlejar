@@ -36,6 +36,13 @@ dependencies {
 tasks.named('compileJava') {
     doFirst {
         if (!coreJar.isPresent() || !file(coreJar.get()).isFile())
-            throw new GradleException('Set -PworldlogicCoreJar=/path/to/compatible-core-1.5.7.jar (fauna_ecology revision 3 required)')
+            throw new GradleException('Set -PworldlogicCoreJar=/path/to/compatible-core-1.5.8.jar (fauna_ecology rev3 and animations v1 required)')
     }
 }
+
+tasks.register('motionContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.minemods.worldlogic.fauna.animation.FaunaMotionContractTest'
+}
+tasks.named('check') { dependsOn 'motionContractTest' }

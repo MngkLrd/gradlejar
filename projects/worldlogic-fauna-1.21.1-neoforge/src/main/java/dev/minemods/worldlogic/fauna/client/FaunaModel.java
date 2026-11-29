@@ -6,6 +6,8 @@ import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 /** Species-specific body plans, UVs and articulated motion. No server state is changed here. */
 public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
@@ -16,13 +18,16 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     private final ModelPart tailMid,tailTip;
     private final ModelPart jaw;
     private final ModelPart neck;
-    private final float pace,tailSwing;
+    private final float pace,stepAmplitude,tailSwing;
+    private final boolean squirrel;
+    private final Map<String,ModelPart> rig;
     public static ModelLayerLocation layer(FaunaSpecies.Profile p) {
         return new ModelLayerLocation(ResourceLocation.parse(p.id()),"main");
     }
     public FaunaModel(ModelPart root,FaunaSpecies.Profile p) {
         this.root=root;
         deer=p==FaunaSpecies.RED_DEER;
+        squirrel=p==FaunaSpecies.RED_SQUIRREL;
         neck=(deer||p==FaunaSpecies.BROWN_BEAR)?root.getChild("neck"):null;
         head=neck!=null?neck.getChild("head"):root.getChild("head");
         tail=root.getChild("tail");fl=root.getChild("fl");fr=root.getChild("fr");rl=root.getChild("rl");rr=root.getChild("rr");
@@ -32,53 +37,52 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         tailTip=tailMid!=null?tailMid.getChild("tailtip"):(p==FaunaSpecies.LYNX||p==FaunaSpecies.WILD_BOAR?tail.getChild("tailtip"):null);
         jaw=p==FaunaSpecies.BROWN_BEAR||p==FaunaSpecies.LYNX?head.getChild("muzzle").getChild("jaw"):p==FaunaSpecies.WILD_BOAR?head.getChild("jaw"):null;
         pace=switch(p.path()){case "red_deer" -> 1.15f;case "brown_bear" -> 0.78f;case "wild_boar" -> 1f;case "lynx" -> 1.25f;case "red_squirrel" -> 1.55f;default -> 1f;};
+        stepAmplitude=switch(p.path()){case "red_deer" -> .72f;case "brown_bear" -> .48f;case "wild_boar" -> .53f;case "lynx" -> .67f;case "red_squirrel" -> .65f;default -> .6f;};
         tailSwing=switch(p.path()){case "red_deer" -> 0.1f;case "brown_bear" -> 0.05f;case "wild_boar" -> 0.3f;case "lynx" -> 0.16f;case "red_squirrel" -> 0.35f;default -> .1f;};
+        var bones=new LinkedHashMap<String,ModelPart>();
+        // Deer generic forage moves the long neck, not just its skull.
+        bones.put("head",deer?neck:head);bones.put("skull",head);
+        bones.put("body",root.getChild("body"));bones.put("tail",tail);
+        bones.put("left_ear",earL);bones.put("right_ear",earR);
+        bones.put("left_front_leg",fl);bones.put("right_front_leg",fr);
+        bones.put("left_hind_leg",rl);bones.put("right_hind_leg",rr);
+        bones.put("left_front_shin",shins[0]);bones.put("right_front_shin",shins[1]);
+        bones.put("left_hind_shin",shins[2]);bones.put("right_hind_shin",shins[3]);
+        if(neck!=null)bones.put("neck",neck);
+        if(jaw!=null)bones.put("jaw",jaw);
+        if(tailMid!=null)bones.put("tail_mid",tailMid);
+        if(tailTip!=null)bones.put("tail_tip",tailTip);
+        rig=Map.copyOf(bones);
     }
     public static LayerDefinition createLayer(FaunaSpecies.Profile p) {
         return switch(p.path()){case "red_deer" -> red_deer();case "brown_bear" -> brown_bear();case "wild_boar" -> wild_boar();case "lynx" -> lynx();case "red_squirrel" -> red_squirrel();default -> throw new IllegalArgumentException(p.id());};
     }
+    public Map<String,ModelPart> animationRig(){return rig;}
     @Override public ModelPart root(){return root;}
     @Override public void setupAnim(WildSpeciesEntity animal,float limbSwing,float amount,float age,float yaw,float pitch){
         root.getAllParts().forEach(ModelPart::resetPose);
         if(deer){head.getChild("antler_l").visible=animal.hasAntlers();head.getChild("antler_r").visible=animal.hasAntlers();}
         head.yRot+=Mth.clamp(yaw,-65,65)*Mth.DEG_TO_RAD;
         head.xRot+=Mth.clamp(pitch,-35,35)*Mth.DEG_TO_RAD;
+        // Native locomotion baseline only. Core applies all routine/action/idle layers after setupAnim.
         float phase=limbSwing*.6662f*pace;
-        float a=Math.min(1,amount)*.9f;
-        fl.xRot+=Mth.cos(phase)*a;rr.xRot+=Mth.cos(phase)*a;
-        fr.xRot+=Mth.cos(phase+Mth.PI)*a;rl.xRot+=Mth.cos(phase+Mth.PI)*a;
-        for(int i=0;i<shins.length;i++){
-            float stride=Mth.cos(phase+(i==0||i==3?0:Mth.PI));
-            shins[i].xRot+=Math.max(0,-stride)*a*.55f;
+        float a=Mth.clamp(amount,0,1)*stepAmplitude;
+        float[] offsets=squirrel?new float[]{0,.38f,Mth.PI,Mth.PI+.38f}:new float[]{0,Mth.PI,Mth.PI,0};
+        ModelPart[] legs={fl,fr,rl,rr};
+        for(int i=0;i<legs.length;i++){
+            float stride=Mth.cos(phase+offsets[i]);
+            legs[i].xRot+=stride*a;
+            shins[i].xRot+=Math.max(0,-stride)*a*.48f;
         }
-        float earMotion=Mth.sin(age*.09f)*.04f;
-        earL.zRot+=earMotion;earR.zRot-=earMotion;
-        tail.yRot+=Mth.sin(age*.12f)*tailSwing;
-        if(tailMid!=null)tailMid.yRot+=Mth.sin(age*.12f-.6f)*tailSwing*.7f;
-        if(tailTip!=null)tailTip.yRot+=Mth.sin(age*.12f-1.1f)*tailSwing*.5f;
-        if(jaw!=null)jaw.xRot+=Mth.sin(attackTime*Mth.PI)*.3f;
-        head.xRot-=Mth.sin(attackTime*Mth.PI)*.35f;
-        // Core only signals a stationary rest/forage pose. Keep feet grounded and geometry connected.
-        float still=1-Mth.clamp(amount*4,0,1);
-        if(animal.restingPose()){
-            head.xRot+=.20f*still;
-            head.yRot*=1-.65f*still;
-            tail.yRot*=1-.85f*still;
-            fl.xRot*=1-still;fr.xRot*=1-still;rl.xRot*=1-still;rr.xRot*=1-still;
-        }else if(animal.rivalPose()){
-            head.xRot+=.42f*still;earL.zRot+=.16f*still;earR.zRot-=.16f*still;
-        }else if(animal.guardPose()){
-            head.xRot-=.14f*still;earL.zRot-=.13f*still;earR.zRot+=.13f*still;
-        }else if(animal.foragingPose()){
-            if(neck!=null)neck.xRot+=.85f*still;
-            head.xRot+=(deer?.35f:.32f)*still+Mth.sin(age*.25f)*.08f*still;
-            tail.yRot*=1-.5f*still;
-        }
+        // Segmented tail inertia follows movement phase only, not a second idle clock.
+        tail.yRot+=Mth.sin(phase*.5f)*tailSwing*a*.45f;
+        if(tailMid!=null)tailMid.yRot+=Mth.sin(phase*.5f-.6f)*tailSwing*a*.35f;
+        if(tailTip!=null)tailTip.yRot+=Mth.sin(phase*.5f-1.1f)*tailSwing*a*.25f;
     }
     private static LayerDefinition red_deer() {
         MeshDefinition mesh=new MeshDefinition();
         PartDefinition root=mesh.getRoot();
-        PartDefinition body = root.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-5,-4,-9,10,8,18),PartPose.offset(0,9,1));
+        PartDefinition body = root.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-5,-4,-9,10,8,18),PartPose.offset(0,9,0));
         PartDefinition chest = root.addOrReplaceChild("chest",CubeListBuilder.create().texOffs(57,0).addBox(-5,-5,-4,10,10,7),PartPose.offset(0,8,-7));
         PartDefinition rump = root.addOrReplaceChild("rump",CubeListBuilder.create().texOffs(92,0).addBox(-4,-4,-3,8,8,7),PartPose.offset(0,9,7));
         PartDefinition neck = root.addOrReplaceChild("neck",CubeListBuilder.create().texOffs(0,27).addBox(-3,-7,-3,6,9,6),PartPose.offsetAndRotation(0,8,-8,0.23f,0,0));

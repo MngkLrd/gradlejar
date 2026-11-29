@@ -64,13 +64,10 @@ public final class CoreFaunaBridge {
         if(value==null)throw new IllegalStateException("Fauna ecology not registered");
         return value;
     }
-    /** Read-only presentation. No goal selection, scans or state writes to Core. */
-    public static void syncPresentation(WildSpeciesEntity animal,boolean syncSex){
+    /** Read-only sex presentation; animation modes now belong exclusively to Core. */
+    public static void syncSex(WildSpeciesEntity animal){
         var api=contract;
-        if(api==null)return;
-        if(syncSex)api.individual(animal).ifPresent(s->animal.applyCoreSex(s.sex()));
-        var mode=api.behavior(animal).map(WorldLogicFauna.BehaviorSnapshot::mode).orElse(WorldLogicFauna.Mode.IDLE);
-        animal.applyCoreMode(mode);
+        if(api!=null)api.individual(animal).ifPresent(value->animal.applyCoreSex(value.sex()));
     }
     static WorldLogicFauna.LifecycleAdapter lifecycle(){return LIFECYCLE;}
     private CoreFaunaBridge(){}

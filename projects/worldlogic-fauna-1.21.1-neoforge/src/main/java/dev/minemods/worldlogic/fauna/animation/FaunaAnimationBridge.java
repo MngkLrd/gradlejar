@@ -1,0 +1,29 @@
+package dev.minemods.worldlogic.fauna.animation;
+
+import dev.minemods.worldlogic.api.WorldLogicAnimations;
+import dev.minemods.worldlogic.api.WorldLogicCapabilities;
+import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
+import dev.minemods.worldlogic.fauna.entity.WildSpeciesEntity;
+import net.minecraft.resources.ResourceLocation;
+import java.util.Objects;
+
+/** Server-safe. No client types, animation clock, independent state or damage timing. */
+public final class FaunaAnimationBridge {
+    private static volatile WorldLogicAnimations.Contract contract;
+    private FaunaAnimationBridge(){}
+    public static void register(){
+        if(contract!=null)throw new IllegalStateException("Fauna animations registered twice");
+        var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0)
+            .orElseThrow(()->new IllegalStateException("Fauna requires Core animations v1 rev0"));
+        FaunaMotionClips.attacks().forEach((species,clip)->api.registerClip(id(species),clip));
+        contract=api;
+    }
+    public static WorldLogicAnimations.Contract contract(){return Objects.requireNonNull(contract,"Fauna animation registration missing");}
+    public static ResourceLocation id(String species){return ResourceLocation.fromNamespaceAndPath(FaunaSpecies.NAMESPACE,FaunaMotionClips.path(species));}
+    /** A successful native melee hit already occurred; this visual is recovery/follow-through only. */
+    public static void acceptedHit(WildSpeciesEntity animal){
+        if(animal.level().isClientSide||!animal.isAlive()||animal.isBaby())return;
+        FaunaMotionClips.attack(animal.profile().path()).ifPresent(clip->
+            contract().play(animal,id(animal.profile().path()),60,clip.lengthTicks()));
+    }
+}

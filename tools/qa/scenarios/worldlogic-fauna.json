@@ -155,7 +155,7 @@
     {
       "id": "core-fauna-integration",
       "kind": "mechanic",
-      "subject": "Core profiles, adapters, sex, behavior settings, juvenile/old/adult presentation, unknown region; explicit interaction profiles",
+      "subject": "Core profiles, adapters, sex, behavior settings, juvenile/old/adult presentation, unknown region; explicit interaction profiles; Core clip registration and unspawned action rejection",
       "checks": [
         {
           "backend": "server",
