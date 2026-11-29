@@ -22,15 +22,4 @@ public abstract class TraumaDamageCooldownMixin {
         if ((Object)this instanceof ServerPlayer player) dev.minemods.traumacraft.combat.PhysicalHitCooldown.clear(player, source);
     }
 
-    /** Shared policy entry point, also exercised by the server regression suite. */
-    public static void clearPhysicalCooldown(ServerPlayer player, DamageSource source) {
-        if (!WorldLogicBridge.injuryEnabled(player)
-                || player.isInvulnerable()
-                || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || dev.minemods.traumacraft.health.VitalityBridge.engineFatalSource(source)) return;
-        boolean physical = source.is(DamageTypeTags.IS_PROJECTILE)
-                || source.is(DamageTypeTags.IS_FALL)
-                || source.getEntity() != null;
-        if (physical && player.invulnerableTime > 0) player.invulnerableTime = 0;
-    }
 }
