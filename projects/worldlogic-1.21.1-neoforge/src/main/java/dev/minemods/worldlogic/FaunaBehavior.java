@@ -109,10 +109,7 @@ public final class FaunaBehavior {
   @Override public void stop(){m.getNavigation().stop();parent=null;stopMode(m,Mode.FOLLOW_PARENT);}
  }
  static boolean edible(PathfinderMob m,ItemEntity item){return FaunaResources.available(m,item)&&(FaunaRuntime.profile(m).food().contains(BuiltInRegistries.ITEM.getKey(item.getItem().getItem()))||FaunaResources.scavengeEligible(m,item));}
- static boolean consume(PathfinderMob m,ItemEntity item){
-  if(!(m.level() instanceof ServerLevel l)||!l.getServer().isSameThread()||!l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)||!valid(m)||FaunaRuntime.hunger(m)<35||!edible(m,item)||m.distanceToSqr(item)>2.25||!m.hasLineOfSight(item)||!FaunaResources.claim(m,item))return false;
-  try{var stack=item.getItem().copy();stack.shrink(1);if(stack.isEmpty())item.discard();else item.setItem(stack);FaunaRuntime.feed(m,30);return true;}finally{FaunaResources.release(m,item);}
- }
+ static boolean consume(PathfinderMob m,ItemEntity item){return valid(m)&&FaunaResources.consumeActualFood(m,item);}
  static final class RoutineGoal extends Goal{
   final PathfinderMob m;ItemEntity food;Vec3 dest;BlockPos shelteredSite;Mode chosen=Mode.IDLE;long next,until;
   RoutineGoal(PathfinderMob m){this.m=m;setFlags(EnumSet.of(Flag.MOVE));}

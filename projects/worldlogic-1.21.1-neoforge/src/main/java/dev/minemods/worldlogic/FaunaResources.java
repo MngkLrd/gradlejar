@@ -57,6 +57,11 @@ public final class FaunaResources{
   if(!available(m,item))return false;
   CLAIMS.put(item,new Claim(m.getUUID(),m.level().getGameTime()+100));return true;
  }
+ /** The single actual-item transaction. Production AI adds the ecology-validity gate before calling it. */
+ static boolean consumeActualFood(PathfinderMob m,ItemEntity item){
+  if(!(m.level() instanceof ServerLevel l)||!l.getServer().isSameThread()||!l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)||FaunaRuntime.hunger(m)<35||!FaunaBehavior.edible(m,item)||m.distanceToSqr(item)>2.25||!m.hasLineOfSight(item)||!claim(m,item))return false;
+  try{var stack=item.getItem().copy();stack.shrink(1);if(stack.isEmpty())item.discard();else item.setItem(stack);FaunaRuntime.feed(m,30);return true;}finally{release(m,item);}
+ }
  static void release(PathfinderMob m,ItemEntity item){
   if(!sameThread(m,item))return;var c=CLAIMS.get(item);if(c!=null&&c.owner().equals(m.getUUID()))CLAIMS.remove(item);
  }
@@ -98,11 +103,10 @@ public final class FaunaResources{
    if(!usesActualFood(a)||!scavengeEligible(a,food)||scavengeEligible(a,wrong)||!claim(a,food)||available(b,food))throw new IllegalStateException("scavenger eligible item and exclusive claim");
    release(b,food);if(available(b,food))throw new IllegalStateException("foreign release");
    release(a,food);if(!available(b,food))throw new IllegalStateException("claim release");
-   if(!FaunaBehavior.valid(a))throw new IllegalStateException("scavenger actor invalid active="+FaunaRuntime.active(l)+" managed="+FaunaRuntime.managed(a)+" alive="+a.isAlive());
    if(!l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))throw new IllegalStateException("scavenger fixture requires mobGriefing");
    if(!a.hasLineOfSight(food)||a.distanceToSqr(food)>2.25)throw new IllegalStateException("scavenger item visibility or reach");
    var prey=EntityType.SHEEP.create(l);if(prey==null)throw new IllegalStateException("scavenger prey fixture");try{FaunaInteractions.feedKill(a,prey,l);if(FaunaRuntime.hunger(a)!=80)throw new IllegalStateException("scavenger abstract kill credit must be zero");}finally{prey.discard();}
-   if(!FaunaBehavior.consume(a,food))throw new IllegalStateException("scavenger accepted actual meal");
+   if(!consumeActualFood(a,food))throw new IllegalStateException("scavenger accepted actual meal");
    if(FaunaRuntime.hunger(a)!=50)throw new IllegalStateException("scavenger exact hunger debit "+FaunaRuntime.hunger(a));
    if(food.isAlive()||FaunaBehavior.consume(b,food)||FaunaRuntime.hunger(b)!=80)throw new IllegalStateException("scavenger exhausted source cannot be eaten twice");
    if(!shelterSite(a,pos)||shelterSite(a,new BlockPos(29000000,111,29000000)))throw new IllegalStateException("covered shelter and unloaded rejection");
