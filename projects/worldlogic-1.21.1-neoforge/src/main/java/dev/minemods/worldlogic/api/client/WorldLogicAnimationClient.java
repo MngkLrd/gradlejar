@@ -26,6 +26,8 @@ public final class WorldLogicAnimationClient{
  private static final Set<EntityType<?>> REPORTED=Collections.newSetFromMap(new IdentityHashMap<>());
  private static final boolean EXTERNAL_CEM=ModList.get().isLoaded("entity_model_features")||ModList.get().isLoaded("optifine");
  private static final Scope EMPTY=new Scope();
+ private static final Map<LivingEntity,Transition> TRANSITIONS=new WeakHashMap<>();
+ private static final class Transition{Playback current,previous;long lastTick,changed,previousAt;float previousWeight;}
  public static void registerRig(EntityType<?> type,Function<EntityModel<?>,Map<String,ModelPart>> binder){
   Objects.requireNonNull(type);Objects.requireNonNull(binder);if(RIGS.putIfAbsent(type,binder)!=null)throw new IllegalArgumentException("Duplicate rig "+type);
  }
@@ -59,6 +61,30 @@ public final class WorldLogicAnimationClient{
   if(model instanceof WolfAnimationAccess m)return Map.of("head",m.worldlogic$head(),"body",m.worldlogic$body(),"tail",m.worldlogic$tail(),"right_hind_leg",m.worldlogic$rightHind(),"left_hind_leg",m.worldlogic$leftHind(),"right_front_leg",m.worldlogic$rightFront(),"left_front_leg",m.worldlogic$leftFront());
   return Map.of();
  }
+ /** Sample the same active clip for custom item/hand renderers without a model binding. */
+ public static Optional<Pose> sample(LivingEntity e,String bone,float partial){
+  var playback=AnimationRuntime.playback(e);if(playback.isEmpty())return Optional.empty();var a=playback.get();var clip=AnimationRuntime.clip(a.clip()).orElse(null);if(clip==null)return Optional.empty();
+  float elapsed=a.elapsedTicks()+partial,remaining=a.remainingTicks()-partial;
+  for(var track:clip.tracks())if(track.bone().equals(bone))return Optional.of(Pose.ZERO.lerp(track.sample(clip.time(elapsed)),clip.weight(elapsed,remaining)));
+  return Optional.empty();
+ }
+ private static void blend(Scope scope,Map<String,ModelPart> rig,LivingEntity e,Optional<Playback> playback,float partial){
+  long now=e.level().getGameTime();var next=playback.orElse(null);var state=TRANSITIONS.computeIfAbsent(e,k->new Transition());
+  boolean change=!Objects.equals(state.current==null?null:state.current.token(),next==null?null:next.token());
+  if(change){
+   state.previous=state.current;state.previousAt=state.lastTick;state.changed=now;state.previousWeight=state.current==null?0:1;
+  }
+  state.current=next;state.lastTick=now;
+  if(state.previous!=null){
+   float since=Math.max(0,now-state.changed+partial),factor=1-Math.min(1,since/5);var old=state.previous;
+   if(factor<=0||old.remainingTicks()<=Math.max(0,now-state.previousAt))state.previous=null;
+   else AnimationRuntime.clip(old.clip()).ifPresent(clip->apply(scope,rig,clip,old.elapsedTicks()+Math.max(0,now-state.previousAt)+partial,old.remainingTicks()-Math.max(0,now-state.previousAt)-partial,factor*state.previousWeight));
+  }
+  if(next!=null){
+   float factor=state.previous==null?1:Math.min(1,Math.max(0,now-state.changed+partial)/5);
+   AnimationRuntime.clip(next.clip()).ifPresent(clip->apply(scope,rig,clip,next.elapsedTicks()+partial,next.remainingTicks()-partial,factor));
+  }else if(state.previous==null)TRANSITIONS.remove(e);
+ }
  private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
  /** Called once after vanilla setupAnim. No persistent modification of renderer model parts. */
  public static Scope render(LivingEntity e,EntityModel<?> model,float partial){
@@ -80,15 +106,9 @@ public final class WorldLogicAnimationClient{
    scope.apply(rig.get("head"),rot((float)Math.sin(age*.19f+seed)*.018f*calm,0,(float)Math.sin(age*.12f+seed)*.012f),strength);
    scope.apply(rig.get("tail"),rot(0,(float)Math.sin(age*.24f+seed)*(.035f+.06f*move),0),strength);
   }
-  if(playback.isPresent()){
-   var action=playback.get();var clip=AnimationRuntime.clip(action.clip());
-   if(clip.isPresent()){
-    float time=action.elapsedTicks()+partial,remaining=action.remainingTicks()-partial;
-    apply(scope,rig,clip.get(),time,remaining,1);
-    // Clothes must follow the same transformed limb, but are restored after rendering.
-    if(model instanceof PlayerModel<?> m){copy(scope,m.leftSleeve,m.leftArm);copy(scope,m.rightSleeve,m.rightArm);copy(scope,m.leftPants,m.leftLeg);copy(scope,m.rightPants,m.rightLeg);copy(scope,m.jacket,m.body);copy(scope,m.hat,m.head);}
-   }
-  }
+  blend(scope,rig,e,playback,partial);
+  // Clothes follow the transformed limb, then all original poses are restored.
+  if(!scope.saved.isEmpty()&&model instanceof PlayerModel<?> m){copy(scope,m.leftSleeve,m.leftArm);copy(scope,m.rightSleeve,m.rightArm);copy(scope,m.leftPants,m.leftLeg);copy(scope,m.rightPants,m.rightLeg);copy(scope,m.jacket,m.body);copy(scope,m.hat,m.head);}
   return scope;
  }
  private static void copy(Scope scope,ModelPart target,ModelPart source){scope.saved.computeIfAbsent(target,Saved::capture);target.copyFrom(source);}

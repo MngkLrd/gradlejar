@@ -486,7 +486,8 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/QuadrupedAnimationAccess.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/WolfAnimationAccess.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/LivingAnimationMixin.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationJson.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationJson.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/FirstPersonAnimationMixin.java"
       ],
       "operations": [
         {
@@ -876,13 +877,14 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/QuadrupedAnimationAccess.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/WolfAnimationAccess.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/LivingAnimationMixin.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationJson.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationJson.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/FirstPersonAnimationMixin.java"
       ],
       "provides": [
         "worldlogic:animations"
       ],
       "consumes": [],
-      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 14. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person explicit bridge only, no automatic hand renderer hook."
+      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 14. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person additive main_hand/off_hand root tracks applied in vanilla hand render scope; no forced hidden arms or IK."
     }
   ],
   "tests": [

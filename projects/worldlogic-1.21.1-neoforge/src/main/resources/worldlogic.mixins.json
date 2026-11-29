@@ -42,6 +42,7 @@
     "client.NaturalDarknessMixin",
     "client.QuadrupedAnimationAccess",
     "client.WolfAnimationAccess",
-    "client.LivingAnimationMixin"
+    "client.LivingAnimationMixin",
+    "client.FirstPersonAnimationMixin"
   ]
 }
