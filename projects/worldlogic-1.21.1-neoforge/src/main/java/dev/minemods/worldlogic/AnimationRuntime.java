@@ -17,6 +17,8 @@ import static dev.minemods.worldlogic.api.WorldLogicAnimations.Pose.ZERO;
 public final class AnimationRuntime{
  private AnimationRuntime(){}
  private static final Map<ResourceLocation,Clip> CLIPS=new ConcurrentHashMap<>();
+ private record RoutineKey(ResourceLocation species,Routine routine){}
+ private static final Map<RoutineKey,ResourceLocation> ROUTINES=new ConcurrentHashMap<>();
  private static final Map<LivingEntity,Action> ACTIVE=new WeakHashMap<>();
  record Action(ResourceLocation id,UUID token,int priority,long start,long end){}
  private static ResourceLocation id(String name){return ResourceLocation.fromNamespaceAndPath("worldlogic",name);}
@@ -38,6 +40,21 @@ public final class AnimationRuntime{
  }
  public static void registerJson(ResourceLocation id,java.io.Reader json){registerAddon(id,AnimationJson.parse(json));}
  public static Optional<Clip> clip(ResourceLocation id){return id==null?Optional.empty():Optional.ofNullable(CLIPS.get(id));}
+ public static synchronized void registerRoutine(ResourceLocation species,Routine routine,ResourceLocation clip){
+  Objects.requireNonNull(species);Objects.requireNonNull(routine);Objects.requireNonNull(clip);
+  String ns=species.getNamespace();
+  if(ns.equals("worldlogic")||ns.equals("minecraft")||!ns.equals(clip.getNamespace()))throw new IllegalArgumentException("Routine namespace");
+  if(AnimationRuntime.clip(clip).filter(Clip::loop).isEmpty())throw new IllegalArgumentException("Routine requires a registered loop");
+  var key=new RoutineKey(species,routine);
+  if(ROUTINES.size()>=2048&&!ROUTINES.containsKey(key))throw new IllegalStateException("Routine registry limit");
+  var old=ROUTINES.putIfAbsent(key,clip);
+  if(old!=null&&!old.equals(clip))throw new IllegalArgumentException("Conflicting routine "+key);
+ }
+ public static Optional<ResourceLocation> routineClip(ResourceLocation species,Routine routine){
+  if(species==null||routine==null)return Optional.empty();
+  var custom=ROUTINES.get(new RoutineKey(species,routine));if(custom!=null)return Optional.of(custom);
+  return Optional.ofNullable(switch(routine){case IDLE->null;case FORAGE->id("animal/forage");case REST->id("animal/rest");case GUARD->id("animal/alert");case RIVAL->id("animal/rival");});
+ }
  private static boolean server(LivingEntity e){return e.level() instanceof ServerLevel l&&l.getServer().isSameThread()&&!(e instanceof FakePlayer);}
  public static Optional<UUID> play(LivingEntity e,ResourceLocation id,int priority,int ticks){
   if(!server(e)||!e.isAddedToLevel()||!e.isAlive()||priority<1||priority>100||ticks<1||ticks>1200)return Optional.empty();
@@ -64,13 +81,15 @@ public final class AnimationRuntime{
   if(!(e instanceof PathfinderMob m)||Math.floorMod(m.tickCount+m.getId(),10)!=0)return;
   ResourceLocation desired=null;
   if(e.isAlive()&&e.level() instanceof ServerLevel l&&FaunaRuntime.active(l)&&FaunaRuntime.profile(m)!=null&&!FaunaRuntime.managed(m)&&m.onGround()&&!m.isInWater()&&m.getTarget()==null){
-   desired=switch(FaunaBehavior.currentMode(m)){
-    case FORAGE->m.getNavigation().isDone()?id("animal/forage"):null;
-    case REST->m.getNavigation().isDone()?id("animal/rest"):null;
-    case RIVAL->id("animal/rival");
-    case GUARD->id("animal/alert");
+   Routine routine=switch(FaunaBehavior.currentMode(m)){
+    case IDLE->m.getNavigation().isDone()?Routine.IDLE:null;
+    case FORAGE->m.getNavigation().isDone()?Routine.FORAGE:null;
+    case REST->m.getNavigation().isDone()?Routine.REST:null;
+    case RIVAL->Routine.RIVAL;
+    case GUARD->Routine.GUARD;
     default->null;
    };
+   if(routine!=null)desired=routineClip(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()),routine).orElse(null);
   }
   if(a!=null&&a.priority>0)return;
   if(desired==null){if(a!=null)stop(e,a.token);return;}
