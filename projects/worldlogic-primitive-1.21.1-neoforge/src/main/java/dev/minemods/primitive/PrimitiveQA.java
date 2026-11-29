@@ -80,6 +80,24 @@ final class PrimitiveQA {
                     var wrong=CraftingInput.of(2,2,List.of(new ItemStack(Primitive.FLAKE.get()),new ItemStack(Items.STICK),new ItemStack(Items.DIRT),ItemStack.EMPTY));
                     check(l.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,wrong,l).isEmpty(),"wrong binding accepted");
                 }
+                case "fracture-geometry" -> FractureVerification.run();
+                case "fracture-item" -> {
+                    var shape=FractureGeometry.fresh(5);var blank=new ItemStack(Primitive.BLANK.get());FractureData.write(blank,shape);
+                    check(FractureData.read(blank.copy()).orElseThrow().equals(shape),"copy did not preserve shape");
+                    check(FractureData.read(ItemStack.parse(l.registryAccess(),blank.save(l.registryAccess())).orElseThrow()).orElseThrow().equals(shape),"save round trip");
+                    var original=PhysicalMaterials.itemResult(blank).massKg();
+                    var random=new java.util.Random(27);boolean found=false;
+                    for(int trial=0;trial<20&&!found;trial++){shape=FractureGeometry.fresh(trial);
+                        for(int i=0;i<16;i++){var m=FractureGeometry.mesh(shape);var face=m.faces().get(random.nextInt(m.faces().size()));var h=FractureGeometry.strike(shape,face.plane(),face.center(),.3+random.nextDouble()*.4,30+random.nextInt(30),1);
+                            if(h.result()==FractureGeometry.Result.SHATTER)break;shape=h.shape();var q=FractureGeometry.quality(shape);if(!q.usable())continue;
+                            var tool=FractureData.tool(shape);check(tool.getMaxDamage()==q.durability(),"damage component");
+                            var stone=net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();check(Math.abs(tool.getDestroySpeed(stone)-q.speed())<.001,"native speed component");
+                            check(!tool.isCorrectToolForDrops(net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState()),"tier bypass");
+                            FractureData.write(blank,shape);check(PhysicalMaterials.itemResult(blank).massKg()<original,"mass did not shrink");
+                            check(FractureData.read(tool).orElseThrow().equals(shape),"haft lost geometry");found=true;break;
+                        }
+                    }check(found,"no usable fixture");
+                }
                 case "integration" -> {
                     for(Item i:List.of(Primitive.FLAKE.get(),Primitive.LASH.get(),Primitive.PICK.get(),Primitive.DIG.get())){
                         var result=PhysicalMaterials.itemResult(new ItemStack(i));

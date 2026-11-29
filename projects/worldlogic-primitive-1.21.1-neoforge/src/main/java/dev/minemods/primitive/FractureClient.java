@@ -1,0 +1,121 @@
+package dev.minemods.primitive;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import java.util.*;
+
+@EventBusSubscriber(modid=Primitive.ID,value=Dist.CLIENT)
+public final class FractureClient {
+    @SubscribeEvent public static void open(PlayerInteractEvent.RightClickItem e){
+        if(!e.getLevel().isClientSide||e.getHand()!=InteractionHand.MAIN_HAND||!e.getEntity().isShiftKeyDown()||!FractureApi.held(e.getEntity().getMainHandItem(),e.getEntity().getOffhandItem()))return;
+        var mc=Minecraft.getInstance();if(mc.screen!=null)return;
+        mc.setScreen(new WorkScreen());e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
+    }
+    private record P(double x,double y,double z,FractureGeometry.V original){}
+    private record Polygon(int face,List<P> points,double depth,int color){}
+    private record Target(int face,FractureGeometry.V point){}
+    private static final class WorkScreen extends Screen{
+        private double yaw=.65,pitch=.36;private int angle=42,revision=-1;
+        private long pressed=-1;private boolean rotating=false;
+        private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;private FractureGeometry.Quality cachedQuality;
+        WorkScreen(){super(Component.translatable("worldlogicprimitive.fracture.title"));}
+        public boolean isPauseScreen(){return false;}
+        private static Component tr(String key,Object... values){return Component.translatable("worldlogicprimitive.fracture."+key,values);}
+        private void send(int op,int rev,int face,FractureGeometry.V v,int a){
+            PacketDistributor.sendToServer(new FractureNetwork.Action(op,rev,face,(int)Math.round(v.x()*4096),(int)Math.round(v.y()*4096),(int)Math.round(v.z()*4096),a));
+        }
+        private void simple(int op,int rev){send(op,rev,0,new FractureGeometry.V(0,0,0),0);}
+        private FractureGeometry.Shape shape(){
+            if(minecraft==null||minecraft.player==null)return null;
+            return FractureData.read(minecraft.player.getMainHandItem()).orElse(null);
+        }
+        private void refresh(FractureGeometry.Shape shape){if(!shape.equals(cachedShape)){cachedShape=shape;cachedMesh=FractureGeometry.mesh(shape);cachedQuality=FractureGeometry.quality(shape);}}
+        @Override public void tick(){
+            if(minecraft==null||minecraft.player==null||!FractureApi.held(minecraft.player.getMainHandItem(),minecraft.player.getOffhandItem()))onClose();
+        }
+        private P project(FractureGeometry.V v){
+            double x=Math.cos(yaw)*v.x()+Math.sin(yaw)*v.z(),z=-Math.sin(yaw)*v.x()+Math.cos(yaw)*v.z();
+            double y=Math.cos(pitch)*v.y()-Math.sin(pitch)*z;z=Math.sin(pitch)*v.y()+Math.cos(pitch)*z;
+            double scale=Math.min(105,Math.min(width*.26,height*.25));return new P(width*.40+x*scale,height*.47-y*scale,z,v);
+        }
+        private List<Polygon> polygons(FractureGeometry.Shape shape){
+            refresh(shape);var out=new ArrayList<Polygon>();
+            for(var f:cachedMesh.faces()){
+                List<P> points=f.vertices().stream().map(this::project).toList();
+                P a=points.get(0),b=points.get(1),c=points.get(2);
+                // Projection has screen Y reversed; outward faces toward camera have negative area.
+                double cross=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);if(cross>=-1e-6)continue;
+                double depth=points.stream().mapToDouble(P::z).average().orElse(0);
+                double l=.58+.35*Math.max(0,f.normal().dot(new FractureGeometry.V(-.4,.75,.5).unit()));
+                int r=(int)((f.plane()>=14?170:142)*l),g=(int)((f.plane()>=14?167:141)*l),bl=(int)((f.plane()>=14?151:132)*l);
+                out.add(new Polygon(f.plane(),points,depth,0xff000000|r<<16|g<<8|bl));
+            }
+            out.sort(Comparator.comparingDouble(Polygon::depth));return out;
+        }
+        private Target target(List<Polygon> polygons,double x,double y){
+            for(int k=polygons.size()-1;k>=0;k--){var p=polygons.get(k);P a=p.points.getFirst();
+                for(int i=1;i+1<p.points.size();i++){P b=p.points.get(i),c=p.points.get(i+1);
+                    double d=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);if(Math.abs(d)<1e-8)continue;
+                    double u=((b.y-c.y)*(x-c.x)+(c.x-b.x)*(y-c.y))/d,v=((c.y-a.y)*(x-c.x)+(a.x-c.x)*(y-c.y))/d,w=1-u-v;
+                    if(u>=0&&v>=0&&w>=0)return new Target(p.face,a.original.mul(u).add(b.original.mul(v)).add(c.original.mul(w)));
+                }
+            }return null;
+        }
+        private void fill(GuiGraphics g,Polygon p,int color){
+            var v=p.points;int min=(int)Math.floor(v.stream().mapToDouble(P::y).min().orElse(0)),max=(int)Math.ceil(v.stream().mapToDouble(P::y).max().orElse(0));
+            for(int y=Math.max(0,min);y<=Math.min(height-1,max);y++){
+                double left=Double.POSITIVE_INFINITY,right=Double.NEGATIVE_INFINITY;
+                for(int i=0;i<v.size();i++){P a=v.get(i),b=v.get((i+1)%v.size());double scan=y+.5;
+                    if((a.y<=scan&&b.y>scan)||(b.y<=scan&&a.y>scan)){double x=a.x+(b.x-a.x)*(scan-a.y)/(b.y-a.y);left=Math.min(left,x);right=Math.max(right,x);}
+                }
+                if(left<right)g.fill(Math.max(0,(int)Math.floor(left)),y,Math.min(width,(int)Math.ceil(right)),y+1,color);
+            }
+        }
+        @Override public void render(GuiGraphics g,int mx,int my,float dt){
+            g.fill(0,0,width,height,0xda151917);g.fill(9,24,width-9,height-32,0xff262b28);
+            g.drawString(font,title,13,10,0xffe6e1d3,false);
+            var s=shape();if(s==null){g.drawCenteredString(font,tr("initializing"),width/2,height/2,0xffdddddd);return;}
+            var polygons=polygons(s);var selected=target(polygons,mx,my);
+            for(var p:polygons)fill(g,p,selected!=null&&p.face==selected.face?0xffa79876:p.color);
+            if(selected!=null){P at=project(selected.point);g.fill((int)at.x-2,(int)at.y-2,(int)at.x+3,(int)at.y+3,0xffffd990);}
+            var q=cachedQuality;int x=(int)(width*.72),y=32;
+            y=stat(g,x,y,"sharp",q.sharpness());y=stat(g,x,y,"thickness",q.thickness());y=stat(g,x,y,"integrity",q.integrity());y=stat(g,x,y,"balance",q.balance());y=stat(g,x,y,"mount",q.mounting());y=stat(g,x,y,"remaining",q.remaining());
+            g.drawString(font,tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,0xffe6e1d3,false);
+            g.drawString(font,tr("angle",angle),13,height-59,0xffddd4bf,false);
+            double strength=pressed<0?0:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
+            g.fill(13,height-45,113,height-40,0xff454b43);g.fill(13,height-45,13+(int)(100*strength),height-40,0xffc7a364);
+            g.drawString(font,tr("controls"),13,height-22,0xffe6e1d3,false);
+            int bx=width-110,by=height-56;g.fill(bx,by,width-12,by+19,q.usable()?0xff5d7757:0xff414541);
+            g.drawCenteredString(font,tr("haft"),(bx+width-12)/2,by+5,0xffeeeeee);
+        }
+        private int stat(GuiGraphics g,int x,int y,String key,double amount){g.drawString(font,tr(key),x,y,0xffc7c9bd,false);int w=Math.max(20,width-x-14);g.fill(x,y+10,x+w,y+13,0xff424844);g.fill(x,y+10,x+(int)(w*amount),y+13,0xff9aab79);return y+18;}
+        @Override public boolean mouseClicked(double x,double y,int button){
+            var s=shape();if(s==null)return false;
+            if(button==1){rotating=true;return true;}
+            if(button!=0)return false;
+            if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){if(cachedQuality!=null&&cachedQuality.usable())simple(2,s.revision());return true;}
+            if(pressed>=0)return true;
+            Target hit=target(polygons(s),x,y);if(hit==null)return false;
+            revision=s.revision();pressed=System.nanoTime();send(0,revision,hit.face,hit.point,angle);return true;
+        }
+        @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){
+            if(button==1&&rotating&&pressed<0){yaw+=dx*.012;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*.012));return true;}return false;
+        }
+        @Override public boolean mouseReleased(double x,double y,int button){
+            if(button==1){rotating=false;return true;}
+            if(button==0&&pressed>=0){simple(1,revision);pressed=-1;return true;}return false;
+        }
+        @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
+            if(pressed<0)angle=Math.max(0,Math.min(85,angle+(int)Math.signum(vertical)*3));return true;
+        }
+        @Override public void removed(){simple(3,0);pressed=-1;super.removed();}
+    }
+}

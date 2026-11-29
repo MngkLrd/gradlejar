@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "WorldLogic Primitive 0.1.0",
+  "name": "WorldLogic Primitive 0.2.0",
   "coverage": [
     {
       "id": "knap",
@@ -78,6 +78,28 @@
           "name": "integration"
         }
       ]
+    },
+    {
+      "id": "fracture-geometry",
+      "kind": "mechanic",
+      "subject": "Bounded deterministic solid clipping, conservation, varied quality and failure",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-geometry"
+        }
+      ]
+    },
+    {
+      "id": "fracture-item",
+      "kind": "mechanic",
+      "subject": "Item persistence, Core physical mass and actual native tool component attributes",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-item"
+        }
+      ]
     }
   ],
   "steps": [
@@ -122,6 +144,18 @@
       "expect": "Primitive QA PASS integration",
       "assertion": true,
       "name": "integration"
+    },
+    {
+      "command": "wlprimitive qa fracture-geometry",
+      "expect": "Primitive QA PASS fracture-geometry",
+      "assertion": true,
+      "name": "fracture-geometry"
+    },
+    {
+      "command": "wlprimitive qa fracture-item",
+      "expect": "Primitive QA PASS fracture-item",
+      "assertion": true,
+      "name": "fracture-item"
     }
   ]
 }

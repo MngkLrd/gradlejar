@@ -1,0 +1,79 @@
+package dev.minemods.primitive;
+import java.util.*;
+import java.util.function.Function;
+import com.google.gson.*;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.model.*;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.*;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.IDynamicBakedModel;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.geometry.*;
+import net.minecraft.client.renderer.RenderType;
+
+/** Baked facets keyed by the exact immutable shape. No per-frame mesh rebuilding. */
+@EventBusSubscriber(modid=Primitive.ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
+public final class FractureModel {
+    @SubscribeEvent public static void register(ModelEvent.RegisterGeometryLoaders e){e.register(Primitive.key("fracture"),new Loader());}
+    private static final class Loader implements IGeometryLoader<Geometry>{
+        public Geometry read(JsonObject json,JsonDeserializationContext c){return new Geometry(json.has("hafted")&&json.get("hafted").getAsBoolean());}
+    }
+    private record Geometry(boolean hafted) implements IUnbakedGeometry<Geometry>{
+        public BakedModel bake(IGeometryBakingContext c,ModelBaker baker,Function<Material,TextureAtlasSprite> sprites,ModelState state,ItemOverrides original){
+            var rock=sprites.apply(c.getMaterial("rock"));var wood=sprites.apply(c.getMaterial("wood"));var binding=sprites.apply(c.getMaterial("binding"));
+            var cache=new LinkedHashMap<FractureGeometry.Shape,BakedModel>(16,.75f,true);
+            var overrides=new ItemOverrides(baker,null,List.of()){
+                @Override public BakedModel resolve(BakedModel base,ItemStack stack,ClientLevel level,LivingEntity entity,int seed){
+                    var shape=FractureData.read(stack).orElse(null);if(shape==null)return base;
+                    synchronized(cache){
+                        var found=cache.get(shape);if(found!=null)return found;
+                        var model=build(shape,hafted,rock,wood,binding,c.getTransforms(),ItemOverrides.EMPTY);
+                        cache.put(shape,model);if(cache.size()>128)cache.remove(cache.keySet().iterator().next());return model;
+                    }
+                }
+            };
+            return build(FractureGeometry.fresh(0),hafted,rock,wood,binding,c.getTransforms(),overrides);
+        }
+    }
+    private static BakedModel build(FractureGeometry.Shape s,boolean hafted,TextureAtlasSprite rock,TextureAtlasSprite wood,TextureAtlasSprite binding,ItemTransforms transforms,ItemOverrides overrides){
+        var quads=new ArrayList<BakedQuad>();double scale=hafted?.36:.49;
+        var offset=new FractureGeometry.V(.5,hafted?.73:.5,.5);
+        for(var f:FractureGeometry.mesh(s).faces()){
+            var v=f.vertices();for(int i=1;i+1<v.size();i++)triangle(quads,v.getFirst().mul(scale).add(offset),v.get(i).mul(scale).add(offset),v.get(i+1).mul(scale).add(offset),f.normal(),rock);
+        }
+        if(hafted){box(quads,.45,.07,.45,.55,.72,.55,wood);box(quads,.422,.66,.42,.578,.78,.58,binding);}
+        return new Baked(List.copyOf(quads),rock,transforms,overrides);
+    }
+    private static void box(List<BakedQuad> out,double x,double y,double z,double X,double Y,double Z,TextureAtlasSprite sprite){
+        var v=List.of(new FractureGeometry.V(x,y,z),new FractureGeometry.V(X,y,z),new FractureGeometry.V(X,Y,z),new FractureGeometry.V(x,Y,z),new FractureGeometry.V(x,y,Z),new FractureGeometry.V(X,y,Z),new FractureGeometry.V(X,Y,Z),new FractureGeometry.V(x,Y,Z));
+        for(int[] f:new int[][]{{0,3,2,1},{4,5,6,7},{0,1,5,4},{3,7,6,2},{0,4,7,3},{1,2,6,5}}){
+            var a=v.get(f[0]);var b=v.get(f[1]);var c=v.get(f[2]);var d=v.get(f[3]);var n=b.sub(a).cross(c.sub(a)).unit();quad(out,List.of(a,b,c,d),n,sprite);
+        }
+    }
+    private static void triangle(List<BakedQuad> out,FractureGeometry.V a,FractureGeometry.V b,FractureGeometry.V c,FractureGeometry.V n,TextureAtlasSprite sprite){quad(out,List.of(a,b,c,c),n,sprite);}
+    private static void quad(List<BakedQuad> out,List<FractureGeometry.V> points,FractureGeometry.V n,TextureAtlasSprite sprite){
+        int[] data=new int[32];int normal=((int)(n.x()*127)&255)|(((int)(n.y()*127)&255)<<8)|(((int)(n.z()*127)&255)<<16);
+        Direction dir=Direction.getNearest(n.x(),n.y(),n.z());int j=0;
+        for(var v:points){
+            double u=dir.getAxis()==Direction.Axis.X?v.z():v.x(),vv=dir.getAxis()==Direction.Axis.Y?v.z():1-v.y();
+            data[j++]=Float.floatToRawIntBits((float)v.x());data[j++]=Float.floatToRawIntBits((float)v.y());data[j++]=Float.floatToRawIntBits((float)v.z());data[j++]=0xffffffff;
+            data[j++]=Float.floatToRawIntBits(sprite.getU((float)u));data[j++]=Float.floatToRawIntBits(sprite.getV((float)vv));data[j++]=0;data[j++]=normal;
+        }
+        out.add(new BakedQuad(data,-1,dir,sprite,true));
+    }
+    private record Baked(List<BakedQuad> quads,TextureAtlasSprite sprite,ItemTransforms transforms,ItemOverrides overrides) implements IDynamicBakedModel{
+        public boolean useAmbientOcclusion(){return false;}public boolean isGui3d(){return true;}public boolean usesBlockLight(){return true;}public boolean isCustomRenderer(){return false;}
+        public TextureAtlasSprite getParticleIcon(){return sprite;}public ItemOverrides getOverrides(){return overrides;}public ItemTransforms getTransforms(){return transforms;}
+        public List<BakedQuad> getQuads(BlockState block,Direction side,RandomSource random,ModelData modelData,RenderType type){return side==null?quads:List.of();}
+    }
+}

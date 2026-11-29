@@ -1,0 +1,56 @@
+package dev.minemods.primitive;
+import java.util.*;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.Tool;
+import dev.minemods.worldlogic.api.PhysicalMaterials;
+
+final class FractureData {
+    static final String KEY="worldlogicprimitive_fracture";
+    private FractureData(){}
+    static Optional<FractureGeometry.Shape> read(ItemStack stack){
+        if(stack.isEmpty()||!stack.is(Primitive.BLANK.get())&&!stack.is(Primitive.PICK.get()))return Optional.empty();
+        var data=stack.get(DataComponents.CUSTOM_DATA);if(data==null)return Optional.empty();
+        var root=data.copyTag();if(!root.contains(KEY,Tag.TAG_COMPOUND))return Optional.empty();
+        var n=root.getCompound(KEY);if(n.getInt("schema")!=1||!n.contains("seed",Tag.TAG_INT)||!n.contains("cuts",Tag.TAG_INT_ARRAY)||!n.contains("damage",Tag.TAG_INT)||!n.contains("revision",Tag.TAG_INT))return Optional.empty();
+        int[] values=n.getIntArray("cuts");if(values.length%4!=0||values.length>FractureGeometry.MAX_CUTS*4)return Optional.empty();
+        try{
+            var cuts=new ArrayList<FractureGeometry.Plane>();
+            for(int i=0;i<values.length;i+=4)cuts.add(new FractureGeometry.Plane(values[i],values[i+1],values[i+2],values[i+3]));
+            return Optional.of(new FractureGeometry.Shape(n.getInt("seed"),cuts,n.getInt("damage"),n.getInt("revision")));
+        }catch(IllegalArgumentException ex){return Optional.empty();}
+    }
+    static void write(ItemStack stack,FractureGeometry.Shape shape){
+        var data=stack.get(DataComponents.CUSTOM_DATA);var root=data==null?new CompoundTag():data.copyTag();
+        var n=new CompoundTag();n.putInt("schema",1);n.putInt("seed",shape.seed());n.putInt("damage",shape.damage());n.putInt("revision",shape.revision());
+        int[] values=new int[shape.cuts().size()*4];int i=0;
+        for(var p:shape.cuts()){values[i++]=p.x();values[i++]=p.y();values[i++]=p.z();values[i++]=p.d();}
+        n.putIntArray("cuts",values);root.put(KEY,n);stack.set(DataComponents.CUSTOM_DATA,CustomData.of(root));
+    }
+    static ItemStack tool(FractureGeometry.Shape s){
+        var q=FractureGeometry.quality(s);if(!q.usable())throw new IllegalArgumentException("unusable shape");
+        var out=new ItemStack(Primitive.PICK.get());write(out,s);
+        out.set(DataComponents.MAX_DAMAGE,q.durability());out.set(DataComponents.DAMAGE,0);
+        var nativeTool=out.get(DataComponents.TOOL);if(nativeTool==null)throw new IllegalStateException("missing native tool");
+        out.set(DataComponents.TOOL,new Tool(nativeTool.rules().stream().map(r->new Tool.Rule(r.blocks(),r.speed().map(x->(float)q.speed()),r.correctForDrops())).toList(),nativeTool.defaultMiningSpeed(),nativeTool.damagePerBlock()));
+        return out;
+    }
+    /** Use actual source components and Core's mass calculation, no duplicate density tables. */
+    static Optional<PhysicalMaterials.IndividualItem> physical(ItemStack stack){
+        return read(stack).flatMap(s->{
+            double fraction=FractureGeometry.quality(s).remaining();
+            if(fraction<=0)return Optional.empty();
+            var parts=new ArrayList<PhysicalMaterials.Component>();
+            var flint=PhysicalMaterials.item(new ItemStack(net.minecraft.world.item.Items.FLINT));
+            for(var c:flint.components())parts.add(new PhysicalMaterials.Component(c.materialId(),c.volumeM3()*2*fraction));
+            if(stack.is(Primitive.PICK.get()))for(var item:List.of(net.minecraft.world.item.Items.STICK,net.minecraft.world.item.Items.STRING))
+                parts.addAll(PhysicalMaterials.item(new ItemStack(item)).components());
+            if(parts.isEmpty())return Optional.empty();
+            double mass=PhysicalMaterials.evaluate(new PhysicalMaterials.ObjectProfile(parts,PhysicalMaterials.Evidence.EXPLICIT),PhysicalMaterials.State.reference()).massKg();
+            return Double.isFinite(mass)&&mass>0?Optional.of(new PhysicalMaterials.IndividualItem(mass,parts)):Optional.empty();
+        });
+    }
+}

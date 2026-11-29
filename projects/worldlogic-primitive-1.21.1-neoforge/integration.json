@@ -40,6 +40,51 @@
         }
       ],
       "runtime_id": "worldlogicprimitive:hand_processing"
+    },
+    {
+      "id": "worldlogic:tool_morphology",
+      "version": 1,
+      "revision": 0,
+      "domains": [
+        "tool_morphology"
+      ],
+      "entrypoints": [
+        "dev.minemods.primitive.FractureApi"
+      ],
+      "documentation": "projects/worldlogic-primitive-1.21.1-neoforge/API.md",
+      "source_paths": [
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureApi.java",
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureGeometry.java",
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureData.java",
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureNetwork.java"
+      ],
+      "operations": [
+        {
+          "id": "inspect",
+          "kind": "query",
+          "entrypoint": "dev.minemods.primitive.FractureApi",
+          "semantics": "Immutable individual convex shape, mesh and geometry-derived attributes."
+        },
+        {
+          "id": "start",
+          "kind": "command",
+          "entrypoint": "dev.minemods.primitive.FractureApi",
+          "semantics": "Validate held materials, face, contact point, revision and start server-clocked strike."
+        },
+        {
+          "id": "release",
+          "kind": "command",
+          "entrypoint": "dev.minemods.primitive.FractureApi",
+          "semantics": "Validate same held objects and elapsed time; apply deterministic cut, damage or shatter once."
+        },
+        {
+          "id": "assemble",
+          "kind": "command",
+          "entrypoint": "dev.minemods.primitive.FractureApi",
+          "semantics": "Validate usable morphology and inventory materials; consume binding/handle and output native individual pickaxe."
+        }
+      ],
+      "runtime_id": "worldlogicprimitive:tool_morphology"
     }
   ],
   "consumes": [
@@ -106,6 +151,26 @@
       ],
       "no_public_surface_reason": "Native vanilla PickaxeItem/ShovelItem and RecipeManager are their usable public contracts; no separate tool execution or mining API.",
       "integration_review": "Excavation uses Core tool eligibility; TreeChopper axe not duplicated. Optional thermal plant_thread ingredient via datapack tag; no hard sibling dependency."
+    },
+    {
+      "id": "dynamic_fracture",
+      "source_paths": [
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureApi.java",
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureGeometry.java",
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureData.java",
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureNetwork.java",
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureModel.java",
+        "projects/worldlogic-primitive-1.21.1-neoforge/src/main/java/dev/minemods/primitive/FractureClient.java"
+      ],
+      "provides": [
+        "worldlogic:tool_morphology"
+      ],
+      "consumes": [
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics",
+        "worldlogic:capability_discovery"
+      ],
+      "integration_review": "Core 1.5.5 PhysicalMaterials impact energy and individual item composition; one Core exertion debit for accepted strikes. Native Tool component drives existing Excavation timing and correct-tool checks. No change to world rock fracture or other addons."
     }
   ],
   "tests": [
@@ -117,6 +182,17 @@
         "worldlogic:field_processing",
         "worldlogic:capability_discovery",
         "worldlogic:material_properties"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-primitive.json",
+      "status": "implemented"
+    },
+    {
+      "id": "primitive.fracture",
+      "capabilities": [
+        "worldlogic:tool_morphology",
+        "worldlogic:material_properties",
+        "worldlogic:survival_physics",
+        "worldlogic:capability_discovery"
       ],
       "ref": "tools/qa/scenarios/worldlogic-primitive.json",
       "status": "implemented"
