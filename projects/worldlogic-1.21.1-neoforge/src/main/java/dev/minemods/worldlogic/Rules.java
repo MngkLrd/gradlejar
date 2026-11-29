@@ -8,14 +8,14 @@ public final class Rules {
  +"tool_momentum cobweb grip ladder_grip exhausted_sprint armor_noise breath_debt exhausted_breath cold_shock wet_bow wet_gear "
  +"water_drag water_extinguish slippery_rain mud_tracks snow_compression rain_weight wind "
  +"campfire_sparks residual_heat thermal_shock fire_needs_air draft_smoke ashes wet_torches "
- +"crop_crowding flood_stress scent herd_panic hot_meal spoilage heavy_items doors_have_mass weighted_redstone finite_air tree_weight snow_weight exertion injuries smoke_inhalation campfire_fuel soil_fatigue mine_instability interrupted_meals shield_fatigue armored_diving sheltered_sleep mining_noise combat_recovery fragile_cargo dangerous_retreat unstable_climbing armor_fatigue environmental_wear persistent_pursuit blood_trail predator_memory boat_overload heavy_swing leash_resistance wall_collision torch_lifetime physical_falls injured_balance cargo_burden weak_condition dangerous_darkness desperate_climb heavy_landing animal_hunger unstable_carrying tool_grip rough_terrain ground_recovery dynamic_knockdown emergency_grab rolling_descent chain_collision desperate_recovery combat_disarm landing_shockwave broken_guard desperate_dodge injury_aggravation shoulder_impact mob_weight dangerous_trees blast_concussion repeated_impact structural_stress water_pressure debris_impact ice_entrapment animal_stampede weapon_obstruction cramped_mining blast_chain_reaction thermal_expansion burning_structures modeled_weather regional_weather hydrology no_daytime_hostiles tree_descent ground_inertia failed_jump_falls wild_herds").split(" ");
+ +"crop_crowding flood_stress scent herd_panic hot_meal spoilage heavy_items doors_have_mass weighted_redstone finite_air tree_weight snow_weight exertion injuries smoke_inhalation campfire_fuel soil_fatigue mine_instability interrupted_meals shield_fatigue armored_diving sheltered_sleep mining_noise combat_recovery fragile_cargo dangerous_retreat unstable_climbing armor_fatigue environmental_wear persistent_pursuit blood_trail predator_memory boat_overload heavy_swing leash_resistance wall_collision torch_lifetime physical_falls injured_balance cargo_burden weak_condition dangerous_darkness heavy_landing animal_hunger unstable_carrying tool_grip rough_terrain ground_recovery dynamic_knockdown emergency_grab chain_collision desperate_recovery combat_disarm landing_shockwave broken_guard desperate_dodge injury_aggravation shoulder_impact mob_weight dangerous_trees blast_concussion repeated_impact structural_stress water_pressure debris_impact ice_entrapment animal_stampede weapon_obstruction cramped_mining blast_chain_reaction thermal_expansion burning_structures modeled_weather regional_weather hydrology no_daytime_hostiles tree_descent ground_inertia failed_jump_falls wild_herds").split(" ");
  private static final Map<String,Double> DEFAULTS=Map.of("impact",1.0,"movement",1.0,"air",1.0,"weather",1.0,"fire",1.0,"ecology",1.0);
  private static volatile Map<String,String> values=Map.of();
  public static List<String> keys(){return List.of(KEYS);}
  public static List<String> tuningKeys(){return DEFAULTS.keySet().stream().sorted().toList();}
  private static Path path(){return FMLPaths.CONFIGDIR.get().resolve("worldlogic.properties");}
  public static Map<String,String> preset(String name){
-  if(!name.equals("superrealism")&&!name.equals("realistic"))throw new IllegalArgumentException("Unknown preset");
+  if(!"superrealism".equals(name))throw new IllegalArgumentException("Unknown preset");
   Map<String,String> m=new LinkedHashMap<>();m.put("preset","superrealism");
   for(String k:KEYS)m.put(k,"true");
   for(String k:tuningKeys())m.put("strength."+k,Double.toString(1.0));
@@ -39,7 +39,7 @@ public final class Rules {
   try{Path p=path();Files.createDirectories(p.getParent());Path tmp=Files.createTempFile(p.getParent(),"worldlogic",".tmp");try{Properties out=new Properties();out.putAll(m);try(var os=Files.newOutputStream(tmp)){out.store(os,"World Logic Superrealism baseline. Operator diagnostic overrides are temporary.");}try{Files.move(tmp,p,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(AtomicMoveNotSupportedException e){Files.move(tmp,p,StandardCopyOption.REPLACE_EXISTING);}return true;}finally{Files.deleteIfExists(tmp);}}catch(java.io.IOException ex){org.slf4j.LoggerFactory.getLogger("WorldLogic").warn("Cannot save config",ex);return false;}
  }
  public static boolean on(String key){
-  if(key.equals("downhill_falls")||key.equals("unstable_footing"))return false;
+  if(Set.of("downhill_falls","unstable_footing","desperate_climb","rolling_descent").contains(key))return false;
   if(!Boolean.parseBoolean(values.getOrDefault(key,"false")))return false;
   var mods=net.neoforged.fml.ModList.get();
   if(mods==null)return true;
