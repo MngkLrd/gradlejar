@@ -1,0 +1,21 @@
+{
+  "name": "Herbal compresses",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:herbal_poultice",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:herbal_poultice",
+      "link_recipe": true,
+      "text": "Four plants, four excuses to stay out of the cemetery. Mix powder with a rag dressing in your hands."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Chamomile: non-bleeding bruise without fracture. Yarrow: reduces bleeding one step. Plantain: cleans a fresh contaminated wound without heavy bleeding."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Calendula: fully dry, grind and mix with a rag. Use before infection develops. It does not replace antiseptic for established infection."
+    }
+  ]
+}

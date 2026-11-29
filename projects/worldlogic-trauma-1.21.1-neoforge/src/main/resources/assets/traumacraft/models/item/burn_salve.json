@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "traumacraft:item/burn_salve"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.0625
+      },
+      "model": "traumacraft:item/burn_salve_ready"
+    }
+  ]
+}

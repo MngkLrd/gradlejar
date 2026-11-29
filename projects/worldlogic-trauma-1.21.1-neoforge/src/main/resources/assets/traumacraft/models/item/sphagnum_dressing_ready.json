@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "traumacraft:item/sphagnum_dressing_ready"
+  }
+}

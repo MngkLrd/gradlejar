@@ -8,13 +8,13 @@
   ],
   "key": {
     "L": {
-      "item": "minecraft:leather"
+      "tag": "traumacraft:medical_leather"
     },
     "S": {
-      "item": "minecraft:string"
+      "tag": "traumacraft:primitive_fibers"
     },
     "W": {
-      "tag": "minecraft:wool"
+      "tag": "traumacraft:medical_cloth"
     }
   },
   "result": {

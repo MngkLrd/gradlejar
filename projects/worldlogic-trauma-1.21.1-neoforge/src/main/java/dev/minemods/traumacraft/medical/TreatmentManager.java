@@ -17,7 +17,7 @@ import java.util.UUID;
 /** One server-authoritative delayed medical action per player. */
 public final class TreatmentManager {
     public record Pending(BodyPart part, Item item, MedicalItem.Type treatment, int startTick,
-                          int duration, boolean cursor, InteractionHand hand, ItemStack originalStack,
+                          int duration, boolean cursor, InteractionHand hand, ItemStack originalStack, ItemStack dose,
                           double x, double y, double z) {}
     private static final Map<UUID, Pending> ACTIVE = new HashMap<>();
     private TreatmentManager() {}
@@ -38,15 +38,15 @@ public final class TreatmentManager {
 
     public static boolean begin(ServerPlayer player, MedicalItem medicine, BodyPart part,
                                 boolean cursor, InteractionHand hand) {
-        if (dev.minemods.traumacraft.climb.ClimbManager.active(player) || !player.isAlive() || player.isCreative() || player.isSpectator() || !dev.minemods.traumacraft.integration.WorldLogicBridge.canTreat(player)) return false;
+        if (dev.minemods.traumacraft.content.FieldPreparation.active(player) || dev.minemods.traumacraft.climb.ClimbManager.active(player) || !player.isAlive() || player.isCreative() || player.isSpectator() || !dev.minemods.traumacraft.integration.WorldLogicBridge.canTreat(player)) return false;
         if (part == null || (!cursor && hand == null) || ACTIVE.containsKey(player.getUUID())) return false;
         if (cursor && player.containerMenu != player.inventoryMenu) return false;
         ItemStack stack = stack(player, cursor, hand);
         if (stack.isEmpty() || stack.getItem() != medicine) return false;
         BodyState body = BodyStates.get(player);
-        if (!MedicalAction.canApply(player,body, medicine.medicalType(), part)) return false;
+        if (!MedicalAction.canApply(player,body,stack,part)) return false;
         Pending pending = new Pending(part, medicine, medicine.medicalType(), player.tickCount,
-                duration(medicine.medicalType()), cursor, hand, cursor?ItemStack.EMPTY:stack,
+                duration(medicine.medicalType()), cursor, hand, cursor?ItemStack.EMPTY:stack,stack.copyWithCount(1),
                 player.getX(), player.getY(), player.getZ());
         // Cursor medicine is consumed at acceptance, not at completion.
         // Remaining cursor items are ordinary inventory items, never a treatment token.
@@ -65,6 +65,7 @@ public final class TreatmentManager {
     }
 
     /** Cleanup on logout or respawn without sending packets to a closed connection. */
+    public static boolean active(ServerPlayer player){return ACTIVE.containsKey(player.getUUID());}
     public static void forget(ServerPlayer player) {
         ACTIVE.remove(player.getUUID());
     }
@@ -95,7 +96,7 @@ public final class TreatmentManager {
             return;
         }
         ItemStack held = p.cursor()?ItemStack.EMPTY:stack(player,false,p.hand());
-        if (!p.cursor()&&(held.isEmpty() || held != p.originalStack() || held.getItem() != p.item())) {
+        if (!p.cursor()&&(held.isEmpty() || held != p.originalStack() || held.getItem() != p.item() || !ItemStack.isSameItemSameComponents(held,p.dose()))) {
             cancel(player);
             return;
         }
@@ -104,12 +105,13 @@ public final class TreatmentManager {
         ACTIVE.remove(player.getUUID());
         ModNetwork.progress(player, 0, 0);
         BodyState body = BodyStates.get(player);
-        if (!MedicalAction.apply(player, body, p.treatment(), p.part())) {
+        if (!MedicalAction.apply(player, body, p.dose(), p.part())) {
             stopHandUse(player, p);
             return;
         }
         if (!p.cursor() && !player.getAbilities().instabuild) held.shrink(1);
         stopHandUse(player, p);
+        if(!player.getAbilities().instabuild)dev.minemods.traumacraft.content.FieldPreparation.returnContainer(player,p.dose());
         ModNetwork.sync(player);
     }
 }

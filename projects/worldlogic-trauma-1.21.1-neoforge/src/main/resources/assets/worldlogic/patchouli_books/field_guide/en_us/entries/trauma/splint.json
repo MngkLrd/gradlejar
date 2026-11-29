@@ -1,0 +1,17 @@
+{
+  "name": "Splint",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:splint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:splint",
+      "link_recipe": true,
+      "text": "If your leg bends somewhere the manufacturer never intended, make a splint: stick plus fiber."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apply it to a broken limb. It stabilizes the fracture, not magically repairs bone. Give yourself time. Cancel today's marathon."
+    }
+  ]
+}

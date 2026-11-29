@@ -1,24 +1,19 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "pattern": [
-    " R ",
-    " A ",
-    " B "
-  ],
-  "key": {
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "A": {
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
       "item": "traumacraft:antiseptic"
     },
-    "B": {
+    {
+      "tag": "traumacraft:medical_gelling_agents"
+    },
+    {
       "item": "minecraft:glass_bottle"
     }
-  },
+  ],
   "result": {
     "id": "traumacraft:hemostatic_gel",
-    "count": 2
+    "count": 1
   }
 }

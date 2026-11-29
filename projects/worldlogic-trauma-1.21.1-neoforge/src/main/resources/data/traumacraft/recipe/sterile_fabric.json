@@ -3,17 +3,17 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "minecraft:white_wool"
+      "tag": "traumacraft:medical_cloth"
+    },
+    {
+      "tag": "traumacraft:primitive_fibers"
     },
     {
       "item": "minecraft:paper"
-    },
-    {
-      "item": "minecraft:string"
     }
   ],
   "result": {
-    "id": "traumacraft:sterile_fabric",
-    "count": 4
+    "id": "traumacraft:unsterile_fabric",
+    "count": 2
   }
 }

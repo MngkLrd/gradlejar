@@ -1,0 +1,37 @@
+{
+  "name": "Field pharmacy",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:wooden_bottle",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Wooden flasks",
+      "item": "traumacraft:wooden_bottle",
+      "text": "Four planks around resin or beeswax make one flask. This is not a free replacement for glass. Store medicines here; use Hydration vessels for drinking water."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Herbal decoctions",
+      "item": "traumacraft:wooden_herbal_charge",
+      "text": "Dry mint, marshmallow or willow powder and an empty flask: right-click with powder in your main hand. Generic herbs use a crafting recipe. Then sneak + right-click a burning campfire or hearth. Clean water in offhand. Four seconds, 250 mB. Do not change hands."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Dressings",
+      "item": "traumacraft:unsterile_fabric",
+      "text": "Wool or Thermal woven fiber plus thread makes untreated fabric. Process at a fire with clean water. Terrarian sphagnum and a rag also require preparation. The bog should not become your second problem."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Burn salve",
+      "item": "traumacraft:burn_salve",
+      "text": "Terrarian aloe, Thermal oil or beeswax, and a clay pot. Heat the mixture for four seconds without water. Use on burns after bleeding stops and infection is absent. Fire is useful until you become the fuel."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Metal syringe",
+      "item": "traumacraft:metal_syringe_body",
+      "text": "Iron, an iron nugget and copper make a second syringe body. The surgical kit accepts both types. Advanced medicine comes later."
+    }
+  ]
+}

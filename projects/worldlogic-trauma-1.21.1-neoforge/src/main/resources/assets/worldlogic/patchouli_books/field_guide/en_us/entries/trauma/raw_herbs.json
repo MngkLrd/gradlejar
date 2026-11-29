@@ -1,0 +1,21 @@
+{
+  "name": "Collecting and drying herbs",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:raw_herbs",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:raw_herbs",
+      "link_recipe": true,
+      "text": "Welcome to field pharmacy. No laboratory, no license, and no guarantee a wolf won't eat you. Collect medicinal plants from Terrarian."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Find a stripped log. Wash its top with 250 mB of clean fresh water. Place the herb on it. Wait three minutes under open sky without rain."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Rain or cover pauses drying. Collect the dried batch. Some preparations require full drying, so don't skip it."
+    }
+  ]
+}

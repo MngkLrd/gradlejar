@@ -1,0 +1,21 @@
+{
+  "name": "When your stomach declares war",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:herbal_extract",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:herbal_extract",
+      "link_recipe": true,
+      "text": "Dirty water can introduce gastroenteritis or enterocolitis. Initially there are no symptoms. Diagnosis appears in anatomy later, and you start losing fluids."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Drink clean water, rest and mind nutrition. Mint, marshmallow and medkits speed recovery. Support does not stack or cure instantly."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "This is a guide to WorldLogic game mechanics, not real medical advice. We're made of cubes, after all."
+    }
+  ]
+}

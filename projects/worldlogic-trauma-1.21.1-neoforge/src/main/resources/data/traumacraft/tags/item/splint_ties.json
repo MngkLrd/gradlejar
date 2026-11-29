@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#traumacraft:primitive_fibers",
+    {
+      "id": "worldlogic_thermal:felt",
+      "required": false
+    }
+  ]
+}

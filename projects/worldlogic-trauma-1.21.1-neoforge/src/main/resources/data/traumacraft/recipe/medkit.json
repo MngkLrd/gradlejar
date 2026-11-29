@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "equipment",
+  "category": "misc",
   "ingredients": [
     {
       "item": "traumacraft:bandage"
@@ -9,7 +9,7 @@
       "item": "traumacraft:sterile_fabric"
     },
     {
-      "item": "traumacraft:herbal_extract"
+      "tag": "traumacraft:medical_extracts"
     }
   ],
   "result": {

@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:string",
+    {
+      "id": "worldlogicterrain:cattail",
+      "required": false
+    },
+    {
+      "id": "worldlogicterrain:flax_fiber",
+      "required": false
+    },
+    {
+      "id": "worldlogic_thermal:plant_thread",
+      "required": false
+    },
+    {
+      "id": "worldlogic_thermal:dry_fiber",
+      "required": false
+    }
+  ]
+}

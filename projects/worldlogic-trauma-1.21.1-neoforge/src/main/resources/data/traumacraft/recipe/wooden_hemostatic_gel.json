@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "traumacraft:antiseptic"
+    },
+    {
+      "tag": "traumacraft:medical_gelling_agents"
+    },
+    {
+      "item": "traumacraft:wooden_bottle"
+    }
+  ],
+  "result": {
+    "id": "traumacraft:wooden_hemostatic_gel",
+    "count": 1
+  }
+}

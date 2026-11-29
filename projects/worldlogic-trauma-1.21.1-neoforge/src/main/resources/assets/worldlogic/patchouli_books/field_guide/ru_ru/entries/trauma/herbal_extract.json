@@ -1,0 +1,17 @@
+{
+  "name": "Лекарства для приёма внутрь",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:herbal_extract",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:herbal_charge",
+      "text": "Сухие порошки водной мяты, алтея и коры ивы упакуй в стеклянный или деревянный флакон. Общий сбор упаковывается на верстаке. Это ещё не лекарство."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:wooden_herbal_extract",
+      "text": "Обработай заготовку на действующем очаге: Shift + ПКМ, 250 мБ чистой воды во второй руке, 4 секунды. Мята и алтей поддерживают кишечник, ива уменьшает боль. Общий экстракт идёт в аптечки."
+    }
+  ]
+}

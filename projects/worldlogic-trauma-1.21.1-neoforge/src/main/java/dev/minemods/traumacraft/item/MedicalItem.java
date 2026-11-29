@@ -38,13 +38,18 @@ public final class MedicalItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if(type==Type.RAG_DRESSING&&player.isShiftKeyDown()&&hand==InteractionHand.MAIN_HAND&&dev.minemods.traumacraft.integration.SurfaceWater.candidate(player.getOffhandItem())){
+            if(level.isClientSide())return InteractionResultHolder.success(stack);
+            if(player instanceof ServerPlayer server&&dev.minemods.traumacraft.health.FieldMedicine.rinse(server))return InteractionResultHolder.consume(stack);
+            return InteractionResultHolder.fail(stack);
+        }
         if (level.isClientSide()) {
             player.startUsingItem(hand);
             return InteractionResultHolder.consume(stack);
         }
         if (!(player instanceof ServerPlayer server)) return InteractionResultHolder.fail(stack);
         BodyState state = BodyStates.get(player);
-        BodyPart target = MedicalAction.autoTarget(player,state, type);
+        BodyPart target = MedicalAction.autoTarget(player,state, stack);
         if (target == null || !TreatmentManager.begin(server, this, target, false, hand)) {
             return InteractionResultHolder.fail(stack);
         }
@@ -66,8 +71,15 @@ public final class MedicalItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        if(type==Type.HERBAL_POULTICE||dev.minemods.traumacraft.content.FieldPreparation.extract(stack))dev.minemods.traumacraft.content.HerbSpecies.tooltip(stack,tooltip);
         String id = type.name().toLowerCase(Locale.ROOT);
-        tooltip.add(Component.translatable("jei.traumacraft." + id).withStyle(ChatFormatting.GRAY));
+        if(dev.minemods.traumacraft.content.FieldPreparation.stateful(stack)){
+            String key=stack.is(dev.minemods.traumacraft.registry.ModItems.BURN_SALVE.get())?"burn_salve":"sphagnum_dressing";
+            tooltip.add(Component.translatable("jei.traumacraft."+key).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable(dev.minemods.traumacraft.content.FieldPreparation.ready(stack)?"tooltip.traumacraft.prepared":key.equals("burn_salve")?"tooltip.traumacraft.preparation_heat":"tooltip.traumacraft.preparation_water").withStyle(ChatFormatting.YELLOW));
+        }
+        else if(dev.minemods.traumacraft.health.FieldMedicine.special(stack))tooltip.add(Component.translatable(stack.is(dev.minemods.traumacraft.registry.ModItems.ANTISEPTIC.get())?"tooltip.traumacraft.antiseptic":dev.minemods.traumacraft.content.HerbSpecies.read(stack)==dev.minemods.traumacraft.content.HerbSpecies.LEGACY?"jei.traumacraft.herbal_extract":"tooltip.traumacraft.effect."+dev.minemods.traumacraft.content.HerbSpecies.read(stack).id()).withStyle(ChatFormatting.GRAY));
+        else tooltip.add(Component.translatable("jei.traumacraft." + id).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.traumacraft.use_time",
                 String.format(Locale.ROOT, "%.1f", TreatmentManager.duration(type) / 20f))
                 .withStyle(ChatFormatting.DARK_GREEN));

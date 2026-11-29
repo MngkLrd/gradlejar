@@ -5,7 +5,49 @@ import net.minecraft.nbt.CompoundTag;
 
 /** Authoritative player medical state. Saved to player attachment NBT on server. */
 public final class BodyState {
+    private final OrganState organs=new OrganState();
+    public OrganState organs(){return organs;}
+    public boolean hasAnyBleeding(){return hasBleeding()||organs.hasInternalBleeding();}
+    public void impact(BodyPart part,float points,WoundKind kind){impact(part,points,kind,null);}
+    public void impact(BodyPart part,float points,WoundKind kind,OrganState.Organ target){
+        if(!Float.isFinite(points)||points<=0)return;
+        float previous=health(part);
+        wound(part,points,kind);
+        if(organs.impact(part,points,kind,target))dirty=true;
+        // A series of sub-threshold mechanical hits can still destroy the head.
+        // Our anatomical model treats terminal mechanical head destruction as fatal brain trauma.
+        if(part==BodyPart.HEAD&&previous>0&&health(part)<=0&&kind!=null&&kind!=WoundKind.BURN&&kind!=WoundKind.FROSTBITE){
+            organs.destroyBrainByTrauma();dirty=true;
+        }
+    }
+    public void physiologySecond(boolean breathing,boolean resting,float nutrition){physiologySecond(breathing,resting,nutrition,1);}
+    public void physiologySecond(boolean breathing,boolean resting,float repair,float circulation){
+        var before=organs.save();float loss=organs.second(bloodFraction(),breathing,resting&&!hasBleeding(),repair,circulation,pain()/100f);loseBlood(loss);
+        if(!before.equals(organs.save()))dirty=true;
+        woundSecond(resting,repair);
+    }
+    public boolean stabilizeInternal(BodyPart part){if(!organs.stabilize(part))return false;dirty=true;return true;}
     private final float[] health = new float[BodyPart.values().length];
+    private final int[] contamination=new int[BodyPart.values().length], protection=new int[BodyPart.values().length];
+    private static final int OPEN=WoundKind.CUT.bit|WoundKind.PUNCTURE.bit|WoundKind.LACERATION.bit|WoundKind.BURN.bit;
+    public int contamination(BodyPart p){return contamination[p.ordinal()];}
+    public boolean infected(BodyPart p){return contamination(p)>=60;}
+    public boolean canRinse(BodyPart p){return health(p)>0&&bleeding(p)<2&&(wounds(p)&OPEN)!=0&&contamination(p)>20&&!infected(p);}
+    public boolean rinse(BodyPart p){if(!canRinse(p))return false;contamination[p.ordinal()]=0;protection[p.ordinal()]=120;dirty=true;return true;}
+    public boolean canDisinfect(BodyPart p){return health(p)>0&&bleeding(p)<2&&contamination(p)>0&&protection[p.ordinal()]<=0;}
+    public boolean disinfect(BodyPart p){if(!canDisinfect(p))return false;protection[p.ordinal()]=120;dirty=true;return true;}
+    private void woundSecond(boolean resting,float repair){
+        for(var p:BodyPart.values()){
+            int i=p.ordinal(),old=contamination[i],guard=protection[i];
+            if(guard>0){protection[i]--;contamination[i]=Math.max(0,old-1);}
+            else if(old>0&&health(p)>0&&(wounds(p)&OPEN)!=0){
+                if(old<60&&bleeding(p)==0&&resting&&repair>=.75f)contamination[i]=Math.max(0,old-1);
+                else contamination[i]=Math.min(100,old+1);
+                if(contamination[i]>=60&&health(p)>1)damage(p,Math.min(.04f,health(p)-1));
+            }else if(old>0)contamination[i]=Math.max(0,old-1);
+            if(old!=contamination[i]||guard!=protection[i])dirty=true;
+        }
+    }
     private final byte[] wounds=new byte[BodyPart.values().length];
     private final byte[] bleeding = new byte[BodyPart.values().length];
     private final boolean[] fractured = new boolean[BodyPart.values().length];
@@ -32,7 +74,7 @@ public final class BodyState {
         if(next!=bloodMl){bloodMl=next;dirty=true;}
     }
     public void recoverBlood(float amount){
-        if(hasBleeding()||!Float.isFinite(amount)||amount<=0)return;
+        if(hasAnyBleeding()||!Float.isFinite(amount)||amount<=0)return;
         float next=Math.min(MAX_BLOOD,bloodMl+amount);
         if(next!=bloodMl){bloodMl=next;dirty=true;}
     }
@@ -48,14 +90,12 @@ public final class BodyState {
     }
     public int shockStage(){
         float blood=bloodFraction(),pain=pain();
-        if(blood<=.4f)return 3;
-        if(blood<=.6f||pain>=85)return 2;
-        if(blood<=.85f||pain>=55)return 1;
-        return 0;
+        int old=blood<=.4f?3:blood<=.6f||pain>=85?2:blood<=.85f||pain>=55?1:0;
+        return Math.max(old,organs.systemicShock());
     }
     public boolean fatalBloodLoss(){return bloodFraction()<=.20f;}
     public boolean vitalDestroyed() {
-        return health(BodyPart.HEAD) <= 0f || health(BodyPart.CHEST) <= 0f;
+        return health(BodyPart.HEAD) <= 0f || health(BodyPart.CHEST) <= 0f || organs.brainDestroyed();
     }
 
     /** Called once when bleeding, rather than an external hit, blacks a vital zone. */
@@ -100,6 +140,7 @@ public final class BodyState {
         if(!Float.isFinite(points)||points<=0)return;
         damage(part,points);
         addWound(part,kind);
+        if(kind!=null&&(kind.bit&OPEN)!=0){int i=part.ordinal();contamination[i]=Math.min(100,Math.max(25,contamination[i]+15));protection[i]=0;dirty=true;}
     }
     public int bleeding(BodyPart part) { return bleeding[part.ordinal()]; }
     public boolean fractured(BodyPart part) { return fractured[part.ordinal()]; }
@@ -133,6 +174,7 @@ public final class BodyState {
         return false;
     }
     public boolean hasInjury() {
+        if(organs.impaired())return true;
         for (BodyPart part : BodyPart.values()) {
             if (health(part) < part.maximum || bleeding(part) > 0 || fractured(part)) return true;
         }
@@ -241,6 +283,7 @@ public final class BodyState {
         return null;
     }
     public void reset() {
+        organs.reset();
         bloodMl=MAX_BLOOD;
         vitalityLinked = false;
         concussionTicks = 0;
@@ -250,6 +293,7 @@ public final class BodyState {
             int i = part.ordinal();
             health[i] = part.maximum;
             wounds[i]=0;
+            contamination[i]=0;protection[i]=0;
             bleeding[i] = 0;
             fractured[i] = false;
             boneRecovery[i] = 0;
@@ -264,6 +308,7 @@ public final class BodyState {
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag result = new CompoundTag();
         result.putFloat("bloodMl",bloodMl);
+        result.put("organs_v1",organs.save());
         result.putBoolean("vitalityLinked", vitalityLinked);
         result.putInt("concussionTicks", concussionTicks);
         result.putInt("painkillerTicks", painkillerTicks);
@@ -272,6 +317,7 @@ public final class BodyState {
             CompoundTag zone = new CompoundTag();
             zone.putFloat("hp", health(part));
             zone.putByte("wounds",wounds[part.ordinal()]);
+            zone.putInt("contamination",contamination[part.ordinal()]);zone.putInt("woundProtection",protection[part.ordinal()]);
             zone.putByte("bleed", bleeding[part.ordinal()]);
             zone.putBoolean("fracture", fractured(part));
             zone.putInt("boneRecovery", boneRecovery[part.ordinal()]);
@@ -281,6 +327,7 @@ public final class BodyState {
     }
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         reset();
+        if(nbt.contains("organs_v1",10))organs.load(nbt.getCompound("organs_v1"));
         float storedBlood=nbt.contains("bloodMl",99)?nbt.getFloat("bloodMl"):MAX_BLOOD;
         bloodMl=Float.isFinite(storedBlood)?Math.max(0,Math.min(MAX_BLOOD,storedBlood)):MAX_BLOOD;
         vitalityLinked = nbt.getBoolean("vitalityLinked");
@@ -294,6 +341,7 @@ public final class BodyState {
             float stored = zone.contains("hp", 99) ? zone.getFloat("hp") : part.maximum;
             health[i] = Float.isFinite(stored) ? Math.max(0, Math.min(part.maximum, stored)) : part.maximum;
             wounds[i]=(byte)(zone.getByte("wounds")&WoundKind.ALL);
+            contamination[i]=Math.max(0,Math.min(100,zone.getInt("contamination")));protection[i]=Math.max(0,Math.min(120,zone.getInt("woundProtection")));
             bleeding[i] = (byte) Math.max(0, Math.min(2, zone.getByte("bleed")));
             fractured[i] = zone.getBoolean("fracture");
             boneRecovery[i] = fractured[i] ? Math.max(0, Math.min(12000, zone.getInt("boneRecovery"))) : 0;

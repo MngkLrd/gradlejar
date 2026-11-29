@@ -26,8 +26,17 @@ public final class ModItems {
 
     // 5 newly craftable medical components.
     public static final DeferredHolder<Item, Item> STERILE_FABRIC = supply("sterile_fabric", 64);
-    public static final DeferredHolder<Item, Item> HERBAL_EXTRACT = supply("herbal_extract", 32);
-    public static final DeferredHolder<Item, Item> ANTISEPTIC = supply("antiseptic", 32);
+    public static final DeferredHolder<Item, Item> WOODEN_BOTTLE=supply("wooden_bottle",16);
+    public static final DeferredHolder<Item, Item> HERBAL_CHARGE=ITEMS.register("herbal_charge",()->new dev.minemods.traumacraft.item.PreparationItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredHolder<Item, Item> WOODEN_HERBAL_CHARGE=ITEMS.register("wooden_herbal_charge",()->new dev.minemods.traumacraft.item.PreparationItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredHolder<Item, Item> HERBAL_EXTRACT=ITEMS.register("herbal_extract",()->new MedicalItem(new Item.Properties().stacksTo(32).craftRemainder(net.minecraft.world.item.Items.GLASS_BOTTLE),MedicalItem.Type.ANALGESIC_TABLETS));
+    public static final DeferredHolder<Item, Item> WOODEN_HERBAL_EXTRACT=ITEMS.register("wooden_herbal_extract",()->new MedicalItem(new Item.Properties().stacksTo(16).craftRemainder(WOODEN_BOTTLE.get()),MedicalItem.Type.ANALGESIC_TABLETS));
+    public static final DeferredHolder<Item, Item> UNSTERILE_FABRIC=ITEMS.register("unsterile_fabric",()->new dev.minemods.traumacraft.item.PreparationItem(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> METAL_SYRINGE_BODY=supply("metal_syringe_body",64);
+    public static final DeferredHolder<Item, Item> SPHAGNUM_DRESSING=medical("sphagnum_dressing",MedicalItem.Type.BANDAGE,16);
+    public static final DeferredHolder<Item, Item> BURN_SALVE=medical("burn_salve",MedicalItem.Type.HERBAL_POULTICE,16);
+    public static final DeferredHolder<Item, Item> WOODEN_HEMOSTATIC_GEL=medical("wooden_hemostatic_gel",MedicalItem.Type.HEMOSTATIC_GEL,16);
+    public static final DeferredHolder<Item, Item> ANTISEPTIC = medical("antiseptic", MedicalItem.Type.MEDKIT, 32);
     public static final DeferredHolder<Item, Item> SYRINGE_BODY = supply("syringe_body", 64);
     public static final DeferredHolder<Item, Item> MEDICAL_POLYMER = supply("medical_polymer", 64);
 
@@ -74,12 +83,13 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> HERBAL_POULTICE = medical("herbal_poultice",MedicalItem.Type.HERBAL_POULTICE,16);
     public static final DeferredHolder<Item, Item> RAW_HERBS=ITEMS.register("raw_herbs",()->new dev.minemods.traumacraft.item.HerbBundleItem(new Item.Properties().stacksTo(16)));
     public static final DeferredHolder<Item, Item> CRUSHED_HERBS=supply("crushed_herbs",32);
+    public static final DeferredHolder<Item, Item> BOTANICAL_POWDER=ITEMS.register("botanical_powder",()->new dev.minemods.traumacraft.item.BotanicalPowderItem(new Item.Properties().stacksTo(32)));
     public static final List<DeferredHolder<Item, Item>> RETIRED = List.of(OVERSIZED_MEDKIT,COMPACT_MEDKIT,COMPRESSION_WRAP,BONE_MENDER,STERILE_PATCH,FRACTURE_BRACE,FIELD_MEDKIT,RECOVERY_SERUM,ADRENALINE_INJECTOR,GUARDIAN_INJECTOR,FOCUS_INJECTOR,ENDURANCE_INJECTOR);
     public static final List<DeferredHolder<Item, Item>> COMPONENTS = List.of(
-            RAW_HERBS, CRUSHED_HERBS, STERILE_FABRIC, HERBAL_EXTRACT, ANTISEPTIC, SYRINGE_BODY, MEDICAL_POLYMER);
+            RAW_HERBS, CRUSHED_HERBS, BOTANICAL_POWDER, STERILE_FABRIC, UNSTERILE_FABRIC, WOODEN_BOTTLE, HERBAL_CHARGE, WOODEN_HERBAL_CHARGE, HERBAL_EXTRACT, WOODEN_HERBAL_EXTRACT, ANTISEPTIC, SYRINGE_BODY, METAL_SYRINGE_BODY, MEDICAL_POLYMER);
     public static final List<DeferredHolder<Item, Item>> MEDICINE = List.of(
             ANALGESIC_TABLETS, RAG_DRESSING, HERBAL_POULTICE, BANDAGE, SPLINT, MEDKIT, HEMOSTATIC_GEL,
-            TOURNIQUET, MEDICAL_POUCH, TRAUMA_KIT, SURGICAL_KIT);
+            TOURNIQUET, MEDICAL_POUCH, TRAUMA_KIT, SURGICAL_KIT, SPHAGNUM_DRESSING, BURN_SALVE, WOODEN_HEMOSTATIC_GEL);
 
     private ModItems() {}
     public static void register(IEventBus bus) { ITEMS.register(bus); }

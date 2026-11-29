@@ -32,9 +32,10 @@ public final class WaterIllness {
     public static void clonePlayer(Player from,Player to,boolean death){if(death)clear(to);else store(to,load(from));}
     public static void intake(ServerPlayer p,int volume,double risk,double salt){var before=load(p);var after=DiseaseModel.intake(before,volume,risk,salt);if(!after.equals(before))store(p,after);}
     public static boolean canTreat(Player p){return WorldLogicBridge.active(p)&&DiseaseModel.canTreat(load(p));}
-    public static boolean treat(Player p){
-        if(!canTreat(p))return false;
-        store(p,DiseaseModel.treat(load(p)));
+    public static boolean treat(Player p){return treat(p,150);}
+    public static boolean treat(Player p,int seconds){
+        if(!canTreat(p)||seconds<=0)return false;
+        store(p,DiseaseModel.treat(load(p),seconds));
         if(p instanceof ServerPlayer sp&&sp.connection!=null)sp.displayClientMessage(Component.translatable("illness.traumacraft.treatment"),true);
         return true;
     }
@@ -47,7 +48,7 @@ public final class WaterIllness {
         if(!WorldLogicBridge.active(p))return;
         var before=load(p);if(before.equals(DiseaseModel.State.HEALTHY))return;
         var physiology=HydrationBridge.read(p).orElse(DiseaseModel.Physiology.UNKNOWN);
-        var step=DiseaseModel.second(before,physiology,WorldLogicBridge.resting(p));var after=step.state();store(p,after);
+        var step=DiseaseModel.second(before,physiology,WorldLogicBridge.resting(p),dev.minemods.traumacraft.integration.MetabolismBridge.read(p).resistance());var after=step.state();store(p,after);
         if(step.vomit()){
             TreatmentManager.cancel(p);ClimbManager.cancel(p);
             if(p.connection!=null&&!(p instanceof net.neoforged.neoforge.common.util.FakePlayer)){

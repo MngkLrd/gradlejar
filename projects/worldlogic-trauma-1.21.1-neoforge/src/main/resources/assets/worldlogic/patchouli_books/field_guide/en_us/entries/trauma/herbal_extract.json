@@ -1,0 +1,17 @@
+{
+  "name": "Oral medicine",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:herbal_extract",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:herbal_charge",
+      "text": "Pack dried water mint, marshmallow or willow powder into a glass or wooden flask. Generic herbs are packed in a crafting grid. This is not medicine yet."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:wooden_herbal_extract",
+      "text": "Prepare at an active hearth: sneak + right-click, 250 mB clean water in the offhand, four seconds. Mint and marshmallow support the gut; willow reduces pain. Generic extract is used in medkits."
+    }
+  ]
+}

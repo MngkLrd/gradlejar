@@ -1,0 +1,17 @@
+{
+  "name": "First aid",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:rag_dressing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:rag_dressing",
+      "link_recipe": true,
+      "text": "Congratulations! You survived the hit. Now try surviving the next two minutes. Four fiber units make a rag dressing. It stops light bleeding, not heavy bleeding. You can also make one dressing from a wool block."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Hold RMB to apply it, or carry it on your cursor and click the damaged region in anatomy. Heavy bleeding needs a bandage or yarrow."
+    }
+  ]
+}

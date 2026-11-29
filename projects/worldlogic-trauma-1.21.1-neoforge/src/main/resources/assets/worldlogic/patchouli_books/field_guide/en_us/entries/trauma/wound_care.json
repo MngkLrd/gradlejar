@@ -1,0 +1,25 @@
+{
+  "name": "Washing and infection",
+  "category": "worldlogic:trauma",
+  "icon": "traumacraft:antiseptic",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "traumacraft:antiseptic",
+      "link_recipe": true,
+      "text": "Stopped the bleeding? Now you have time to keep a small wound from becoming a bigger problem. A clean wound costs less than an amputation. Hover over the injured area in anatomy to see contamination or infection."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Rag dressing in main hand, clean water in offhand. Hold Shift and press RMB. Uses 250 mB, keeps the rag. Heavy bleeding or established infection blocks rinsing."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For infection, use antiseptic. It works gradually over 120 seconds. Repeating while active is unnecessary. Your confidence alone won't scare the wound into healing."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The Nether is far away? In this game you can make antiseptic from fully dried calendula powder and Terrarian pine resin or honeycomb. Powder in main hand, resin or honeycomb in offhand. RMB."
+    }
+  ]
+}
