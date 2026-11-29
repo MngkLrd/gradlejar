@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import struct
+import tomllib
 import zipfile
 from pathlib import Path
 from .common import write_json, require
@@ -13,6 +14,23 @@ def inspect(jar):
     with zipfile.ZipFile(jar) as z:
         names=set(z.namelist())
         namespaces={n.split("/")[1] for n in names if n.startswith("assets/") and len(n.split("/"))>2}
+        # Patchouli addons contribute book entries under the host's namespace.
+        # This alone does not make the addon's JAR the owner of the host's textures.
+        # Only exempt a declared external mod, and only when its files are exclusively book additions.
+        for metadata in ("META-INF/neoforge.mods.toml","META-INF/mods.toml"):
+            if metadata not in names:continue
+            try:
+                meta=tomllib.loads(z.read(metadata).decode("utf-8-sig"))
+                own={m.get("modId") for m in meta.get("mods",[])}
+                peers={d.get("modId") for m in own for d in meta.get("dependencies",{}).get(m,[])}-own
+            except (ValueError,TypeError,AttributeError,UnicodeError):
+                continue  # preserve strict namespace checking on malformed metadata
+            for peer in peers & namespaces:
+                prefix=f"assets/{peer}/"
+                files=[n for n in names if n.startswith(prefix) and not n.endswith("/")]
+                if files and all(n.startswith(prefix+"patchouli_books/") for n in files):
+                    namespaces.remove(peer)
+
         docs={}
         for n in sorted(names):
             if n.startswith("assets/") and n.endswith(".json"):
