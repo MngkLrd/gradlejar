@@ -5,6 +5,12 @@
     "worldlogic:mixed_forest",
     "worldlogic:humid_taiga",
     "worldlogic:light_conifer_taiga",
-    "worldlogic:dark_conifer_taiga"
+    "worldlogic:dark_conifer_taiga",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga"
   ]
 }
