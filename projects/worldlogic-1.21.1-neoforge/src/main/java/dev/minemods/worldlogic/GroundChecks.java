@@ -14,8 +14,37 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import dev.minemods.worldlogic.api.WorldLogicApi;
 final class GroundChecks{
  private static void require(boolean v,String s){if(!v)throw new IllegalStateException("ground: "+s);}
+ private static void verifyTropicalShore(ServerLevel l){
+  // Synthetic shoreline crossing negative and positive chunk/quart boundaries.
+  // Deliberately plant a striped mixed-sand palette on flat savanna columns.
+  int total=0,beach=0,grass=0;
+  for(int cx=-2;cx<=1;cx++){
+   var c=new ProtoChunk(new ChunkPos(cx,0),UpgradeData.EMPTY,LevelHeightAccessor.create(-256,768),l.registryAccess().registryOrThrow(Registries.BIOME),null);
+   var p=new BlockPos.MutableBlockPos();
+   for(int x=cx*16;x<cx*16+16;x++)for(int z=0;z<16;z++){
+    for(int y=59;y<=64;y++)c.setBlockState(p.set(x,y,z),y==64?(Math.floorMod(x,4)<2?Blocks.SAND.defaultBlockState():GroundMaterials.state("white_sand")):y>=62?Blocks.SAND.defaultBlockState():Blocks.STONE.defaultBlockState(),false);
+    boolean shore=TropicalShore.beach(42,x,z,64,63,(a,b)->b<=1);
+    TropicalShore.paint(c,x,64,z,Math.floorMod(x,8)<4?"dry_savanna":"humid_savanna",false,shore);
+    var top=c.getBlockState(p.set(x,64,z));
+    require(shore?GroundMaterials.is(top,"white_sand"):top.is(Blocks.GRASS_BLOCK),"continuous beach or restored grass "+x+","+z);
+    require(!c.getBlockState(p.set(x,63,z)).is(Blocks.SAND),"no mixed shallow sand");
+    require(c.getBlockState(p.set(x,59,z)).is(Blocks.STONE)&&c.getBlockState(p.set(x,65,z)).isAir(),"unchanged elevation and deep substrate");
+    if(z>=8)require(!shore,"no detached inland sand stripe");
+    if(shore)beach++;else grass++;total++;
+   }
+  }
+  require(beach>0&&grass>0&&total==1024,"shore and inland both present");
+  require(!TropicalShore.beach(42,0,0,70,63,(a,b)->true),"high land excluded");
+  var c=new ProtoChunk(new ChunkPos(0,0),UpgradeData.EMPTY,LevelHeightAccessor.create(-256,768),l.registryAccess().registryOrThrow(Registries.BIOME),null);
+  var p=new BlockPos.MutableBlockPos();
+  for(int x=1;x<=3;x++)for(int y=56;y<=58;y++)c.setBlockState(p.set(x,y,1),y==58?(x==1?Blocks.SAND.defaultBlockState():x==2?GroundMaterials.state("volcanic_sand"):Blocks.CLAY.defaultBlockState()):Blocks.STONE.defaultBlockState(),false);
+  for(int x=1;x<=3;x++)TropicalShore.paint(c,x,58,1,"tropical_ocean",true,false);
+  require(GroundMaterials.is(c.getBlockState(p.set(1,58,1)),"white_sand")&&GroundMaterials.is(c.getBlockState(p.set(2,58,1)),"volcanic_sand")&&c.getBlockState(p.set(3,58,1)).is(Blocks.CLAY),"warm sediment, volcanic and clay controls");
+  org.slf4j.LoggerFactory.getLogger("WorldLogic").info("WORLDLOGIC_TROPICAL_SHORE columns={} beach={} grass={}",total,beach,grass);
+ }
  static void verify(ServerLevel l){
   VolcanicTerrain.verify();
+  verifyTropicalShore(l);
   require(GroundMaterials.whiteSand("tropical_sandy_coast",.27,80,false,.15),"wider warm beach sand coverage");
   require(!GroundMaterials.whiteSand("tropical_sandy_coast",.1,80,true,.9),"cold coast exclusion");
   require(!GroundMaterials.whiteSand("tropical_sandy_coast",.5,120,true,.9),"distant coast exclusion");

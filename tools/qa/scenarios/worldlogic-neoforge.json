@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "World Logic NeoForge 1.5.1 / Core 6 inter-addon integration",
+  "name": "World Logic NeoForge 1.5.8 / shared animation engine",
   "steps": [
     {
       "command": "worldlogic preset realistic",
@@ -2142,8 +2142,56 @@
     {
       "id": "core6-admin-heal",
       "kind": "mechanic",
-      "subject": "Core admin restore health, hunger, stamina and legacy state; absent optional providers do not fail standalone heal",
+      "subject": "Core admin restore health, hunger, stamina and legacy state; absent optional providers do not fail standalone heal; immediate Core movement modifier cleanup; absent/installed optional provider attribution and FakePlayer native metabolic policy exclusion",
       "checks": [
+        {
+          "backend": "server",
+          "name": "Live support and falling debris, material tags and saved data"
+        }
+      ]
+    },
+    {
+      "id": "core6-movement-falls-suspended",
+      "kind": "mechanic",
+      "subject": "Default-disabled downhill and failed jump Balance entry guards, explicit diagnostic reenable, unrelated landing/impact mechanics preserved",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Core calculations and furnace mixin"
+        }
+      ]
+    },
+    {
+      "id": "tropical-shore-palette",
+      "kind": "mechanic",
+      "subject": "Actual ProtoChunk mixed sand stripe correction across negative and positive chunk boundaries, one white sand palette, inland soil, shallow submerged control, volcanic/clay/deep and elevation preservation",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Hydrology mass conservation, snowmelt, permeability, evaporation, groundwater, saved state and five soil blocks"
+        }
+      ]
+    },
+    {
+      "id": "wild-herds-phase-a",
+      "kind": "mechanic",
+      "subject": "Actual cow/sheep entity selection, same-species local leader, spacing, managed and baby exclusion, panic precedence, single movement goal; runtime path and natural herd distribution separately pending; shared registered ecology, native lifecycle eligibility, hunger, trust and predator controls, regional cooldown SavedData and unloaded-region exclusion; actual live cow follower navigation and single offspring insertion, unknown regional counts; species ground diet, day/night defaults, finite danger memory, authoritative behavior snapshot; pure routine utility, opposite-sex and known kin gate, reciprocal seasonal bond and offspring parent identity; shared finite pasture reserve, depletion, regeneration, serialization and negative cell boundaries; pack opt-in and conserved kill credit, actual parent identity, native wolf lifecycle, male rivalry predicates, deterministic winner and yield expiration",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Live support and falling debris, material tags and saved data"
+        }
+      ]
+    },
+    {
+      "id": "animation-engine",
+      "kind": "mechanic",
+      "subject": "Actual registered capability, clip looping/fades, interpolation, invalid time and duplicate keyframe rejection; real entity priority/preemption, stale-token rejection, active/stop packet codec roundtrips; species routine override and vanilla fallback, idempotency, invalid namespace and nonloop rejection",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Core calculations and furnace mixin"
+        },
         {
           "backend": "server",
           "name": "Live support and falling debris, material tags and saved data"

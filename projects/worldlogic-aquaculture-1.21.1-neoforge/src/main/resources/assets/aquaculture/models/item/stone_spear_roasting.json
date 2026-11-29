@@ -1,128 +1,24 @@
 {
-  "parent": "builtin/entity",
+  "loader": "neoforge:separate_transforms",
   "gui_light": "front",
   "textures": {
     "particle": "aquaculture:item/stone_spear"
   },
-  "display": {
+  "base": {
+    "parent": "aquaculture:item/stone_spear_in_hand"
+  },
+  "perspectives": {
     "gui": {
-      "rotation": [
-        20,
-        20,
-        -45
-      ],
-      "translation": [
-        0,
-        -2,
-        0
-      ],
-      "scale": [
-        0.48,
-        0.48,
-        0.48
-      ]
+      "parent": "aquaculture:item/stone_spear_icon"
     },
     "ground": {
-      "rotation": [
-        0,
-        0,
-        45
-      ],
-      "translation": [
-        0,
-        3,
-        0
-      ],
-      "scale": [
-        0.28,
-        0.28,
-        0.28
-      ]
+      "parent": "aquaculture:item/stone_spear_icon"
     },
     "fixed": {
-      "rotation": [
-        0,
-        0,
-        45
-      ],
-      "translation": [
-        0,
-        -2,
-        0
-      ],
-      "scale": [
-        0.55,
-        0.55,
-        0.55
-      ]
+      "parent": "aquaculture:item/stone_spear_icon"
     },
-    "thirdperson_righthand": {
-      "rotation": [
-        -80,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        1,
-        1
-      ],
-      "scale": [
-        1,
-        1,
-        1
-      ]
-    },
-    "thirdperson_lefthand": {
-      "rotation": [
-        -80,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        1,
-        1
-      ],
-      "scale": [
-        1,
-        1,
-        1
-      ]
-    },
-    "firstperson_righthand": {
-      "rotation": [
-        -70,
-        0,
-        -10
-      ],
-      "translation": [
-        1,
-        1,
-        1
-      ],
-      "scale": [
-        0.9,
-        0.9,
-        0.9
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        -70,
-        0,
-        10
-      ],
-      "translation": [
-        1,
-        1,
-        1
-      ],
-      "scale": [
-        0.9,
-        0.9,
-        0.9
-      ]
+    "none": {
+      "parent": "aquaculture:item/stone_spear_icon"
     }
   }
 }

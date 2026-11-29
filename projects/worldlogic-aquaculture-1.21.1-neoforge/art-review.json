@@ -3184,7 +3184,7 @@
       }
     },
     "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/resources/assets/aquaculture/textures/item/stone_spear.png": {
-      "sha256": "a9ff252b346267910e145cf9acc7748636731a08b687a4ae445171f063fbe87b",
+      "sha256": "c6d6e29718be0947904a45f5c6ec6c471de5a2483a42dd7a686f816022e61994",
       "verdict": "PASS",
       "material_profile": "other",
       "references": [
@@ -3194,17 +3194,17 @@
           "sha256": "07aecbf30be9ccac9f4dec994f3cf75384596e9c1308ff75ba2dd1f73c990851"
         }
       ],
-      "comparison": "Original diagonal primitive spear: extended wood shaft, small chipped stone tip rather than the sword's short handle and broad blade. Native 16x16 comparison.",
+      "comparison": "Original revised 16x16 diagonal GUI spear: extended thin shaft, tightly bound chipped grey stone point. Vanilla stone sword comparable diagonal material ramps; no copied pixels.",
       "findings": {
-        "silhouette": "Long narrow diagonal shaft with widened asymmetrical triangular tip and open surrounding space.",
-        "cluster_structure": "Continuous shaft ramp, bounded grey point and warm lashing pixels.",
-        "micro_contrast": "Pale tip edge stands against darker grey chip; restrained wood highlight against brown shadow.",
-        "light_and_volume": "Top-right stone bevel is brighter, bottom-left edge and shaft underside darker.",
-        "material_continuity": "Continuous brown wood ramp connects to muted fiber and distinct stone cluster.",
-        "edge_variation": "Chipped tip steps by individual pixels while shaft remains narrow and straight.",
-        "variant_identity": "No sword crossguard or broad blade; recognizable long primitive fishing spear.",
+        "silhouette": "Thin extended diagonal, distinct small triangular grey point, brown grip and two-tone binding.",
+        "cluster_structure": "Wood grain runs in connected two- to three-pixel longitudinal clusters; pale/dark chips cluster on stone; small alternating fiber wraps.",
+        "micro_contrast": "Wood 4-color ramp (dark umber through ochre), fiber muted straw, stone slate through pale grey; localized value changes.",
+        "light_and_volume": "Face-specific stone bevel and narrow side planes; wood face ramp gives thin shaft volume. Binding contrasts by material not saturation.",
+        "material_continuity": "Continuous grain follows shaft; fiber band bridges wood and stone; head and bevel use related stone palette.",
+        "edge_variation": "Narrow point with stepped bevel instead of broad stacked blocks; irregular light/dark chips within silhouette.",
+        "variant_identity": "Primitive stone tool with no metal guard or trident prongs.",
         "vanilla_comparison": "Stone sword uses the same bottom-left to top-right orientation and material contrast, not the same silhouette.",
-        "functional_material_cues": "Stone point, binding and long wooden shaft visibly match the three-ingredient crafting intent."
+        "functional_material_cues": "Distinct shaft grain, lashing and stone point support crafting recipe."
       },
       "atlas": {
         "revision": "r9",
@@ -3215,8 +3215,8 @@
         "reference_source": "Actual version-pinned misode/mcmeta 1.21.1-assets stone sword PNG, viewed and SHA-256 verified.",
         "applied_pattern": "Readable diagonal tool silhouette, small stone bevel cluster and restrained wood ramp.",
         "reference_limit": "Sword geometry differs from shaft and tip; custom flight uses the original item sprite.",
-        "native_view": "16x16 authored RGBA PNG inspected at native size and 12x nearest-neighbor enlargement.",
-        "context_view": "Transparent pixel-art item on dark field, handheld model and fixed display context supplied; client render not run.",
+        "native_view": "Actual 16x16 authored icon reviewed at native and 8x nearest-neighbor enlargement.",
+        "context_view": "Dedicated GUI/ground/fixed sprite via NeoForge separate_transforms. Original screenshot showed oversized model; actual client icon not yet run.",
         "context_type": "icon_family"
       }
     },
@@ -3258,7 +3258,7 @@
       }
     },
     "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/resources/assets/aquaculture/textures/entity/stone_spear.png": {
-      "sha256": "088dd87f3591e745e0b030bb5bbad6e31a50b03f247fe5e156125c7d836397ee",
+      "sha256": "b2ac4ad1017769e682f502c72e73f974fcecf88ee691f8999bb5dfd771f41e7f",
       "verdict": "PASS",
       "material_profile": "other",
       "references": [
@@ -3268,17 +3268,17 @@
           "sha256": "07aecbf30be9ccac9f4dec994f3cf75384596e9c1308ff75ba2dd1f73c990851"
         }
       ],
-      "comparison": "Original 64x32 UV atlas for actual cuboid shaft, lashing and stepped chipped stone point. TFG uploaded 0.9.36 uses separately rendered javelin; reference only, no copied pixels or mesh.",
+      "comparison": "Original revised thin spear 64x64 UV: 1x32x1 wood shaft; separately textured lashing and stepped 3/2/1-pixel chipped stone. Compared with TFC javelin held-model proportions and native stone sword material reference.",
       "findings": {
-        "silhouette": "Separate slender 24-pixel shaft, 3-pixel binding, 5-pixel broad chipped base, 3-pixel bevel and 1-pixel tip in explicit 3D geometry.",
-        "cluster_structure": "UV islands aligned to the named cuboids; restrained wood planes, lashing planes and stone bevel colors.",
-        "micro_contrast": "Pale tip edge stands against darker grey chip; restrained wood highlight against brown shadow.",
-        "light_and_volume": "Top-right stone bevel is brighter, bottom-left edge and shaft underside darker.",
-        "material_continuity": "Connected cuboid side ramps for wood, fiber and stone. Transparent unused atlas area.",
-        "edge_variation": "Chipped tip steps by individual pixels while shaft remains narrow and straight.",
-        "variant_identity": "No trident prongs or sword crossguard; single tapered point.",
+        "silhouette": "32-pixel slim shaft instead of heavy 2-pixel timber; three tapered stone volumes and small binding.",
+        "cluster_structure": "Wood grain runs in connected two- to three-pixel longitudinal clusters; pale/dark chips cluster on stone; small alternating fiber wraps.",
+        "micro_contrast": "Wood 4-color ramp (dark umber through ochre), fiber muted straw, stone slate through pale grey; localized value changes.",
+        "light_and_volume": "Face-specific stone bevel and narrow side planes; wood face ramp gives thin shaft volume. Binding contrasts by material not saturation.",
+        "material_continuity": "Continuous grain follows shaft; fiber band bridges wood and stone; head and bevel use related stone palette.",
+        "edge_variation": "Narrow point with stepped bevel instead of broad stacked blocks; irregular light/dark chips within silhouette.",
+        "variant_identity": "Primitive stone tool with no metal guard or trident prongs.",
         "vanilla_comparison": "Stone sword uses the same bottom-left to top-right orientation and material contrast, not the same silhouette.",
-        "functional_material_cues": "Binding visibly connects distinct stone and wood volumes."
+        "functional_material_cues": "Distinct shaft grain, lashing and stone point support crafting recipe."
       },
       "atlas": {
         "revision": "r9",
@@ -3289,8 +3289,8 @@
         "reference_source": "Actual version-pinned misode/mcmeta 1.21.1-assets stone sword PNG, viewed and SHA-256 verified.",
         "applied_pattern": "Readable diagonal tool silhouette, small stone bevel cluster and restrained wood ramp.",
         "reference_limit": "Sword geometry differs from shaft and tip; custom flight uses the original item sprite.",
-        "native_view": "Actual original 64x32 RGBA UV sheet inspected at 8x nearest-neighbor and compared with original source sprite; native mesh dimensions inspected. No graphical client evidence.",
-        "context_view": "Shaft, bindings and 3 stone volumes share one UV and render in hand, projectile and lodged state. Fish payload separately rendered.",
+        "native_view": "Actual 64x64 authored PNG reviewed at native and nearest-neighbor enlargement; geometry and independent UV island coordinates checked.",
+        "context_view": "Original screenshot showed oversized plain shaft and head. New model uses slimmer shaft and narrow tapered point; exact TFC-style trident transforms wired. Assembled client view not yet run.",
         "context_type": "model_uv"
       }
     }

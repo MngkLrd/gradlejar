@@ -46,6 +46,7 @@ public final class SpearSkewer {
   }
   return false;
  }
+ static int progress(ItemStack spear){return spear.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt("wl_roast_ticks");}
  static boolean heatTick(ItemStack spear,long now){
   var list=new ArrayList<>(contents(spear));if(list.isEmpty()||list.stream().noneMatch(s->WholeFishCooking.rawSpecies(s)!=null))return false;
   var tag=spear.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();

@@ -75,7 +75,8 @@ public final class AdminCommands {
    var w=dev.minemods.worldlogic.api.WorldLogicApi.waterProfile(s.getLevel(),p);
    return reply(s,String.format(java.util.Locale.ROOT,"Water: %s; quality=%s; salinity=%.1f g/kg; risk=%.2f; evidence=%s",w.kind(),w.quality(),w.salinityGkg(),w.contaminationRisk(),w.evidence()));
   }));
-  root.then(Commands.literal("addons").executes(c->{return reply(c.getSource(),Rules.addonSummary());}));
+  root.then(Commands.literal("addons").executes(c->{var missing=PeerPhysiology.missingEndpoints();return reply(c.getSource(),Rules.addonSummary()+"; physiology endpoints: "+(missing.isEmpty()?"compatible installed providers":String.join(", ",missing)));}));
+  root.then(Commands.literal("climate_audit").requires(s->s.hasPermission(4)).executes(c->reply(c.getSource(),PolarClimateAudit.audit(c.getSource().getLevel(),net.minecraft.core.BlockPos.containing(c.getSource().getPosition())))));
   root.then(Commands.literal("surface_audit").requires(s->s.hasPermission(4)).executes(c->reply(c.getSource(),SurfaceSurvey.audit(c.getSource().getLevel(),net.minecraft.core.BlockPos.containing(c.getSource().getPosition())))));
   root.then(Commands.literal("coast_audit").requires(s->s.hasPermission(4)).executes(c->reply(c.getSource(),CoastSurvey.audit(c.getSource().getLevel(),net.minecraft.core.BlockPos.containing(c.getSource().getPosition())))));
   root.then(Commands.literal("river_probe").requires(s->s.hasPermission(4)).executes(c->reply(c.getSource(),RiverTerrain.probe(c.getSource().getLevel(),net.minecraft.core.BlockPos.containing(c.getSource().getPosition())))).then(Commands.literal("headwater").executes(c->reply(c.getSource(),RiverTerrain.probe(c.getSource().getLevel(),net.minecraft.core.BlockPos.containing(c.getSource().getPosition()),true)))));
@@ -145,7 +146,7 @@ public final class AdminCommands {
    .then(Commands.literal("terrain_seed_a").executes(c->{TerrainChecks.verifyPresetSeed(c.getSource().getLevel(),1234L);return reply(c.getSource(),"WORLDLOGIC_TERRAIN_SEED_PASSED");}))
    .then(Commands.literal("terrain_seed_b").executes(c->{TerrainChecks.verifyPresetSeed(c.getSource().getLevel(),-6487130996193510395L);return reply(c.getSource(),"WORLDLOGIC_TERRAIN_SEED_PASSED");}))
    .then(Commands.literal("terrain").executes(c->{TerrainChecks.verifyPreset(c.getSource().getLevel());return reply(c.getSource(),"WORLDLOGIC_TERRAIN_PRESET_PASSED");}))
-   .then(Commands.literal("world").executes(c->{ReleaseChecks.verifyWorld(c.getSource().getLevel());return reply(c.getSource(),"WORLDLOGIC_WORLD_FIXTURE_PASSED");})));
+   .then(Commands.literal("world").executes(c->{try{ReleaseChecks.verifyWorld(c.getSource().getLevel());}catch(Exception e){return reply(c.getSource(),"FAIL: "+e);}return reply(c.getSource(),"WORLDLOGIC_WORLD_FIXTURE_PASSED");})));
   event.getDispatcher().register(root);
  }
 }

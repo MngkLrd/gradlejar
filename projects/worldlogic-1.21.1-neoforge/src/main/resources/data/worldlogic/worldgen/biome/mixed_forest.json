@@ -46,27 +46,27 @@
     "creature": [
       {
         "type": "minecraft:sheep",
-        "weight": 12,
-        "minCount": 2,
-        "maxCount": 4
-      },
-      {
-        "type": "minecraft:pig",
-        "weight": 10,
-        "minCount": 2,
-        "maxCount": 4
-      },
-      {
-        "type": "minecraft:cow",
         "weight": 8,
         "minCount": 2,
         "maxCount": 4
       },
       {
-        "type": "minecraft:chicken",
+        "type": "minecraft:pig",
+        "weight": 16,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "minecraft:cow",
         "weight": 10,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "minecraft:chicken",
+        "weight": 12,
         "minCount": 2,
-        "maxCount": 4
+        "maxCount": 5
       }
     ],
     "ambient": [],
@@ -92,5 +92,6 @@
     [
       "minecraft:freeze_top_layer"
     ]
-  ]
+  ],
+  "creature_spawn_probability": 0.14
 }

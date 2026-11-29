@@ -17,7 +17,7 @@ public final class WholeFishCooking {
   for(Species s:Species.ALL)if(stack.is(Aquaculture.COOKED_WHOLE.get(s.id()).get()))return s;
   return null;
  }
- static Species species(ItemStack stack){Species s=rawSpecies(stack);return s!=null?s:cookedSpecies(stack);}
+ public static Species species(ItemStack stack){Species s=rawSpecies(stack);return s!=null?s:cookedSpecies(stack);}
  static int cookedGrams(ItemStack stack,Species s){
   if(!stack.is(Aquaculture.COOKED_WHOLE.get(s.id()).get()))return 0;
   var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();

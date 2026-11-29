@@ -357,5 +357,6 @@
   "block.worldlogic.deepslate_cinnabar_ore": "Deepslate Cinnabar ore",
   "message.worldlogic.fall_slope": "You lost your footing on a steep descent.",
   "rule.worldlogic.ground_inertia": "Ground inertia and traction",
-  "rule.worldlogic.downhill_falls": "Steep descent falls"
+  "rule.worldlogic.downhill_falls": "Steep descent falls",
+  "message.worldlogic.fauna_trust": "Trust: %s%%"
 }

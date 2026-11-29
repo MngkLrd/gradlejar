@@ -11,7 +11,7 @@ public class RawFish extends Item{
   ItemStack whole=player.getItemInHand(hand);
   if(hand==net.minecraft.world.InteractionHand.MAIN_HAND&&player.getOffhandItem().is(Aquaculture.STONE_SPEAR.get())&&WholeFishCooking.rawSpecies(whole)!=null){
    if(level.isClientSide)return net.minecraft.world.InteractionResultHolder.success(whole);
-   if(SpearSkewer.load(player.getOffhandItem(),whole)){player.swing(hand,true);return net.minecraft.world.InteractionResultHolder.consume(whole);}
+   if(SpearSkewer.load(player.getOffhandItem(),whole)){AquaSpearMotion.play(player,AquaSpearMotion.Action.LOAD,net.minecraft.world.InteractionHand.OFF_HAND);player.swing(hand,true);return net.minecraft.world.InteractionResultHolder.consume(whole);}
    return net.minecraft.world.InteractionResultHolder.fail(whole);
   }
   if(hand!=net.minecraft.world.InteractionHand.MAIN_HAND||!player.isShiftKeyDown()||!player.getOffhandItem().is(Items.SHEARS))return super.use(level,player,hand);

@@ -370,5 +370,6 @@
   "block.worldlogic.deepslate_cinnabar_ore": "Киноварь в глубинном сланце",
   "message.worldlogic.fall_slope": "Вы потеряли равновесие на крутом спуске.",
   "rule.worldlogic.ground_inertia": "Инерция и сцепление с поверхностью",
-  "rule.worldlogic.downhill_falls": "Падения на крутых спусках"
+  "rule.worldlogic.downhill_falls": "Падения на крутых спусках",
+  "message.worldlogic.fauna_trust": "Доверие: %s%%"
 }

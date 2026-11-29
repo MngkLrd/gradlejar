@@ -20,12 +20,15 @@ public final class AnimalCare {
  public static void tick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post e){
   if(!Rules.on("animal_hunger")||!(e.getEntity() instanceof Animal a)||!(a.level() instanceof ServerLevel l)||!farm(a)||a.isBaby()||a.tickCount%200!=0)return;
   int v=hunger(a);
-  // Grass access supplies passive grazing without destroying the landscape.
-  boolean grazing=l.getBlockState(a.getOnPos()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)&&l.getMaxLocalRawBrightness(a.blockPosition())>=7;
-  int next=grazing?Math.max(0,v-2):Math.min(100,v+1);if(next!=v)a.getPersistentData().putInt(KEY,next);
+  // Preserve ordinary farm behavior outside Realistic; share finite forage in active Core ecology.
+  boolean ecology=FaunaRuntime.active(l)&&FaunaRuntime.profile(a)!=null;
+  boolean grass=l.getBlockState(a.getOnPos()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)&&l.getMaxLocalRawBrightness(a.blockPosition())>=7;
+  boolean grazing=grass&&(!ecology||v>=20&&FaunaForage.graze(l,a.getOnPos()));
+  int next=grazing?Math.max(0,v-(ecology?5:2)):Math.min(100,v+1);if(next!=v)a.getPersistentData().putInt(KEY,next);
  }
  public static void interact(PlayerInteractEvent.EntityInteract e){
-  if(e.isCanceled()||!Rules.on("animal_hunger")||!(e.getTarget() instanceof Animal a)||!farm(a)||a.isBaby()||!Survival.active(e.getEntity()))return;
+  if(e.isCanceled()||!Rules.on("animal_hunger")||!(e.getTarget() instanceof Animal a)||!farm(a)||a.isBaby()||!(a.level() instanceof ServerLevel)||!Survival.active(e.getEntity()))return;
+  if(a.isFood(e.getItemStack()))WildHerds.markManaged(a); // player-managed livestock, including vanilla feeding
   int h=hunger(a);if(h<60)return;Player p=e.getEntity();
   if(a.isFood(e.getItemStack())){
    // Feeding a hungry adult restores condition before normal breeding can resume.

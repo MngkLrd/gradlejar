@@ -13,12 +13,12 @@
     {
       "type": "patchouli:spotlight",
       "item": "aquaculture:stone_spear",
-      "text": "Hold use, aim and release. A real projectile hits fish. Recover the spear after impact; 48 uses."
+      "text": "Hold Use, aim and release. A real spear damages fish and other animals. Retrieve a lodged spear with Use. Durability: 48 throws."
     },
     {
       "type": "patchouli:spotlight",
       "item": "aquaculture:cooked_perch",
-      "text": "Fish in main hand, spear in offhand. Use to load up to three fish. Aim over a lit fire for 15 seconds. Once golden, aim away and use with empty other hand to unload. Dinner, not a fire drill."
+      "text": "Fish in main hand, spear in offhand. Use to load up to three. Aim over a nearby fire and hold Use for 15 seconds. Release, then use again to remove cooked fish. Sneak-use removes raw fish."
     }
   ]
 }

@@ -218,7 +218,7 @@
   "item.aquaculture.stone_spear": "Каменное рыболовное копьё",
   "entity.aquaculture.thrown_stone_spear": "Брошенное рыболовное копьё",
   "aquaculture.fishing.empty": "Никто не клюнул. Поищи живую рыбу у берега.",
-  "aquaculture.skewer.ready": "Ужин готов. Отведи копьё от огня и нажми ПКМ с пустой второй рукой.",
+  "aquaculture.skewer.ready": "Ужин готов! Отпусти ПКМ, затем нажми ещё раз, чтобы снять рыбу.",
   "item.aquaculture.cooked_pike": "Жареная рыба: Щука",
   "item.aquaculture.cooked_perch": "Жареная рыба: Окунь",
   "item.aquaculture.cooked_crucian_carp": "Жареная рыба: Карась",
@@ -254,5 +254,7 @@
   "item.aquaculture.cooked_grouper": "Жареная рыба: Групер",
   "item.aquaculture.cooked_snapper": "Жареная рыба: Красный луциан",
   "item.aquaculture.cooked_mahi_mahi": "Жареная рыба: Махи-махи",
-  "item.aquaculture.cooked_parrotfish": "Жареная рыба: Рыба-попугай"
+  "item.aquaculture.cooked_parrotfish": "Жареная рыба: Рыба-попугай",
+  "aquaculture.skewer.aim": "Направь копьё над огнём или горящим костром и зажми ПКМ. Shift + ПКМ снимает сырую рыбу.",
+  "aquaculture.skewer.progress": "Жарка: %s / %s сек."
 }

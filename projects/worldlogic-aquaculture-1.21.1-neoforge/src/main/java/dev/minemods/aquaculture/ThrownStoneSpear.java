@@ -24,7 +24,7 @@ public final class ThrownStoneSpear extends ThrowableItemProjectile {
  public boolean lodged(){return entityData.get(LODGED);}
  public void setRecoverable(boolean value){recoverable=value;}
  @Override protected void onHitEntity(EntityHitResult hit){
-  if(!level().isClientSide&&hit.getEntity() instanceof Fish f&&f.isAlive())f.hurt(damageSources().thrown(this,getOwner()),7.0f);
+  if(!level().isClientSide&&hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity f&&f.isAlive()&&f!=getOwner())f.hurt(damageSources().thrown(this,getOwner()),7.0f);
  }
  @Override protected void onHit(HitResult hit){
   if(lodged()||isRemoved())return;

@@ -9,7 +9,22 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Core-owned material/contact inputs for discrete excavation addons. No break progress, drops or mutation. */
 public final class WorldLogicExcavation{
  private WorldLogicExcavation(){}
- public static final int REVISION=1;
+ public static final int REVISION=2;
+ /** Qualitative fabric only; no inferred world-space orientation or fracture strength. */
+ public enum Fabric{ISOTROPIC,GRANULAR,LAMINATED,FOLIATED}
+ public enum PreferredPlane{NONE,BEDDING,FOLIATION,CLEAVAGE}
+ public record RockFabric(Fabric fabric,PreferredPlane preferredPlane){}
+ public static Optional<RockFabric> rockFabric(ResourceLocation material){
+  if(material==null||!material.getNamespace().equals("worldlogic")||PhysicalMaterials.material(material).isEmpty())return Optional.empty();
+  return Optional.ofNullable(switch(material.getPath()){
+   case "granite","diorite","andesite"->new RockFabric(Fabric.GRANULAR,PreferredPlane.NONE);
+   case "shale"->new RockFabric(Fabric.LAMINATED,PreferredPlane.BEDDING);
+   case "slate"->new RockFabric(Fabric.FOLIATED,PreferredPlane.CLEAVAGE);
+   case "gneiss"->new RockFabric(Fabric.FOLIATED,PreferredPlane.FOLIATION);
+   case "obsidian"->new RockFabric(Fabric.ISOTROPIC,PreferredPlane.NONE);
+   default->null;
+  });
+ }
  public enum Kind{ROCK_OR_ORE,SOIL,OTHER}
  public record Target(BlockState state,Kind kind,float vanillaResistance,boolean requiresCorrectTool,
   boolean toolSuitableForDrops,PhysicalMaterials.Result composition,List<PhysicalMaterials.ComponentResult> constituents,
@@ -31,6 +46,7 @@ public final class WorldLogicExcavation{
   return Optional.of(new MineralProduct(specimen,product,product!=specimen));
  }
  public interface Contract{
+  default Optional<RockFabric> rockFabric(ResourceLocation material){return WorldLogicExcavation.rockFabric(material);}
   Optional<Target> inspect(ServerLevel level,BlockPos pos,ItemStack tool);
   Optional<Strike> strike(ItemStack tool,int componentIndex,double contactAreaM2,double movingMassKg,double normalSpeedMps);
   default Optional<Target> inspectOriginal(ServerLevel level,BlockPos pos,BlockState original,ItemStack tool){return WorldLogicExcavation.inspectOriginal(level,pos,original,tool);}

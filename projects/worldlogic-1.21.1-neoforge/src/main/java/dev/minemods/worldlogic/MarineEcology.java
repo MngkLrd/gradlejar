@@ -59,7 +59,22 @@ final class MarineEcology {
    var sea=NaturalFluids.get(WaterKind.SEA).block.get().defaultBlockState();
    for(var q:List.of(p,p.above(),p.below()))l.setBlock(q,sea,2);
    require(submerged(l,p)&&surface(l,p),"native seawater column");
-   require(SpawnPlacements.checkSpawnRules(EntityType.COD,l,MobSpawnType.NATURAL,p,l.random),"actual registered cod predicate");
+   if(net.neoforged.fml.ModList.get().isLoaded("worldlogic_aqua")){
+    // Aqua owns replacement candidates and rejects only natural/chunk-generation vanilla fish.
+    // Test the actual registered predicate, not a bypass of the consumer's event.
+    var fish=List.of(EntityType.COD,EntityType.SALMON,EntityType.TROPICAL_FISH,EntityType.PUFFERFISH);
+    for(var type:fish){
+     require(!SpawnPlacements.checkSpawnRules(type,l,MobSpawnType.NATURAL,p,l.random),"Aqua vanilla natural suppression "+type);
+     var manual=new net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck(type,l,MobSpawnType.SPAWN_EGG,p,l.random,true);
+     net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(manual);
+     require(manual.getPlacementCheckResult(),"Aqua manual spawn preserved "+type);
+    }
+    var key=ResourceLocation.fromNamespaceAndPath("aquaculture","perch");
+    var replacement=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElseThrow(()->new IllegalStateException("marine: Aqua replacement perch absent"));
+    var custom=new net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck(replacement,l,MobSpawnType.NATURAL,p,l.random,true);
+    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(custom);
+    require(custom.getPlacementCheckResult(),"Aqua custom placement not vetoed");
+   }else require(SpawnPlacements.checkSpawnRules(EntityType.COD,l,MobSpawnType.NATURAL,p,l.random),"actual registered cod predicate");
    require(SpawnPlacements.checkSpawnRules(EntityType.SQUID,l,MobSpawnType.NATURAL,p,l.random),"actual registered squid predicate");
    l.setBlock(p.above(),Blocks.AIR.defaultBlockState(),2);
    require(!submerged(l,p)&&!surface(l,p),"air negative control");

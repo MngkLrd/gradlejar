@@ -68,7 +68,7 @@
       "min_revision": 0,
       "required": true,
       "status": "implemented",
-      "fallback": "Required Core 1.5.1; no duplicate nutrition or recipe execution."
+      "fallback": "Required Core 1.5.8; no duplicate nutrition or recipe execution."
     },
     {
       "id": "worldlogic:field_processing",
@@ -76,7 +76,15 @@
       "min_revision": 0,
       "required": true,
       "status": "implemented",
-      "fallback": "Required Core 1.5.1; no duplicate nutrition or recipe execution."
+      "fallback": "Required Core 1.5.8; no duplicate nutrition or recipe execution."
+    },
+    {
+      "id": "worldlogic:animations",
+      "version": 1,
+      "min_revision": 1,
+      "required": true,
+      "status": "implemented",
+      "fallback": "Required Core 1.5.8; Core owns accepted-action timeline, priority and hand rendering; no duplicate animator."
     }
   ],
   "features": [
@@ -144,14 +152,19 @@
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/ThrownStoneSpear.java",
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/mixin/FishingHookMixin.java",
         "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/FishEcology.java",
-        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/PopulationRuntime.java"
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/PopulationRuntime.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/AquaSpearMotion.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/SpearSkewer.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/client/SpearMesh.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/client/SpearItemRenderer.java"
       ],
       "provides": [],
       "consumes": [
         "worldlogic:environment",
-        "worldlogic:material_properties"
+        "worldlogic:material_properties",
+        "worldlogic:animations"
       ],
-      "integration_review": "Real entity capture uses existing Aqua population and catch ownership, Core water classification and physical provider; normal projectile damage and no peer physiology writes. Patchouli optional addon resources extend Core guide.",
+      "integration_review": "Real entity capture uses existing Aqua population and catch ownership, Core water classification and physical provider; normal projectile damage and no peer physiology writes. Patchouli optional addon resources extend Core guide. Core 1.5.8 animation capability v1 rev1 checked against actual compiled artifact; independent clips registered, Core manages timeline and first/third-person pose. Explicit held use authoritative server-side. Spear damage goes through standard living entity damage path.",
       "no_public_surface_reason": "Player actions are internal server-side transactions; existing portion API exposes downstream edible data."
     }
   ],
@@ -173,6 +186,14 @@
         "worldlogic:capability_discovery",
         "worldlogic:field_processing",
         "worldlogic:material_properties"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-aquaculture.json",
+      "status": "implemented"
+    },
+    {
+      "id": "aqua.spear.animations",
+      "capabilities": [
+        "worldlogic:animations"
       ],
       "ref": "tools/qa/scenarios/worldlogic-aquaculture.json",
       "status": "implemented"

@@ -7,6 +7,7 @@ import java.util.*;
 final class SkewerChecks{
  private static void require(boolean good,String msg){if(!good)throw new IllegalStateException("Skewer: "+msg);}
  static void run(ServerLevel l){
+  AquaSpearMotion.verify();
   for(Species s:Species.ALL){
    ItemStack raw=WholeFishCooking.example(s), cooked=WholeFishCooking.cook(raw,s);
    int g=AquaApi.foodPortion(cooked).orElseThrow().edibleMassGrams();
@@ -34,6 +35,7 @@ final class SkewerChecks{
   require(SpearSkewer.heatTick(interrupted,604),"fresh full interval");
   heldHeat(l);
   lodged(l);
+  animalDamage(l);
  }
  private static void heldHeat(ServerLevel l){
   var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
@@ -50,21 +52,35 @@ final class SkewerChecks{
    var fire=p.south(2);var camp=net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState();
    l.setBlock(fire,camp.setValue(net.minecraft.world.level.block.CampfireBlock.LIT,true),2|16);
    require(SpearSkewer.heat(l,player),"aimed lit campfire");
-   ((StoneSpear)spear.getItem()).inventoryTick(spear,l,player,0,false);
+   require(SpearSkewer.progress(spear)==0,"no passive roasting");
+   spear.getItem().use(l,player,hand);require(player.isUsingItem(),"right click begins roast");
+   ((StoneSpear)spear.getItem()).onUseTick(l,player,spear,71999);
    var tag=spear.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
    require(tag.getInt("wl_roast_ticks")==1,"actual offhand item tick");
    l.setBlock(fire,camp.setValue(net.minecraft.world.level.block.CampfireBlock.LIT,false),2|16);require(!SpearSkewer.heat(l,player),"unlit campfire");
+   ((StoneSpear)spear.getItem()).onUseTick(l,player,spear,71998);require(SpearSkewer.progress(spear)==0,"loss of heat clears progress");
    l.setBlock(fire,camp.setValue(net.minecraft.world.level.block.CampfireBlock.LIT,true),2|16);
    l.setBlock(p.south().above(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),2|16);require(!SpearSkewer.heat(l,player),"solid obstruction");
    l.setBlock(p.south().above(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2|16);
    for(int t=1;t<=300;t++)SpearSkewer.heatTick(spear,l.getGameTime()+t);
    require(AquaApi.foodPortion(SpearSkewer.contents(spear).getFirst()).isPresent(),"heated whole fish");
+   ((StoneSpear)spear.getItem()).releaseUsing(spear,l,player,71700);player.stopUsingItem();
    player.setYRot(180);int slot=player.getInventory().getFreeSlot();require(slot>=0,"unload fixture");
    spear.getItem().use(l,player,hand);
    require(SpearSkewer.contents(spear).isEmpty(),"actual offhand unload");
    require(player.getInventory().contains(new ItemStack(Aquaculture.COOKED_WHOLE.get("perch").get()))||AquaApi.foodPortion(player.getInventory().getItem(slot)).isPresent(),"cooked output in inventory");
    player.getInventory().setItem(slot,ItemStack.EMPTY);
-  }finally{player.setItemInHand(main,prevMain);player.setItemInHand(hand,prevOff);player.setPos(pos.x,pos.y,pos.z);player.setYRot(yaw);player.setXRot(pitch);saved.forEach((q,b)->l.setBlock(q,b,2|16));}
+  }finally{player.stopUsingItem();player.setItemInHand(main,prevMain);player.setItemInHand(hand,prevOff);player.setPos(pos.x,pos.y,pos.z);player.setYRot(yaw);player.setXRot(pitch);saved.forEach((q,b)->l.setBlock(q,b,2|16));}
+ }
+ private static void animalDamage(ServerLevel l){
+  var cow=net.minecraft.world.entity.EntityType.COW.create(l);
+  var spear=Aquaculture.SPEAR_PROJECTILE.get().create(l);
+  try{
+   cow.setPos(8.5,119,8.5);require(l.addFreshEntity(cow),"cow fixture");
+   float hp=cow.getHealth();
+   spear.setPos(8.5,119,7.5);spear.onHitEntity(new net.minecraft.world.phys.EntityHitResult(cow));
+   require(cow.getHealth()<hp,"spear damages ordinary living animal");
+  }finally{cow.discard();spear.discard();}
  }
  private static void lodged(ServerLevel l){
   var p=new net.minecraft.core.BlockPos(8,117,8);var saved=l.getBlockState(p);

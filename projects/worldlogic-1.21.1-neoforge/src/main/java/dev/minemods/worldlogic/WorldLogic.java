@@ -22,6 +22,8 @@ public final class WorldLogic {
   dev.minemods.worldlogic.api.WorldLogicCapabilities.register(dev.minemods.worldlogic.api.WorldLogicRecipes.CAPABILITY,0,"worldlogic",dev.minemods.worldlogic.api.WorldLogicRecipes::processing);
   dev.minemods.worldlogic.api.WorldLogicCapabilities.register(dev.minemods.worldlogic.api.WorldLogicDashboards.CAPABILITY,0,"worldlogic",dev.minemods.worldlogic.api.WorldLogicDashboards::snapshots);
   dev.minemods.worldlogic.api.WorldLogicExcavation.register();
+  dev.minemods.worldlogic.api.WorldLogicFauna.register();
+  dev.minemods.worldlogic.api.WorldLogicAnimations.register();
   modBus.addListener(RuleSync::init);
   modBus.addListener(MarineEcology::registerSpawns);
   var bus=NeoForge.EVENT_BUS;
@@ -111,6 +113,16 @@ public final class WorldLogic {
   bus.addListener(GroundHazards::hurt);
   bus.addListener(GroundHazards::tick);
   bus.addListener(GroundHazards::logout);
+  bus.addListener(WildHerds::join);
+  bus.addListener(FaunaRuntime::tick);
+  bus.addListener(AnimationRuntime::tick);
+  bus.addListener(AnimationRuntime::track);
+  bus.addListener(FaunaPopulation::tick);
+  bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,FaunaRuntime::kill);
+  bus.addListener(FaunaInteractions::damage);
+  bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,FaunaRuntime::hurt);
+  bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,FaunaRuntime::position);
+  bus.addListener(net.neoforged.bus.api.EventPriority.HIGH,FaunaRuntime::interact);
   bus.addListener(AnimalCare::tick);
   bus.addListener(AnimalCare::interact);
   bus.addListener(Balance::jump);
