@@ -65,7 +65,8 @@ public final class FaunaIntegrationChecks {
             var otherProfile=profile==FaunaSpecies.RED_DEER?FaunaSpecies.BROWN_BEAR:FaunaSpecies.RED_DEER;
             var other=FaunaMod.types().get(otherProfile).get().create(level);
             require(other!=null&&adapter.offspring(level,adult,Optional.of(other))==null,"cross-species mating rejected "+id);
-            require(!adult.doHurtTarget(adult),"self attack rejected "+id);
+            adult.setTarget(adult);
+            require(adult.getTarget()==null&&!adult.doHurtTarget(adult),"self target and attack rejected "+id);
             if(profile.attack()==0){
                 adult.setTarget(other);
                 require(adult.getTarget()==null&&!adult.doHurtTarget(other),"passive adult melee rejected "+id);
