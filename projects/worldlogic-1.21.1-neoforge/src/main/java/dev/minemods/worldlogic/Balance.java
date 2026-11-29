@@ -99,7 +99,7 @@ public final class Balance {
    boolean front=current<speed*.5&&blocked(l,p,box,forward.scale(.18),0);
    boolean obstacle=x||z||front;
    boolean step=obstacle&&!blocked(l,p,box,forward.scale(.18),.62);
-   if(obstacle&&airborneJump){s.failedUntil=Rules.on("failed_jump_falls")?now+24:0;}
+   if(obstacle&&airborneJump&&!step){s.failedUntil=Rules.on("failed_jump_falls")?now+24:0;}
    else if(obstacle&&!step){
     if(p.onGround()&&s.ground&&s.sprint&&delta.y<.10){
      fall(l,p,s,forward,"collision",Math.min(1.4,speed/min*.55),injured);

@@ -21,7 +21,7 @@ public final class Rules {
   for(String k:tuningKeys())m.put("strength."+k,Double.toString(1.0));
   return m;
  }
- /** Every restart restores the single realism baseline; old profile overrides must not disable mechanics. */
+ /** Every restart restores the single Superrealism baseline; old profile overrides must not disable mechanics. */
  public static synchronized void load(){
   Map<String,String> m=preset("superrealism");
   values=Map.copyOf(m);

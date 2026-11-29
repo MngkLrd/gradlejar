@@ -46,7 +46,7 @@ public final class ReleaseChecks {
   for(String key:Rules.keys())check(Boolean.parseBoolean(baseline.get(key)),"Superrealism default "+key);
   check(Rules.on("modeled_weather")&&!Rules.on("downhill_falls")&&!Rules.keys().contains("downhill_falls"),"modeled weather on; downhill fall rule retired");
   check(Boolean.parseBoolean(baseline.get("failed_jump_falls")),"failed jump stumble enabled by default");
-  check(Balance.jumpCollisionEligible(true,.06,0,.06)&&!Balance.jumpCollisionEligible(false,.06,0,.06),"slow blocked jump detection without stationary jump false positives");
+  check(Balance.jumpCollisionEligible(true,.06,0,.06)&&!Balance.jumpCollisionEligible(false,.06,0,.06)&&!Balance.jumpCollisionEligible(true,0,0,0),"slow blocked jump detection without stationary jump false positives");
   check(Balance.failedJumpLanding(true,false,true,false,110,100,0,64,64,false),"failed jump stumble on blocked landing");
   check(!Balance.failedJumpLanding(false,false,true,false,110,100,0,64,64,false),"failed jump toggle respected");
   check(!Balance.failedJumpLanding(true,false,true,true,110,100,0,64,64,false),"normal ground step excluded");
