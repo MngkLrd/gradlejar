@@ -10,7 +10,11 @@ final class SkewerChecks{
   AquaSpearMotion.verify();
   for(Species s:Species.ALL){
    require(SkewerChecks.class.getResource("/assets/aquaculture/textures/entity/fish/cooked/"+s.id()+".png")!=null,"generated cooked 3D texture "+s.id());
-   require(SkewerChecks.class.getResource("/assets/aquaculture/models/item/cooked_"+s.id()+".json")!=null,"cooked whole item model "+s.id());
+   try(var model=SkewerChecks.class.getResourceAsStream("/assets/aquaculture/models/item/cooked_"+s.id()+".json")){
+    require(model!=null,"cooked whole item model "+s.id());
+    var json=com.google.gson.JsonParser.parseString(new String(model.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+    require(json.get("parent").getAsString().equals("builtin/entity"),"cooked whole 3D item renderer parent "+s.id());
+   }catch(Exception e){throw new IllegalStateException("cooked item model "+s.id(),e);}
    require(SkewerChecks.class.getResource("/assets/aquaculture/models/item/raw_"+s.id()+".json")!=null,"raw whole item model "+s.id());
    ItemStack raw=WholeFishCooking.example(s), cooked=WholeFishCooking.cook(raw,s);
    int g=AquaApi.foodPortion(cooked).orElseThrow().edibleMassGrams();
@@ -68,11 +72,12 @@ final class SkewerChecks{
    for(int t=1;t<=300;t++)SpearSkewer.heatTick(spear,l.getGameTime()+t);
    require(AquaApi.foodPortion(SpearSkewer.contents(spear).getFirst()).isPresent(),"heated whole fish");
    ((StoneSpear)spear.getItem()).releaseUsing(spear,l,player,71700);player.stopUsingItem();
-   player.setYRot(180);int slot=player.getInventory().getFreeSlot();require(slot>=0,"unload fixture");
+   player.setYRot(180);
    spear.getItem().use(l,player,hand);
    require(SpearSkewer.contents(spear).isEmpty(),"actual offhand unload");
-   require(player.getInventory().contains(new ItemStack(Aquaculture.COOKED_WHOLE.get("perch").get()))||AquaApi.foodPortion(player.getInventory().getItem(slot)).isPresent(),"cooked output in inventory");
-   player.getInventory().setItem(slot,ItemStack.EMPTY);
+   require(player.getMainHandItem().is(Aquaculture.COOKED_WHOLE.get("perch").get()),"cooked whole fish placed in receiving hand");
+   require(AquaApi.foodPortion(player.getMainHandItem()).orElseThrow().preparation()==AquaApi.Preparation.COOKED,"removed fish is edible cooked whole");
+   player.setItemInHand(main,ItemStack.EMPTY);
   }finally{player.stopUsingItem();player.setItemInHand(main,prevMain);player.setItemInHand(hand,prevOff);player.setPos(pos.x,pos.y,pos.z);player.setYRot(yaw);player.setXRot(pitch);saved.forEach((q,b)->l.setBlock(q,b,2|16));}
  }
  private static void animalDamage(ServerLevel l){

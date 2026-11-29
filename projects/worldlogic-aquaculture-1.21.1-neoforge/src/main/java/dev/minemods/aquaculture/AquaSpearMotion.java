@@ -19,10 +19,10 @@ final class AquaSpearMotion {
  private static Track track(String bone,Keyframe... f){return new Track(bone,List.of(f));}
  private static Track arm(String bone,float side,Action a){
   return switch(a){
-   case ROAST->track(bone,k(0,p(0,0,0,-.92f,0,-side*.12f)),k(12,p(0,0,0,-.96f,0,-side*.15f)),k(24,p(0,0,0,-.90f,0,-side*.10f)),k(36,p(0,0,0,-.96f,0,-side*.15f)),k(48,p(0,0,0,-.92f,0,-side*.12f)));
+   case ROAST->track(bone,k(0,p(0,0,0,-.92f,0,-side*.12f)),k(12,p(0,0,0,-.86f,0,-side*.14f)),k(24,p(0,0,0,-.80f,0,-side*.10f)),k(36,p(0,0,0,-.86f,0,-side*.14f)),k(48,p(0,0,0,-.92f,0,-side*.12f)));
    case LOAD->track(bone,k(0,Pose.ZERO),k(3,p(0,0,0,-.12f,0,-side*.03f)),k(7,p(0,0,0,-.22f,0,-side*.06f)),k(11,p(0,0,0,-.12f,0,-side*.03f)),k(15,Pose.ZERO),k(18,Pose.ZERO));
    case UNLOAD->track(bone,k(0,Pose.ZERO),k(3,p(0,0,0,-.10f,0,-side*.04f)),k(7,p(0,0,0,-.20f,0,-side*.07f)),k(11,p(0,0,0,-.04f,0,side*.02f)),k(15,p(0,0,0,.03f,0,side*.01f)),k(18,Pose.ZERO));
-   case THROW->track(bone,k(0,p(0,0,0,-.08f,0,side*.02f)),k(3,p(0,0,0,-.52f,0,side*.10f)),k(6,p(0,0,0,.32f,0,-side*.08f)),k(10,p(0,0,0,.16f,0,-side*.04f)),k(13,p(0,0,0,.04f,0,0)),k(16,Pose.ZERO));
+   case THROW->track(bone,k(0,Pose.ZERO),k(3,p(0,0,0,-.52f,0,side*.10f)),k(6,p(0,0,0,.32f,0,-side*.08f)),k(10,p(0,0,0,.16f,0,-side*.04f)),k(13,p(0,0,0,.04f,0,0)),k(16,Pose.ZERO));
   };
  }
  private static Track body(float side,Action a){
@@ -30,7 +30,7 @@ final class AquaSpearMotion {
    case ROAST->track("body",k(0,Pose.ZERO),k(12,p(0,0,0,.025f,0,side*.015f)),k(24,p(0,0,0,.035f,0,0)),k(36,p(0,0,0,.025f,0,-side*.015f)),k(48,Pose.ZERO));
    case LOAD->track("body",k(0,Pose.ZERO),k(5,p(0,0,0,.03f,0,side*.025f)),k(9,p(0,0,0,.055f,0,side*.045f)),k(13,p(0,0,0,.025f,0,side*.015f)),k(18,Pose.ZERO));
    case UNLOAD->track("body",k(0,Pose.ZERO),k(5,p(0,0,0,-.02f,0,-side*.02f)),k(9,p(0,0,0,-.045f,0,-side*.04f)),k(13,p(0,0,0,-.02f,0,-side*.01f)),k(18,Pose.ZERO));
-   case THROW->track("body",k(0,p(0,0,0,-.04f,0,side*.025f)),k(3,p(0,0,0,-.12f,0,side*.07f)),k(6,p(0,0,0,.08f,0,-side*.06f)),k(10,p(0,0,0,.04f,0,-side*.02f)),k(13,p(0,0,0,.015f,0,0)),k(16,Pose.ZERO));
+   case THROW->track("body",k(0,Pose.ZERO),k(3,p(0,0,0,-.12f,0,side*.07f)),k(6,p(0,0,0,.08f,0,-side*.06f)),k(10,p(0,0,0,.04f,0,-side*.02f)),k(13,p(0,0,0,.015f,0,0)),k(16,Pose.ZERO));
   };
  }
  private static Track head(float side,Action a){
@@ -38,7 +38,7 @@ final class AquaSpearMotion {
    case ROAST->track("head",k(0,Pose.ZERO),k(12,p(0,0,0,-.015f,0,-side*.01f)),k(24,p(0,0,0,-.02f,0,0)),k(36,p(0,0,0,-.015f,0,side*.01f)),k(48,Pose.ZERO));
    case LOAD->track("head",k(0,Pose.ZERO),k(5,p(0,0,0,-.05f,0,-side*.02f)),k(10,p(0,0,0,-.07f,0,-side*.03f)),k(14,p(0,0,0,-.025f,0,0)),k(18,Pose.ZERO));
    case UNLOAD->track("head",k(0,Pose.ZERO),k(5,p(0,0,0,.025f,0,side*.02f)),k(10,p(0,0,0,.04f,0,side*.03f)),k(14,p(0,0,0,.02f,0,0)),k(18,Pose.ZERO));
-   case THROW->track("head",k(0,p(0,0,0,.02f,0,-side*.02f)),k(3,p(0,0,0,.06f,0,-side*.04f)),k(6,p(0,0,0,-.04f,0,side*.04f)),k(10,p(0,0,0,-.02f,0,side*.02f)),k(13,Pose.ZERO),k(16,Pose.ZERO));
+   case THROW->track("head",k(0,Pose.ZERO),k(3,p(0,0,0,.06f,0,-side*.04f)),k(6,p(0,0,0,-.04f,0,side*.04f)),k(10,p(0,0,0,-.02f,0,side*.02f)),k(13,Pose.ZERO),k(16,Pose.ZERO));
   };
  }
  private static Clip make(Action a,InteractionHand hand,HumanoidArm arm){
@@ -48,7 +48,7 @@ final class AquaSpearMotion {
   String armBone=side>0?"right_arm":"left_arm",otherArm=side>0?"left_arm":"right_arm";
   var tracks=new ArrayList<Track>();tracks.add(arm(armBone,side,a));tracks.add(body(side,a));tracks.add(head(side,a));
   switch(a){
-   case ROAST->tracks.add(track(handBone,k(0,p(0,0,0,.025f,0,side*.025f)),k(12,p(-side*.65f,1.1f,-.8f,.10f,side*.025f,side*.07f)),k(24,p(0,1.7f,-.3f,.04f,0,side*.02f)),k(36,p(side*.65f,1.1f,.4f,-.04f,-side*.025f,-side*.07f)),k(48,p(0,0,0,.025f,0,side*.025f))));
+   case ROAST->tracks.add(track(handBone,k(0,p(0,0,0,.025f,0,side*.025f)),k(12,p(-side*.8f,1.6f,-1.0f,.10f,side*.03f,side*.08f)),k(24,p(0,2.4f,-1.6f,.15f,0,side*.025f)),k(36,p(side*.8f,1.5f,-.6f,.08f,-side*.03f,-side*.08f)),k(48,p(0,0,0,.025f,0,side*.025f))));
    case LOAD->{
     tracks.add(track(handBone,k(0,Pose.ZERO),k(4,p(0,0,-.12f,.025f,0,side*.02f)),k(9,p(0,0,-.10f,.015f,0,side*.015f)),k(14,Pose.ZERO),k(18,Pose.ZERO)));
     tracks.add(track(otherHand,k(0,Pose.ZERO),k(3,p(-side*1.1f,-.35f,-.9f,.12f,0,-side*.10f)),k(7,p(-side*2.1f,-.1f,-1.7f,.24f,side*.06f,-side*.16f)),k(10,p(-side*1.4f,.12f,-1.0f,.10f,0,-side*.08f)),k(14,p(-side*.35f,.05f,-.3f,.03f,0,-side*.02f)),k(18,Pose.ZERO)));
@@ -59,7 +59,7 @@ final class AquaSpearMotion {
     tracks.add(track(otherHand,k(0,Pose.ZERO),k(3,p(-side*1.0f,-.25f,-.8f,.10f,0,-side*.08f)),k(7,p(-side*1.9f,.05f,-1.6f,.22f,side*.05f,-side*.14f)),k(11,p(-side*1.3f,.3f,1.1f,.12f,0,-side*.08f)),k(14,p(-side*.6f,.2f,1.8f,.05f,0,-side*.03f)),k(18,Pose.ZERO)));
     tracks.add(arm(otherArm,-side,a));
    }
-   case THROW->tracks.add(track(handBone,k(0,p(0,0,.2f,-.08f,0,side*.02f)),k(3,p(0,0,.8f,-.35f,0,side*.08f)),k(6,p(0,-.3f,-2.1f,.48f,0,-side*.08f)),k(10,p(0,-.15f,-1.0f,.24f,0,-side*.04f)),k(13,p(0,0,-.2f,.05f,0,0)),k(16,Pose.ZERO)));
+   case THROW->tracks.add(track(handBone,k(0,Pose.ZERO),k(3,p(0,0,.8f,-.35f,0,side*.08f)),k(6,p(0,-.3f,-2.1f,.48f,0,-side*.08f)),k(10,p(0,-.15f,-1.0f,.24f,0,-side*.04f)),k(13,p(0,0,-.2f,.05f,0,0)),k(16,Pose.ZERO)));
   }
   boolean loop=a==Action.ROAST;return new Clip(loop?48:duration(a),loop,loop?5:3,loop?5:4,tracks);
  }
