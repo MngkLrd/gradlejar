@@ -37,11 +37,12 @@ public final class HitLocationChecks {
     private static final class TestArrow extends Arrow {
         TestArrow(ServerLevel level) { super(EntityType.ARROW, level); }
         void collide(EntityHitResult hit) { super.onHitEntity(hit); }
-        boolean stuck() { return inGround; }
     }
 
     private static void arrowHit(ServerPlayer player, ServerLevel level, Skeleton shooter,
-                                 Vec3 point, String label) {
+                                 Vec3 point, BodyPart expected, String label) {
+        BodyState body = BodyStates.get(player);
+        float before = body.health(expected);
         TestArrow arrow = new TestArrow(level);
         arrow.setOwner(shooter);
         arrow.setBaseDamage(2.0);
@@ -51,7 +52,7 @@ public final class HitLocationChecks {
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
         arrow.collide(hit);
-        check(arrow.stuck(), label + ": arrow bounced instead of being accepted");
+        check(body.health(expected) < before, label + ": actual arrow contact was not routed to " + expected);
         check(player.invulnerableTime <= 10, label + ": vanilla long damage gate was not shortened");
         arrow.discard();
     }
@@ -88,6 +89,11 @@ public final class HitLocationChecks {
                 check(HitLocation.classify(player, sidePoint(player, yaw, .70, 0)) == BodyPart.CHEST,
                         "upper centerline must not default to right arm at yaw " + yaw);
             }
+            player.setYRot(180);
+            player.yHeadRot = 180;
+            player.yBodyRot = 0;
+            check(HitLocation.classify(player, sidePoint(player, 0, .70, .22)) == BodyPart.LEFT_ARM,
+                    "head/camera yaw must not mirror body-side classification");
 
             player.setYRot(0);
             player.yBodyRot = 0;
@@ -111,18 +117,18 @@ public final class HitLocationChecks {
             player.yBodyRot = 0;
             player.yHeadRot = 0;
             player.invulnerableTime = 0;
-            arrowHit(player, level, shooter, sidePoint(player, 0, .70, .22), "left arm");
+            arrowHit(player, level, shooter, sidePoint(player, 0, .70, .22), BodyPart.LEFT_ARM, "left arm");
             check(body.health(BodyPart.LEFT_ARM) < BodyPart.LEFT_ARM.maximum
                     && body.health(BodyPart.RIGHT_ARM) == BodyPart.RIGHT_ARM.maximum, "actual left-arm arrow damage");
-            arrowHit(player, level, shooter, sidePoint(player, 0, .70, -.22), "right arm");
+            arrowHit(player, level, shooter, sidePoint(player, 0, .70, -.22), BodyPart.RIGHT_ARM, "right arm");
             check(body.health(BodyPart.RIGHT_ARM) < BodyPart.RIGHT_ARM.maximum, "actual right-arm arrow damage");
-            arrowHit(player, level, shooter, sidePoint(player, 0, .22, .22), "left leg");
+            arrowHit(player, level, shooter, sidePoint(player, 0, .22, .22), BodyPart.LEFT_LEG, "left leg");
             check(body.health(BodyPart.LEFT_LEG) < BodyPart.LEFT_LEG.maximum, "actual left-leg arrow damage");
-            arrowHit(player, level, shooter, sidePoint(player, 0, .22, -.22), "right leg");
+            arrowHit(player, level, shooter, sidePoint(player, 0, .22, -.22), BodyPart.RIGHT_LEG, "right leg");
             check(body.health(BodyPart.RIGHT_LEG) < BodyPart.RIGHT_LEG.maximum, "actual right-leg arrow damage");
 
             float rightLegAfterSideHit = body.health(BodyPart.RIGHT_LEG);
-            arrowHit(player, level, shooter, sidePoint(player, 0, .22, 0), "centerline");
+            arrowHit(player, level, shooter, sidePoint(player, 0, .22, 0), BodyPart.STOMACH, "centerline");
             check(body.health(BodyPart.STOMACH) < BodyPart.STOMACH.maximum
                     && body.health(BodyPart.RIGHT_LEG) == rightLegAfterSideHit,
                     "centerline projectile damages torso, not right leg");
