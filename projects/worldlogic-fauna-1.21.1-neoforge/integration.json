@@ -100,17 +100,19 @@
     {
       "id": "worldlogic:animations",
       "version": 1,
-      "min_revision": 0,
+      "min_revision": 1,
       "required": true,
       "operations": [
         "register_clip",
         "play",
         "playback",
-        "register_rig"
+        "register_rig",
+        "register_routine",
+        "routine_clip"
       ],
       "status": "implemented",
       "fallback": "Required Core playback; no local action timeline or routine state.",
-      "notes": "Core 1.5.8 cd6434ad candidate, animation API v1 rev0."
+      "notes": "Core 1.5.8 animation capability v1 rev1, stacked provider PR #290 (source 1e0cb675ebc39382119b965f218f32b897f39eb5). Rev0 cannot route species-specific routines."
     }
   ],
   "features": [
@@ -128,7 +130,8 @@
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaInteractionPresets.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/animation/FaunaMotionClips.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/animation/FaunaAnimationBridge.java",
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/client/FaunaClient.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/client/FaunaClient.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/animation/FaunaRoutineClips.java"
       ],
       "provides": [
         "worldlogic_fauna:species_content"
@@ -138,7 +141,7 @@
         "worldlogic:capability_discovery",
         "worldlogic:animations"
       ],
-      "integration_review": "Core v1 rev2 owns ecology, social/sex state, perception, fear, rest and routine decisions. Five species register behavior presets; presentation reads sex and current mode with staggered bounded sampling. Removed player avoidance goal; retain lower-priority panic for injury/fire and defensive melee. Core-only natural spawn and previous lifecycle adapters preserved. Joint compile/runtime and client review pending. Core rev3 opt-in ritual rivalry deer/boar; escort deer/squirrel; defense bear/boar/lynx. No addon pack hunting or duplicated parent/rival state. Core 1.5.8 animation runtime now applies shared routine modes and additive secondary animation; Fauna registers five rigs and three accepted-hit species clips. Removed independent POSE byte, routine mode queries and attackTime animation. Species locomotion remains model-native baseline per Core contract. No damage schedule change. Joint tests pending. Three additional species: moose (solitary, antlered males), European bison (herd), African wild dog (family, pack hunt up to 4). Existing Core profile/interaction/animation registration reused. No new AI controller. Three additional species: reindeer (herd; antlers both adult sexes), saiga (herd; male-only horns), snow leopard (solitary alpine predator). Maps migrated to Map.ofEntries to exceed ten species. Uses existing Core API only. Six additional species: badger, wolverine, musk ox, lemming, blue wildebeest, spotted hyena. Two explicit pack hunters (wild dog four, hyena five); cross-species prey links; no parallel scavenging or burrowing simulation. Core forage and recovery gaps remain."
+      "integration_review": "Core v1 rev2 owns ecology, social/sex state, perception, fear, rest and routine decisions. Five species register behavior presets; presentation reads sex and current mode with staggered bounded sampling. Removed player avoidance goal; retain lower-priority panic for injury/fire and defensive melee. Core-only natural spawn and previous lifecycle adapters preserved. Joint compile/runtime and client review pending. Core rev3 opt-in ritual rivalry deer/boar; escort deer/squirrel; defense bear/boar/lynx. No addon pack hunting or duplicated parent/rival state. Core 1.5.8 animation runtime now applies shared routine modes and additive secondary animation; Fauna registers five rigs and three accepted-hit species clips. Removed independent POSE byte, routine mode queries and attackTime animation. Species locomotion remains model-native baseline per Core contract. No damage schedule change. Joint tests pending. Three additional species: moose (solitary, antlered males), European bison (herd), African wild dog (family, pack hunt up to 4). Existing Core profile/interaction/animation registration reused. No new AI controller. Three additional species: reindeer (herd; antlers both adult sexes), saiga (herd; male-only horns), snow leopard (solitary alpine predator). Maps migrated to Map.ofEntries to exceed ten species. Uses existing Core API only. Six additional species: badger, wolverine, musk ox, lemming, blue wildebeest, spotted hyena. Two explicit pack hunters (wild dog four, hyena five); cross-species prey links; no parallel scavenging or burrowing simulation. Core forage and recovery gaps remain. All 17 species declare 67 individual idle/rest/eligible forage/guard/rival loops through Core rev1; retain accepted-hit action clips and native locomotion baseline. Actual model-rig bone validation; no addon clock, selector, sync or duplicate behavior. Provider PR #290 and joint QA pending."
     }
   ],
   "tests": [
