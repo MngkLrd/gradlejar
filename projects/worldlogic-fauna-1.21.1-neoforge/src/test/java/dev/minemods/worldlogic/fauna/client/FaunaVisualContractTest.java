@@ -11,9 +11,9 @@ public final class FaunaVisualContractTest {
         for(var profile:FaunaSpecies.all()){
             var root=FaunaModel.createLayer(profile).bakeRoot();
             var model=new FaunaModel(root,profile);
-            check(model.animationRig().containsKey("skull"),profile.id()+" skull bone");
+            check(model.animationRig().containsKey("head"),profile.id()+" skull bone");
             check(model.animationRig().containsKey("body"),profile.id()+" body bone");
-            check(model.animationRig().containsKey("left_front_leg"),profile.id()+" front leg bone");
+            check(model.animationRig().containsKey("fl"),profile.id()+" front leg bone");
             count++;
         }
         check(count==17,"all species models baked");
