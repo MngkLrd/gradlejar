@@ -4,6 +4,12 @@
     "worldlogic:temperate_deciduous_forest",
     "worldlogic:mixed_forest",
     "worldlogic:alpine_meadow",
-    "worldlogic:montane_conifer_forest"
+    "worldlogic:montane_conifer_forest",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "minecraft:windswept_forest"
   ]
 }
