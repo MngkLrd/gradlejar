@@ -334,7 +334,7 @@
     {
       "id": "worldlogic:excavation",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "domains": [
         "excavation"
       ],
@@ -372,6 +372,12 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicExcavation",
           "semantics": "Canonical registered mineral specimen and intended processing product, no new recipes."
+        },
+        {
+          "id": "rock_fabric",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicExcavation",
+          "semantics": "Optional qualitative fabric and preferred plane by registered Core material identity; no world orientation or failure threshold."
         }
       ]
     },
