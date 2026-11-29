@@ -9,6 +9,7 @@ public final class FaunaRenderer extends MobRenderer<WildSpeciesEntity,FaunaMode
     public FaunaRenderer(EntityRendererProvider.Context context,FaunaSpecies.Profile p){
         super(context,new FaunaModel(context.bakeLayer(FaunaModel.layer(p)),p),p.width()*.4f);
         texture=ResourceLocation.fromNamespaceAndPath(FaunaSpecies.NAMESPACE,"textures/entity/"+p.path()+".png");
+        addLayer(new FaunaEyesLayer(this));
     }
     @Override public ResourceLocation getTextureLocation(WildSpeciesEntity entity){return texture;}
 }
