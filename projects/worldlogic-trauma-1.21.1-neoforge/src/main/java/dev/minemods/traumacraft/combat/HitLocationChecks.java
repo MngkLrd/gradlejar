@@ -34,16 +34,11 @@ public final class HitLocationChecks {
                 player.getZ() + leftZ * lateral);
     }
 
-    private static final class TestArrow extends Arrow {
-        TestArrow(ServerLevel level) { super(EntityType.ARROW, level); }
-        void collide(EntityHitResult hit) { super.onHitEntity(hit); }
-    }
-
     private static void arrowHit(ServerPlayer player, ServerLevel level, Skeleton shooter,
                                  Vec3 point, BodyPart expected, String label) {
         BodyState body = BodyStates.get(player);
         float before = body.health(expected);
-        TestArrow arrow = new TestArrow(level);
+        Arrow arrow = new Arrow(EntityType.ARROW, level);
         arrow.setOwner(shooter);
         arrow.setBaseDamage(2.0);
         arrow.setDeltaMovement(new Vec3(0, 0, 1));
@@ -51,8 +46,13 @@ public final class HitLocationChecks {
         arrow.setPos(player.getX(), player.getY() + .9, player.getZ());
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
-        arrow.collide(hit);
-        check(body.health(expected) < before, label + ": actual arrow contact was not routed to " + expected);
+        boolean accepted = player.hurt(player.damageSources().arrow(arrow, shooter), 2.0F);
+        check(accepted, label + ": ServerPlayer.hurt rejected the arrow before Trauma (alive="
+                + player.isAlive() + ", removed=" + player.isRemoved() + ", invulnerable="
+                + player.isInvulnerable() + ", abilityInvulnerable=" + player.getAbilities().invulnerable
+                + ", invulnerableTime=" + player.invulnerableTime + ")");
+        check(body.health(expected) < before, label + ": accepted arrow was not routed to " + expected
+                + " (active=" + dev.minemods.traumacraft.integration.WorldLogicBridge.active(player) + ")");
         check(player.invulnerableTime <= 10, label + ": vanilla long damage gate was not shortened");
         arrow.discard();
     }
