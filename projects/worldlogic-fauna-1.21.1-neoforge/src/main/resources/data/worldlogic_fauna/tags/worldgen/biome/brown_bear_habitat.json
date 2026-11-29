@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic:mixed_forest",
+    "worldlogic:humid_taiga",
+    "worldlogic:dark_conifer_taiga",
+    "worldlogic:montane_conifer_forest",
+    "worldlogic:continental_taiga"
+  ]
+}

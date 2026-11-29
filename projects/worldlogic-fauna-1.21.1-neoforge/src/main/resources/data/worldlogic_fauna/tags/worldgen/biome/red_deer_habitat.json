@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic:temperate_deciduous_forest",
+    "worldlogic:mixed_forest",
+    "worldlogic:alpine_meadow",
+    "worldlogic:montane_conifer_forest",
+    "worldlogic:temperate_steppe"
+  ]
+}

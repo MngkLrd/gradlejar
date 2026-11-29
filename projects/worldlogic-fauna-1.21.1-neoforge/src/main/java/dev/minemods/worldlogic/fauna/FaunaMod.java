@@ -3,6 +3,8 @@ package dev.minemods.worldlogic.fauna;
 import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
 import dev.minemods.worldlogic.fauna.entity.WildSpeciesEntity;
 import dev.minemods.worldlogic.fauna.integration.CoreFaunaBridge;
+import dev.minemods.worldlogic.fauna.integration.FaunaIntegrationChecks;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -42,6 +44,7 @@ public final class FaunaMod {
     public FaunaMod(IEventBus bus) {
         ENTITIES.register(bus);
         ITEMS.register(bus);
+        NeoForge.EVENT_BUS.addListener(FaunaIntegrationChecks::register);
         bus.addListener((FMLCommonSetupEvent event)->event.enqueueWork(()->{
             try { CoreFaunaBridge.register(); }
             catch(LinkageError err){throw new IllegalStateException("Install compatible Core 1.5.5 with lifecycle adapter (6be512c or later compatible API)",err);}

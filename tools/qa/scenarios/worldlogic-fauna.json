@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "Fauna draft entity registration and juvenile state smoke (not full product QA)",
+  "name": "Fauna draft entity registration and Core adapter fixture; not full production QA",
   "steps": [
     {
       "command": "forceload add 0 0",
@@ -70,53 +70,9 @@
       "assertion": true
     },
     {
-      "command": "summon worldlogic_fauna:red_deer 0 100 0 {Age:-24000,Tags:[\"qa_baby_red_deer\"],NoAI:1b}",
-      "expect": "Summoned"
-    },
-    {
-      "name": "Baby age state red_deer negative",
-      "command": "data get entity @e[type=worldlogic_fauna:red_deer,tag=qa_baby_red_deer,limit=1] Age",
-      "expect": "-[1-9][0-9]*",
-      "assertion": true
-    },
-    {
-      "command": "summon worldlogic_fauna:brown_bear 0 100 0 {Age:-24000,Tags:[\"qa_baby_brown_bear\"],NoAI:1b}",
-      "expect": "Summoned"
-    },
-    {
-      "name": "Baby age state brown_bear negative",
-      "command": "data get entity @e[type=worldlogic_fauna:brown_bear,tag=qa_baby_brown_bear,limit=1] Age",
-      "expect": "-[1-9][0-9]*",
-      "assertion": true
-    },
-    {
-      "command": "summon worldlogic_fauna:wild_boar 0 100 0 {Age:-24000,Tags:[\"qa_baby_wild_boar\"],NoAI:1b}",
-      "expect": "Summoned"
-    },
-    {
-      "name": "Baby age state wild_boar negative",
-      "command": "data get entity @e[type=worldlogic_fauna:wild_boar,tag=qa_baby_wild_boar,limit=1] Age",
-      "expect": "-[1-9][0-9]*",
-      "assertion": true
-    },
-    {
-      "command": "summon worldlogic_fauna:lynx 0 100 0 {Age:-24000,Tags:[\"qa_baby_lynx\"],NoAI:1b}",
-      "expect": "Summoned"
-    },
-    {
-      "name": "Baby age state lynx negative",
-      "command": "data get entity @e[type=worldlogic_fauna:lynx,tag=qa_baby_lynx,limit=1] Age",
-      "expect": "-[1-9][0-9]*",
-      "assertion": true
-    },
-    {
-      "command": "summon worldlogic_fauna:red_squirrel 0 100 0 {Age:-24000,Tags:[\"qa_baby_red_squirrel\"],NoAI:1b}",
-      "expect": "Summoned"
-    },
-    {
-      "name": "Baby age state red_squirrel negative",
-      "command": "data get entity @e[type=worldlogic_fauna:red_squirrel,tag=qa_baby_red_squirrel,limit=1] Age",
-      "expect": "-[1-9][0-9]*",
+      "name": "Core registered profiles and lifecycle adapters",
+      "command": "worldlogic_fauna qa integration",
+      "expect": "FAUNA_CORE_INTEGRATION_PASSED",
       "assertion": true
     }
   ],
@@ -197,57 +153,13 @@
       ]
     },
     {
-      "id": "baby-red_deer",
+      "id": "core-fauna-integration",
       "kind": "mechanic",
-      "subject": "worldlogic_fauna:red_deer negative juvenile age",
+      "subject": "Core profiles, adapters, juvenile/old/adult presentation, unknown region",
       "checks": [
         {
           "backend": "server",
-          "name": "Baby age state red_deer negative"
-        }
-      ]
-    },
-    {
-      "id": "baby-brown_bear",
-      "kind": "mechanic",
-      "subject": "worldlogic_fauna:brown_bear negative juvenile age",
-      "checks": [
-        {
-          "backend": "server",
-          "name": "Baby age state brown_bear negative"
-        }
-      ]
-    },
-    {
-      "id": "baby-wild_boar",
-      "kind": "mechanic",
-      "subject": "worldlogic_fauna:wild_boar negative juvenile age",
-      "checks": [
-        {
-          "backend": "server",
-          "name": "Baby age state wild_boar negative"
-        }
-      ]
-    },
-    {
-      "id": "baby-lynx",
-      "kind": "mechanic",
-      "subject": "worldlogic_fauna:lynx negative juvenile age",
-      "checks": [
-        {
-          "backend": "server",
-          "name": "Baby age state lynx negative"
-        }
-      ]
-    },
-    {
-      "id": "baby-red_squirrel",
-      "kind": "mechanic",
-      "subject": "worldlogic_fauna:red_squirrel negative juvenile age",
-      "checks": [
-        {
-          "backend": "server",
-          "name": "Baby age state red_squirrel negative"
+          "name": "Core registered profiles and lifecycle adapters"
         }
       ]
     }

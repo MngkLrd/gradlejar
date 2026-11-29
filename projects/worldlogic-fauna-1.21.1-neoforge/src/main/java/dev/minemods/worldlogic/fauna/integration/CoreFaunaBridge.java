@@ -2,6 +2,8 @@ package dev.minemods.worldlogic.fauna.integration;
 import dev.minemods.worldlogic.api.WorldLogicCapabilities;
 import dev.minemods.worldlogic.api.WorldLogicFauna;
 import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
+import dev.minemods.worldlogic.fauna.api.FaunaContent;
+import java.util.List;
 import dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets;
 import dev.minemods.worldlogic.fauna.entity.WildSpeciesEntity;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +42,11 @@ public final class CoreFaunaBridge {
             api.registerSpecies(id,profile);
             api.registerLifecycle(id,LIFECYCLE);
         }
+        WorldLogicCapabilities.register(FaunaContent.KEY,FaunaSpecies.API_REVISION,FaunaSpecies.NAMESPACE,new FaunaContent(){
+            public List<FaunaSpecies.Profile> all(){return FaunaSpecies.all();}
+            public Optional<FaunaSpecies.Profile> find(String id){return FaunaSpecies.find(id);}
+            public Optional<FaunaEcologyPresets.Preset> ecologyPreset(String id){return FaunaEcologyPresets.find(id);}
+        });
         contract=api;
     }
     private static Set<ResourceLocation> ids(Set<String> ids){return ids.stream().map(ResourceLocation::parse).collect(Collectors.toUnmodifiableSet());}

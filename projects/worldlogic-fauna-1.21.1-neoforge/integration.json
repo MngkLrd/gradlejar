@@ -13,18 +13,21 @@
     {
       "id": "worldlogic_fauna:species_content",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "domains": [
         "species_content"
       ],
       "entrypoints": [
         "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
-        "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets"
+        "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets",
+        "dev.minemods.worldlogic.fauna.api.FaunaContent"
       ],
       "documentation": "projects/worldlogic-fauna-1.21.1-neoforge/API.md",
       "source_paths": [
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java",
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaContent.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java"
       ],
       "operations": [
         {
@@ -48,7 +51,29 @@
       ]
     }
   ],
-  "consumes": [],
+  "consumes": [
+    {
+      "id": "worldlogic:fauna_ecology",
+      "version": 1,
+      "min_revision": 0,
+      "required": true,
+      "operations": [
+        "registerSpecies",
+        "registerLifecycle",
+        "profile",
+        "snapshot",
+        "habitat",
+        "population"
+      ],
+      "notes": "Requires Core 1.5.5 lifecycle-adapter build at 6be512c or compatible later; same-revision earlier artifact lacks registerLifecycle."
+    },
+    {
+      "id": "worldlogic:capability_discovery",
+      "version": 1,
+      "min_revision": 0,
+      "required": true
+    }
+  ],
   "features": [
     {
       "id": "species_content",
@@ -56,13 +81,18 @@
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/FaunaMod.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/entity/WildSpeciesEntity.java",
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/FaunaIntegrationChecks.java"
       ],
       "provides": [
         "worldlogic_fauna:species_content"
       ],
-      "consumes": [],
-      "integration_review": "Core #280 candidate provides fauna_ecology v1 rev0; no runtime bridge until compatible Core dependency artifact is available. Addon exposes exact existing biome IDs and normalized species tolerances, plus offspring factory. Core nativeBirth/birth currently restrict four vanilla species. No independent physiology, breeding, hunting or spawns."
+      "consumes": [
+        "worldlogic:fauna_ecology",
+        "worldlogic:capability_discovery"
+      ],
+      "integration_review": "Typed Core 1.5.5 (6be512c) registration, species profiles, same-type offspring factory and presentation callback. Core owns needs, trust, age, pregnancy, hunting, group/population and insertion. Native spawn placement/biome modifiers restrict to real Core biome IDs; Core vetoes unsuitable habitat. Bear aquatic prey deferred. No actual joint QA yet."
     }
   ],
   "tests": [
@@ -72,6 +102,15 @@
         "worldlogic_fauna:species_content"
       ],
       "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/test/java/dev/minemods/worldlogic/fauna/api/SpeciesContractTest.java",
+      "status": "implemented"
+    },
+    {
+      "id": "fauna.core.integration",
+      "capabilities": [
+        "worldlogic:fauna_ecology",
+        "worldlogic_fauna:species_content"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-fauna.json",
       "status": "implemented"
     }
   ]

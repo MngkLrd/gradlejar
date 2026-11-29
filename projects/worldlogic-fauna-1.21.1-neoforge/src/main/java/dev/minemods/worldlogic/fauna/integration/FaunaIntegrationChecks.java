@@ -1,0 +1,55 @@
+package dev.minemods.worldlogic.fauna.integration;
+
+import dev.minemods.worldlogic.api.WorldLogicFauna;
+import dev.minemods.worldlogic.api.WorldLogicCapabilities;
+import dev.minemods.worldlogic.fauna.FaunaMod;
+import dev.minemods.worldlogic.fauna.api.*;
+import dev.minemods.worldlogic.fauna.entity.WildSpeciesEntity;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import java.util.Optional;
+
+/** Operator-only executable integration fixture. Does not insert test entities. */
+public final class FaunaIntegrationChecks {
+    public static void register(RegisterCommandsEvent event){
+        event.getDispatcher().register(Commands.literal("worldlogic_fauna")
+            .requires(s->s.hasPermission(2)).then(Commands.literal("qa").then(Commands.literal("integration")
+                .executes(ctx->{verify(ctx.getSource().getLevel());ctx.getSource().sendSuccess(()->Component.literal("FAUNA_CORE_INTEGRATION_PASSED"),false);return 1;}))));
+    }
+    static void verify(ServerLevel level){
+        var api=CoreFaunaBridge.contract();
+        var content=WorldLogicCapabilities.find(FaunaContent.KEY,2).orElseThrow();
+        require(content.all().equals(FaunaSpecies.all()),"public content capability");
+        for(var profile:content.all()){
+            var id=ResourceLocation.parse(profile.id());
+            var expected=content.ecologyPreset(profile.id()).orElseThrow();
+            var actual=api.profile(id).orElseThrow();
+            require(actual.biomes().stream().map(ResourceLocation::toString).collect(java.util.stream.Collectors.toSet()).equals(expected.biomes()),"biomes "+id);
+            require(actual.maturityDays()==expected.maturityDays()&&actual.groupLimit()==expected.groupLimit(),"profile "+id);
+            var adult=FaunaMod.types().get(profile).get().create(level);
+            require(adult!=null,"entity factory "+id);
+            var before=api.snapshot(adult,null).orElseThrow();
+            require(before.nativeReproduction()&&before.stage()==WorldLogicFauna.LifeStage.ADULT,"Core lifecycle "+id);
+            var child=CoreFaunaBridge.lifecycle().offspring(level,adult,Optional.empty());
+            require(child instanceof WildSpeciesEntity&&child!=adult&&child.getType()==adult.getType()&&!child.isAddedToLevel(),"unadded offspring "+id);
+            var juvenile=(WildSpeciesEntity)child;
+            CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.JUVENILE);
+            require(juvenile.isBaby()&&juvenile.getAttributeValue(Attributes.SCALE)<.6&&juvenile.getAttributeValue(Attributes.ATTACK_DAMAGE)==0,"juvenile presentation "+id);
+            CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.OLD);
+            require(juvenile.isOld()&&!juvenile.isBaby()&&juvenile.getAttributeValue(Attributes.MOVEMENT_SPEED)<profile.speed(),"old presentation "+id);
+            CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.ADULT);
+            require(!juvenile.isBaby()&&!juvenile.isOld()&&Math.abs(juvenile.getAttributeValue(Attributes.SCALE)-1)<.01,"adult restoration "+id);
+            var unknown=api.population(level,new BlockPos(29000000,80,29000000),id).orElseThrow();
+            require(!unknown.fullyLoaded()&&unknown.wild()==-1&&unknown.managed()==-1,"unloaded region is unknown "+id);
+            require(api.habitat(level,new BlockPos(29000000,80,29000000),id).isEmpty(),"no force load "+id);
+        }
+        require(api.profile(ResourceLocation.parse("worldlogic_fauna:missing")).isEmpty(),"unknown species");
+    }
+    private static void require(boolean value,String what){if(!value)throw new IllegalStateException("Fauna integration: "+what);}
+    private FaunaIntegrationChecks(){}
+}

@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#worldlogic_fauna:red_squirrel_habitat",
+  "spawners": [
+    {
+      "type": "worldlogic_fauna:red_squirrel",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 2
+    }
+  ]
+}
