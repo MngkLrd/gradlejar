@@ -16,8 +16,26 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Iterator;
 public final class TraumaEvents {
     private static final ThreadLocal<Boolean> INTERNAL=ThreadLocal.withInitial(()->false);
+    private record BackingHealth(ServerPlayer player,float health,float absorption) {}
+    private static final ThreadLocal<Deque<BackingHealth>> BACKING_HEALTH=ThreadLocal.withInitial(ArrayDeque::new);
+
+    private static void restoreBackingHealth(ServerPlayer player,boolean all) {
+        Deque<BackingHealth> pending=BACKING_HEALTH.get();
+        for(Iterator<BackingHealth> it=pending.iterator();it.hasNext();) {
+            BackingHealth receipt=it.next();
+            if(receipt.player()!=player) continue;
+            it.remove();
+            player.setHealth(Math.min(receipt.health(),player.getMaxHealth()));
+            player.setAbsorptionAmount(receipt.absorption());
+            if(!all) break;
+        }
+        if(pending.isEmpty()) BACKING_HEALTH.remove();
+    }
     private TraumaEvents() {}
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if(e.getEntity() instanceof ServerPlayer p){initializeLogin(p);ModNetwork.sync(p);}
@@ -76,6 +94,11 @@ public final class TraumaEvents {
         e.setInvulnerabilityTicks(0);
     }
 
+    /** Restore vanilla backing pools after the accepted epsilon hit; anatomy remains authoritative. */
+    public static void onDamagePost(LivingDamageEvent.Post e) {
+        if(e.getEntity() instanceof ServerPlayer p) restoreBackingHealth(p,false);
+    }
+
     public static void onDamage(LivingDamageEvent.Pre e) {
         if(INTERNAL.get() || !(e.getEntity() instanceof ServerPlayer p) || !WorldLogicBridge.active(p)) return;
         float amount=e.getNewDamage();
@@ -92,8 +115,16 @@ public final class TraumaEvents {
         applyDamage(p,b,e.getSource(),amount);
         DeathReports.observe(p,TraumaHistory.Kind.IMPACT,DeathReports.origin(e.getSource()),beforeImpact,b);
         DeathReports.hit(p,b,e.getSource(),alreadyFatal);
-        // Anatomical damage is the only normal survival damage. Preserve engine-level kill/void.
-        if(!VitalityBridge.engineFatalSource(e.getSource())) e.setNewDamage(b.vitalDestroyed()?Math.max(amount,p.getHealth()+p.getAbsorptionAmount()+1):0f);
+        // A literal zero makes LivingEntity.hurt return false, so vanilla projectiles bounce.
+        // Keep a tiny positive accepted hit, then restore hearts/absorption in LivingDamageEvent.Post.
+        // The real injury is applied once to BodyState above; this epsilon never becomes player health.
+        if(!VitalityBridge.engineFatalSource(e.getSource())) {
+            if(b.vitalDestroyed()) e.setNewDamage(Math.max(amount,p.getHealth()+p.getAbsorptionAmount()+1));
+            else {
+                BACKING_HEALTH.get().push(new BackingHealth(p,p.getHealth(),p.getAbsorptionAmount()));
+                e.setNewDamage(0.001F);
+            }
+        }
         // Post-attack invulnerability is configured earlier by onIncomingDamage().
         ModNetwork.sync(p);
     }
@@ -170,6 +201,8 @@ public final class TraumaEvents {
     }
     public static void onPlayerTick(EntityTickEvent.Post e) {
         if(!(e.getEntity() instanceof ServerPlayer p)) return;
+        // Safety net if a third-party event cancels the normal Post callback.
+        restoreBackingHealth(p,true);
         FunctionEvents.update(p);
         ClimbManager.tick(p);
         if(!WorldLogicBridge.active(p)){TreatmentManager.tick(p);if(p.tickCount%40==0)ModNetwork.syncGait(p);return;}
