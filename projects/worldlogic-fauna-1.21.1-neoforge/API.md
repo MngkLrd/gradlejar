@@ -15,7 +15,7 @@ Catalog now includes six new species, totaling seventeen. Public method signatur
 
 
 ### Species routine clips (Core animation capability v1 rev1)
-FaunaRoutineClips exposes immutable original per-species routine definitions: idle and rest for all 17, forage only for ground-foraging profiles, guard only for parental defense/escort profiles, rivalry only for opted-in species. Core owns clip playback, priority, token, blending and synchronization via registerClip/play/stop/playback. Fauna only maps Core-owned behavior snapshots to species clips; no duplicated ecology or AI. The rig verifies actual bone availability at construction. Core provider extension PR #290 is required; the older rev0 candidate cannot run this source. Existing melee clips remain priority 60. Native gait remains a baseline; these are additive standing-rest/alert/forage poses, not new sleep, burrow or feeding mechanics. Visual QA pending.
+FaunaRoutineClips exposes immutable original per-species routine definitions: idle and rest for all 17, forage only for ground-foraging profiles, guard only for parental defense/escort profiles, rivalry only for opted-in species. Core owns clip playback, priority, token, blending and synchronization via registerClip/play/stop/playback. Fauna only maps Core-owned behavior snapshots to species clips; no duplicated ecology or AI. The rig verifies actual bone availability at construction. The existing published Core 1.5.8 API v1 rev0 is sufficient; no Core extension is required. Existing melee clips remain priority 60. Native gait remains a baseline; these are additive standing-rest/alert/forage poses, not new sleep, burrow or feeding mechanics. Visual QA pending.
 
 
 ### Recumbent rest (requires Core animations v1 rev0)
