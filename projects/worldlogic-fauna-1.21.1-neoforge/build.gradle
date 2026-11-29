@@ -36,7 +36,7 @@ dependencies {
 tasks.named('compileJava') {
     doFirst {
         if (!coreJar.isPresent() || !file(coreJar.get()).isFile())
-            throw new GradleException('Set -PworldlogicCoreJar=/path/to/compatible-core-1.5.8.jar (fauna_ecology rev3 and animations v1 rev2 required)')
+            throw new GradleException('Set -PworldlogicCoreJar=/path/to/compatible-core-1.5.8.jar (fauna_ecology rev3 and animations v1 rev0 required)')
     }
 }
 
