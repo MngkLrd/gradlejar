@@ -13,7 +13,8 @@ import java.util.LinkedHashMap;
 public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     private final ModelPart root,head,tail,fl,fr,rl,rr;
     private final boolean deer;
-    private final ModelPart[] shins;
+    private final ModelPart[] shins,legs;
+    private final float[] gaitOffsets;
     private final ModelPart earL,earR;
     private final ModelPart tailMid,tailTip;
     private final ModelPart jaw;
@@ -32,6 +33,8 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         head=neck!=null?neck.getChild("head"):root.getChild("head");
         tail=root.getChild("tail");fl=root.getChild("fl");fr=root.getChild("fr");rl=root.getChild("rl");rr=root.getChild("rr");
         shins=new ModelPart[]{fl.getChild("fl_shin"),fr.getChild("fr_shin"),rl.getChild("rl_shin"),rr.getChild("rr_shin")};
+        legs=new ModelPart[]{fl,fr,rl,rr};
+        gaitOffsets=squirrel?new float[]{0,.38f,Mth.PI,Mth.PI+.38f}:new float[]{0,Mth.PI,Mth.PI,0};
         earL=head.getChild("ear_l");earR=head.getChild("ear_r");
         tailMid=p==FaunaSpecies.RED_SQUIRREL?tail.getChild("tailmid"):null;
         tailTip=tailMid!=null?tailMid.getChild("tailtip"):(p==FaunaSpecies.LYNX||p==FaunaSpecies.WILD_BOAR?tail.getChild("tailtip"):null);
@@ -67,10 +70,8 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         // Native locomotion baseline only. Core applies all routine/action/idle layers after setupAnim.
         float phase=limbSwing*.6662f*pace;
         float a=Mth.clamp(amount,0,1)*stepAmplitude;
-        float[] offsets=squirrel?new float[]{0,.38f,Mth.PI,Mth.PI+.38f}:new float[]{0,Mth.PI,Mth.PI,0};
-        ModelPart[] legs={fl,fr,rl,rr};
         for(int i=0;i<legs.length;i++){
-            float stride=Mth.cos(phase+offsets[i]);
+            float stride=Mth.cos(phase+gaitOffsets[i]);
             legs[i].xRot+=stride*a;
             shins[i].xRot+=Math.max(0,-stride)*a*.48f;
         }
