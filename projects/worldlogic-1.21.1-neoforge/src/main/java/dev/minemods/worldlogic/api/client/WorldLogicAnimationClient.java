@@ -103,6 +103,7 @@ public final class WorldLogicAnimationClient{
   if(Float.isFinite(bottom[0]))scope.apply(root,new Pose(0,Math.max(-16f,Math.min(16f,24f-bottom[0])),0,0,0,0,0,0,0),1);
  }
  private static boolean groundedClip(Clip clip){return clip.tracks().stream().anyMatch(t->t.bone().equals("ground_root"));}
+ private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
  private static float smooth(float t){t=clamp(t,0,1);return t*t*(3-2*t);}
  private static float clamp(float v,float min,float max){return Math.max(min,Math.min(max,v));}
  private static float mix(float a,float b,float t){return a+(b-a)*t;}
@@ -280,7 +281,7 @@ public final class WorldLogicAnimationClient{
   float weight=landingWeight(p,partial)*strength;if(weight<=0)return;
   for(String bone:List.of("body","head","left_arm","right_arm","left_leg","right_leg"))scope.apply(rig.get(bone),landingPose(p,bone,partial),weight);
  }
- private static Pose samplePlayerMotion(Player p,String bone,float partial,Optional<Playback> playback){
+ private static Optional<Pose> samplePlayerMotion(Player p,String bone,float partial,Optional<Playback> playback){
   ActionBlend actions=transition(p,playback,partial);float strength=1-actions.actionWeight();Pose pose=Pose.ZERO;
   if(p.hurtTime==0&&playerMotionEligible(p)){
    pose=add(pose,playerLocomotionPose(p,bone,partial),strength);
@@ -295,7 +296,7 @@ public final class WorldLogicAnimationClient{
    pose=add(pose,airPose(p,bone,partial),airWeight(p,partial)*strength);
   }
   pose=add(pose,sampleActions(actions,bone,partial),1);
-  return pose;
+  return pose.equals(Pose.ZERO)?Optional.empty():Optional.of(pose);
  }
  private static void animalAmbient(Scope scope,Map<String,ModelPart> rig,LivingEntity e,float age,float seed,float move,float phase,float strength){
   float calm=1-move;
