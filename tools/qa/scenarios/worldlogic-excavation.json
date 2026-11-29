@@ -1010,7 +1010,7 @@
       "checks": [
         {
           "backend": "server",
-          "name": "animation"
+          "name": "animation-core-registration"
         }
       ]
     }
