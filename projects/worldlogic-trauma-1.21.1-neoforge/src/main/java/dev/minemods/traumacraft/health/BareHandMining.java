@@ -24,7 +24,7 @@ public final class BareHandMining {
         public float bleedingChance(){return this==NONE?0:.20f;}
     }
     public static Hazard hazard(BlockState state){
-        if(state==null||state.isAir())return Hazard.NONE;
+        if(state==null||state.isAir()||state.is(BlockTags.LEAVES))return Hazard.NONE;
         if(state.is(BlockTags.LOGS)||state.is(BlockTags.PLANKS))return Hazard.WOOD;
         if(state.is(BlockTags.BASE_STONE_OVERWORLD)||state.is(BlockTags.BASE_STONE_NETHER))return Hazard.STONE;
         var profile=WorldLogicApi.physicalBlock(state);
@@ -32,12 +32,13 @@ public final class BareHandMining {
             var dominant=profile.components().stream().max(Comparator.comparingDouble(PhysicalMaterials.Component::volumeM3)).orElse(null);
             if(dominant!=null){
                 var id=dominant.materialId();
-                if(PhysicalMaterials.woodProperties(id).isPresent())return Hazard.WOOD;
+                if(PhysicalMaterials.woodProperties(id).isPresent()&&dominant.volumeM3()>=.08)return Hazard.WOOD;
                 if(ROCK.contains(id.getPath()))return Hazard.STONE;
             }
         }
         String family=WorldLogicApi.materialFamily(state);
         if("wood".equals(family))return Hazard.WOOD;
+        if("ricochet_stone".equals(family))return Hazard.STONE;
         return Hazard.NONE;
     }
     public static Hazard risk(BlockState state,ItemStack held){
