@@ -71,6 +71,7 @@ public final class ReleaseChecks {
  }
  public static void verifyWorld(net.minecraft.server.level.ServerLevel l){
   AnimationChecks.verifyWorld(l);
+  PolarClimateAudit.verify(l);
   PhysicalMaterialChecks.verifyLoaded(l);
   ExcavationChecks.verify(l);
   HealChecks.verify(l);

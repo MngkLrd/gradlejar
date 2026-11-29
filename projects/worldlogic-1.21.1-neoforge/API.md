@@ -321,3 +321,6 @@ Wire review: corrected extra varint read reported by initial compiler. The world
 
 ### Marine regression with Aqua
 Core retains the native sea column, standalone actual COD placement predicate, squid and invalid fluid controls. When `worldlogic_aqua` is loaded, the actual four vanilla natural-fish placement predicates must instead be false; manually accepted spawn placement and Aqua's registered `aquaculture:perch` placement must not be vetoed. Aqua's own habitat and actual species spawning assertions remain required in exact joint QA; Core does not own Aqua population selection. No changes to production spawn policy.
+
+### Polar climate diagnostic (#276)
+Operator `/worldlogic climate_audit` reports actual loaded biome, coordinates, seed, regional thermal index, reference air C, season offset, local weather delta, final ambient C and loaded surface snow/ice counts within 8 blocks. Snow/ice counts are candidate surface resources, not a pathfinding/access guarantee. Never loads or changes terrain. A positive summer temperature can coexist with persistent full snow blocks; no blanket cold-biome clamp or new worldgen applied without observed evidence. Source fixture covers unloaded position and distinct full snow/layer classification. Seeded polar samples and Thermal joint verification remain required.
