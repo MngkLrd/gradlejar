@@ -36,6 +36,29 @@ public final class FaunaRoutineClips {
         Map.entry("wildebeest",t(Style.GRAZER,true,false,false,true,47,70,37,29,25,.22f,.26f,.17f,1.30f,-.16f,.32f)),
         Map.entry("spotted_hyena",t(Style.HYENA,false,true,false,true,46,75,0,25,0,.25f,.18f,.21f,0,-.06f,0))
     );
+    // Additive model-space pose authored against each actual rig. Root support is solved by Core.
+    private record RestPose(float front,float frontShin,float hind,float hindShin,float roll,
+                            float neck,float head,float headYaw,float tailPitch,float tailYaw,
+                            float tipPitch,float midYaw,float tipYaw,float bodyCenterY,float lower){}
+    private static final Map<String,RestPose> REST_POSES=Map.ofEntries(
+        Map.entry("red_deer",new RestPose(1.55f,-2.85f,-1.55f,2.85f,0.04f,0.65f,0.10f,0.38f,0.00f,0.00f,0.00f,0.00f,0.00f,9.00f,8.50f)),
+        Map.entry("brown_bear",new RestPose(1.55f,0.85f,-1.75f,-0.85f,0.35f,0.03f,0.10f,0.30f,0.15f,0.00f,0.00f,0.00f,0.00f,10.00f,3.80f)),
+        Map.entry("wild_boar",new RestPose(1.75f,0.85f,-1.75f,-0.85f,0.04f,0.00f,-0.25f,0.16f,0.12f,0.00f,0.25f,0.00f,0.30f,12.00f,4.70f)),
+        Map.entry("lynx",new RestPose(1.55f,-2.75f,-1.75f,2.75f,0.48f,0.00f,0.10f,0.35f,0.15f,0.00f,0.30f,0.00f,0.35f,12.00f,6.00f)),
+        Map.entry("red_squirrel",new RestPose(1.75f,0.55f,-1.75f,-0.85f,0.12f,0.00f,-0.06f,0.22f,0.35f,0.65f,0.25f,0.65f,0.45f,19.00f,1.50f)),
+        Map.entry("moose",new RestPose(1.55f,-2.85f,-1.55f,2.85f,0.04f,0.55f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,6.00f,10.50f)),
+        Map.entry("european_bison",new RestPose(1.55f,-2.75f,-1.55f,2.75f,0.04f,0.03f,-0.12f,0.12f,1.12f,0.00f,0.35f,0.00f,0.25f,8.00f,5.50f)),
+        Map.entry("african_wild_dog",new RestPose(1.55f,-2.75f,-1.75f,2.85f,0.28f,0.08f,0.08f,0.25f,0.40f,0.45f,0.25f,0.00f,0.40f,13.00f,5.00f)),
+        Map.entry("reindeer",new RestPose(1.55f,-2.85f,-1.55f,2.85f,0.04f,0.55f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,9.00f,9.00f)),
+        Map.entry("saiga",new RestPose(1.55f,-2.75f,-1.55f,2.75f,0.04f,0.12f,-0.06f,0.20f,0.00f,0.00f,0.00f,0.00f,0.00f,13.00f,6.30f)),
+        Map.entry("snow_leopard",new RestPose(1.55f,-2.75f,-1.75f,2.75f,0.48f,0.00f,0.10f,0.38f,0.44f,0.84f,0.10f,0.85f,0.85f,12.00f,5.50f)),
+        Map.entry("badger",new RestPose(1.55f,0.55f,-1.75f,-0.55f,0.16f,0.00f,-0.13f,0.20f,0.18f,0.00f,0.00f,0.00f,0.00f,17.00f,1.50f)),
+        Map.entry("wolverine",new RestPose(1.55f,0.55f,-1.75f,-0.85f,0.26f,0.00f,0.05f,0.22f,0.25f,0.40f,0.15f,0.00f,0.45f,15.00f,3.20f)),
+        Map.entry("musk_ox",new RestPose(1.55f,-2.75f,-1.55f,2.75f,0.03f,0.02f,-0.10f,0.15f,0.25f,0.00f,0.00f,0.00f,0.00f,10.00f,3.50f)),
+        Map.entry("lemming",new RestPose(1.75f,0.85f,-1.75f,-0.85f,0.00f,0.00f,-0.10f,0.12f,0.00f,0.00f,0.00f,0.00f,0.00f,21.00f,0.30f)),
+        Map.entry("wildebeest",new RestPose(1.55f,-2.85f,-1.55f,2.85f,0.04f,0.19f,0.04f,0.22f,1.20f,0.00f,0.25f,0.00f,0.22f,9.00f,8.00f)),
+        Map.entry("spotted_hyena",new RestPose(1.55f,-2.75f,-1.55f,2.75f,0.26f,0.00f,0.06f,0.24f,0.40f,0.30f,0.25f,0.00f,0.30f,13.00f,5.90f))
+    );
     private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
     private static Pose breath(float y){return new Pose(0,0,0,0,0,0,0,y,0);}
     /** Quarter phases permit asymmetrical anticipation/settle, with exact loop seams. */
@@ -69,14 +92,32 @@ public final class FaunaRoutineClips {
         ears(out,n,0,t.ear());tail(out,n,t,t.tail()*.65f,t.style()==Style.RODENT&&t.mid()?-.10f:0);
         return loop(n,5,out);
     }
-    private static Clip rest(Tuning t){
-        int n=t.rest();var out=new ArrayList<Track>();float p=t.restPitch();
-        if(t.neck())out.add(wave("neck",n,rot(p*.60f,0,0),rot(p*.72f,0,0)));
-        out.add(wave("skull",n,rot(t.neck()?p*.40f:p,0,.035f),rot(t.neck()?p*.45f:p+.025f,0,.035f)));
-        out.add(wave("body",n,breath(.012f),breath(t.style()==Style.BEAR?.035f:.025f)));
-        ears(out,n,.06f,t.ear()*.23f);
-        tail(out,n,t,t.tail()*.12f,t.style()==Style.FELINE?.12f:0);
-        return loop(n,8,out);
+    private static Track hold(String bone,int n,Pose pose){return new Track(bone,List.of(new Keyframe(0,pose,Curve.SMOOTH),new Keyframe(n,pose,Curve.SMOOTH)));}
+    private static Clip rest(String species,Tuning t){
+        int n=t.rest();var out=new ArrayList<Track>();var p=Objects.requireNonNull(REST_POSES.get(species),species);
+        // Entire model moves together (body, chest, rump, head, legs). Root recentering
+        // compensates side lean; Core resolves actual lowest cuboid during every blend.
+        float center=(float)(p.bodyCenterY()*Math.sin(p.roll()));
+        out.add(hold("ground_root",n,new Pose(center,p.lower(),0,0,0,p.roll(),0,0,0)));
+        out.add(hold("left_front_leg",n,rot(p.front(),0,.03f)));
+        out.add(hold("right_front_leg",n,rot(p.front(),0,-.03f)));
+        out.add(hold("left_hind_leg",n,rot(p.hind(),0,.03f)));
+        out.add(hold("right_hind_leg",n,rot(p.hind(),0,-.03f)));
+        out.add(hold("left_front_shin",n,rot(p.frontShin(),0,0)));
+        out.add(hold("right_front_shin",n,rot(p.frontShin(),0,0)));
+        out.add(hold("left_hind_shin",n,rot(p.hindShin(),0,0)));
+        out.add(hold("right_hind_shin",n,rot(p.hindShin(),0,0)));
+        if(t.neck())out.add(wave("neck",n,rot(p.neck(),0,0),rot(p.neck()+.018f,0,0)));
+        out.add(wave("skull",n,rot(p.head(),p.headYaw(),p.roll()*.25f),rot(p.head()+.022f,p.headYaw(),p.roll()*.25f)));
+        out.add(wave("body",n,breath(.010f),breath(t.style()==Style.BEAR?.028f:.021f)));
+        ears(out,n,.06f,t.ear()*.10f);
+        // The large cat/squirrel tail curls across the flank; short tails remain still.
+        out.add(wave("tail",n,rot(p.tailPitch(),p.tailYaw(),0),rot(p.tailPitch()+.012f,p.tailYaw()+t.tail()*.035f,0)));
+        if(t.mid())out.add(hold("tail_mid",n,rot(0,p.midYaw(),0)));
+        if(t.tip())out.add(hold("tail_tip",n,rot(p.tipPitch(),p.tipYaw(),0)));
+        // Fade in once on REST entry; the looping pose holds rather than standing each cycle.
+        // Core handles cancellation and a grounded, bounded stand-up blend.
+        return new Clip(n,true,16,12,out);
     }
     private static Clip forage(Tuning t){
         int n=t.forage();var out=new ArrayList<Track>();float p=t.feedingPitch();
@@ -121,14 +162,14 @@ public final class FaunaRoutineClips {
         for(var p:FaunaSpecies.all()){
             var t=Objects.requireNonNull(TUNING.get(p.path()),p.path());
             var clips=new EnumMap<Routine,Clip>(Routine.class);
-            clips.put(Routine.IDLE,idle(t));clips.put(Routine.REST,rest(t));
+            clips.put(Routine.IDLE,idle(t));clips.put(Routine.REST,rest(p.path(),t));
             if(FaunaBehaviorPresets.find(p.id()).orElseThrow().groundForaging())clips.put(Routine.FORAGE,forage(t));
             var interaction=FaunaInteractionPresets.find(p.id()).orElseThrow();
             if(interaction.defense()!=FaunaInteractionPresets.Defense.NONE)clips.put(Routine.GUARD,guard(t));
             if(interaction.rivalry())clips.put(Routine.RIVAL,rival(t));
             all.put(p.path(),Map.copyOf(clips));
         }
-        if(!all.keySet().equals(TUNING.keySet()))throw new IllegalStateException("Routine tuning catalog mismatch");
+        if(!all.keySet().equals(TUNING.keySet())||!all.keySet().equals(REST_POSES.keySet()))throw new IllegalStateException("Routine tuning catalog mismatch");
         return Map.copyOf(all);
     }
     private static final Map<String,Map<Routine,Clip>> CLIPS=build();
