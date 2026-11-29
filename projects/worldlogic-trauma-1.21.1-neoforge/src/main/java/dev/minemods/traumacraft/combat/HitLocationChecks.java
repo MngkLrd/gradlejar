@@ -70,7 +70,7 @@ public final class HitLocationChecks {
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
         var source = player.damageSources().arrow(arrow, shooter);
         player.invulnerableTime = 20;
-        dev.minemods.traumacraft.mixin.TraumaDamageCooldownMixin.clearPhysicalCooldown(player, source);
+        PhysicalHitCooldown.clear(player, source);
         check(player.invulnerableTime == 0, label + ": active physical hurt window was not cleared before vanilla checks");
         var container = new DamageContainer(source, 2.0F);
         NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(player, container));
