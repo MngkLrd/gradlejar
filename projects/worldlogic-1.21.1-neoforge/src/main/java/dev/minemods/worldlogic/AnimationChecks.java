@@ -71,7 +71,7 @@ final class AnimationChecks{
   rejected=false;try{new Track("head",List.of(new Keyframe(0,a,Curve.LINEAR),new Keyframe(0,b,Curve.LINEAR)));}catch(IllegalArgumentException ex){rejected=true;}require(rejected,"duplicate keyframe");
   var json=AnimationJson.parse(new java.io.StringReader("{\"length_ticks\":20,\"tracks\":{\"head\":[{\"tick\":0},{\"tick\":20,\"rotation\":[1,0,0]}]}}"));
   require(json.lengthTicks()==20&&Math.abs(json.tracks().getFirst().sample(10).rx()-.5f)<.00001,"original JSON clip");
-   var cubicJson=AnimationJson.parse(new java.io.StringReader("{\\"length_ticks\\":10,\\"loop\\":true,\\"tracks\\":{\\"body\\":[{\\"tick\\":0,\\"curve\\":\\"catmull_rom\\"},{\\"tick\\":5},{\\"tick\\":10}]}}"));
+    var cubicJson=AnimationJson.parse(new java.io.StringReader("{\"length_ticks\":10,\"loop\":true,\"tracks\":{\"body\":[{\"tick\":0,\"curve\":\"catmull_rom\"},{\"tick\":5},{\"tick\":10}]}}"));
    require(cubicJson.loop()&&cubicJson.tracks().getFirst().frames().getFirst().curve()==Curve.CATMULL_ROM,"cubic JSON curve parsing");
  }
 }
