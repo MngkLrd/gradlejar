@@ -1,0 +1,43 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.148' }
+group='dev.minemods.excavation'
+version='0.7.0'
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+neoForge { version=project.neo_version; runs { client { client() }; server { server(); programArgument '--nogui' } }; mods { worldlogicexcavation { sourceSet(sourceSets.main) } } }
+dependencies { compileOnly 'dev.minemods.worldlogic:worldlogic-neoforge-mc1.21.1:1.5.8'; runtimeOnly 'dev.minemods.worldlogic:worldlogic-neoforge-mc1.21.1:1.5.8' }
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.release=21 }
+tasks.named('jar') { archiveFileName='worldlogicexcavation-neoforge-mc1.21.1-0.7.0.jar' }
+apply from: 'assets.gradle'
+// Standalone executable verification belongs to its own source set, not Gradle's JUnit discovery.
+sourceSets {
+ verification {
+  java.srcDir 'src/verification/java'
+  compileClasspath += sourceSets.main.output
+  runtimeClasspath += sourceSets.main.output
+ }
+}
+tasks.register('fractureMathCheck', JavaExec) { dependsOn tasks.named('verificationClasses'); classpath=sourceSets.verification.runtimeClasspath; mainClass='dev.minemods.excavation.FractureMathCheck' }
+tasks.register('miningAnimationClipCheck', JavaExec) {
+ dependsOn tasks.named('verificationClasses')
+ classpath=sourceSets.verification.runtimeClasspath
+ mainClass='dev.minemods.excavation.MiningAnimationClipCheck'
+}
+tasks.named('check') { dependsOn tasks.named('fractureMathCheck'), tasks.named('miningAnimationClipCheck') }
+
+ // Compile the actual pure geometry and preview renderer separately: no Minecraft classes or processResources cycle.
+sourceSets {
+ guidePreview {
+  java.srcDirs=['src/main/java','src/guidePreview/java']
+  java.include '**/FractureMath.java','**/NotchGeometry.java','**/StrikePhysics.java','**/GuidePreview.java'
+ }
+}
+def guidePreviewOutput=layout.buildDirectory.dir('generated/excavationGuidePreview')
+tasks.register('generateGuidePreview',JavaExec) {
+ dependsOn tasks.named('compileGuidePreviewJava')
+ classpath=sourceSets.guidePreview.runtimeClasspath
+ mainClass='dev.minemods.excavation.GuidePreview'
+ args guidePreviewOutput.get().file('assets/worldlogicexcavation/textures/gui/excavation_preview.png').asFile.absolutePath
+ inputs.files(sourceSets.guidePreview.allJava)
+ outputs.dir(guidePreviewOutput)
+}
+sourceSets.main.resources.srcDir(guidePreviewOutput)
+tasks.named('processResources') { dependsOn tasks.named('generateGuidePreview') }

@@ -1,0 +1,35 @@
+{
+  "name": "Your pickaxe has ambitions",
+  "category": "worldlogic:excavation",
+  "icon": "minecraft:diamond_pickaxe",
+  "sortnum": 1,
+  "flag": "mod:worldlogicexcavation",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:diamond_pickaxe",
+      "link_recipe": true,
+      "text": "Use the right tool. Wooden and golden pickaxes cannot mine iron ore. The blow is rejected, with no ore, effort or wear. Hitting harder won't help."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Stone (Core 1.5.3, hardness 2):$(br)Wood: 8 hits, ~2.25 s.$(br)Stone: 6, ~1.10 s.$(br)Iron: 4, ~0.75 s.$(br)Diamond: 3, ~0.60 s.$(br)Netherite: 3, ~0.50 s.$(br)Gold: 2, ~0.35 s."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Iron ore:$(br)Stone: 7 hits, ~2.30 s.$(br)Iron: 5, ~1.50 s.$(br)Diamond: 3, ~1.20 s.$(br)Netherite: 3, ~1.00 s.$(br)Wood and gold: cannot mine."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Examples assume a rested grounded player without enchantments or effects. Time is first to last accepted blow; fast blocks can finish in one hit. Rock and soil target 1.5×; ore 2× normal Core mining time. The first pickaxe windup takes 0.1 s; subsequent impact intervals keep the previous budget."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Want exact numbers? Aim at the block, hold the tool and enter /wlexcavation timing. See the current calculation. Rock, tool, effects, water, fatigue and posture matter. Slow clicks take longer."
+    },
+    {
+      "type": "patchouli:empty",
+      "draw_filler": false
+    }
+  ]
+}

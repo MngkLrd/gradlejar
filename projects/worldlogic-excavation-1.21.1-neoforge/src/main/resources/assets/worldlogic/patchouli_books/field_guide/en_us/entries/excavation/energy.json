@@ -1,0 +1,27 @@
+{
+  "name": "Your body didn't sign the contract",
+  "category": "worldlogic:excavation",
+  "icon": "minecraft:cooked_beef",
+  "sortnum": 2,
+  "flag": "mod:worldlogicexcavation",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:cooked_beef",
+      "link_recipe": true,
+      "text": "Each accepted intermediate strike costs a share of effort. Core charges the successful final break normally. Protection checks, misses and early clicks do not consume effort. Every accepted strike wears the tool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Stamina is shared: running, jumping, combat, chopping and mining use Core's system. There is no separate miner battery. Harder rock costs more work. Fatigue reduces mining speed and cut strength."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Above 40% fatigue Core gradually lowers mining efficiency. At maximum fatigue the mining speed multiplier reaches 0.55. Take a break before organizing an underground team-building disaster."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Food, water and rest support you through installed Metabolism, Hydration and Trauma systems. See their chapters. Excavation does not replace them or give secret bonuses for hitting walls."
+    }
+  ]
+}

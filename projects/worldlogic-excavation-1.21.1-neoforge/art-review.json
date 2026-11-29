@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "assets": {
+    "projects/worldlogic-excavation-1.21.1-neoforge/src/main/resources/assets/worldlogicexcavation/textures/item/iron_fragment_small.png": {
+      "material_profile": "other",
+      "verdict": "PASS",
+      "references": [
+        {
+          "id": "minecraft:item/iron_ingot",
+          "minecraft": "1.21.1",
+          "sha256": "4625aa2c32c74bd6796c7ba8e7ee6300db8d2f24fb38c9d9324a63b262a44391"
+        }
+      ],
+      "findings": {
+        "silhouette": "One compact jagged shard reads as a single broken iron fragment at native 16px scale, with no ingot silhouette.",
+        "cluster_structure": "A single tapered chip has a clear center of mass and remains distinct from the larger clustered fragment icons.",
+        "micro_contrast": "Eight-color ramp keeps dark cuts, cool midtones and two warm inclusions legible without noisy one-pixel speckling.",
+        "light_and_volume": "A narrow bright upper edge and darker lower bevel give the shard volume while preserving a transparent silhouette.",
+        "material_continuity": "Cool iron planes stay consistent across the face; restrained warm oxidation is limited to a few embedded pixels.",
+        "edge_variation": "Uneven broken edges avoid a smooth oval nugget contour and remain readable after nearest-neighbour scaling.",
+        "variant_identity": "The smallest variant is a single shard, not a reduced copy of the raw-iron sprite or a miniature ingot.",
+        "vanilla_comparison": "Compared with the atlas-listed vanilla iron ingot, this is deliberately raw fractured material rather than a finished bar.",
+        "functional_material_cues": "The texture communicates a recoverable metal fragment through fractured facets, metallic highlights and sparse oxidation."
+      },
+      "comparison": "Compared with the atlas-listed vanilla iron ingot, this is deliberately raw fractured material rather than a finished bar.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_ingot",
+        "reference": "minecraft:item/iron_ingot",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Use the vanilla iron material ramp and high-contrast bevel cues, while drawing a new fractured shard silhouette.",
+        "reference_limit": "The ingot is only a palette and lighting reference; no ingot contour, pixel arrangement or texture region is reused.",
+        "native_view": "Reviewed at native 16x16 and nearest-neighbour enlargement; the shard remains a single readable cluster with transparent corners.",
+        "context_view": "Placed beside medium and large variants, the small shard reads as the least processed, lowest-volume piece.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-excavation-1.21.1-neoforge/src/main/resources/assets/worldlogicexcavation/textures/item/iron_fragment_medium.png": {
+      "material_profile": "other",
+      "verdict": "PASS",
+      "references": [
+        {
+          "id": "minecraft:item/iron_ingot",
+          "minecraft": "1.21.1",
+          "sha256": "4625aa2c32c74bd6796c7ba8e7ee6300db8d2f24fb38c9d9324a63b262a44391"
+        }
+      ],
+      "findings": {
+        "silhouette": "Two joined angular pieces form a compact medium cluster with a silhouette visibly wider than the single shard.",
+        "cluster_structure": "A central mass and offset upper chip create layered depth instead of simply enlarging the small fragment.",
+        "micro_contrast": "The eight-color ramp separates shadow seams, iron midtones and warm inclusions at one-pixel boundaries.",
+        "light_and_volume": "Bright bevel pixels face upward while the underside and internal join use darker values to show overlap.",
+        "material_continuity": "The two pieces share the same cool iron base, with rust accents used sparingly as embedded material variation.",
+        "edge_variation": "Broken corners and a shallow seam keep the cluster irregular without dissolving its inventory-scale outline.",
+        "variant_identity": "The medium icon has a two-piece cluster identity and does not duplicate either neighbouring size variant.",
+        "vanilla_comparison": "The vanilla ingot reference supplies metallic value contrast only; the candidate keeps an unworked mineral-fragment construction.",
+        "functional_material_cues": "The cluster reads as a larger recoverable iron mass through joined shards, bevels and limited oxidation."
+      },
+      "comparison": "The vanilla ingot reference supplies metallic value contrast only; the candidate keeps an unworked mineral-fragment construction.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_ingot",
+        "reference": "minecraft:item/iron_ingot",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Apply vanilla metal value grouping and crisp edge highlights to a newly authored pair of joined fragments.",
+        "reference_limit": "Do not reuse the iron ingot bar silhouette or raw-iron sprite; only the material-light relationship is referenced.",
+        "native_view": "Reviewed at native 16x16 and nearest-neighbour enlargement; the central join and two-piece silhouette remain clear.",
+        "context_view": "The three-icon family shows a visible progression from one shard to two joined pieces to a dense irregular mass.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-excavation-1.21.1-neoforge/src/main/resources/assets/worldlogicexcavation/textures/item/iron_fragment_large.png": {
+      "material_profile": "other",
+      "verdict": "PASS",
+      "references": [
+        {
+          "id": "minecraft:item/iron_ingot",
+          "minecraft": "1.21.1",
+          "sha256": "4625aa2c32c74bd6796c7ba8e7ee6300db8d2f24fb38c9d9324a63b262a44391"
+        }
+      ],
+      "findings": {
+        "silhouette": "A broad irregular iron mass occupies the large icon with a broken shoulder and uneven lower edge.",
+        "cluster_structure": "Several fused facets form one substantial cluster, not a scaled-up duplicate of the medium pair.",
+        "micro_contrast": "Eight colors preserve distinct dark fractures, midtone plates, bright metallic edges and sparse warm oxidation.",
+        "light_and_volume": "Alternating upper highlights and lower shadow planes make the cluster feel thick rather than flat or stamped.",
+        "material_continuity": "The same cool iron palette binds the family while warm inclusions remain small and subordinate.",
+        "edge_variation": "The outline varies across all sides, with angular chips and recessed cuts rather than a smooth nugget perimeter.",
+        "variant_identity": "The largest variant reads as a dense fused chunk and remains distinct from both the single shard and paired chips.",
+        "vanilla_comparison": "Compared with vanilla iron ingot material cues, this remains a raw irregular mass with no finished bar geometry.",
+        "functional_material_cues": "A larger iron reserve is communicated by fused volume, fractured planes and a consistent metallic light ramp."
+      },
+      "comparison": "Compared with vanilla iron ingot material cues, this remains a raw irregular mass with no finished bar geometry.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_ingot",
+        "reference": "minecraft:item/iron_ingot",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Reuse only the vanilla metal highlight/shadow relationship; author a unique dense fragment silhouette and facet layout.",
+        "reference_limit": "No vanilla item pixels or silhouette are copied; the ingot is restricted to color-value comparison for metal readability.",
+        "native_view": "Reviewed at native 16x16 and nearest-neighbour enlargement; the broad silhouette remains legible without antialiasing.",
+        "context_view": "In the full family, this is the densest piece and has the greatest visual mass while preserving the same iron palette.",
+        "context_type": "icon_family"
+      }
+    }
+  }
+}
