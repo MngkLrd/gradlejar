@@ -253,7 +253,7 @@
       "consumes": [
         "worldlogic:animations"
       ],
-      "integration_review": "Core 1.5.8 animation API owns clip registration, playback, interpolation and tracking synchronization. Core's first-person mixin applies main_hand/off_hand tracks to held items; its native PlayerModel rig animates third person. Excavation adds only a support-arm renderer that samples off_hand when the offhand is empty. No duplicate held-item transform, local pose clock or mining-pose packet.",
+      "integration_review": "Core 1.5.8 animation API owns playback, interpolation, action lifetime and tracking synchronization. Core's native PlayerModel and FirstPersonAnimationMixin apply third- and first-person main/off-hand tracks. Excavation's only client render bridge draws the empty support arm for the mining_support marker; no duplicate first-person hand transform or local pose clock.",
       "no_public_surface_reason": "Consumer-only clip registration and first-person render adapter; no new public Excavation capability."
     }
   ],
