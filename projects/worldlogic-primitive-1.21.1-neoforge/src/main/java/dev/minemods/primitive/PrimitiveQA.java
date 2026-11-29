@@ -198,7 +198,7 @@ final class PrimitiveQA {
                         check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.ASSEMBLED,"second assembly "+kind);
                         var second=p.getMainHandItem();
                         check(second.is(Primitive.toolItem(kind))&&FractureData.read(second).orElseThrow().equals(s),"second output "+kind);
-                        check(p.getInventory().countItem(Primitive.toolItem(kind))==1,"first output lost "+kind);
+                        check(p.getInventory().countItem(Primitive.toolItem(kind))==2,"both outputs retained "+kind);
                         check(p.getInventory().countItem(Items.STICK)==0&&p.getInventory().countItem(Primitive.LASH.get())==0,"second material debit "+kind);
                         check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.REJECTED,"assembled output reused "+kind);
                     }
