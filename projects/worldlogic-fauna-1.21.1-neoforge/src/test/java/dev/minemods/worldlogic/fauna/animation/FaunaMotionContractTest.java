@@ -7,7 +7,7 @@ public final class FaunaMotionContractTest {
     private static void require(boolean value,String what){if(!value)throw new AssertionError(what);}
     public static void main(String[] args){
         var clips=FaunaMotionClips.attacks();
-        require(clips.keySet().equals(Set.of("brown_bear","wild_boar","lynx","moose","european_bison","african_wild_dog","snow_leopard")),"only native melee species");
+        require(clips.keySet().equals(Set.of("brown_bear","wild_boar","lynx","moose","european_bison","african_wild_dog","snow_leopard","badger","wolverine","musk_ox","wildebeest","spotted_hyena")),"only native melee species");
         Set<String> rig=Set.of("tail_mid","neck","skull","jaw","left_ear","right_ear","left_front_leg","right_front_leg","left_front_shin","right_front_shin");
         int tracks=0,samples=0;
         for(var entry:clips.entrySet()){

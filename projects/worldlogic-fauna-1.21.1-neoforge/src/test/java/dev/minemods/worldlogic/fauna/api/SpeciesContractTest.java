@@ -6,7 +6,7 @@ public final class SpeciesContractTest {
     }
     public static void main(String[] args) {
         var ids = new HashSet<String>();
-        check(FaunaSpecies.all().size() == 11, "eleven profiles");
+        check(FaunaSpecies.all().size() == 17, "seventeen profiles");
         for (var profile : FaunaSpecies.all()) {
             check(ids.add(profile.id()),"unique id");
             check(FaunaSpecies.find(profile.id()).orElseThrow() == profile,"lookup identity");
@@ -52,7 +52,7 @@ public final class SpeciesContractTest {
         check(FaunaInteractionPresets.all().keySet().equals(ids),"one interaction profile per species");
         for(var p:FaunaSpecies.all()){
             var x=FaunaInteractionPresets.find(p.id()).orElseThrow();
-            check(x.packHunting()==(p==FaunaSpecies.AFRICAN_WILD_DOG)&&x.maxPack()==(p==FaunaSpecies.AFRICAN_WILD_DOG?4:1),"explicit wild dog pack opt-in");
+            check(x.packHunting()==(p==FaunaSpecies.AFRICAN_WILD_DOG||p==FaunaSpecies.SPOTTED_HYENA)&&x.maxPack()==(p==FaunaSpecies.AFRICAN_WILD_DOG?4:p==FaunaSpecies.SPOTTED_HYENA?5:1),"explicit pack opt-ins");
             check(!x.packHunting()||(!p.preyHints().isEmpty()&&p.diet()==FaunaSpecies.Diet.CARNIVORE),"pack requires carnivore prey");
             check(x.defense()!=FaunaInteractionPresets.Defense.DEFEND||p.attack()>0,"defense requires melee");
         }
@@ -62,6 +62,9 @@ public final class SpeciesContractTest {
         catch(IllegalArgumentException expected){}
         check(FaunaSpecies.SNOW_LEOPARD.preyHints().contains(FaunaSpecies.RED_DEER.id()),"mountain food chain");
         check(FaunaEcologyPresets.find(FaunaSpecies.REINDEER.id()).orElseThrow().biomes().contains("worldlogic:lichen_tundra"),"tundra reindeer");
+        for(var predator:FaunaSpecies.all())for(var prey:predator.preyHints())if(prey.startsWith(FaunaSpecies.NAMESPACE+":"))check(FaunaSpecies.find(prey).isPresent()&&!prey.equals(predator.id()),"valid addon prey");
+        check(FaunaSpecies.WOLVERINE.preyHints().contains(FaunaSpecies.LEMMING.id()),"tundra food chain");
+        check(FaunaSpecies.SPOTTED_HYENA.preyHints().contains(FaunaSpecies.WILDEBEEST.id()),"savanna food chain");
         System.out.println("FAUNA_SPECIES_CONTRACT_PASSED");
     }
 }

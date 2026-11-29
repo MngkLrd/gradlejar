@@ -25,7 +25,7 @@ public final class FaunaIntegrationChecks {
     }
     static void verify(ServerLevel level){
         var api=CoreFaunaBridge.contract();
-        var content=WorldLogicCapabilities.find(FaunaContent.KEY,6).orElseThrow();
+        var content=WorldLogicCapabilities.find(FaunaContent.KEY,7).orElseThrow();
         require(content.all().equals(FaunaSpecies.all()),"public content capability");
         for(var profile:content.all()){
             var id=ResourceLocation.parse(profile.id());

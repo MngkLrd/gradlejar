@@ -25,7 +25,13 @@ public final class FaunaInteractionPresets {
         Map.entry(FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(true,4,Defense.DEFEND,false)),
         Map.entry(FaunaSpecies.REINDEER.id(),new Preset(false,1,Defense.ESCORT,true)),
         Map.entry(FaunaSpecies.SAIGA.id(),new Preset(false,1,Defense.ESCORT,true)),
-        Map.entry(FaunaSpecies.SNOW_LEOPARD.id(),new Preset(false,1,Defense.DEFEND,false))
+        Map.entry(FaunaSpecies.SNOW_LEOPARD.id(),new Preset(false,1,Defense.DEFEND,false)),
+        Map.entry(FaunaSpecies.BADGER.id(),new Preset(false,1,Defense.DEFEND,false)),
+        Map.entry(FaunaSpecies.WOLVERINE.id(),new Preset(false,1,Defense.DEFEND,false)),
+        Map.entry(FaunaSpecies.MUSK_OX.id(),new Preset(false,1,Defense.DEFEND,true)),
+        Map.entry(FaunaSpecies.LEMMING.id(),new Preset(false,1,Defense.NONE,false)),
+        Map.entry(FaunaSpecies.WILDEBEEST.id(),new Preset(false,1,Defense.DEFEND,true)),
+        Map.entry(FaunaSpecies.SPOTTED_HYENA.id(),new Preset(true,5,Defense.DEFEND,false))
     );
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}

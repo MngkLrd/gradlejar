@@ -26,7 +26,13 @@ public final class FaunaBehaviorPresets {
         Map.entry(FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(Activity.ANY,false,false,112,24)),
         Map.entry(FaunaSpecies.REINDEER.id(),new Preset(Activity.ANY,true,true,96,20)),
         Map.entry(FaunaSpecies.SAIGA.id(),new Preset(Activity.DAY,true,true,80,20)),
-        Map.entry(FaunaSpecies.SNOW_LEOPARD.id(),new Preset(Activity.NIGHT,false,false,112,24))
+        Map.entry(FaunaSpecies.SNOW_LEOPARD.id(),new Preset(Activity.NIGHT,false,false,112,24)),
+        Map.entry(FaunaSpecies.BADGER.id(),new Preset(Activity.NIGHT,false,false,40,14)),
+        Map.entry(FaunaSpecies.WOLVERINE.id(),new Preset(Activity.ANY,false,false,112,22)),
+        Map.entry(FaunaSpecies.MUSK_OX.id(),new Preset(Activity.ANY,true,false,80,18)),
+        Map.entry(FaunaSpecies.LEMMING.id(),new Preset(Activity.ANY,true,true,16,8)),
+        Map.entry(FaunaSpecies.WILDEBEEST.id(),new Preset(Activity.DAY,true,false,112,20)),
+        Map.entry(FaunaSpecies.SPOTTED_HYENA.id(),new Preset(Activity.NIGHT,false,false,112,24))
     );
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}

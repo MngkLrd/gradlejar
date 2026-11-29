@@ -37,7 +37,13 @@ public final class FaunaEcologyPresets {
         Map.entry(FaunaSpecies.AFRICAN_WILD_DOG.id(),new Preset(ids("dry_savanna","humid_savanna","thorn_scrub","subtropical_grassland"),7,75,3,12,8,false,0.25,0.95,0.08,0.7)),
         Map.entry(FaunaSpecies.REINDEER.id(),new Preset(ids("lichen_tundra","moist_tundra","shrub_tundra","forest_tundra","continental_taiga"),7,95,4,12,12,false,-0.95,0.3,0.15,0.85)),
         Map.entry(FaunaSpecies.SAIGA.id(),new Preset(ids("cold_steppe","shortgrass_steppe","temperate_steppe"),5,65,3,9,12,false,-0.55,0.76,0.1,0.65)),
-        Map.entry(FaunaSpecies.SNOW_LEOPARD.id(),new Preset(ids("alpine_meadow","alpine_tundra","montane_conifer_forest"),9,95,4,16,3,false,-0.85,0.38,0.15,0.83))
+        Map.entry(FaunaSpecies.SNOW_LEOPARD.id(),new Preset(ids("alpine_meadow","alpine_tundra","montane_conifer_forest"),9,95,4,16,3,false,-0.85,0.38,0.15,0.83)),
+        Map.entry(FaunaSpecies.BADGER.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","temperate_rainforest","mediterranean_scrub"),5,65,3,12,5,false,-0.45,0.65,0.25,0.9)),
+        Map.entry(FaunaSpecies.WOLVERINE.id(),new Preset(ids("continental_taiga","dark_conifer_taiga","forest_tundra","alpine_meadow","shrub_tundra"),8,85,4,16,3,false,-0.9,0.35,0.15,0.85)),
+        Map.entry(FaunaSpecies.MUSK_OX.id(),new Preset(ids("lichen_tundra","moist_tundra","shrub_tundra","dry_tundra","forest_tundra"),11,120,5,18,10,false,-1,0.15,0.08,0.8)),
+        Map.entry(FaunaSpecies.LEMMING.id(),new Preset(ids("lichen_tundra","moist_tundra","shrub_tundra","forest_tundra","continental_taiga"),2,25,1,4,8,false,-1,0.32,0.12,0.9)),
+        Map.entry(FaunaSpecies.WILDEBEEST.id(),new Preset(ids("dry_savanna","humid_savanna","subtropical_grassland","thorn_scrub"),8,85,4,13,14,false,0.22,1,0.08,0.78)),
+        Map.entry(FaunaSpecies.SPOTTED_HYENA.id(),new Preset(ids("dry_savanna","humid_savanna","thorn_scrub","subtropical_grassland"),8,90,4,14,9,false,0.2,1,0.08,0.78))
     );
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}

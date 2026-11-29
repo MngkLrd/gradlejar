@@ -20,5 +20,17 @@
   "entity.worldlogic_fauna.saiga": "Сайгак",
   "item.worldlogic_fauna.saiga_spawn_egg": "Яйцо призыва: Сайгак",
   "entity.worldlogic_fauna.snow_leopard": "Снежный барс",
-  "item.worldlogic_fauna.snow_leopard_spawn_egg": "Яйцо призыва: Снежный барс"
+  "item.worldlogic_fauna.snow_leopard_spawn_egg": "Яйцо призыва: Снежный барс",
+  "entity.worldlogic_fauna.badger": "Барсук",
+  "item.worldlogic_fauna.badger_spawn_egg": "Яйцо призыва: Барсук",
+  "entity.worldlogic_fauna.wolverine": "Росомаха",
+  "item.worldlogic_fauna.wolverine_spawn_egg": "Яйцо призыва: Росомаха",
+  "entity.worldlogic_fauna.musk_ox": "Овцебык",
+  "item.worldlogic_fauna.musk_ox_spawn_egg": "Яйцо призыва: Овцебык",
+  "entity.worldlogic_fauna.lemming": "Лемминг",
+  "item.worldlogic_fauna.lemming_spawn_egg": "Яйцо призыва: Лемминг",
+  "entity.worldlogic_fauna.wildebeest": "Голубой гну",
+  "item.worldlogic_fauna.wildebeest_spawn_egg": "Яйцо призыва: Голубой гну",
+  "entity.worldlogic_fauna.spotted_hyena": "Пятнистая гиена",
+  "item.worldlogic_fauna.spotted_hyena_spawn_egg": "Яйцо призыва: Пятнистая гиена"
 }

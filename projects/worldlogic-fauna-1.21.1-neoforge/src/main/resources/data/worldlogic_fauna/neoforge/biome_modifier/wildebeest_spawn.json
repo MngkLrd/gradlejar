@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#worldlogic_fauna:wildebeest_habitat",
+  "spawners": [
+    {
+      "type": "worldlogic_fauna:wildebeest",
+      "weight": 8,
+      "minCount": 3,
+      "maxCount": 5
+    }
+  ]
+}

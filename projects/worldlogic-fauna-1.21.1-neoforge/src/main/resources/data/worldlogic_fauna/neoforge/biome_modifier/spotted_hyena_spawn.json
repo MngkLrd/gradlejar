@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#worldlogic_fauna:spotted_hyena_habitat",
+  "spawners": [
+    {
+      "type": "worldlogic_fauna:spotted_hyena",
+      "weight": 3,
+      "minCount": 2,
+      "maxCount": 4
+    }
+  ]
+}

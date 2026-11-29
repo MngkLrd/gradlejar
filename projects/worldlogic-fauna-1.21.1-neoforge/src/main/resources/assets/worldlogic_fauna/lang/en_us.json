@@ -20,5 +20,17 @@
   "entity.worldlogic_fauna.saiga": "Saiga",
   "item.worldlogic_fauna.saiga_spawn_egg": "Saiga Spawn Egg",
   "entity.worldlogic_fauna.snow_leopard": "Snow Leopard",
-  "item.worldlogic_fauna.snow_leopard_spawn_egg": "Snow Leopard Spawn Egg"
+  "item.worldlogic_fauna.snow_leopard_spawn_egg": "Snow Leopard Spawn Egg",
+  "entity.worldlogic_fauna.badger": "European Badger",
+  "item.worldlogic_fauna.badger_spawn_egg": "European Badger Spawn Egg",
+  "entity.worldlogic_fauna.wolverine": "Wolverine",
+  "item.worldlogic_fauna.wolverine_spawn_egg": "Wolverine Spawn Egg",
+  "entity.worldlogic_fauna.musk_ox": "Musk Ox",
+  "item.worldlogic_fauna.musk_ox_spawn_egg": "Musk Ox Spawn Egg",
+  "entity.worldlogic_fauna.lemming": "Lemming",
+  "item.worldlogic_fauna.lemming_spawn_egg": "Lemming Spawn Egg",
+  "entity.worldlogic_fauna.wildebeest": "Blue Wildebeest",
+  "item.worldlogic_fauna.wildebeest_spawn_egg": "Blue Wildebeest Spawn Egg",
+  "entity.worldlogic_fauna.spotted_hyena": "Spotted Hyena",
+  "item.worldlogic_fauna.spotted_hyena_spawn_egg": "Spotted Hyena Spawn Egg"
 }
