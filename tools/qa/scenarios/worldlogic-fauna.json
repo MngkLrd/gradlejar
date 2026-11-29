@@ -10,6 +10,10 @@
       "wait": 3
     },
     {
+      "command": "scoreboard objectives add fauna_qa_age dummy",
+      "expect": "Created new objective"
+    },
+    {
       "name": "Summon red_deer",
       "command": "summon worldlogic_fauna:red_deer 0 100 0",
       "expect": "Summoned",
@@ -66,6 +70,86 @@
     {
       "name": "Verify red_squirrel exists",
       "command": "execute if entity @e[type=worldlogic_fauna:red_squirrel,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "command": "summon worldlogic_fauna:red_deer 0 100 0 {Age:-24000,Tags:[\"qa_baby_red_deer\"],NoAI:1b}",
+      "expect": "Summoned"
+    },
+    {
+      "name": "Baby age state red_deer",
+      "command": "execute as @e[type=worldlogic_fauna:red_deer,tag=qa_baby_red_deer,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
+      "expect": "Stored",
+      "assertion": false
+    },
+    {
+      "name": "Baby age state red_deer negative",
+      "command": "execute if entity @e[type=worldlogic_fauna:red_deer,tag=qa_baby_red_deer,scores={fauna_qa_age=..-1}]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "command": "summon worldlogic_fauna:brown_bear 0 100 0 {Age:-24000,Tags:[\"qa_baby_brown_bear\"],NoAI:1b}",
+      "expect": "Summoned"
+    },
+    {
+      "name": "Baby age state brown_bear",
+      "command": "execute as @e[type=worldlogic_fauna:brown_bear,tag=qa_baby_brown_bear,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
+      "expect": "Stored",
+      "assertion": false
+    },
+    {
+      "name": "Baby age state brown_bear negative",
+      "command": "execute if entity @e[type=worldlogic_fauna:brown_bear,tag=qa_baby_brown_bear,scores={fauna_qa_age=..-1}]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "command": "summon worldlogic_fauna:wild_boar 0 100 0 {Age:-24000,Tags:[\"qa_baby_wild_boar\"],NoAI:1b}",
+      "expect": "Summoned"
+    },
+    {
+      "name": "Baby age state wild_boar",
+      "command": "execute as @e[type=worldlogic_fauna:wild_boar,tag=qa_baby_wild_boar,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
+      "expect": "Stored",
+      "assertion": false
+    },
+    {
+      "name": "Baby age state wild_boar negative",
+      "command": "execute if entity @e[type=worldlogic_fauna:wild_boar,tag=qa_baby_wild_boar,scores={fauna_qa_age=..-1}]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "command": "summon worldlogic_fauna:lynx 0 100 0 {Age:-24000,Tags:[\"qa_baby_lynx\"],NoAI:1b}",
+      "expect": "Summoned"
+    },
+    {
+      "name": "Baby age state lynx",
+      "command": "execute as @e[type=worldlogic_fauna:lynx,tag=qa_baby_lynx,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
+      "expect": "Stored",
+      "assertion": false
+    },
+    {
+      "name": "Baby age state lynx negative",
+      "command": "execute if entity @e[type=worldlogic_fauna:lynx,tag=qa_baby_lynx,scores={fauna_qa_age=..-1}]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "command": "summon worldlogic_fauna:red_squirrel 0 100 0 {Age:-24000,Tags:[\"qa_baby_red_squirrel\"],NoAI:1b}",
+      "expect": "Summoned"
+    },
+    {
+      "name": "Baby age state red_squirrel",
+      "command": "execute as @e[type=worldlogic_fauna:red_squirrel,tag=qa_baby_red_squirrel,limit=1] store result score @s fauna_qa_age run data get entity @s Age",
+      "expect": "Stored",
+      "assertion": false
+    },
+    {
+      "name": "Baby age state red_squirrel negative",
+      "command": "execute if entity @e[type=worldlogic_fauna:red_squirrel,tag=qa_baby_red_squirrel,scores={fauna_qa_age=..-1}]",
       "expect": "Test passed",
       "assertion": true
     }
@@ -143,6 +227,61 @@
         {
           "backend": "server",
           "name": "Verify red_squirrel exists"
+        }
+      ]
+    },
+    {
+      "id": "baby-red_deer",
+      "kind": "mechanic",
+      "subject": "worldlogic_fauna:red_deer negative juvenile age",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Baby age state red_deer negative"
+        }
+      ]
+    },
+    {
+      "id": "baby-brown_bear",
+      "kind": "mechanic",
+      "subject": "worldlogic_fauna:brown_bear negative juvenile age",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Baby age state brown_bear negative"
+        }
+      ]
+    },
+    {
+      "id": "baby-wild_boar",
+      "kind": "mechanic",
+      "subject": "worldlogic_fauna:wild_boar negative juvenile age",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Baby age state wild_boar negative"
+        }
+      ]
+    },
+    {
+      "id": "baby-lynx",
+      "kind": "mechanic",
+      "subject": "worldlogic_fauna:lynx negative juvenile age",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Baby age state lynx negative"
+        }
+      ]
+    },
+    {
+      "id": "baby-red_squirrel",
+      "kind": "mechanic",
+      "subject": "worldlogic_fauna:red_squirrel negative juvenile age",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Baby age state red_squirrel negative"
         }
       ]
     }

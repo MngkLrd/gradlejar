@@ -13,16 +13,18 @@
     {
       "id": "worldlogic_fauna:species_content",
       "version": 1,
-      "revision": 0,
+      "revision": 1,
       "domains": [
         "species_content"
       ],
       "entrypoints": [
-        "dev.minemods.worldlogic.fauna.api.FaunaSpecies"
+        "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
+        "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets"
       ],
       "documentation": "projects/worldlogic-fauna-1.21.1-neoforge/API.md",
       "source_paths": [
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java"
       ],
       "operations": [
         {
@@ -36,6 +38,12 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
           "semantics": "Return immutable catalog."
+        },
+        {
+          "id": "ecology_preset",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets",
+          "semantics": "Return immutable species habitat and life-cycle tolerances; no runtime ecology evaluation."
         }
       ]
     }
@@ -47,13 +55,14 @@
       "source_paths": [
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/FaunaMod.java",
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/entity/WildSpeciesEntity.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/entity/WildSpeciesEntity.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java"
       ],
       "provides": [
         "worldlogic_fauna:species_content"
       ],
       "consumes": [],
-      "integration_review": "Core issue #268 owns ecology, needs and lifecycle. No Core runtime registration or duplicate state in this draft; Aqua owns aquatic species, Terrarian vegetation."
+      "integration_review": "Core #280 candidate provides fauna_ecology v1 rev0; no runtime bridge until compatible Core dependency artifact is available. Addon exposes exact existing biome IDs and normalized species tolerances, plus offspring factory. Core nativeBirth/birth currently restrict four vanilla species. No independent physiology, breeding, hunting or spawns."
     }
   ],
   "tests": [

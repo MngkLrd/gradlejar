@@ -10,12 +10,14 @@ import net.minecraft.util.Mth;
 /** Species-specific body plans, UVs and articulated motion. No server state is changed here. */
 public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     private final ModelPart root,head,tail,fl,fr,rl,rr;
+    private final boolean deer;
     private final float pace,tailSwing;
     public static ModelLayerLocation layer(FaunaSpecies.Profile p) {
         return new ModelLayerLocation(ResourceLocation.parse(p.id()),"main");
     }
     public FaunaModel(ModelPart root,FaunaSpecies.Profile p) {
         this.root=root;
+        deer=p==FaunaSpecies.RED_DEER;
         head=p==FaunaSpecies.RED_DEER?root.getChild("neck").getChild("head"):root.getChild("head");
         tail=root.getChild("tail");fl=root.getChild("fl");fr=root.getChild("fr");rl=root.getChild("rl");rr=root.getChild("rr");
         pace=switch(p.path()){case "red_deer" -> 1.15f;case "brown_bear" -> 0.78f;case "wild_boar" -> 1f;case "lynx" -> 1.25f;case "red_squirrel" -> 1.55f;default -> 1f;};
@@ -27,6 +29,7 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     @Override public ModelPart root(){return root;}
     @Override public void setupAnim(WildSpeciesEntity animal,float limbSwing,float amount,float age,float yaw,float pitch){
         root.getAllParts().forEach(ModelPart::resetPose);
+        if(deer){head.getChild("antler_l").visible=!animal.isBaby();head.getChild("antler_r").visible=!animal.isBaby();}
         head.yRot+=Mth.clamp(yaw,-65,65)*Mth.DEG_TO_RAD;
         head.xRot+=Mth.clamp(pitch,-35,35)*Mth.DEG_TO_RAD;
         float phase=limbSwing*.6662f*pace;

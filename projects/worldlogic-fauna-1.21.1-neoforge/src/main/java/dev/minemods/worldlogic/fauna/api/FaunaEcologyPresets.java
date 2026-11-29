@@ -1,0 +1,39 @@
+package dev.minemods.worldlogic.fauna.api;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/** Addon-owned species tolerances, expressed in the normalized units of Core Fauna v1 rev0.
+ *  No climate computation, spawning, pregnancy or population state is performed here. */
+public final class FaunaEcologyPresets {
+    public record Preset(Set<String> biomes,int maturityDays,int lifespanDays,int gestationDays,
+                         int birthIntervalDays,int groupLimit,boolean taming,
+                         double minThermal,double maxThermal,double minMoisture,double maxMoisture) {
+        public Preset {
+            biomes=Set.copyOf(biomes);
+            if(biomes.isEmpty() || biomes.stream().anyMatch(b->!b.matches("[a-z_]+:[a-z_]+")) ||
+                maturityDays<1 || maturityDays>120 || lifespanDays<=maturityDays+4 || lifespanDays>1000 ||
+                gestationDays<1 || gestationDays>60 || birthIntervalDays<2 || birthIntervalDays>120 ||
+                groupLimit<2 || groupLimit>32 || !Double.isFinite(minThermal) || !Double.isFinite(maxThermal) ||
+                !Double.isFinite(minMoisture) || !Double.isFinite(maxMoisture) ||
+                minThermal< -1 || maxThermal>1 || minThermal>maxThermal ||
+                minMoisture<0 || maxMoisture>1 || minMoisture>maxMoisture)
+                throw new IllegalArgumentException("Invalid ecology preset");
+        }
+    }
+    private static Set<String> ids(String... paths) {
+        return Set.of(paths).stream().map(p->p.contains(":")?p:"worldlogic:"+p).collect(Collectors.toUnmodifiableSet());
+    }
+    private static final Map<String,Preset> PRESETS=Map.of(
+        FaunaSpecies.RED_DEER.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","alpine_meadow","montane_conifer_forest","temperate_steppe","minecraft:forest","minecraft:meadow"),7,90,4,12,10,true,-.48,.65,.25,.85),
+        FaunaSpecies.BROWN_BEAR.id(),new Preset(ids("mixed_forest","humid_taiga","dark_conifer_taiga","montane_conifer_forest","continental_taiga","minecraft:taiga","minecraft:old_growth_pine_taiga"),12,120,5,20,2,false,-.70,.52,.32,.94),
+        FaunaSpecies.WILD_BOAR.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","temperate_rainforest","mediterranean_scrub","minecraft:forest","minecraft:dark_forest"),5,70,3,9,7,true,-.25,.78,.26,.95),
+        FaunaSpecies.LYNX.id(),new Preset(ids("mixed_forest","humid_taiga","light_conifer_taiga","dark_conifer_taiga","montane_conifer_forest","minecraft:taiga","minecraft:old_growth_spruce_taiga"),8,85,3,14,2,false,-.75,.48,.28,.90),
+        FaunaSpecies.RED_SQUIRREL.id(),new Preset(ids("temperate_deciduous_forest","mixed_forest","humid_taiga","light_conifer_taiga","dark_conifer_taiga","minecraft:forest","minecraft:taiga"),3,35,2,6,3,true,-.65,.62,.30,.90)
+    );
+    public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
+    public static Map<String,Preset> all(){return PRESETS;}
+    private FaunaEcologyPresets(){}
+}

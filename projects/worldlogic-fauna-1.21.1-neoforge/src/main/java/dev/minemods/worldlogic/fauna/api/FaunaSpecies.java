@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 public final class FaunaSpecies {
     public static final String NAMESPACE = "worldlogic_fauna";
     public static final int API_VERSION = 1;
-    public static final int API_REVISION = 0;
+    public static final int API_REVISION = 1;
     public enum Diet { HERBIVORE, OMNIVORE, CARNIVORE }
     public enum Social { HERD, SOLITARY, FAMILY }
     public enum Response { AVOID, DEFEND }
