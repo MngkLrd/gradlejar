@@ -222,7 +222,7 @@
       "assertion": true
     },
     {
-      "name": "Marine sediment, polar icebergs and actual native seawater spawn predicates",
+      "name": "Marine sediment, polar icebergs and actual native seawater spawn predicates (Aqua replacement and manual-spawn controls when present)",
       "command": "worldlogic qa marine",
       "expect": "WORLDLOGIC_MARINE_PASSED",
       "assertion": true
