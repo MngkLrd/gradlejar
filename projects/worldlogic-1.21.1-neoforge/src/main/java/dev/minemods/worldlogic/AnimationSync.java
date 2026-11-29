@@ -15,7 +15,7 @@ public final class AnimationSync{
  private AnimationSync(){}
  record Wire(ResourceLocation channel,ResourceLocation clip,UUID token,int priority,int elapsed,int remaining){}
  record State(int entity,UUID uuid,ResourceLocation dimension,List<Wire> playbacks) implements CustomPacketPayload{
-  State{playbacks=List.copyOf(playbacks);if(playbacks.size()>8)throw new IllegalArgumentException("Animation channel limit");}
+  State{playbacks=List.copyOf(playbacks);if(playbacks.size()>8)throw new IllegalArgumentException("Animation channel limit");Set<ResourceLocation> seen=new HashSet<>();for(var p:playbacks)if(!seen.add(p.channel))throw new IllegalArgumentException("Duplicate animation channel");}
   static final Type<State> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("worldlogic","animation"));
   public Type<State> type(){return TYPE;}
  }
@@ -38,7 +38,7 @@ public final class AnimationSync{
  static void send(LivingEntity e,long now){PacketDistributor.sendToPlayersTrackingEntityAndSelf(e,state(e,now));}
  static void sendTo(ServerPlayer p,LivingEntity e,long now){PacketDistributor.sendToPlayer(p,state(e,now));}
  static synchronized void receive(State s,long now){
-  CLIENT.entrySet().removeIf(x->now-x.getValue().time>=x.getValue().state.playbacks.stream().mapToInt(Wire::remaining).max().orElse(0));
+  CLIENT.entrySet().removeIf(x->x.getValue().state.dimension.equals(s.dimension)&&now-x.getValue().time>=x.getValue().state.playbacks.stream().mapToInt(Wire::remaining).max().orElse(0));
   if(s.playbacks.isEmpty()){var old=CLIENT.get(s.uuid);if(old!=null&&old.state.dimension.equals(s.dimension)&&old.state.entity==s.entity)CLIENT.remove(s.uuid);return;}
   if(s.playbacks.stream().anyMatch(p->p.remaining<1||p.remaining>1200||p.elapsed<0||p.priority<0||p.priority>100))return;
   if(CLIENT.size()>=4096&&!CLIENT.containsKey(s.uuid))CLIENT.remove(CLIENT.keySet().iterator().next());
