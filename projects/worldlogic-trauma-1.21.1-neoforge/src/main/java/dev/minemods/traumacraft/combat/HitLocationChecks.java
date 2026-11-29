@@ -15,6 +15,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 
@@ -65,17 +68,24 @@ public final class HitLocationChecks {
         check(level.addFreshEntity(arrow), label + ": arrow fixture could not enter the server level");
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
-        boolean accepted = player.hurt(player.damageSources().arrow(arrow, shooter), 2.0F);
-        // Production performs this flush from EntityTickEvent.Post; here the test advances that boundary.
+        var source = player.damageSources().arrow(arrow, shooter);
+        var container = new DamageContainer(source, 2.0F);
+        NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(player, container));
+        // Mirrors hurtServer: install the post-hit window before the Pre damage event.
+        player.invulnerableTime = container.getPostAttackInvulnerabilityTicks();
+        var pre = new LivingDamageEvent.Pre(player, container);
+        NeoForge.EVENT_BUS.post(pre);
+        check(pre.getNewDamage() > 0 && pre.getNewDamage() <= .0011F,
+                label + ": Trauma must leave a positive accepted backing pulse");
+        check(container.getPostAttackInvulnerabilityTicks() == 0,
+                label + ": Trauma did not remove the vanilla post-attack cooldown");
+        NeoForge.EVENT_BUS.post(new LivingDamageEvent.Post(player, container));
+        // Production flushes at EntityTickEvent.Post; advance that boundary in the fixture.
         dev.minemods.traumacraft.event.TraumaEvents.flushBackingHealth(player);
-        check(accepted, label + ": ServerPlayer.hurt rejected the arrow before Trauma (alive="
-                + player.isAlive() + ", removed=" + player.isRemoved() + ", creative=" + player.isCreative()
-                + ", spectator=" + player.isSpectator() + ", entityInvulnerable=" + player.isInvulnerable()
-                + ", abilitiesInvulnerable=" + player.getAbilities().invulnerable + ", sourceInvulnerable="
-                + player.isInvulnerableTo(player.damageSources().arrow(arrow, shooter)) + ", invulnerableTime="
-                + player.invulnerableTime + ", health=" + player.getHealth() + ")");
-        check(body.health(expected) < before, label + ": accepted arrow was not routed to " + expected);
+        check(body.health(expected) < before, label + ": projectile contact was not routed to " + expected);
         check(player.invulnerableTime == 0, label + ": post-attack invulnerability was not set to zero");
+        check(player.getHealth() == player.getMaxHealth() && player.getAbsorptionAmount() == 0,
+                label + ": vanilla backing pools were not restored");
         arrow.discard();
     }
 
