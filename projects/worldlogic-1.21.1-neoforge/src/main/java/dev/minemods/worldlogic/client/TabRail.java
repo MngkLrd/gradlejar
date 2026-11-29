@@ -155,7 +155,8 @@ public final class TabRail {
  // Trauma deliberately omits InventoryScreen.render() when anatomy is open.
  // Draw and dispatch only our rail here, leaving every anatomy/treatment control intact.
  @SubscribeEvent public static void anatomyRender(ScreenEvent.Render.Post e){
-  if(!NativePeerViews.anatomy(e.getScreen()))return;
+  // JEI owns the ingredient pane; never draw Core's manual rail over it.
+  if(GuideJeiLookup.ingredientListDisplayed()||!NativePeerViews.anatomy(e.getScreen()))return;
   var rail=RAILS.get(e.getScreen());if(rail==null)return;
   var all=new ArrayList<IconButton>(rail.tabs);all.add(rail.prev);all.add(rail.next);
   for(var b:all)if(b.visible)b.render(e.getGuiGraphics(),e.getMouseX(),e.getMouseY(),e.getPartialTick());
@@ -164,7 +165,7 @@ public final class TabRail {
   }
  }
  @SubscribeEvent(priority=EventPriority.HIGHEST) public static void anatomyClick(ScreenEvent.MouseButtonPressed.Pre e){
-  if(!NativePeerViews.anatomy(e.getScreen())||e.getButton()!=0)return;
+  if(GuideJeiLookup.ingredientListDisplayed()||!NativePeerViews.anatomy(e.getScreen())||e.getButton()!=0)return;
   var rail=RAILS.get(e.getScreen());if(rail==null)return;
   var all=new ArrayList<IconButton>(rail.tabs);all.add(rail.prev);all.add(rail.next);
   for(var b:all)if(b.visible&&b.isMouseOver(e.getMouseX(),e.getMouseY())){
