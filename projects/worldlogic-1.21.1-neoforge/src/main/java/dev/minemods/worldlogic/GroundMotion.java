@@ -47,11 +47,6 @@ public final class GroundMotion{
   if(state.isAir()||!state.getFluidState().isEmpty())return Optional.empty();
   return Optional.of(new WorldLogicApi.GroundTraction(effective(l,pos,state,entity,state.getFriction(l,pos,entity)),wet(l,pos)));
  }
- static double downhillRisk(double speed,double drop,double run,boolean slick,boolean injured,double fatigue){
-  if(speed<.24||drop<.48||run<.35)return 0;
-  double grade=drop/run;if(grade<.32)return 0;
-  return Math.min(1.4,(grade-.32)*1.8+(speed-.24)*3.3+(slick?.23:0)+(injured?.24:0)+Math.max(0,fatigue-55)*.005);
- }
  static void verify(){
   float rock=retention(Blocks.STONE.defaultBlockState(),.6f,false,true,true,1,1);
   float sand=retention(Blocks.SAND.defaultBlockState(),.6f,false,true,true,1,1);
@@ -59,6 +54,5 @@ public final class GroundMotion{
   float still=retention(Blocks.STONE.defaultBlockState(),.6f,false,true,true,1,1,0);
   float moving=retention(Blocks.STONE.defaultBlockState(),.6f,false,true,true,1,1,.14);
   if(rock<=sand||wet<rock||moving<=still||moving-still>.0261f||retention(Blocks.ICE.defaultBlockState(),.98f,true,true,true,1,1)!=.98f||retention(Blocks.STONE.defaultBlockState(),.6f,false,false,false,1,1,.14)!=.6f)throw new IllegalStateException("ground traction / speed-sensitive inertia controls");
-  if(downhillRisk(.18,1,1,true,true,90)!=0||downhillRisk(.35,0,1,true,true,90)!=0||downhillRisk(.33,1.1,1.4,false,false,0)<.8)throw new IllegalStateException("downhill risk controls");
  }
 }

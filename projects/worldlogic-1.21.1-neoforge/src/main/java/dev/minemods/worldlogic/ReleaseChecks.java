@@ -41,9 +41,12 @@ public final class ReleaseChecks {
   check(Expedition.shieldFraction(100)<Expedition.shieldFraction(0),"shield fatigue");
   check(Expedition.restRecovery(true)>Expedition.restRecovery(false),"shelter rest");
   check(Rules.addonSummary().contains("hydration=")&&Rules.addonSummary().contains("worldlogicterrain="),"all five addon ownership records");
-  var baseline=Rules.preset("realistic");
-  for(String key:Rules.keys())check(Boolean.parseBoolean(baseline.get(key))==!java.util.Set.of("modeled_weather","downhill_falls").contains(key),"realism default "+key);
+  var baseline=Rules.preset("superrealism");
+  check("superrealism".equals(baseline.get("preset"))&&Rules.preset("realistic").equals(baseline),"single Superrealism profile and legacy alias");
+  for(String key:Rules.keys())check(Boolean.parseBoolean(baseline.get(key)),"Superrealism default "+key);
+  check(Rules.on("modeled_weather")&&!Rules.on("downhill_falls")&&!Rules.keys().contains("downhill_falls"),"modeled weather on; downhill fall rule retired");
   check(Boolean.parseBoolean(baseline.get("failed_jump_falls")),"failed jump stumble enabled by default");
+  check(Balance.jumpCollisionEligible(true,.06,0,.06)&&!Balance.jumpCollisionEligible(false,.06,0,.06),"slow blocked jump detection without stationary jump false positives");
   check(Balance.failedJumpLanding(true,false,true,false,110,100,0,64,64,false),"failed jump stumble on blocked landing");
   check(!Balance.failedJumpLanding(false,false,true,false,110,100,0,64,64,false),"failed jump toggle respected");
   check(!Balance.failedJumpLanding(true,false,true,true,110,100,0,64,64,false),"normal ground step excluded");
@@ -53,13 +56,13 @@ public final class ReleaseChecks {
   var savedRules=Rules.snapshot();
   try{
    Rules.apply(baseline);
-   check(!Balance.fallReasonEnabled("slope")&&Balance.fallReasonEnabled("jump"),"downhill remains opt-in; failed jump stumbling is realistic default");
+   check(!Balance.fallReasonEnabled("slope")&&Balance.fallReasonEnabled("jump"),"downhill fall permanently disabled; failed jump stumbling enabled");
    check(Rules.on("physical_falls")&&Rules.on("heavy_landing")&&Balance.fallReasonEnabled("landing")&&Balance.fallReasonEnabled("collision"),"unrelated fall and impact mechanics retained");
    var diagnostic=new java.util.LinkedHashMap<>(baseline);diagnostic.put("downhill_falls","true");diagnostic.put("failed_jump_falls","false");Rules.apply(diagnostic);
-   check(Balance.fallReasonEnabled("slope")&&!Balance.fallReasonEnabled("jump"),"fall rules remain independently tunable");
+   check(!Balance.fallReasonEnabled("slope")&&!Rules.on("downhill_falls")&&!Balance.fallReasonEnabled("jump"),"downhill remains hard-disabled; jump diagnostic override is isolated");
   }finally{Rules.apply(savedRules);}
   for(String family:Rules.tuningKeys())check(Double.parseDouble(baseline.get("strength."+family))==1,"realism intensity "+family);
-  for(String retired:new String[]{"light","hardcore","custom"}){
+  for(String retired:new String[]{"light","normal","hardcore","custom"}){
    boolean rejected=false;try{Rules.preset(retired);}catch(IllegalArgumentException ex){rejected=true;}
    check(rejected,"retired profile "+retired);
   }

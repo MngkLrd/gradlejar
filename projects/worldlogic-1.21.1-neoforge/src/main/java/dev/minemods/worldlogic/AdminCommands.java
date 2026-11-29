@@ -15,10 +15,10 @@ public final class AdminCommands {
   return reply(s,detail);
  }
  public static void register(RegisterCommandsEvent event){
-  var root=Commands.literal("worldlogic").requires(s->s.hasPermission(2)).executes(c->reply(c.getSource(),"World Logic: Realistic | operator diagnostics: rule, strength, reload, inspect, selftest"));
+  var root=Commands.literal("worldlogic").requires(s->s.hasPermission(2)).executes(c->reply(c.getSource(),"World Logic: Superrealism | operator diagnostics: rule, strength, reload, inspect, selftest"));
   root.then(Commands.literal("heal").executes(c->heal(c.getSource(),c.getSource().getPlayerOrException()))
    .then(Commands.argument("player",net.minecraft.commands.arguments.EntityArgument.player()).executes(c->heal(c.getSource(),net.minecraft.commands.arguments.EntityArgument.getPlayer(c,"player")))));
-  var preset=Commands.literal("preset");for(String name:List.of("realistic"))preset.then(Commands.literal(name).executes(c->change(c.getSource(),Rules.preset(name))));root.then(preset);
+  var preset=Commands.literal("preset");for(String name:List.of("superrealism"))preset.then(Commands.literal(name).executes(c->change(c.getSource(),Rules.preset(name))));root.then(preset);
   root.then(Commands.literal("rule").then(Commands.argument("key",StringArgumentType.word()).suggests((c,b)->net.minecraft.commands.SharedSuggestionProvider.suggest(Rules.keys(),b)).then(Commands.argument("enabled",BoolArgumentType.bool()).executes(c->{String k=StringArgumentType.getString(c,"key");if(!Rules.keys().contains(k)){c.getSource().sendFailure(Component.literal("Unknown rule"));return 0;}var m=Rules.snapshot();m.put(k,Boolean.toString(BoolArgumentType.getBool(c,"enabled")));return change(c.getSource(),m);}))));
   root.then(Commands.literal("strength").then(Commands.argument("family",StringArgumentType.word()).suggests((c,b)->net.minecraft.commands.SharedSuggestionProvider.suggest(Rules.tuningKeys(),b)).then(Commands.argument("factor",DoubleArgumentType.doubleArg(.25,2)).executes(c->{String k=StringArgumentType.getString(c,"family");if(!Rules.tuningKeys().contains(k)){c.getSource().sendFailure(Component.literal("Unknown family"));return 0;}var m=Rules.snapshot();m.put("strength."+k,Double.toString(DoubleArgumentType.getDouble(c,"factor")));return change(c.getSource(),m);}))));
   root.then(Commands.literal("reload").executes(c->{Rules.load();return reply(c.getSource(),"World Logic configuration reloaded.");}));

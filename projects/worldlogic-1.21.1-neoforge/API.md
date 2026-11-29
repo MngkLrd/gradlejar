@@ -340,3 +340,6 @@ ground_inertia retains the existing per-surface vanilla travel-friction model an
 When JEI's ingredient list is displayed, Core temporarily hides its right-side navigation rail so the two overlays cannot occupy the same screen region. The JEI runtime visibility query is optional and clears when JEI unloads; the normal rail returns when the list is hidden. No JEI classes are linked from Core screens outside the optional plugin.
 
 Visual client verification remains required: first/third-person walk and sprint, acceleration/braking/turning, action-animation overlap, inventory at several GUI scales with JEI shown/hidden, and the JEI recipe view.
+
+## Gameplay baseline: Superrealism
+There is one player-facing profile, `superrealism`; all Core rules and modeled weather default to enabled. `realistic` remains a compatibility alias to the exact same profile, not a second mode. Downhill-slope knockdowns are retired and cannot be re-enabled by config or `/worldlogic rule`; `failed_jump_falls` remains enabled by default. Collision, ice/slippery-surface, rough-ground, unstable-edge, heavy-landing and other independent fall/impact mechanics retain their own behavior. Addon-owned mechanics continue to follow their provider's ownership rules.

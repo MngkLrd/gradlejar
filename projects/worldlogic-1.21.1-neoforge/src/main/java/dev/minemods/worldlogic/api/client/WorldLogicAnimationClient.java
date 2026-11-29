@@ -121,12 +121,12 @@ public final class WorldLogicAnimationClient{
     Vec3 velocity=position.subtract(state.position),acceleration=velocity.subtract(state.velocity);
     double yaw=Math.toRadians(p.getYRot());
     Vec3 forward=new Vec3(-Math.sin(yaw),0,Math.cos(yaw)),right=new Vec3(Math.cos(yaw),0,Math.sin(yaw));
-    float targetPitch=clamp((float)-acceleration.dot(forward)*2.5f,-.12f,.12f);
-    float targetRoll=clamp((float)-acceleration.dot(right)*2.2f,-.09f,.09f);
-    float targetTwist=clamp(-wrapDegrees(p.getYRot()-state.yaw)*.0022f,-.08f,.08f);
-    state.pitch+=(targetPitch-state.pitch)*.42f;
-    state.roll+=(targetRoll-state.roll)*.42f;
-    state.twist+=(targetTwist-state.twist)*.34f;
+    float targetPitch=clamp((float)-acceleration.dot(forward)*3.0f,-.15f,.15f);
+    float targetRoll=clamp((float)-acceleration.dot(right)*2.6f,-.11f,.11f);
+    float targetTwist=clamp(-wrapDegrees(p.getYRot()-state.yaw)*.0028f,-.10f,.10f);
+    state.pitch+=(targetPitch-state.pitch)*.38f;
+    state.roll+=(targetRoll-state.roll)*.38f;
+    state.twist+=(targetTwist-state.twist)*.32f;
     state.velocity=velocity;
    }else{
     state.pitch*=.45f;state.roll*=.45f;state.twist*=.45f;state.velocity=Vec3.ZERO;
@@ -150,10 +150,11 @@ public final class WorldLogicAnimationClient{
   if(bone.equals("main_hand")||bone.equals("off_hand")){
    Inertia i=inertia(p);float side=bone.equals("main_hand")?1:-1;
    Pose lag=new Pose(0,0,0,i.pitch*.22f,i.twist*.38f,i.roll*.24f*side,0,0,0);
-   pose=pose.lerp(lag,Math.min(1,move+.15f));
+   pose=add(pose,lag,Math.min(1,move+.15f));
   }
   return pose.equals(Pose.ZERO)?Optional.empty():Optional.of(pose);
  }
+ private static Pose add(Pose a,Pose b,float weight){float w=clamp(weight,0,1);return new Pose(a.x()+b.x()*w,a.y()+b.y()*w,a.z()+b.z()*w,a.rx()+b.rx()*w,a.ry()+b.ry()*w,a.rz()+b.rz()*w,a.sx()+b.sx()*w,a.sy()+b.sy()*w,a.sz()+b.sz()*w);}
  private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
  /** Called once after vanilla setupAnim. No persistent modification of renderer model parts. */
  public static Scope render(LivingEntity e,EntityModel<?> model,float partial){
@@ -172,7 +173,7 @@ public final class WorldLogicAnimationClient{
    if(playerMotionEligible(player)&&player.hurtTime==0){
     float playerMove=playerMove(player,partial),phase=WorldLogicAnimations.locomotionPhase(player.walkAnimation.position(partial));
     var weights=WorldLogicAnimations.locomotionWeights(PLAYER_PROFILE,playerMove);
-    float strength=playback.map(a->a.priority()>0?.18f:1f).orElse(1f);
+    float strength=playback.map(a->a.priority()>0?0f:1f).orElse(1f);
     motionLoop(scope,rig,PLAYER_WALK,phase,weights.walk()*strength);
     motionLoop(scope,rig,PLAYER_RUN,phase,weights.run()*strength);
     Inertia lag=inertia(player);

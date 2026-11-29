@@ -32,6 +32,11 @@ final class AnimationChecks{
    require(motion.loop()&&motion.tracks().stream().map(Track::bone).collect(java.util.stream.Collectors.toSet()).containsAll(Set.of("body","head","left_arm","right_arm","main_hand","off_hand")),"player locomotion rig coverage");
    require(motion.tracks().stream().allMatch(t->t.frames().getFirst().pose().equals(t.frames().getLast().pose())),"seamless player locomotion loops");
   }
+  var walkArm=playerWalk.tracks().stream().filter(t->t.bone().equals("left_arm")).findFirst().orElseThrow();
+  var walkBody=playerWalk.tracks().stream().filter(t->t.bone().equals("body")).findFirst().orElseThrow();
+  var runArm=playerRun.tracks().stream().filter(t->t.bone().equals("left_arm")).findFirst().orElseThrow();
+  require(walkArm.frames().stream().anyMatch(f->Math.abs(f.pose().rx())>=.13f)&&walkBody.frames().stream().anyMatch(f->Math.abs(f.pose().y())>=.4f),"visible walk secondary motion");
+  require(runArm.frames().stream().anyMatch(f->Math.abs(f.pose().rx())>=.27f),"visible run secondary motion");
   var species=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_fixture");
   var custom=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_loop");
   var action=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_action");

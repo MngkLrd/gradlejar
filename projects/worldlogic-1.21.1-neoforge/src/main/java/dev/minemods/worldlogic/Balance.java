@@ -25,7 +25,7 @@ public final class Balance {
   long last,downUntil,cooldown,jumpAt=-100,failedUntil,started;
   boolean sprint,ground,owned;
   float roll;
-  double jumpY,jumpSpeed,descent,run;
+  double jumpY,jumpSpeed;
  }
  private static final Map<Player,State> STATES=new WeakHashMap<>();
  private static State state(Player p){return STATES.computeIfAbsent(p,k->new State());}
@@ -46,7 +46,8 @@ public final class Balance {
   BlockPos pos=p.getOnPos();var b=l.getBlockState(pos);
   return b.is(Blocks.ICE)||b.is(Blocks.PACKED_ICE)||b.is(Blocks.BLUE_ICE)||b.is(Blocks.FROSTED_ICE)||Rules.on("slippery_rain")&&Material.block(b,"slippery")&&l.isRainingAt(pos.above());
  }
- static boolean fallReasonEnabled(String reason){return switch(reason){case "slope"->Rules.on("downhill_falls");case "jump"->Rules.on("failed_jump_falls");default->true;};}
+ static boolean fallReasonEnabled(String reason){return switch(reason){case "slope"->false;case "jump"->Rules.on("failed_jump_falls");default->true;};}
+ static boolean jumpCollisionEligible(boolean airborneJump,double speed,double current,double peak){return airborneJump&&(speed>=.04||current>=.04||peak>=.08);}
  static boolean failedJumpLanding(boolean enabled,boolean owned,boolean grounded,boolean wasGrounded,long failedUntil,long now,long cooldown,double y,double jumpY,boolean sneaking){
   return enabled&&!owned&&grounded&&!wasGrounded&&failedUntil>0&&failedUntil>=now&&now>=cooldown&&y<jumpY+.50&&!sneaking;
  }
@@ -72,14 +73,14 @@ public final class Balance {
  }
  public static void tick(PlayerTickEvent.Post e){
   Player p=e.getEntity();if(!(p.level() instanceof ServerLevel l))return;State s=state(p);long now=l.getGameTime();
-  if(!eligible(p)||!Rules.on("physical_falls")){release(p,s);s.position=null;s.descent=s.run=0;return;}
+  if(!eligible(p)||!Rules.on("physical_falls")){release(p,s);s.position=null;return;}
   if(s.owned){
    if(now>=s.downUntil||p.getForcedPose()!=Pose.SWIMMING){release(p,s);}
    else{p.setSprinting(false);if(p.isUsingItem())p.stopUsingItem();Vec3 v=p.getDeltaMovement();double damping=canCrawl(p)?.9:.65;p.setDeltaMovement(v.x*damping,v.y,v.z*damping);ImpactDynamics.rollDown(l,p);if(now-s.started==8&&p instanceof ServerPlayer sp)RuleSync.send(sp);}
    s.position=p.position();s.last=now;s.ground=p.onGround();s.sprint=false;return;
   }
   if(s.position==null||s.last!=now-1||p.position().distanceToSqr(s.position)>4){
-   s.position=p.position();s.velocity=Vec3.ZERO;s.last=now;s.ground=p.onGround();s.sprint=p.isSprinting();s.failedUntil=0;s.jumpAt=-100;s.descent=s.run=0;return;
+   s.position=p.position();s.velocity=Vec3.ZERO;s.last=now;s.ground=p.onGround();s.sprint=p.isSprinting();s.failedUntil=0;s.jumpAt=-100;return;
   }
   Vec3 delta=p.position().subtract(s.position),previous=s.velocity;double speed=previous.horizontalDistance(),current=delta.horizontalDistance();
   boolean injured=Rules.on("injured_balance")&&Survival.injured(p,now);
@@ -88,7 +89,8 @@ public final class Balance {
   if(s.ground&&!p.onGround()&&delta.y>.075){s.jumpAt=now;s.jumpY=s.position.y;s.jumpSpeed=Math.max(speed,current);s.failedUntil=0;}
   boolean airborneJump=!p.onGround()&&now-s.jumpAt<=20;
   if(airborneJump)s.jumpSpeed=Math.max(s.jumpSpeed,speed);
-  if(now>=s.cooldown&&!p.isShiftKeyDown()&&p.getForcedPose()==null&&(speed>=min&&(s.sprint||p.isSprinting())||airborneJump&&speed>=.095&&s.jumpSpeed>=.14)){
+  boolean jumpCollision=jumpCollisionEligible(airborneJump,speed,current,s.jumpSpeed);
+  if(now>=s.cooldown&&!p.isShiftKeyDown()&&p.getForcedPose()==null&&(speed>=min&&(s.sprint||p.isSprinting())||jumpCollision)){
    Vec3 forward=previous.multiply(1,0,1).normalize();
    AABB box=p.getBoundingBox();
    // Test each axis independently so a glancing shoulder collision is detected too.
@@ -116,13 +118,6 @@ public final class Balance {
    double risk=slipRisk(injured,fatigue,burden,weak)+(Rules.on("dangerous_darkness")&&l.getMaxLocalRawBrightness(p.blockPosition())<=3?.20:0);
    // No random falls on flat terrain: require a sudden vertical step or drop and measurable loss of speed.
    if(rough&&rise>=.23&&rise<=.65&&current<speed*.72&&risk>=.35)fall(l,p,s,previous,"rough",Math.min(1.1,risk),injured);
-  }
-  // Exclude jumps, walking, sneaking and large teleport steps. Risk is accumulated from actual travel.
-  if(!Rules.on("downhill_falls")||p.isShiftKeyDown()||now-s.jumpAt<=20||delta.y< -1.35||delta.y>.35){s.descent=s.run=0;}
-  else{s.descent=s.descent*.84+Math.max(0,-delta.y);s.run=s.run*.84+current;}
-  if(!s.owned&&Rules.on("downhill_falls")&&now>=s.cooldown&&p.onGround()&&!p.isShiftKeyDown()&&(s.sprint||p.isSprinting())){
-   double risk=GroundMotion.downhillRisk(Math.max(speed,current),s.descent,s.run,slick(l,p),injured,fatigue);
-   if(risk>=.78){fall(l,p,s,previous.horizontalDistance()>.04?previous:delta,"slope",risk,injured);s.descent=s.run=0;}
   }
   if(!Rules.on("failed_jump_falls"))s.failedUntil=0;
   if(failedJumpLanding(Rules.on("failed_jump_falls"),s.owned,p.onGround(),s.ground,s.failedUntil,now,s.cooldown,p.getY(),s.jumpY,p.isShiftKeyDown())){
