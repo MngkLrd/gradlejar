@@ -3,6 +3,13 @@
   "values": [
     "worldlogic:alpine_meadow",
     "worldlogic:alpine_tundra",
-    "worldlogic:montane_conifer_forest"
+    "worldlogic:montane_conifer_forest",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:snowy_slopes",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:grove",
+    "minecraft:stony_peaks"
   ]
 }
