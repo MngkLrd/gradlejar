@@ -33,12 +33,13 @@ public final class ThrownStoneSpear extends ThrowableItemProjectile {
   if(hit instanceof BlockHitResult block){
    Vec3 v=getDeltaMovement();if(v.lengthSqr()<1e-8)v=new Vec3(0,-1,0);
    Vec3 dir=v.normalize();setYRot((float)Math.toDegrees(Math.atan2(dir.x,dir.z)));setXRot((float)Math.toDegrees(Math.atan2(dir.y,dir.horizontalDistance())));yRotO=getYRot();xRotO=getXRot();
-   anchor=block.getBlockPos().immutable();Vec3 pos=block.getLocation().subtract(dir.scale(.22));stuckPosition=pos;stuckYaw=getYRot();stuckPitch=getXRot();
+   anchor=block.getBlockPos().immutable();Vec3 pos=block.getLocation().subtract(dir.scale(1.37));stuckPosition=pos;stuckYaw=getYRot();stuckPitch=getXRot();
    setPos(pos.x,pos.y,pos.z);setDeltaMovement(Vec3.ZERO);entityData.set(LODGED,true);setNoGravity(true);
   }else if(hit.getType()==HitResult.Type.ENTITY)finish();
  }
  private void finish(){if(isRemoved())return;if(recoverable){recoverable=false;spawnAtLocation(getItem().copy());}discard();}
  @Override public boolean isPickable(){return lodged();}
+ @Override public float getPickRadius(){return lodged()?.45f:super.getPickRadius();}
  @Override public InteractionResult interact(Player player,InteractionHand hand){
   if(!lodged()||isRemoved())return InteractionResult.PASS;
   if(!level().isClientSide){
@@ -57,6 +58,8 @@ public final class ThrownStoneSpear extends ThrowableItemProjectile {
   if(!level().isClientSide&&lodged()&&stuckPosition!=null){setPos(stuckPosition.x,stuckPosition.y,stuckPosition.z);setDeltaMovement(Vec3.ZERO);setYRot(stuckYaw);setXRot(stuckPitch);}
   if(!level().isClientSide&&!isRemoved()&&!lodged()&&tickCount>200)finish();
  }
- @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putBoolean("Recoverable",recoverable);tag.putBoolean("Lodged",lodged());if(anchor!=null)tag.putLong("Anchor",anchor.asLong());}
- @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);recoverable=tag.getBoolean("Recoverable");entityData.set(LODGED,tag.getBoolean("Lodged"));if(tag.contains("Anchor"))anchor=BlockPos.of(tag.getLong("Anchor"));if(lodged()){setNoGravity(true);setDeltaMovement(Vec3.ZERO);stuckPosition=position();stuckYaw=getYRot();stuckPitch=getXRot();}}
+ @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putBoolean("Recoverable",recoverable);tag.putBoolean("Lodged",lodged());tag.putInt("ImpactRevision",1);if(anchor!=null)tag.putLong("Anchor",anchor.asLong());}
+ @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);recoverable=tag.getBoolean("Recoverable");entityData.set(LODGED,tag.getBoolean("Lodged"));if(tag.contains("Anchor"))anchor=BlockPos.of(tag.getLong("Anchor"));if(lodged()){setNoGravity(true);setDeltaMovement(Vec3.ZERO);
+  if(tag.getInt("ImpactRevision")==0){double a=Math.toRadians(getYRot()),b=Math.toRadians(getXRot());Vec3 dir=new Vec3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b));Vec3 center=position().subtract(dir.scale(1.15));setPos(center.x,center.y,center.z);}
+  stuckPosition=position();stuckYaw=getYRot();stuckPitch=getXRot();}}
 }

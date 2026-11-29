@@ -32,7 +32,39 @@ final class SkewerChecks{
   require(!SpearSkewer.heatTick(interrupted,305),"interruption resets heat");
   for(int t=306;t<604;t++)require(!SpearSkewer.heatTick(interrupted,t),"fresh interval");
   require(SpearSkewer.heatTick(interrupted,604),"fresh full interval");
+  heldHeat(l);
   lodged(l);
+ }
+ private static void heldHeat(ServerLevel l){
+  var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
+  var hand=net.minecraft.world.InteractionHand.OFF_HAND;var main=net.minecraft.world.InteractionHand.MAIN_HAND;
+  var prevMain=player.getMainHandItem().copy();var prevOff=player.getOffhandItem().copy();var pos=player.position();float yaw=player.getYRot(),pitch=player.getXRot();
+  var p=new net.minecraft.core.BlockPos(8,117,8);Map<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState> saved=new LinkedHashMap<>();
+  try{
+   for(int x=-1;x<=1;x++)for(int z=-1;z<=3;z++)for(int y=0;y<=3;y++){var q=p.offset(x,y,z);saved.put(q,l.getBlockState(q));l.setBlock(q,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2|16);}
+   player.setPos(p.getX()+.5,p.getY(),p.getZ()+.5);player.setYRot(0);player.setXRot(35);
+   var spear=new ItemStack(Aquaculture.STONE_SPEAR.get());var fish=WholeFishCooking.example(Species.BY_ID.get("perch"));
+   player.setItemInHand(hand,spear);player.setItemInHand(main,fish);
+   fish.getItem().use(l,player,main);require(player.getMainHandItem().isEmpty()&&SpearSkewer.contents(spear).size()==1,"actual main/offhand loading");
+   require(!SpearSkewer.heat(l,player),"air not heat");
+   var fire=p.south(2);var camp=net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState();
+   l.setBlock(fire,camp.setValue(net.minecraft.world.level.block.CampfireBlock.LIT,true),2|16);
+   require(SpearSkewer.heat(l,player),"aimed lit campfire");
+   ((StoneSpear)spear.getItem()).inventoryTick(spear,l,player,0,false);
+   var tag=spear.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+   require(tag.getInt("wl_roast_ticks")==1,"actual offhand item tick");
+   l.setBlock(fire,camp.setValue(net.minecraft.world.level.block.CampfireBlock.LIT,false),2|16);require(!SpearSkewer.heat(l,player),"unlit campfire");
+   l.setBlock(fire,camp.setValue(net.minecraft.world.level.block.CampfireBlock.LIT,true),2|16);
+   l.setBlock(p.south().above(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),2|16);require(!SpearSkewer.heat(l,player),"solid obstruction");
+   l.setBlock(p.south().above(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2|16);
+   for(int t=1;t<=300;t++)SpearSkewer.heatTick(spear,l.getGameTime()+t);
+   require(AquaApi.foodPortion(SpearSkewer.contents(spear).getFirst()).isPresent(),"heated whole fish");
+   player.setYRot(180);int slot=player.getInventory().getFreeSlot();require(slot>=0,"unload fixture");
+   spear.getItem().use(l,player,hand);
+   require(SpearSkewer.contents(spear).isEmpty(),"actual offhand unload");
+   require(player.getInventory().contains(new ItemStack(Aquaculture.COOKED_WHOLE.get("perch").get()))||AquaApi.foodPortion(player.getInventory().getItem(slot)).isPresent(),"cooked output in inventory");
+   player.getInventory().setItem(slot,ItemStack.EMPTY);
+  }finally{player.setItemInHand(main,prevMain);player.setItemInHand(hand,prevOff);player.setPos(pos.x,pos.y,pos.z);player.setYRot(yaw);player.setXRot(pitch);saved.forEach((q,b)->l.setBlock(q,b,2|16));}
  }
  private static void lodged(ServerLevel l){
   var p=new net.minecraft.core.BlockPos(8,117,8);var saved=l.getBlockState(p);
@@ -42,9 +74,12 @@ final class SkewerChecks{
   try{
    l.setBlock(p,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),2|16);
    e.setItem(item);e.setRecoverable(true);e.setOwner(player);e.setPos(p.getX()+.5,p.getY()+2,p.getZ()+.5);e.setDeltaMovement(0,-1,0);
-   e.onHit(new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(p.getX()+.5,p.getY()+1,p.getZ()+.5),net.minecraft.core.Direction.UP,p,false));
+   e.setDeltaMovement(0,-1.5,0);e.tick();
    require(e.lodged()&&e.isPickable()&&e.getDeltaMovement().lengthSqr()==0,"embedded projectile");
    var pos=e.position();for(int i=0;i<5;i++)e.tick();require(!e.isRemoved()&&e.position().distanceToSqr(pos)<1e-8,"persistent embedded position");
+   require(e.getY()>p.getY()+1.9&&e.getPickRadius()>=.4f,"clickable shaft rather than buried point");
+   var nbt=e.saveWithoutId(new net.minecraft.nbt.CompoundTag());var restored=Aquaculture.SPEAR_PROJECTILE.get().create(l);
+   try{restored.load(nbt);require(restored.lodged()&&restored.position().distanceToSqr(pos)<1e-8&&restored.getItem().getDamageValue()==7,"embedded save roundtrip");}finally{restored.discard();}
    int slot=player.getInventory().getFreeSlot();require(slot>=0,"pickup fixture inventory");
    e.interact(player,net.minecraft.world.InteractionHand.MAIN_HAND);
    require(e.isRemoved()&&player.getInventory().getItem(slot).is(Aquaculture.STONE_SPEAR.get())&&player.getInventory().getItem(slot).getDamageValue()==7,"same spear recovered");

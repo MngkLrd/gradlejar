@@ -18,7 +18,6 @@ final class SpearRenderer extends EntityRenderer<ThrownStoneSpear> {
   Vector3f dir=new Vector3f((float)(Math.sin(a)*Math.cos(b)),(float)Math.sin(b),(float)(Math.cos(a)*Math.cos(b)));
   if(!e.lodged()&&v.lengthSqr()>1e-8)dir.set((float)v.x,(float)v.y,(float)v.z).normalize();
   pose.pushPose();pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0,-1,0),dir));
-  if(e.lodged())pose.translate(0,1.15,0);
   SpearMesh.draw(mesh,e.getItem(),pose,buffers,light,OverlayTexture.NO_OVERLAY,items);pose.popPose();super.render(e,yaw,partial,pose,buffers,light);
  }
 }

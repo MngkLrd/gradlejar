@@ -34,10 +34,12 @@ public final class SpearSkewer {
  }
  static boolean heat(Level l,Player p){
   Vec3 eye=p.getEyePosition(),dir=p.getLookAngle();
-  for(double d=.5;d<=3.0;d+=.15){
+  for(double d=.5;d<=2.4;d+=.15){
    BlockPos q=BlockPos.containing(eye.add(dir.scale(d)));if(!l.hasChunkAt(q))return false;
+   if(!l.getFluidState(q).isEmpty())return false;
    var b=l.getBlockState(q);
    if(b.is(BlockTags.FIRE)||CampfireBlock.isLitCampfire(b))return true;
+   if(!l.hasChunkAt(q.below()))return false;
    var below=l.getBlockState(q.below());
    if(d>=.8&&b.getCollisionShape(l,q).isEmpty()&&(below.is(BlockTags.FIRE)||CampfireBlock.isLitCampfire(below)))return true;
    if(!b.getCollisionShape(l,q).isEmpty())return false;
