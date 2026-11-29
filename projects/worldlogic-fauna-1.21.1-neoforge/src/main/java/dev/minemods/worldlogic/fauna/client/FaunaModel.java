@@ -317,7 +317,8 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition root=mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-4,-4,-8,8,7,16),PartPose.offset(0,13,1));
         PartDefinition chest = root.addOrReplaceChild("chest",CubeListBuilder.create().texOffs(49,0).addBox(-4,-4,-4,8,9,6),PartPose.offset(0,12,-5));
-        PartDefinition rump = root.addOrReplaceChild("rump",CubeListBuilder.create().texOffs(78,0).addBox(-3,-3,-3,6,6,5),PartPose.offset(0,13,7));
+        // The rump cuboid was fully nested inside body; its coplanar faces caused z-fighting.
+        // The continuous body already defines this species silhouette.
         PartDefinition neck = root.addOrReplaceChild("neck",CubeListBuilder.create().texOffs(101,0).addBox(-3,-4,-3,6,7,5),PartPose.offsetAndRotation(0,11,-7,0.15f,0,0));
         PartDefinition head = neck.addOrReplaceChild("head",CubeListBuilder.create().texOffs(0,24).addBox(-3,-3,-4,6,6,6),PartPose.offset(0,-3,-2));
         PartDefinition muzzle = head.addOrReplaceChild("muzzle",CubeListBuilder.create().texOffs(25,24).addBox(-2,-1,-4,4,3,5),PartPose.offset(0,1,-3));
@@ -326,16 +327,16 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition ear_r = head.addOrReplaceChild("ear_r",CubeListBuilder.create().texOffs(72,24).addBox(-4,-5,-1,4,5,2),PartPose.offsetAndRotation(-3,-2,0,0,0,-0.36f));
         PartDefinition tail = root.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(85,24).addBox(-1,-1,0,2,3,6),PartPose.offsetAndRotation(0,10,9,-0.4f,0,0));
         PartDefinition tailtip = tail.addOrReplaceChild("tailtip",CubeListBuilder.create().texOffs(102,24).addBox(-1,-1,0,2,3,4),PartPose.offsetAndRotation(0,0,5,0.3f,0,0));
-        PartDefinition fl = root.addOrReplaceChild("fl",CubeListBuilder.create().texOffs(115,24).addBox(-1,0,-1,3,5,3),PartPose.offset(3,16,-5));
+        PartDefinition fl = root.addOrReplaceChild("fl",CubeListBuilder.create().texOffs(115,24).addBox(-1,0,-1,3,5,3),PartPose.offset(3,15.92f,-5));
         PartDefinition fl_shin = fl.addOrReplaceChild("fl_shin",CubeListBuilder.create().texOffs(0,37).addBox(-1,-1,-1,2,4,2),PartPose.offset(0,4,0));
         PartDefinition fl_paw = fl_shin.addOrReplaceChild("fl_paw",CubeListBuilder.create().texOffs(9,37).addBox(-1,0,-2,2,1,3),PartPose.offset(0,3,0));
-        PartDefinition fr = root.addOrReplaceChild("fr",CubeListBuilder.create().texOffs(20,37).addBox(-1,0,-1,3,5,3),PartPose.offset(-3,16,-5));
+        PartDefinition fr = root.addOrReplaceChild("fr",CubeListBuilder.create().texOffs(20,37).addBox(-1,0,-1,3,5,3),PartPose.offset(-3,15.92f,-5));
         PartDefinition fr_shin = fr.addOrReplaceChild("fr_shin",CubeListBuilder.create().texOffs(33,37).addBox(-1,-1,-1,2,4,2),PartPose.offset(0,4,0));
         PartDefinition fr_paw = fr_shin.addOrReplaceChild("fr_paw",CubeListBuilder.create().texOffs(42,37).addBox(-1,0,-2,2,1,3),PartPose.offset(0,3,0));
-        PartDefinition rl = root.addOrReplaceChild("rl",CubeListBuilder.create().texOffs(53,37).addBox(-1,0,-1,3,5,3),PartPose.offset(3,16,7));
+        PartDefinition rl = root.addOrReplaceChild("rl",CubeListBuilder.create().texOffs(53,37).addBox(-1,0,-1,3,5,3),PartPose.offset(3,15.92f,7));
         PartDefinition rl_shin = rl.addOrReplaceChild("rl_shin",CubeListBuilder.create().texOffs(66,37).addBox(-1,-1,-1,2,4,2),PartPose.offset(0,4,1));
         PartDefinition rl_paw = rl_shin.addOrReplaceChild("rl_paw",CubeListBuilder.create().texOffs(75,37).addBox(-1,0,-2,2,1,3),PartPose.offset(0,3,0));
-        PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(86,37).addBox(-1,0,-1,3,5,3),PartPose.offset(-3,16,7));
+        PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(86,37).addBox(-1,0,-1,3,5,3),PartPose.offset(-3,15.92f,7));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(99,37).addBox(-1,-1,-1,2,4,2),PartPose.offset(0,4,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(108,37).addBox(-1,0,-2,2,1,3),PartPose.offset(0,3,0));
         return LayerDefinition.create(mesh,128,128);
@@ -542,7 +543,7 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition root=mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,0).addBox(-5,-4,-9,10,9,18),PartPose.offset(0,9,1));
         PartDefinition chest = root.addOrReplaceChild("chest",CubeListBuilder.create().texOffs(57,0).addBox(-5,-6,-5,10,11,8),PartPose.offset(0,8,-6));
-        PartDefinition rump = root.addOrReplaceChild("rump",CubeListBuilder.create().texOffs(94,0).addBox(-4,-4,-3,8,7,5),PartPose.offset(0,11,8));
+        PartDefinition rump = root.addOrReplaceChild("rump",CubeListBuilder.create().texOffs(94,0).addBox(-4,-4,-3,8,6.9f,5),PartPose.offset(0,11,8));
         PartDefinition neck = root.addOrReplaceChild("neck",CubeListBuilder.create().texOffs(0,28).addBox(-3,-5,-3,6,9,7),PartPose.offsetAndRotation(0,8,-9,0.25f,0,0));
         PartDefinition mane = neck.addOrReplaceChild("mane",CubeListBuilder.create().texOffs(27,28).addBox(-2,-4,-1,4,8,2),PartPose.offset(0,-2,2));
         PartDefinition head = neck.addOrReplaceChild("head",CubeListBuilder.create().texOffs(40,28).addBox(-3,-3,-5,6,6,7),PartPose.offsetAndRotation(0,-4,-2,-0.25f,0,0));
