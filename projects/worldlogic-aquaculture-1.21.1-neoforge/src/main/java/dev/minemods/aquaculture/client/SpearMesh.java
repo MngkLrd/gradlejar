@@ -48,6 +48,8 @@ final class SpearMesh {
    // Fish length axis is local Z and broad flank faces local X, perpendicular to shaft Y.
    // TFC/trident hand transform turns that flank towards the first-person camera.
    pose.translate(0,-.79+slot*.46,0);
+   // Fish length runs across the spear, with its broad flank facing the player.
+   pose.mulPose(Axis.YP.rotationDegrees(slot%2==0?90:-90));
    pose.mulPose(Axis.XP.rotationDegrees(slot==1?12:-8));
    pose.scale(scale,scale,scale);
    pose.translate(-body.ox()/16f,-body.oy()/16f,-body.oz()/16f);

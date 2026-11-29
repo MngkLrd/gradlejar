@@ -30,7 +30,7 @@ final class WholeFishItemRenderer extends BlockEntityWithoutLevelRenderer{
    default->.50f;
   };
   pose.pushPose();pose.translate(.5,.5,.5);
-  if(context==ItemDisplayContext.GUI||context==ItemDisplayContext.FIXED)pose.mulPose(Axis.YP.rotationDegrees(-24));
+  pose.mulPose(Axis.YP.rotationDegrees(context==ItemDisplayContext.GUI||context==ItemDisplayContext.FIXED?66:90));
   pose.scale(scale,-scale,-scale);
   // Aqua fish geometry is authored around model-space Y=20 pixels.
   pose.translate(0,-20f/16f,0);
