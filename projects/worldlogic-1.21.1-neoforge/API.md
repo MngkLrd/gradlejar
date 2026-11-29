@@ -301,3 +301,5 @@ Use `registerJson(id, Reader)` in common setup on both sides; the caller owns Re
 {"length_ticks":20,"loop":false,"fade_in":3,"fade_out":4,"tracks":{"right_arm":[{"tick":0},{"tick":10,"rotation":[-0.8,0,0],"curve":"smooth"},{"tick":20}]}}
 ```
 Optional translation, rotation, scale_delta triples default to zero. Clip size bounded to 262144 characters, 64 tracks and 128 keys per track. Register classpath files explicitly; live resource reload and exporter not implemented. Non-vanilla living model rigs require explicit registration; no accidental overlay on unknown addon models. No third-party assets bundled.
+
+Animation packet identity includes entity ID, UUID and dimension. A stop from a different dimension does not clear a current animation. Previous native animation code remains a separate priority owner until migrated by its addon. Explicit stop/preemption is immediate; scheduled clip completion has fade-out. Protocol 14 candidate requires matching Core versions.

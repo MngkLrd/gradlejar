@@ -14,6 +14,7 @@ import net.neoforged.fml.ModList;
 import dev.minemods.worldlogic.AnimationRuntime;
 import dev.minemods.worldlogic.TreeDescentSync;
 import dev.minemods.worldlogic.api.WorldLogicAnimations.*;
+import dev.minemods.worldlogic.api.WorldLogicAnimations.Pose;
 import dev.minemods.worldlogic.mixin.client.QuadrupedAnimationAccess;
 import dev.minemods.worldlogic.mixin.client.WolfAnimationAccess;
 
