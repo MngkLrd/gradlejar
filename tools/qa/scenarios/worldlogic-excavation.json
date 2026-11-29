@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "WorldLogic Excavation 0.3.0 regression: dynamic multi-face cuts, torch, Core rev21",
+  "name": "WorldLogic Excavation 0.4.0: physical contact, motion and field guide",
   "coverage": [
     {
       "id": "wrong-tier",
@@ -892,6 +892,28 @@
           "name": "small-coal-torch"
         }
       ]
+    },
+    {
+      "id": "physical-contact-motion",
+      "kind": "mechanic",
+      "subject": "Normal vs oblique exhausted blow: different normal energy and depth; animation arc",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "physical-contact-motion"
+        }
+      ]
+    },
+    {
+      "id": "guide-resources",
+      "kind": "mechanic",
+      "subject": "Both Patchouli locales, native chapter and generated exact geometry preview are packaged",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "guide-resources"
+        }
+      ]
     }
   ],
   "steps": [
@@ -1711,6 +1733,26 @@
       "expect": "Excavation QA PASS torch",
       "assertion": true,
       "name": "small-coal-torch"
+    },
+    {
+      "command": "setblock 1008 200 1044 minecraft:iron_ore",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1008 200 1044 contact",
+      "expect": "Excavation QA PASS contact",
+      "assertion": true,
+      "name": "physical-contact-motion"
+    },
+    {
+      "command": "setblock 1014 200 1044 minecraft:iron_ore",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1014 200 1044 guide",
+      "expect": "Excavation QA PASS guide",
+      "assertion": true,
+      "name": "guide-resources"
     }
   ]
 }

@@ -78,6 +78,9 @@ public final class NotchGeometry {
         return switch(face){case 0->index(u,d,v);case 1->index(u,15-d,v);case 2->index(u,v,d);case 3->index(u,v,15-d);case 4->index(d,v,u);case 5->index(15-d,v,u);default->throw new IllegalArgumentException("face");};
     }
     public static String carve(String encoded,int face,int aimU,int aimV,int strength,int seed){
+        return carve(encoded,face,aimU,aimV,strength,seed,StrikePhysics.contact(1,1,Double.NaN,Double.NaN));
+    }
+    public static String carve(String encoded,int face,int aimU,int aimV,int strength,int seed,StrikePhysics.Contact contact){
         if(!valid(encoded)||face<0||face>5||encoded.length()>=46)throw new IllegalArgumentException("Invalid carve");
         boolean[] voxels=solid(encoded);
         int u=Math.max(0,Math.min(15,aimU)),v=Math.max(0,Math.min(15,aimV));
@@ -97,8 +100,8 @@ public final class NotchGeometry {
         }
         if(bestU<0)throw new IllegalStateException("No solid rock remaining");
         // Retain the last two texels on a one-sided bore; spread onto neighboring material instead.
-        int depth=Math.min(14,bestD+Math.max(1,strength+1+Math.floorMod(hash>>>4,3)));
-        int radius=2+Math.floorMod(hash>>>8,3);
+        int depth=Math.min(14,bestD+Math.max(1,(int)Math.round((strength+1+Math.floorMod(hash>>>4,3))*contact.penetrationScale())));
+        int radius=Math.max(1,Math.min(5,(int)Math.round((2+Math.floorMod(hash>>>8,3))*contact.shoulderScale())));
         int stamp=face|(bestU<<3)|(bestV<<7)|(depth<<11)|(radius<<16);
         return encoded+String.format(java.util.Locale.ROOT,"%05x",stamp);
     }

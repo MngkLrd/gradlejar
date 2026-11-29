@@ -1,0 +1,7 @@
+{
+  "name": "Mining: Excavation",
+  "description": "Pickaxes, chips, ore, effort. Welcome to your shift.",
+  "icon": "minecraft:iron_pickaxe",
+  "sortnum": 36,
+  "flag": "mod:worldlogicexcavation"
+}

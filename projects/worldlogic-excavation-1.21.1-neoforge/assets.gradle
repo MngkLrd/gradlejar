@@ -52,6 +52,12 @@ tasks.register('generateExcavationAssets') {
   en["item.${ns}.copper_nugget"]='Copper nugget';ru["item.${ns}.copper_nugget"]='Медный самородок'
   shapeless('copper_ingot_from_nuggets',(["${ns}:copper_nugget"]*9),'minecraft:copper_ingot',1)
   shapeless('copper_nuggets_from_ingot',['minecraft:copper_ingot'],"${ns}:copper_nugget",9)
+  en["worldlogicexcavation.timing.no_target"]='Look at a supported rock, ore or soil block.'
+  ru["worldlogicexcavation.timing.no_target"]='Посмотри на камень, руду или грунт, поддерживаемый Excavation.'
+  en["worldlogicexcavation.timing.wrong_tool"]='This tool cannot mine the target.'
+  ru["worldlogicexcavation.timing.wrong_tool"]='Этим инструментом породу не взять.'
+  en["worldlogicexcavation.timing.result"]='%s: %s hits from intact, %s s between first and last strike (baseline %s s), fatigue %s%%.'
+  ru["worldlogicexcavation.timing.result"]='%s: %s ударов с нуля, %s с между первым и последним ударом (база %s с), усталость %s%%.'
   write("${asset}/lang/en_us.json",en);write("${asset}/lang/ru_ru.json",ru)
  }
 }

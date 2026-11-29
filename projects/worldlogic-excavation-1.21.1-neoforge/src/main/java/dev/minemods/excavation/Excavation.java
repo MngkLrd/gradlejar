@@ -163,16 +163,26 @@ public final class Excavation {
         }
         return Optional.of(new ExcavationApi.Snapshot(ResourceLocation.parse(spec.source()),0,0,spec.ore()?9:0,Double.NaN));
     }
-    private static double incident(WorldLogicExcavation.Contract core,ItemStack tool){
+    private record ContactSample(StrikePhysics.Contact shape,double energy){}
+    private static ContactSample contact(WorldLogicExcavation.Contract core,ServerPlayer player,ItemStack tool,WorldLogicExcavation.Target target,Direction face){
         var result=PhysicalMaterials.itemResult(tool);var parts=result.object().components();
         int index=-1;double best=-1;
         for(int i=0;i<parts.size();i++){
             double mohs=PhysicalMaterials.material(parts.get(i).materialId()).map(PhysicalMaterials.MaterialProfile::mohs).orElse(Double.NaN);
             if(Double.isFinite(mohs)&&mohs>best){best=mohs;index=i;}
         }
-        // No guessed SI output if physical data are missing. Area/swing speed are stated game assumptions.
-        if(index<0||!Double.isFinite(result.massKg())||result.massKg()<=0)return Double.NaN;
-        return core.strike(tool,index,.00015,Math.min(3,result.massKg()),4).map(WorldLogicExcavation.Strike::incidentEnergyPerAreaJm2).orElse(Double.NaN);
+        double rock=0,volume=0;
+        for(var c:target.constituents()){
+            double m=c.material().mohs(),v=c.component().volumeM3();
+            if(Double.isFinite(m)&&m>0&&Double.isFinite(v)&&v>0){rock+=m*v;volume+=v;}
+        }
+        var view=player.getViewVector(1);
+        double cosine=Math.abs(view.x*face.getStepX()+view.y*face.getStepY()+view.z*face.getStepZ());
+        double efficiency=WorldLogicApi.exertionFactors(player).mining();
+        var shape=StrikePhysics.contact(cosine,efficiency,index<0?Double.NaN:best,volume>0?rock/volume:Double.NaN);
+        double energy=index<0||!Double.isFinite(result.massKg())||result.massKg()<=0?Double.NaN:
+            core.strike(tool,index,.00015,Math.min(3,result.massKg()),shape.normalSpeedMps()).map(WorldLogicExcavation.Strike::incidentEnergyPerAreaJm2).orElse(Double.NaN);
+        return new ContactSample(shape,energy);
     }
     static ExcavationApi.Result strike(ServerPlayer player,BlockPos pos){
         ServerLevel level=(ServerLevel)player.level();
@@ -207,14 +217,15 @@ public final class Excavation {
             if(!(level.getBlockEntity(pos) instanceof ChipProgress p)||p.read()==null)return reject(ExcavationApi.Status.INVALID_STATE,level,pos);
             old=p.read();
         }else old=new FractureMath.State(0,0,0);
-        var plan=FractureMath.strike(old,required,face.ordinal(),u,v,spec.ore(),pos.hashCode());
+        var contact=contact(core,player,tool,inspected,face);
+        var plan=FractureMath.strike(old,required,face.ordinal(),u,v,spec.ore(),pos.hashCode(),contact.shape());
         var permit=new Permit(player,pos.immutable());
         CLICK.set(permit);
         boolean permitted;
         try{permitted=!NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(player,pos,face,PlayerInteractEvent.LeftClickBlock.Action.START)).isCanceled();}
         finally{CLICK.remove();}
         if(!permitted||!level.getBlockState(pos).equals(state))return reject(ExcavationApi.Status.DENIED,level,pos);
-        double energy=incident(core,tool);
+        double energy=contact.energy();
         if(plan.complete()){
             // Single-click fast blocks can finish from their original state.
             // Soil uses original vanilla loot (grass->dirt, clay balls, Silk Touch, etc.).
@@ -248,8 +259,11 @@ public final class Excavation {
             // Accepted intermediate effort only. Core charges the successful final break itself.
             WorldLogicApi.addExertion(player,intermediateEffort(inspected.vanillaResistance(),required));
         }
-        LAST.put(player,new Cadence(player.tickCount,plan.complete()?1:timing.gapAfter(FractureMath.acceptedIndex(old,timing))));
+        int gap=plan.complete()?1:timing.gapAfter(FractureMath.acceptedIndex(old,timing));
+        LAST.put(player,new Cadence(player.tickCount,gap));
         player.swing(InteractionHand.MAIN_HAND,true);
+        if(!spec.soil()&&!(player instanceof net.neoforged.neoforge.common.util.FakePlayer))
+            StrikeNetwork.animate(player,Math.max(4,Math.min(7,gap)));
         level.playSound(null,pos,original.getSoundType().getHitSound(),SoundSource.BLOCKS,1,.85f+level.random.nextFloat()*.2f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,original),location.x,location.y,location.z,8,.12,.12,.12,.08);
         return new ExcavationApi.Result(plan.complete()?ExcavationApi.Status.BROKEN:ExcavationApi.Status.ACCEPTED,plan.units(),inspect(level,pos));

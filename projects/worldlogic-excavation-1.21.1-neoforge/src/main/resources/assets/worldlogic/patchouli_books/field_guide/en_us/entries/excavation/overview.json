@@ -1,0 +1,39 @@
+{
+  "name": "Welcome to the mine!",
+  "category": "worldlogic:excavation",
+  "icon": "minecraft:iron_pickaxe",
+  "sortnum": 0,
+  "flag": "mod:worldlogicexcavation",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:iron_pickaxe",
+      "link_recipe": true,
+      "text": "Congratulations! You've landed a quarry job without insurance, a union, or a lunch break. But you have a pickaxe. Aim at rock and press LMB. Hold the button to keep striking."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The block won't vanish immediately. You're chipping actual rock. Aim at different spots or walk around it. Damage persists. The remaining shape determines both appearance and collision."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "worldlogicexcavation:textures/gui/excavation_preview.png"
+      ],
+      "border": false,
+      "text": "Calculated chip geometry. 0–3 strikes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The diagram shows calculated chip shapes: 0 is intact; 1–3 are successive blows. It's a geometry illustration, not an in-game screenshot."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A straight blow generally cuts deeper; a glancing blow chips a wider shoulder. Tool and rock properties and fatigue affect the cut. A pickaxe is not a laser."
+    },
+    {
+      "type": "patchouli:empty",
+      "draw_filler": false
+    }
+  ]
+}

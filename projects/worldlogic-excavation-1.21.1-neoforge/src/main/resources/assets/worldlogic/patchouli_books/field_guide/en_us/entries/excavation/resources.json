@@ -1,0 +1,36 @@
+{
+  "name": "Fragments, nuggets and tunnel lighting",
+  "category": "worldlogic:excavation",
+  "icon": "worldlogicexcavation:small_coal_fragment",
+  "sortnum": 3,
+  "flag": "mod:worldlogicexcavation",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogicexcavation:small_coal_fragment",
+      "link_recipe": true,
+      "text": "Ore yields fragments as you work. Small = 1 unit, medium = 4, large = 9. One block contains nine units; Fortune and clever manipulation cannot create extra ore. Ordinary stone drops one block only at the end."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Four small fragments make a medium. Two medium plus one small, or nine small, make a large. Smelt iron, gold and copper fragments into nuggets or an ingot. Other minerals use their actual recipes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Hematite and magnetite produce iron, malachite produces copper. Seven other Core minerals stay as specimens until metallurgy exists. Not every shiny rock needs a smelter."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Dark? Don't wait for a whole coal item. One small coal fragment and a stick make two torches. Congratulations: civilization costs less than a funeral."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogicexcavation:torches_from_small_coal_fragment",
+      "text": "Stick + small coal = two torches."
+    },
+    {
+      "type": "patchouli:empty",
+      "draw_filler": false
+    }
+  ]
+}

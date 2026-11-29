@@ -29,14 +29,31 @@ final class ExcavationQA {
     private static void clear(FakePlayer p){dev.minemods.worldlogic.api.WorldLogicApi.recoverExertion(p,100);}
     private static void check(boolean test,String message){if(!test)throw new IllegalStateException(message);}
     static void register(RegisterCommandsEvent event){
-        event.getDispatcher().register(Commands.literal("wlexcavation").requires(s->s.hasPermission(2))
-          .then(Commands.literal("qa").then(Commands.argument("pos",BlockPosArgument.blockPos())
+        event.getDispatcher().register(Commands.literal("wlexcavation")
+          .then(Commands.literal("timing").executes(c->showTiming(c.getSource())))
+          .then(Commands.literal("qa").requires(s->s.hasPermission(2)).then(Commands.argument("pos",BlockPosArgument.blockPos())
             .then(Commands.argument("case",StringArgumentType.word()).executes(c->{
                 var l=c.getSource().getLevel();var p=BlockPosArgument.getLoadedBlockPos(c,"pos");String name=StringArgumentType.getString(c,"case");
                 try{
                     run(l,p,name);c.getSource().sendSuccess(()->Component.literal("Excavation QA PASS "+name),false);return 1;
                 }catch(RuntimeException failure){c.getSource().sendFailure(Component.literal("Excavation QA FAIL "+name+": "+failure.getMessage()));return 0;}
             })))));
+    }
+    private static int showTiming(net.minecraft.commands.CommandSourceStack source)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
+        var player=source.getPlayerOrException();
+        var hit=player.pick(player.blockInteractionRange(),1f,false);
+        if(!(hit instanceof net.minecraft.world.phys.BlockHitResult b)||hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK||!Excavation.target(player.serverLevel().getBlockState(b.getBlockPos()))){
+            source.sendFailure(Component.translatable("worldlogicexcavation.timing.no_target"));return 0;
+        }
+        var timing=Excavation.timing(player,b.getBlockPos());
+        if(timing.isEmpty()){source.sendFailure(Component.translatable("worldlogicexcavation.timing.wrong_tool"));return 0;}
+        var t=timing.get();
+        var original=Catalog.spec(player.serverLevel().getBlockState(b.getBlockPos())).original();
+        double fatigue=dev.minemods.worldlogic.api.WorldLogicApi.fatigue(player).fatiguePercent();
+        source.sendSuccess(()->Component.translatable("worldlogicexcavation.timing.result",original.getBlock().getName(),t.hits(),
+            String.format(java.util.Locale.ROOT,"%.2f",t.hits()==1?0:t.targetTicks()/20d),
+            String.format(java.util.Locale.ROOT,"%.2f",t.vanillaTicks()/20d),
+            String.format(java.util.Locale.ROOT,"%.1f",fatigue)),false);return 1;
     }
     private static void aim(FakePlayer fake,BlockPos p,boolean south){
         fake.setPos(p.getX()+.5,p.getY()+.5-fake.getEyeHeight(),p.getZ()+.5+(south?2.5:-2.5));
@@ -99,6 +116,32 @@ final class ExcavationQA {
             check((s1&7)==2&&(s2&7)==2&&(s3&7)==3,"North and south cuts independently tracked");
             check(Math.abs(((s1>>>3)&15)-((s2>>>3)&15))>=3,"Different crosshair positions");
             check(NotchGeometry.get(third.geometryKey()).remaining()<NotchGeometry.get(second.geometryKey()).remaining(),"Opposite face removes physical volume");
+            return;
+        }
+        if(name.equals("guide")){
+            for(String locale:List.of("ru_ru","en_us")){
+                String root="/assets/worldlogic/patchouli_books/field_guide/"+locale;
+                for(String path:List.of("categories/excavation.json","entries/excavation/overview.json","entries/excavation/tools.json","entries/excavation/energy.json","entries/excavation/resources.json","entries/excavation/soil.json")){
+                    try(var in=Excavation.class.getResourceAsStream(root+"/"+path)){
+                        check(in!=null,"Missing guide "+locale+"/"+path);
+                        check(com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8)).isJsonObject(),"Guide JSON "+path);
+                    }catch(java.io.IOException e){throw new IllegalStateException(e);}
+                }
+            }
+            try(var in=Excavation.class.getResourceAsStream("/assets/worldlogicexcavation/textures/gui/excavation_preview.png")){
+                check(in!=null,"Generated preview absent");
+                var image=javax.imageio.ImageIO.read(in);check(image!=null&&image.getWidth()==256&&image.getHeight()==256,"Preview dimensions");
+            }catch(java.io.IOException e){throw new IllegalStateException(e);}
+            check(Excavation.class.getResource("/assets/worldlogicexcavation/worldlogic_guide/excavation.json")!=null,"Native guide absent");
+            return;
+        }
+        if(name.equals("contact")){
+            var normal=StrikePhysics.contact(1,1,7,5);var grazing=StrikePhysics.contact(.25,.55,4,7);
+            check(normal.normalSpeedMps()>grazing.normalSpeedMps()&&normal.penetrationScale()>grazing.penetrationScale(),"Contact affects normal energy and depth");
+            var a=NotchGeometry.carve("000000",2,7,8,2,123,normal);
+            var b=NotchGeometry.carve("000000",2,7,8,2,123,grazing);
+            check(((Integer.parseInt(a.substring(6),16)>>>11)&31)>((Integer.parseInt(b.substring(6),16)>>>11)&31),"Direct blow deeper");
+            check(MiningMotion.sample(.22f).pitch() < MiningMotion.sample(.45f).pitch(),"Windup and impact");
             return;
         }
         if(name.equals("torch")){

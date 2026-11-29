@@ -63,6 +63,18 @@ public final class FractureMathCheck {
             check(NotchGeometry.get(a.geometryKey()).remaining()<NotchGeometry.get(old.geometryKey()).remaining(),"legacy grows");
         }
         System.out.println("EXCAVATION_LOCAL_CUT_PASS: 216 positions, opposite faces and legacy migration");
+        int contactCases=0;
+        for(int i=1;i<=100;i++){
+            double n=i/100d;
+            var straight=StrikePhysics.contact(1,1,8,5);
+            var weaker=StrikePhysics.contact(n,.55,4,7);
+            check(straight.normalSpeedMps()>=weaker.normalSpeedMps()&&straight.penetrationScale()>weaker.penetrationScale(),"contact scale");
+            check(weaker.penetrationScale()>=.35&&weaker.penetrationScale()<=1.35,"bounded penetration");
+            var pose=MiningMotion.sample(i/100f);check(Float.isFinite(pose.pitch())&&pose.weight()>=0&&pose.weight()<=1,"finite animation curve");
+            contactCases++;
+        }
+        check(MiningMotion.sample(0).weight()==0&&MiningMotion.sample(1).weight()==0,"pose endpoints");
+        System.out.println("EXCAVATION_CONTACT_MOTION_PASS: "+contactCases+" contact and animation samples");
         check(NotchGeometry.cacheSize()<=128,"bounded cache");
         System.out.println("EXCAVATION_MATH_PASS: 1024 mixed-tool sequences, 90 directional geometries, conserved reserve and bounded cache");
     }

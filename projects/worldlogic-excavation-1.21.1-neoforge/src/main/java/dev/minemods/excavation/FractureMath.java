@@ -51,6 +51,9 @@ public final class FractureMath {
     public static int sanitize(int key){return key&0xFFFFFF;}
     public static Plan strike(State old,int hits,int face,boolean ore){return strike(old,hits,face,7,8,ore,old.work());}
     public static Plan strike(State old,int hits,int face,int u,int v,boolean ore,int seed){
+        return strike(old,hits,face,u,v,ore,seed,StrikePhysics.contact(1,1,Double.NaN,Double.NaN));
+    }
+    public static Plan strike(State old,int hits,int face,int u,int v,boolean ore,int seed,StrikePhysics.Contact contact){
         if(hits<1||hits>9||face<0||face>5||(!ore&&old.extracted()!=0))
             throw new IllegalArgumentException("Invalid strike");
         int step=(COMPLETE+hits-1)/hits;
@@ -67,7 +70,7 @@ public final class FractureMath {
         int before=depth(old.key(),face);
         int after=Math.min(MAX_DEPTH,before+increment);
         int key=(old.key()&~(15<<(face*4)))|(after<<(face*4));
-        String geometry=done?old.geometryKey():NotchGeometry.carve(old.geometryKey(),face,u,v,increment,seed^old.work());
+        String geometry=done?old.geometryKey():NotchGeometry.carve(old.geometryKey(),face,u,v,increment,seed^old.work(),contact);
         return new Plan(work,old.extracted()+units,key,units,done,geometry);
     }
 }
