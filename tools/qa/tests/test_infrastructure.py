@@ -183,6 +183,7 @@ class P4Tests(unittest.TestCase):
             self.assertEqual(report["errors"],[])
             self.assertEqual(report["external_namespaces"],["worldlogic"])
             self.assertEqual(len(report["warnings"]),1)
+            self.assertIn("External dependency not checked",report["warnings"][0]["reason"])
     def test_performance_parser(self):
         from tools.qa.performance import parse_tick_query,summarize
         self.assertEqual(parse_tick_query("Target tick rate: 20.0\nAverage time per tick: 3.45 ms"),{"mspt":3.45,"target_tps":20.0})
