@@ -111,6 +111,7 @@ public final class WorldLogic {
   bus.addListener(GroundHazards::hurt);
   bus.addListener(GroundHazards::tick);
   bus.addListener(GroundHazards::logout);
+  bus.addListener(WildHerds::join);
   bus.addListener(AnimalCare::tick);
   bus.addListener(AnimalCare::interact);
   bus.addListener(Balance::jump);

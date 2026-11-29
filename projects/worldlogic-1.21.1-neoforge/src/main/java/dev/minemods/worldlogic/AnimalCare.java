@@ -29,6 +29,7 @@ public final class AnimalCare {
   int h=hunger(a);if(h<60)return;Player p=e.getEntity();
   if(a.isFood(e.getItemStack())){
    // Feeding a hungry adult restores condition before normal breeding can resume.
+   WildHerds.markManaged(a);
    e.getItemStack().shrink(1);a.getPersistentData().putInt(KEY,Math.max(0,h-45));
    if(a.level() instanceof ServerLevel l)l.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,a.getX(),a.getY()+.7,a.getZ(),5,.2,.2,.2,.01);
    p.displayClientMessage(Component.translatable("message.worldlogic.animal_fed"),true);

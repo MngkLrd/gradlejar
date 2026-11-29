@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "World Logic NeoForge 1.5.4 / tropical surface palette",
+  "name": "World Logic NeoForge 1.5.5 / initial land herds",
   "steps": [
     {
       "command": "worldlogic preset realistic",
@@ -2169,6 +2169,17 @@
         {
           "backend": "server",
           "name": "Hydrology mass conservation, snowmelt, permeability, evaporation, groundwater, saved state and five soil blocks"
+        }
+      ]
+    },
+    {
+      "id": "wild-herds-phase-a",
+      "kind": "mechanic",
+      "subject": "Actual cow/sheep entity selection, same-species local leader, spacing, managed and baby exclusion, panic precedence, single movement goal; runtime path and natural herd distribution separately pending",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Live support and falling debris, material tags and saved data"
         }
       ]
     }

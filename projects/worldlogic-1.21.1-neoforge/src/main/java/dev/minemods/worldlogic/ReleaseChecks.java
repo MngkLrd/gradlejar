@@ -72,6 +72,7 @@ public final class ReleaseChecks {
   PhysicalMaterialChecks.verifyLoaded(l);
   ExcavationChecks.verify(l);
   HealChecks.verify(l);
+  HerdChecks.verify(l);
   HostileSpawnPolicy.verify(l);
   ExertionModifiers.verify(net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l));
   CoreCreativeTab.verify(l);
