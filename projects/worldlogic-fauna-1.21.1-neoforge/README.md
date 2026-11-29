@@ -19,3 +19,7 @@ Reindeer, saiga and snow leopard add three original articulated models and textu
 
 ## Seventeen-species content expansion
 Badger, wolverine, musk ox, lemming, blue wildebeest and spotted hyena: six original articulated models and textures, spawn eggs, biome tags/modifiers, provisional vanilla sounds and loot. Five additional melee follow-through clips. New food links: wolverine and lynx to lemming; hyena and wild dog to wildebeest. Hyena pack maximum five. Adult musk ox and wildebeest both sexes have horns; hidden on juvenile presentation. Native Core behavior only. Burrowing, scavenging and tundra-specific forage/recovery not implemented. Full NeoForge compile, server, client, Art Review Lock remain NOT_RUN; draft Build Hub profile unchanged.
+
+
+## Species-specific routine animation iteration
+All 17 species have individual idle/rest cycles. Ground-feeding species receive forage poses, opt-in parental guard/escort species receive alert poses, and rivalry-enabled species receive ritual display cycles. Original 67 additive loops plus 12 existing accepted-hit clips; native gait remains model-side. Core v1 rev1 selects and synchronizes them (stacked Core PR #290), so the prior rev0 binary is insufficient. No independent behavior selector or animation timeline. Standing rest, not full lying/sleeping; actual ground contact and all graphical motion still require review. Static source and scenario checks are not a successful NeoForge build. No release JAR.
