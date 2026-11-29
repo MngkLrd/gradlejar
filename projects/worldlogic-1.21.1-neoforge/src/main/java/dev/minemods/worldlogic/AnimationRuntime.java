@@ -39,20 +39,20 @@ public final class AnimationRuntime{
    gait("head",96,rot(-.002f,0,0),rot(-.004f,.007f,-.002f),rot(-.001f,0,0),rot(.003f,-.008f,.002f)),
    gait("left_arm",96,rot(.002f,0,.002f),rot(.006f,0,.004f),rot(0,0,0),rot(-.006f,0,-.004f)),
    gait("right_arm",96,rot(-.002f,0,-.002f),rot(-.006f,0,-.004f),rot(0,0,0),rot(.006f,0,.004f)),
-   gait("main_hand",96,rot(.002f,0,.001f),rot(.009f,0,.003f),rot(0,0,0),rot(-.008f,0,-.003f)),
-   gait("off_hand",96,rot(-.002f,0,-.001f),rot(-.009f,0,-.003f),rot(0,0,0),rot(.008f,0,.003f))
+   gait("main_hand",96,rot(.002f,0,.001f),rot(.012f,0,.004f),rot(0,0,0),rot(-.011f,0,-.004f)),
+   gait("off_hand",96,rot(-.002f,0,-.001f),rot(-.012f,0,-.004f),rot(0,0,0),rot(.011f,0,.004f))
   )));
   CLIPS.put(id("player/walk"),new Clip(24,true,0,0,List.of(
-   gait("body",24,new Pose(0,0,0,.018f,0,0,0,0,0),new Pose(0,-.20f,0,.012f,0,.014f,0,.003f,0),new Pose(0,.035f,0,.020f,0,0,0,0,0),new Pose(0,-.20f,0,.012f,0,-.014f,0,.003f,0)),
-   gait("head",24,rot(-.004f,0,0),rot(-.010f,.002f,-.006f),rot(-.004f,0,0),rot(-.010f,-.002f,.006f)),
+   gait("body",24,new Pose(0,0,0,.018f,0,0,0,0,0),new Pose(0,-.34f,0,.016f,0,.020f,0,.004f,0),new Pose(0,.055f,0,.026f,0,0,0,0,0),new Pose(0,-.34f,0,.016f,0,-.020f,0,.004f,0)),
+   gait("head",24,rot(-.004f,0,0),rot(-.014f,.002f,-.009f),rot(-.006f,0,0),rot(-.014f,-.002f,.009f)),
    gait("left_arm",24,rot(0,0,0),rot(.035f,0,.008f),rot(0,0,0),rot(-.035f,0,-.008f)),
    gait("right_arm",24,rot(0,0,0),rot(-.035f,0,-.008f),rot(0,0,0),rot(.035f,0,.008f)),
    gait("main_hand",24,rot(0,0,0),rot(.045f,0,.010f),rot(0,0,0),rot(-.045f,0,-.010f)),
    gait("off_hand",24,rot(0,0,0),rot(-.045f,0,-.010f),rot(0,0,0),rot(.045f,0,.010f))
   )));
   CLIPS.put(id("player/run"),new Clip(16,true,0,0,List.of(
-   gait("body",16,new Pose(0,0,0,-.055f,0,0,0,0,0),new Pose(0,-.38f,0,-.075f,0,.024f,0,.006f,0),new Pose(0,.12f,0,-.060f,0,0,0,0,0),new Pose(0,-.38f,0,-.075f,0,-.024f,0,.006f,0)),
-   gait("head",16,rot(.018f,0,0),rot(.025f,.003f,-.008f),rot(.018f,0,0),rot(.025f,-.003f,.008f)),
+   gait("body",16,new Pose(0,0,0,-.055f,0,0,0,0,0),new Pose(0,-.52f,0,-.082f,0,.030f,0,.008f,0),new Pose(0,.16f,0,-.068f,0,0,0,0,0),new Pose(0,-.52f,0,-.082f,0,-.030f,0,.008f,0)),
+   gait("head",16,rot(.018f,0,0),rot(.032f,.004f,-.010f),rot(.022f,0,0),rot(.032f,-.004f,.010f)),
    gait("left_arm",16,rot(0,0,0),rot(.065f,0,.012f),rot(0,0,0),rot(-.065f,0,-.012f)),
    gait("right_arm",16,rot(0,0,0),rot(-.065f,0,-.012f),rot(0,0,0),rot(.065f,0,.012f)),
    gait("main_hand",16,rot(0,0,0),rot(.075f,0,.015f),rot(0,0,0),rot(-.075f,0,-.015f)),

@@ -82,7 +82,7 @@ public final class WorldLogicAnimationClient{
   if(!Float.isFinite(partial))return Optional.empty();partial=clamp(partial,0,1);
   var playback=AnimationRuntime.playback(e);
   if(e instanceof Player player)return samplePlayerMotion(player,bone,partial,playback);
-  var action=transition(e,playback,partial);Pose pose=sampleActions(action,bone);
+  var action=transition(e,playback,partial);Pose pose=sampleActions(action,bone,partial);
   return pose.equals(Pose.ZERO)?Optional.empty():Optional.of(pose);
  }
  /** Opt-in root support for a recumbent rig in standard 24px-foot-plane model space.
@@ -142,7 +142,7 @@ public final class WorldLogicAnimationClient{
   for(var track:clip.tracks())if(track.bone().equals(bone))return Pose.ZERO.lerp(track.sample(clip.time(elapsed),clip.loop()),weight);
   return Pose.ZERO;
  }
- private static Pose sampleActions(ActionBlend action,String bone){
+ private static Pose sampleActions(ActionBlend action,String bone,float partial){
   Pose result=Pose.ZERO;
   if(action.previous()!=null){
    var clip=AnimationRuntime.clip(action.previous().clip()).orElse(null);
@@ -150,7 +150,7 @@ public final class WorldLogicAnimationClient{
   }
   if(action.current()!=null){
    var clip=AnimationRuntime.clip(action.current().clip()).orElse(null);
-   if(clip!=null)result=add(result,sampleTrack(clip,bone,action.current().elapsedTicks(),action.current().remainingTicks(),action.incomingWeight()),1);
+   if(clip!=null)result=add(result,sampleTrack(clip,bone,action.current().elapsedTicks()+partial,action.current().remainingTicks()-partial,action.incomingWeight()),1);
   }
   return result;
  }
@@ -294,7 +294,7 @@ public final class WorldLogicAnimationClient{
   }else if(p.hurtTime==0&&playerAirEligible(p)){
    pose=add(pose,airPose(p,bone,partial),airWeight(p,partial)*strength);
   }
-  pose=add(pose,sampleActions(actions,bone),1);
+  pose=add(pose,sampleActions(actions,bone,partial),1);
   return pose;
  }
  private static void animalAmbient(Scope scope,Map<String,ModelPart> rig,LivingEntity e,float age,float seed,float move,float phase,float strength){

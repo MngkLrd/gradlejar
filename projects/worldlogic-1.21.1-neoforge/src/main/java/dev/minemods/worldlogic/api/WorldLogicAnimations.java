@@ -59,7 +59,7 @@ public final class WorldLogicAnimations{
    return a.pose().lerp(b.pose(),t);
   }
   private static Pose cubic(Keyframe before,Keyframe a,Keyframe b,Keyframe after,float t,float beforeTick,float afterTick,boolean hasBefore,boolean hasAfter){
-   float t0=beforeTick,t1=a.tick(),t2=b.tick(),t3=afterTick,dt=t2-t1;
+   float t0=beforeTick,t1=a.tick(),t2=b.tick(),t3=afterTick;
    Pose p0=before==null?a.pose():before.pose(),p3=after==null?b.pose():after.pose();
    return new Pose(
     hermite(p0.x(),a.pose().x(),b.pose().x(),p3.x(),t,t0,t1,t2,t3,hasBefore,hasAfter),
