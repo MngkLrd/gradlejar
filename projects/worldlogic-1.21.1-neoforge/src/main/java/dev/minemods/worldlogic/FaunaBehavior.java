@@ -63,7 +63,7 @@ public final class FaunaBehavior {
   }
   if(settings(m).fearPlayers())for(Player p:l.players()){
    if(p.isCreative()||p.isSpectator()||FaunaRuntime.trust(m,p.getUUID())>=60)continue;
-   double d=m.distanceToSqr(p),range=p.isShiftKeyDown()?3:7;if(d<best&&d<range*range&&m.hasLineOfSight(p)){best=d;point=p.position();}
+   double d=m.distanceToSqr(p),range=(p.isShiftKeyDown()?3:7)*(.75+FaunaSocial.caution(m)*.65);if(d<best&&d<range*range&&m.hasLineOfSight(p)){best=d;point=p.position();}
   }
   if(point!=null){if(!frightened(m,now)){remember(m,point,now,100);alarm(m,point,l);}else remember(m,point,now,100);}
  }
@@ -74,7 +74,13 @@ public final class FaunaBehavior {
   Mode mode=m.getTarget()!=null?Mode.ENGAGED:s==null?Mode.IDLE:s.mode;
   return Optional.of(new BehaviorSnapshot(mode,s==null?0:Math.max(0,s.until-l.getGameTime()),tag.hasUUID(PARENT)?Optional.of(tag.getUUID(PARENT)):Optional.empty(),FaunaRuntime.home(m),settings(m)));
  }
+ static Mode currentMode(PathfinderMob m){var s=MEMORY.get(m);return s==null?Mode.IDLE:s.mode;}
  static void mode(PathfinderMob m,Mode mode){mem(m).mode=mode;}
+ static FaunaDecision.Scores scores(PathfinderMob m,ServerLevel l,double groupDistance,double homeDistance,boolean bonded){
+  long t=Math.floorMod(l.getDayTime(),24000L);boolean night=t>=13000&&t<23000;var activity=settings(m).activity();
+  boolean off=activity==Activity.DAY&&night||activity==Activity.NIGHT&&!night;
+  return FaunaDecision.evaluate(FaunaRuntime.hunger(m),FaunaSocial.fatigue(m),off,FaunaSocial.caution(m),groupDistance,homeDistance,bonded,FaunaRuntime.stage(m,FaunaRuntime.profile(m))==LifeStage.JUVENILE);
+ }
  static void stopMode(PathfinderMob m,Mode mode){if(mem(m).mode==mode)mem(m).mode=Mode.IDLE;}
  static final class EscapeGoal extends Goal{
   final PathfinderMob m;Vec3 destination;long next,until;
@@ -113,27 +119,48 @@ public final class FaunaBehavior {
   @Override public boolean canUse(){
    if(!valid(m)||!(m.level() instanceof ServerLevel l)||frightened(m,l.getGameTime()))return false;long now=l.getGameTime();if(now<next)return false;next=now+80+m.getRandom().nextInt(40);
    food=null;dest=null;chosen=Mode.IDLE;var p=settings(m);int hunger=FaunaRuntime.hunger(m);
-   if(hunger>=50&&l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)){
-    double best=100;int n=0;for(var item:l.getEntitiesOfClass(ItemEntity.class,m.getBoundingBox().inflate(10,4,10),i->edible(m,i))){
-     if(n++>=12)break;double d=m.distanceToSqr(item);if(d<best&&m.hasLineOfSight(item)){best=d;food=item;}
+   double excess=Math.max(0,Math.sqrt(FaunaRuntime.home(m).distSqr(m.blockPosition()))-p.territoryRadius());
+   var utility=scores(m,l,0,excess,false);
+   var possible=new java.util.EnumMap<FaunaDecision.Need,Vec3>(FaunaDecision.Need.class);
+   // Search only if the need is meaningful; memory is validated on every reuse.
+   if(hunger>=40){
+    if(l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)){
+     double best=100;int n=0;for(var item:l.getEntitiesOfClass(ItemEntity.class,m.getBoundingBox().inflate(10,4,10),i->edible(m,i))){
+      if(n++>=12)break;double d=m.distanceToSqr(item);if(d<best&&m.hasLineOfSight(item)){best=d;food=item;}
+     }
+     if(food!=null&&WildHerds.loaded(l,food.position()))possible.put(FaunaDecision.Need.FOOD,food.position());else food=null;
     }
-    if(food!=null){dest=food.position();chosen=Mode.FORAGE;return WildHerds.loaded(l,dest);}
+    if(food==null&&p.groundForaging()){
+     if(groundFood(m,l,m.getOnPos()))possible.put(FaunaDecision.Need.FOOD,m.position());
+     else{
+      var memory=FaunaSocial.memory(m,FaunaSocial.PASTURE);
+      if(memory.isPresent()&&memory.get().distSqr(m.blockPosition())<=24*24&&groundFood(m,l,memory.get().below()))possible.put(FaunaDecision.Need.FOOD,Vec3.atBottomCenterOf(memory.get()));
+      else for(int i=0;i<5;i++){Vec3 v=LandRandomPos.getPos(m,12,4);if(v!=null&&WildHerds.loaded(l,v)&&groundFood(m,l,BlockPos.containing(v).below())){possible.put(FaunaDecision.Need.FOOD,v);break;}}
+     }
+    }
    }
-   if(hunger>=60&&p.groundForaging()){
-    if(groundFood(m,l,m.getOnPos())){chosen=Mode.FORAGE;return true;}
-    for(int i=0;i<5;i++){Vec3 v=LandRandomPos.getPos(m,12,4);if(v!=null&&WildHerds.loaded(l,v)&&groundFood(m,l,BlockPos.containing(v).below())){dest=v;chosen=Mode.FORAGE;return true;}}
+   if(utility.rest()>20){
+    Vec3 shelter=m.position();var memory=FaunaSocial.memory(m,FaunaSocial.SHELTER);
+    if(memory.isPresent()&&memory.get().distSqr(m.blockPosition())<=24*24&&l.hasChunkAt(memory.get())&&!l.canSeeSky(memory.get())&&l.getFluidState(memory.get()).isEmpty())shelter=Vec3.atBottomCenterOf(memory.get());
+    else if(l.canSeeSky(m.blockPosition()))for(int i=0;i<3;i++){Vec3 v=LandRandomPos.getPos(m,8,3);if(v!=null&&WildHerds.loaded(l,v)&&!l.canSeeSky(BlockPos.containing(v))){shelter=v;break;}}
+    possible.put(FaunaDecision.Need.REST,shelter);
    }
-   if(resting(m,l)){
-    chosen=Mode.REST;
-    if(l.canSeeSky(m.blockPosition()))for(int i=0;i<3;i++){Vec3 v=LandRandomPos.getPos(m,8,3);if(v!=null&&WildHerds.loaded(l,v)&&!l.canSeeSky(BlockPos.containing(v))){dest=v;break;}}return true;
-   }
-   if(FaunaRuntime.profile(m).social()==Social.SOLITARY&&FaunaRuntime.home(m).distSqr(m.blockPosition())>p.territoryRadius()*p.territoryRadius()){
-    Vec3 home=Vec3.atBottomCenterOf(FaunaRuntime.home(m));if(WildHerds.loaded(l,home)){dest=home;chosen=Mode.TERRITORY;return true;}
-   }return false;
+   if(excess>0&&FaunaRuntime.profile(m).social()==Social.SOLITARY){Vec3 home=Vec3.atBottomCenterOf(FaunaRuntime.home(m));if(WildHerds.loaded(l,home))possible.put(FaunaDecision.Need.HOME,home);}
+   var need=utility.best(possible.containsKey(FaunaDecision.Need.FOOD),possible.containsKey(FaunaDecision.Need.REST),false,possible.containsKey(FaunaDecision.Need.HOME));
+   chosen=switch(need){case FOOD->Mode.FORAGE;case REST->Mode.REST;case HOME->Mode.TERRITORY;default->Mode.IDLE;};
+   if(chosen!=Mode.FORAGE)food=null;
+   dest=possible.get(need);if(dest!=null&&dest.distanceToSqr(m.position())<1)dest=null;
+   return chosen!=Mode.IDLE;
   }
   @Override public void start(){mode(m,chosen);until=m.level().getGameTime()+(chosen==Mode.REST?160:100);if(dest!=null)m.getNavigation().moveTo(dest.x,dest.y,dest.z,.95);else m.getNavigation().stop();}
-  @Override public boolean canContinueToUse(){return valid(m)&&!frightened(m,m.level().getGameTime())&&m.level().getGameTime()<until&&(food==null||edible(m,food))&&(chosen!=Mode.REST||resting(m,(ServerLevel)m.level()))&&(chosen!=Mode.FORAGE||FaunaRuntime.hunger(m)>=35);}
-  @Override public void tick(){if(food!=null&&consume(m,food)){food=null;until=m.level().getGameTime();}}
+  @Override public boolean canContinueToUse(){return valid(m)&&!frightened(m,m.level().getGameTime())&&m.level().getGameTime()<until&&(food==null||edible(m,food))&&(chosen!=Mode.REST||FaunaRuntime.hunger(m)<85&&scores(m,(ServerLevel)m.level(),0,0,false).rest()>12)&&(chosen!=Mode.FORAGE||FaunaRuntime.hunger(m)>=35);}
+  @Override public void tick(){
+   if(food!=null&&consume(m,food)){food=null;until=m.level().getGameTime();return;}
+   if(m.tickCount%20==0&&m.level() instanceof ServerLevel l&&m.getNavigation().isDone()){
+    if(chosen==Mode.REST&&!l.canSeeSky(m.blockPosition()))FaunaSocial.remember(m,FaunaSocial.SHELTER,m.blockPosition());
+    if(chosen==Mode.FORAGE&&food==null&&groundFood(m,l,m.getOnPos()))FaunaSocial.remember(m,FaunaSocial.PASTURE,m.blockPosition());
+   }
+  }
   @Override public void stop(){m.getNavigation().stop();food=null;dest=null;stopMode(m,chosen);chosen=Mode.IDLE;}
  }
 }

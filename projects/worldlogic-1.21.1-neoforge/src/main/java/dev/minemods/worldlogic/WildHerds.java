@@ -48,7 +48,8 @@ public final class WildHerds {
   PathfinderMob best=a;double radius=profile(a.getType()).radius();
   for(PathfinderMob other:nearby){
    if(other==a||other.getType()!=a.getType()||other.level()!=a.level()||!eligible(other)||other.distanceToSqr(a)>radius*radius)continue;
-   if(other.getUUID().compareTo(best.getUUID())<0)best=other;
+   double rank=FaunaSocial.rank(other),current=FaunaSocial.rank(best);
+   if(rank>current||rank==current&&other.getUUID().compareTo(best.getUUID())<0)best=other;
   }
   return best;
  }
@@ -67,12 +68,16 @@ public final class WildHerds {
   @Override public boolean canUse(){
    if(!(a.level() instanceof ServerLevel l))return false;
    if(a instanceof Animal animal&&(a.isLeashed()||a.hasCustomName()||a.isPersistenceRequired()))markManaged(animal);
-   if(!eligible(a)||FaunaBehavior.resting(a,l)||FaunaRuntime.hunger(a)>=60)return false;
+   if(!eligible(a))return false;
+   var scores=FaunaBehavior.scores(a,l,0,0,false);
+   if(scores.food()>55||scores.rest()>55)return false;
    long now=l.getGameTime();if(next<0){next=now+a.getRandom().nextInt(40);return false;}if(now<next)return false;next=now+p.interval()+a.getRandom().nextInt(30);
    // Limit to a local, already loaded, same-species neighbourhood.
    var nearby=l.getEntitiesOfClass(PathfinderMob.class,a.getBoundingBox().inflate(p.radius(),5,p.radius()),b->b!=a&&b.getType()==a.getType()&&eligible(b));
    if(nearby.isEmpty())return false;
    following=leader(a,nearby);
+   var bond=FaunaSocial.relation(a,FaunaSocial.BOND);
+   if(bond.isPresent())for(var other:nearby)if(other.getUUID().equals(bond.get())&&a.distanceToSqr(other)<=p.radius()*p.radius()){following=other;break;}
    if(following!=a){
     if(!follow(a,following)){destination=null;return true;}
     destination=following.position();

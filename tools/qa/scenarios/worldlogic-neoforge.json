@@ -2175,7 +2175,7 @@
     {
       "id": "wild-herds-phase-a",
       "kind": "mechanic",
-      "subject": "Actual cow/sheep entity selection, same-species local leader, spacing, managed and baby exclusion, panic precedence, single movement goal; runtime path and natural herd distribution separately pending; shared registered ecology, native lifecycle eligibility, hunger, trust and predator controls, regional cooldown SavedData and unloaded-region exclusion; actual live cow follower navigation and single offspring insertion, unknown regional counts; species ground diet, day/night defaults, finite danger memory, authoritative behavior snapshot",
+      "subject": "Actual cow/sheep entity selection, same-species local leader, spacing, managed and baby exclusion, panic precedence, single movement goal; runtime path and natural herd distribution separately pending; shared registered ecology, native lifecycle eligibility, hunger, trust and predator controls, regional cooldown SavedData and unloaded-region exclusion; actual live cow follower navigation and single offspring insertion, unknown regional counts; species ground diet, day/night defaults, finite danger memory, authoritative behavior snapshot; pure routine utility, opposite-sex and known kin gate, reciprocal seasonal bond and offspring parent identity",
       "checks": [
         {
           "backend": "server",

@@ -24,10 +24,19 @@ final class FaunaChecks{
    require(FaunaRuntime.birth(l,a,profile),"actual live offspring spawn");
    var children=l.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,a.getBoundingBox().inflate(3),c->c!=a&&c!=b&&c.isBaby()&&c.getPersistentData().getBoolean("worldlogic_fauna_wild_birth"));
    created.addAll(children);require(children.size()==1&&FaunaRuntime.age(children.getFirst(),profile)==0,"one actual juvenile");
+   require(FaunaSocial.relation(children.getFirst(),FaunaBehavior.PARENT).orElseThrow().equals(a.getUUID()),"actual parent identity");
   }finally{a.discard();b.discard();created.forEach(net.minecraft.world.entity.Entity::discard);saved.forEach((pos,state)->l.setBlock(pos,state,2|16));}
  }
  static void verify(ServerLevel l,Animal a,Animal b){
   FaunaPopulation.verify(l);
+  require(FaunaDecision.evaluate(90,10,false,.5,0,0,false,false).best(true,true,false,false)==FaunaDecision.Need.FOOD,"urgent hunger beats rest");
+  require(FaunaDecision.evaluate(10,95,true,.5,0,0,false,false).best(true,true,false,false)==FaunaDecision.Need.REST,"rest debt beats food");
+  require(FaunaDecision.evaluate(95,95,true,.5,0,0,false,false).best(false,true,false,false)==FaunaDecision.Need.REST,"unavailable food excluded");
+  a.getPersistentData().putBoolean(FaunaSocial.SEX,true);b.getPersistentData().putBoolean(FaunaSocial.SEX,false);
+  require(FaunaSocial.compatible(a,b),"opposite sex");
+  b.getPersistentData().putBoolean(FaunaSocial.SEX,true);require(!FaunaSocial.compatible(a,b),"same sex rejected");b.getPersistentData().putBoolean(FaunaSocial.SEX,false);
+  b.getPersistentData().putUUID(FaunaBehavior.PARENT,a.getUUID());require(!FaunaSocial.compatible(a,b),"parent mating rejected");b.getPersistentData().remove(FaunaBehavior.PARENT);
+  FaunaSocial.bond(a,b,600);require(FaunaSocial.relation(a,FaunaSocial.BOND).orElseThrow().equals(b.getUUID()),"reciprocal seasonal association");
   var api=WorldLogicCapabilities.find(WorldLogicFauna.KEY,0).orElseThrow();
   var p=api.profile(ResourceLocation.withDefaultNamespace("cow")).orElseThrow();
   require(api.profile(ResourceLocation.withDefaultNamespace("cod")).isEmpty(),"aquatic owner excluded");

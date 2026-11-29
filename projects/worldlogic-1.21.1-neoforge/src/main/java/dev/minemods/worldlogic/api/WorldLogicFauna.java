@@ -10,10 +10,12 @@ import dev.minemods.worldlogic.FaunaRuntime;
 /** Core-owned land ecology. Addons provide immutable species declarations, not duplicate physiology. */
 public final class WorldLogicFauna {
  private WorldLogicFauna(){}
- public static final int API_VERSION=1,API_REVISION=1;
+ public static final int API_VERSION=1,API_REVISION=2;
  public enum Diet{HERBIVORE,OMNIVORE,CARNIVORE}
  public enum Social{HERD,FAMILY,SOLITARY}
  public enum LifeStage{JUVENILE,ADULT,OLD}
+ public enum Sex{FEMALE,MALE}
+ public record IndividualSnapshot(Sex sex,double caution,double socialRank,int restDebt,Optional<UUID> partner,Optional<UUID> sire,Optional<BlockPos> shelter,Optional<BlockPos> pasture){}
  public enum Activity{DAY,NIGHT,ANY}
  public enum Mode{IDLE,HERD,FLEE,FOLLOW_PARENT,FORAGE,REST,TERRITORY,ENGAGED}
  public record BehaviorProfile(Activity activity,boolean groundForaging,boolean fearPlayers,int territoryRadius,int perceptionRadius){
@@ -48,6 +50,7 @@ public final class WorldLogicFauna {
   void registerLifecycle(ResourceLocation species,LifecycleAdapter adapter);
   void registerBehavior(ResourceLocation species,BehaviorProfile profile);
   Optional<BehaviorSnapshot> behavior(PathfinderMob animal);
+  Optional<IndividualSnapshot> individual(PathfinderMob animal);
   Optional<Profile> profile(ResourceLocation species);
   Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer);
   Optional<Habitat> habitat(ServerLevel level,BlockPos pos,ResourceLocation species);
@@ -59,6 +62,7 @@ public final class WorldLogicFauna {
   public void registerLifecycle(ResourceLocation species,LifecycleAdapter adapter){FaunaRuntime.registerLifecycle(species,adapter);}
   public void registerBehavior(ResourceLocation species,BehaviorProfile profile){dev.minemods.worldlogic.FaunaBehavior.register(species,profile);}
   public Optional<BehaviorSnapshot> behavior(PathfinderMob animal){return dev.minemods.worldlogic.FaunaBehavior.snapshot(animal);}
+  public Optional<IndividualSnapshot> individual(PathfinderMob animal){return dev.minemods.worldlogic.FaunaSocial.snapshot(animal);}
   public Optional<Population> population(ServerLevel level,BlockPos pos,ResourceLocation species){return FaunaRuntime.population(level,pos,species);}
   public Optional<Profile> profile(ResourceLocation species){return FaunaRuntime.profile(species);}
   public Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer){return FaunaRuntime.snapshot(animal,observer);}
