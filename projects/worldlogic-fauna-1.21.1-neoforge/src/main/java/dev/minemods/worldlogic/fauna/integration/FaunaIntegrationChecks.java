@@ -60,18 +60,36 @@ public final class FaunaIntegrationChecks {
             if(expectedClip.isPresent())require(animation.play(adult,FaunaAnimationBridge.id(profile.path()),60,expectedClip.get().lengthTicks()).isEmpty(),"unspawned action rejected "+id);
             var before=api.snapshot(adult,null).orElseThrow();
             require(before.nativeReproduction()&&before.stage()==WorldLogicFauna.LifeStage.ADULT,"Core lifecycle "+id);
-            var child=CoreFaunaBridge.lifecycle().offspring(level,adult,Optional.empty());
+            var adapter=CoreFaunaBridge.lifecycle();
+            require(adapter.offspring(level,adult,Optional.of(adult))==null,"self mating rejected "+id);
+            var otherProfile=profile==FaunaSpecies.RED_DEER?FaunaSpecies.BROWN_BEAR:FaunaSpecies.RED_DEER;
+            var other=FaunaMod.types().get(otherProfile).get().create(level);
+            require(other!=null&&adapter.offspring(level,adult,Optional.of(other))==null,"cross-species mating rejected "+id);
+            require(!adult.doHurtTarget(adult),"self attack rejected "+id);
+            if(profile.attack()==0){
+                adult.setTarget(other);
+                require(adult.getTarget()==null&&!adult.doHurtTarget(other),"passive adult melee rejected "+id);
+            }
+            var child=adapter.offspring(level,adult,Optional.empty());
             require(child instanceof WildSpeciesEntity&&child!=adult&&child.getType()==adult.getType()&&!child.isAddedToLevel(),"unadded offspring "+id);
             var juvenile=(WildSpeciesEntity)child;
             CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.JUVENILE);
             require(juvenile.isBaby()&&juvenile.getAttributeValue(Attributes.SCALE)<.6&&juvenile.getAttributeValue(Attributes.ATTACK_DAMAGE)==0,"juvenile presentation "+id);
             require(juvenile.getBbWidth()<adult.getBbWidth()*.7&&juvenile.getBbWidth()>adult.getBbWidth()*.4,"single juvenile hitbox scale "+id);
             juvenile.setTarget(adult);require(juvenile.getTarget()==null,"juvenile targeting rejected "+id);
+            require(!juvenile.doHurtTarget(adult),"juvenile melee rejected "+id);
+            require(adapter.offspring(level,juvenile,Optional.empty())==null&&adapter.offspring(level,adult,Optional.of(juvenile))==null,"juvenile reproduction rejected "+id);
+            var presentation=new net.minecraft.nbt.CompoundTag();
+            juvenile.addAdditionalSaveData(presentation);
+            var restored=FaunaMod.types().get(profile).get().create(level);
+            require(restored!=null,"presentation reload factory "+id);
+            restored.readAdditionalSaveData(presentation);
+            require(restored.isBaby()&&Math.abs(restored.getAttributeValue(Attributes.SCALE)-.55)<.01&&restored.getAttributeValue(Attributes.ATTACK_DAMAGE)==0,"juvenile presentation reload "+id);
             juvenile.applyCoreSex(WorldLogicFauna.Sex.MALE);require(!juvenile.hasAntlers(),"juvenile antler suppression "+id);
             CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.OLD);
             require(juvenile.isOld()&&!juvenile.isBaby()&&juvenile.getAttributeValue(Attributes.MOVEMENT_SPEED)<profile.speed(),"old presentation "+id);
             CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.ADULT);
-            require(!juvenile.isBaby()&&!juvenile.isOld()&&Math.abs(juvenile.getAttributeValue(Attributes.SCALE)-1)<.01,"adult restoration "+id);
+            require(!juvenile.isBaby()&&!juvenile.isOld()&&Math.abs(juvenile.getAttributeValue(Attributes.SCALE)-1)<.01&&Math.abs(juvenile.getAttributeValue(Attributes.MOVEMENT_SPEED)-profile.speed())<.0001&&Math.abs(juvenile.getAttributeValue(Attributes.ATTACK_DAMAGE)-profile.attack())<.0001,"adult restoration "+id);
             var unknown=api.population(level,new BlockPos(29000000,80,29000000),id).orElseThrow();
             require(!unknown.fullyLoaded()&&unknown.wild()==-1&&unknown.managed()==-1,"unloaded region is unknown "+id);
             require(api.habitat(level,new BlockPos(29000000,80,29000000),id).isEmpty(),"no force load "+id);
