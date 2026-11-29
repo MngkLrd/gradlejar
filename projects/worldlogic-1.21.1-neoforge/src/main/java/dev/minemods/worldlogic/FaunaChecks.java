@@ -9,6 +9,7 @@ import dev.minemods.worldlogic.api.WorldLogicCapabilities;
 final class FaunaChecks{
  private static void require(boolean b,String s){if(!b)throw new IllegalStateException("fauna: "+s);}
  static void verify(ServerLevel l,Animal a,Animal b){
+  FaunaPopulation.verify(l);
   var api=WorldLogicCapabilities.find(WorldLogicFauna.KEY,0).orElseThrow();
   var p=api.profile(ResourceLocation.withDefaultNamespace("cow")).orElseThrow();
   require(api.profile(ResourceLocation.withDefaultNamespace("cod")).isEmpty(),"aquatic owner excluded");

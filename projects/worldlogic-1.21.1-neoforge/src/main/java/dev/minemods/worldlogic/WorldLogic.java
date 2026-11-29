@@ -114,6 +114,7 @@ public final class WorldLogic {
   bus.addListener(GroundHazards::logout);
   bus.addListener(WildHerds::join);
   bus.addListener(FaunaRuntime::tick);
+  bus.addListener(FaunaPopulation::tick);
   bus.addListener(FaunaRuntime::kill);
   bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,FaunaRuntime::hurt);
   bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,FaunaRuntime::position);
