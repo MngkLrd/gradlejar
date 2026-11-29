@@ -69,6 +69,26 @@ public final class WorldLogicAnimationClient{
   for(var track:clip.tracks())if(track.bone().equals(bone))return Optional.of(Pose.ZERO.lerp(track.sample(clip.time(elapsed)),clip.weight(elapsed,remaining)));
   return Optional.empty();
  }
+ /** Opt-in root support for a recumbent rig in standard 24px-foot-plane model space.
+  * One transformed-box maximum per cuboid, only while a ground_root track contributes.
+  * This is render-only; never moves the entity, alters its hitbox or samples the world. */
+ private static void ground(Scope scope,Map<String,ModelPart> rig,LivingEntity entity){
+  var root=rig.get("ground_root");
+  if(root==null||!scope.saved.containsKey(root)||!entity.onGround()||entity.isInWater())return;
+  float[] bottom={Float.NEGATIVE_INFINITY};
+  root.visit(new com.mojang.blaze3d.vertex.PoseStack(),(pose,path,index,cube)->{
+   var m=pose.pose();
+   // ModelPart.visit matrices use blocks; cube bounds are model pixels.
+   float x=m.m01()>=0?cube.maxX:cube.minX;
+   float y=m.m11()>=0?cube.maxY:cube.minY;
+   float z=m.m21()>=0?cube.maxZ:cube.minZ;
+   float value=m.m01()*x+m.m11()*y+m.m21()*z+16f*m.m31();
+   if(Float.isFinite(value))bottom[0]=Math.max(bottom[0],value);
+  });
+  if(Float.isFinite(bottom[0]))scope.apply(root,new Pose(0,Math.max(-16f,Math.min(16f,24f-bottom[0])),0,0,0,0,0,0,0),1);
+ }
+ private static boolean groundedClip(Clip clip){return clip.tracks().stream().anyMatch(t->t.bone().equals("ground_root"));}
+ private static float smooth(float t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
  private static void blend(Scope scope,Map<String,ModelPart> rig,LivingEntity e,Optional<Playback> playback,float partial){
   long now=e.level().getGameTime();var next=playback.orElse(null);var state=TRANSITIONS.computeIfAbsent(e,k->new Transition());
   boolean change=!Objects.equals(state.current==null?null:state.current.token(),next==null?null:next.token());
@@ -77,9 +97,12 @@ public final class WorldLogicAnimationClient{
   }
   state.current=next;state.lastTick=now;
   if(state.previous!=null){
-   float since=Math.max(0,now-state.changed+partial),factor=1-Math.min(1,since/5);var old=state.previous;
-   if(factor<=0||old.remainingTicks()<=Math.max(0,now-state.previousAt))state.previous=null;
-   else AnimationRuntime.clip(old.clip()).ifPresent(clip->apply(scope,rig,clip,old.elapsedTicks()+Math.max(0,now-state.previousAt)+partial,old.remainingTicks()-Math.max(0,now-state.previousAt)-partial,factor*state.previousWeight));
+   var old=state.previous;var previousClip=AnimationRuntime.clip(old.clip()).orElse(null);
+   boolean grounded=previousClip!=null&&groundedClip(previousClip);
+   float duration=grounded&&e.onGround()&&!e.isInWater()&&e.hurtTime==0&&e.getDeltaMovement().horizontalDistanceSqr()<=.0025?Math.max(5,Math.min(12,previousClip.fadeOutTicks())):5;
+   float since=Math.max(0,now-state.changed+partial),factor=1-(grounded?smooth(since/duration):Math.min(1,since/duration));
+   if(previousClip==null||factor<=0||old.remainingTicks()<=Math.max(0,now-state.previousAt)||grounded&&(!e.onGround()||e.isInWater()))state.previous=null;
+   else apply(scope,rig,previousClip,old.elapsedTicks()+Math.max(0,now-state.previousAt)+partial,old.remainingTicks()-Math.max(0,now-state.previousAt)-partial,factor*state.previousWeight);
   }
   if(next!=null){
    float factor=state.previous==null?1:Math.min(1,Math.max(0,now-state.changed+partial)/5);
@@ -108,6 +131,7 @@ public final class WorldLogicAnimationClient{
    scope.apply(rig.get("tail"),rot(0,(float)Math.sin(age*.24f+seed)*(.035f+.06f*move),0),strength);
   }
   blend(scope,rig,e,playback,partial);
+  ground(scope,rig,e);
   // Clothes follow the transformed limb, then all original poses are restored.
   if(!scope.saved.isEmpty()&&model instanceof PlayerModel<?> m){copy(scope,m.leftSleeve,m.leftArm);copy(scope,m.rightSleeve,m.rightArm);copy(scope,m.leftPants,m.leftLeg);copy(scope,m.rightPants,m.rightLeg);copy(scope,m.jacket,m.body);copy(scope,m.hat,m.head);}
   return scope;
