@@ -2,7 +2,7 @@
   "schema": 1,
   "assets": {
     "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/flint_flake.png": {
-      "sha256": "9dd7ca50816832d3fed180eeed34a26a85b01d3bc8d1ad1436d1ea9a5e237576",
+      "sha256": "cfd31e1d0647110941c9d9710a36f5908f42884215f2116b3c7d8b6de8462c2f",
       "verdict": "PASS",
       "material_profile": "other",
       "references": [
