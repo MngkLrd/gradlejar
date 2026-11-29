@@ -25,6 +25,8 @@ public final class FractureClient {
     private static final class WorkScreen extends Screen{
         private double yaw=.65,pitch=.36;private int angle=42,azimuth=0,revision=-1;
         private long pressed=-1;private boolean rotating=false;private Target locked;private List<FractureGeometry.Segment> crackLines=List.of();
+        private net.minecraft.world.item.ItemStack cachedHammer=net.minecraft.world.item.ItemStack.EMPTY;
+        private double hammerFactor=Double.NaN;
         private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;private FractureGeometry.Quality cachedQuality;
         WorkScreen(){super(Component.translatable("worldlogicprimitive.fracture.title"));}
         public boolean isPauseScreen(){return false;}
@@ -87,8 +89,11 @@ public final class FractureClient {
             double strength=pressed<0?.45:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
             FractureGeometry.Preview plan=null;
             if(selected!=null&&FractureGeometry.validTarget(s,selected.face,selected.point)){
-                double factor=FractureApi.impactFactor(minecraft.player.getOffhandItem(),strength);
-                if(Double.isFinite(factor))plan=FractureGeometry.preview(s,selected.face,selected.point,strength,angle,azimuth,factor);
+                var hammer=minecraft.player.getOffhandItem();
+                if(!net.minecraft.world.item.ItemStack.isSameItemSameComponents(hammer,cachedHammer)){
+                    cachedHammer=hammer.copy();hammerFactor=FractureApi.impactFactor(hammer,.5);
+                }
+                if(Double.isFinite(hammerFactor))plan=FractureGeometry.preview(s,selected.face,selected.point,strength,angle,azimuth,hammerFactor);
             }
             for(var p:polygons){
                 fill(g,p,p.color);
@@ -99,7 +104,13 @@ public final class FractureClient {
                 }
                 for(var line:crackLines)if(line.face()==p.face)line(g,project(line.a()),project(line.b()),line.severity()>=450?0xff392c25:0xff51443b);
             }
-            if(selected!=null){P at=project(selected.point);g.fill((int)at.x-2,(int)at.y-2,(int)at.x+3,(int)at.y+3,0xffffd990);}
+            if(selected!=null){
+                P at=project(selected.point);g.fill((int)at.x-2,(int)at.y-2,(int)at.x+3,(int)at.y+3,0xffffd990);
+                if(plan!=null){
+                    var n=plan.cut().n().unit();P direction=project(selected.point.add(n.mul(.25)));
+                    line(g,at,direction,0xffe7ce96);
+                }
+            }
             var q=cachedQuality;int x=Math.max(width/2+20,width-116),y=29;
             y=stat(g,x,y,"sharp",q.sharpness());y=stat(g,x,y,"thickness",q.thickness());y=stat(g,x,y,"integrity",q.integrity());y=stat(g,x,y,"balance",q.balance());y=stat(g,x,y,"mount",q.mounting());y=stat(g,x,y,"remaining",q.remaining());
             g.drawString(font,tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,0xffe6e1d3,false);
@@ -120,7 +131,7 @@ public final class FractureClient {
             var s=shape();if(s==null)return false;
             if(button==1){rotating=true;return true;}
             if(button!=0)return false;
-            if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){if(cachedQuality!=null&&cachedQuality.usable())simple(2,s.revision());return true;}
+            if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){refresh(s);if(pressed<0&&cachedQuality.usable())simple(2,s.revision());return true;}
             if(pressed>=0)return true;
             Target hit=target(polygons(s),x,y);if(hit==null)return false;
             revision=s.revision();locked=hit;pressed=System.nanoTime();send(0,revision,hit.face,hit.point,angle);return true;

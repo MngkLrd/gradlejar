@@ -56,6 +56,16 @@ public final class FractureVerification {
                 check(FractureGeometry.validTarget(h.shape(),segment.face(),segment.a()),"crack not on surface");
             }
         }
+        var perpendicular=FractureGeometry.Plane.of(new FractureGeometry.V(0,0,1),point.z());
+        var visible=new FractureGeometry.Shape(s.seed(),s.cuts(),180,1,List.of(FractureGeometry.Crack.of(perpendicular,point,600)));
+        check(!FractureGeometry.crackSegments(visible).isEmpty(),"surface crack not visible");
+        int marks=0;
+        for(int i=0;i<16;i++){
+            var base=FractureGeometry.fresh(i);var face=FractureGeometry.mesh(base).faces().getFirst();
+            var hit=FractureGeometry.strikeDirected(base,face.plane(),face.center(),.7,30,90,1);
+            if(hit.result()!=FractureGeometry.Result.SHATTER&&!FractureGeometry.crackSegments(hit.shape()).isEmpty())marks++;
+        }
+        check(marks>0,"strong strikes leave no visible local marks");
         var invalid=false;try{FractureGeometry.preview(s,f.plane(),point,.6,42,360,1);}catch(IllegalArgumentException ex){invalid=true;}
         check(invalid,"invalid direction accepted");
         System.out.println("Primitive directed fracture verification PASS");

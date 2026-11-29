@@ -173,13 +173,17 @@ public final class FractureGeometry {
     private static List<Crack> addCrack(Shape s,V point,Plane cut,int extra){
         var cracks=new ArrayList<>(s.cracks);
         // Crack plane meets the contact area; retain its position independently of the removed facet.
-        V n=cut.n().unit();V inside=point.sub(n.mul(.07));
-        Plane crackPlane=Plane.of(n,n.dot(inside));
+        V n=cut.n().unit();
+        // Locate the crack at the retained side of the newly exposed cut; a parallel plane
+        // in the removed chip would make every strong impact mark disappear immediately.
+        V inside=point.sub(n.mul(Math.max(.025,n.dot(point)-cut.offset()/cut.n().len())));
+        V crackNormal=tangent(n);
+        Plane crackPlane=Plane.of(crackNormal,crackNormal.dot(inside));
         int nearest=-1;double dist=.28;
         for(int i=0;i<cracks.size();i++){double d=cracks.get(i).anchor().sub(point).len();if(d<dist){dist=d;nearest=i;}}
         if(nearest>=0){var c=cracks.get(nearest);cracks.set(nearest,new Crack(c.plane,c.x,c.y,c.z,Math.min(1000,c.severity+extra*3)));}
         else{
-            var c=Crack.of(crackPlane,point,Math.min(1000,extra*4));
+            var c=Crack.of(crackPlane,inside,Math.min(1000,extra*4));
             if(cracks.size()<MAX_CRACKS)cracks.add(c);
             else{int weakest=0;for(int i=1;i<cracks.size();i++)if(cracks.get(i).severity<cracks.get(weakest).severity)weakest=i;if(c.severity>cracks.get(weakest).severity)cracks.set(weakest,c);}
         }
