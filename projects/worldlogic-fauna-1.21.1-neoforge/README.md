@@ -26,4 +26,4 @@ All 17 species have individual idle/rest cycles. Ground-feeding species receive 
 
 
 ## Recumbent rest iteration
-17 standing REST loops replaced by individual lying poses with four articulated legs, full-model support, head/tail tuning and breathing. Core animation capability v1 rev2 (PR #290) is required. The clip enters over 16 ticks, holds through the loop and blends up when Core's actual REST mode ends; urgent motion/injury cancels REST without holding AI. Eyes and hitboxes unchanged. Source geometry review is separate from pending NeoForge compilation and real client QA.
+17 standing REST loops replaced by individual lying poses with four articulated legs, full-model support, head/tail tuning and breathing. Published Core 1.5.8 animation API v1 rev0 is required. Fauna maps Core behavior snapshots to registered clips; Core remains the only playback/blending/sync engine. The clip enters over 16 ticks, holds through the loop and blends up when Core's actual REST mode ends; urgent motion/injury cancels REST without holding AI. Eyes and hitboxes unchanged. Source geometry review is separate from pending NeoForge compilation and real client QA.
