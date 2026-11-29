@@ -113,7 +113,8 @@ public final class FractureApi {
         // Core owns the SI input values; this is bounded gameplay conversion, not an absolute failure threshold.
         double energy=PhysicalMaterials.impactEnergyJ(Math.min(1.0,hammer.massKg()),4).orElse(0);
         double reference=PhysicalMaterials.impactEnergyJ(Math.min(1.0,flint.massKg()),4).orElse(1);
-        var target=PhysicalMaterials.evaluate(new PhysicalMaterials.ObjectProfile(source.parts(1),PhysicalMaterials.Evidence.EXPLICIT),PhysicalMaterials.State.reference());
+        var parts=source.parts(1);if(parts.isEmpty())return Double.NaN;
+        var target=PhysicalMaterials.evaluate(new PhysicalMaterials.ObjectProfile(parts,PhysicalMaterials.Evidence.EXPLICIT),PhysicalMaterials.State.reference());
         double h=hardness(hammer),f=hardness(target),hardness=Double.isFinite(h)&&Double.isFinite(f)&&f>0?Math.max(.65,Math.min(1.25,h/f)):1;
         // Force is applied once in the geometry drive; do not also square the charged speed here.
         return Math.max(.65,Math.min(1.6,Math.sqrt(Math.max(.01,energy/reference))*hardness));

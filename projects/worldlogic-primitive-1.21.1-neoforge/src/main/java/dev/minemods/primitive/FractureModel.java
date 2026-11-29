@@ -42,7 +42,7 @@ public final class FractureModel {
                     var shape=FractureData.read(stack).orElse(null);
                     if(shape==null)return base;
                     var source=StoneSource.of(stack);var rock=rocks.get(source);
-                    if(rock==null||rock.contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()))return base;
+                    if(missing(rock)||hafted&&(missing(wood)||missing(binding)))return base;
                     var modelKey=new ModelKey(shape,source);
                     synchronized(cache){
                         var existing=cache.get(modelKey);if(existing!=null)return existing;
@@ -57,6 +57,7 @@ public final class FractureModel {
             };
         });
     }
+    private static boolean missing(TextureAtlasSprite sprite){return sprite==null||sprite.contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());}
     private static BakedModel build(FractureGeometry.Shape s,boolean hafted,FractureGeometry.ToolKind kind,TextureAtlasSprite rock,TextureAtlasSprite wood,TextureAtlasSprite binding,ItemTransforms transforms,ItemOverrides overrides){
         var quads=new ArrayList<BakedQuad>();double scale=hafted?(kind==FractureGeometry.ToolKind.SWORD?.39:.36):.49;
         boolean blade=hafted&&kind==FractureGeometry.ToolKind.SWORD;

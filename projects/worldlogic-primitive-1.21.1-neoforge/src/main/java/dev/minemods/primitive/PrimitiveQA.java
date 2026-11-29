@@ -125,6 +125,20 @@ final class PrimitiveQA {
                 case "fracture-materials" -> {
                     var tag=net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,Primitive.key("bindings"));
                     check(!new ItemStack(Items.STRING).is(tag)&&new ItemStack(Primitive.LASH.get()).is(tag),"binding restriction");
+                    for(String id:List.of("worldlogicterrain:flax_fiber","worldlogic_thermal:dry_fiber","worldlogic_thermal:plant_thread")){
+                        var item=BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id));
+                        if(item==Items.AIR)continue;
+                        var binding=new ItemStack(item);
+                        check(binding.is(tag),"installed peer binding not accepted "+id);
+                        var shape=FractureVerification.toolFixture(FractureGeometry.ToolKind.PICKAXE,0);
+                        equip(p,new ItemStack(Primitive.BLANK.get()),new ItemStack(Items.FLINT));
+                        p.getCooldowns().removeCooldown(Primitive.BLANK.get());FractureData.write(p.getMainHandItem(),shape);
+                        p.getInventory().add(new ItemStack(Items.STICK,1));p.getInventory().add(binding.copy());
+                        check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.ASSEMBLED,"installed fiber assembly "+id);
+                        check(p.getInventory().countItem(item)==0,"fiber not consumed "+id);
+                        var data=p.getMainHandItem().get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                        check(data!=null&&data.copyTag().getString("worldlogicprimitive_binding").equals(id),"fiber identity lost "+id);
+                    }
                     for(var source:StoneSource.values()){
                         var blank=new ItemStack(Primitive.blank(source));FractureApi.initialize(blank,p);
                         check(StoneSource.of(blank)==source&&FractureData.read(blank).isPresent(),"blank source "+source);
