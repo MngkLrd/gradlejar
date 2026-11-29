@@ -10,6 +10,12 @@
       "wait": 3
     },
     {
+      "command": "wltreechopper qa_stack_speed",
+      "expect": "TreeChopper individual axe speed PASS",
+      "assertion": true,
+      "name": "individual-axe-speed"
+    },
+    {
       "command": "setblock 1000 200 1000 minecraft:oak_log",
       "expect": "Changed the block|Successfully filled|Filled"
     },
@@ -145,6 +151,17 @@
         {
           "backend": "server",
           "name": "safe-strike-debit"
+        }
+      ]
+    },
+    {
+      "id": "individual-axe-speed",
+      "kind": "mechanic",
+      "subject": "Individual native axe TOOL speed and MAX_DAMAGE on real strikes with Core installed",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "individual-axe-speed"
         }
       ]
     }
