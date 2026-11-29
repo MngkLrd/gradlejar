@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "World Logic NeoForge 1.5.3 / downhill and failed-jump hotfix",
+  "name": "World Logic NeoForge 1.5.4 / tropical surface palette",
   "steps": [
     {
       "command": "worldlogic preset realistic",
@@ -2158,6 +2158,17 @@
         {
           "backend": "server",
           "name": "Core calculations and furnace mixin"
+        }
+      ]
+    },
+    {
+      "id": "tropical-shore-palette",
+      "kind": "mechanic",
+      "subject": "Actual ProtoChunk mixed sand stripe correction across negative and positive chunk boundaries, one white sand palette, inland soil, shallow submerged control, volcanic/clay/deep and elevation preservation",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Hydrology mass conservation, snowmelt, permeability, evaporation, groundwater, saved state and five soil blocks"
         }
       ]
     }
