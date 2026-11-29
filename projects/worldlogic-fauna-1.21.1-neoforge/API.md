@@ -5,7 +5,7 @@ Development only. Operator integration fixture exists, not executed. No runtime 
 
 `FaunaInteractionPresets` is exposed through FaunaContent and registered in Core `registerInteractions`. No duplicate social state. Runtime fixture checks actual `interactions` profile.
 
-`FaunaMotionClips.attacks()/attack(species)` expose immutable original accepted-hit clips. `FaunaAnimationBridge` registers them on both sides; playback starts only after successful native melee, never on a rejected or juvenile hit. `FaunaClient` registers five actual model rigs; Core LivingAnimationMixin applies and restores layers. Core routine clips control forage/rest/rival/guard directly. No local playback state or extra damage. Rev0 lacks a per-species routine clip mapping; requested in #288.
+`FaunaMotionClips.attacks()/attack(species)` expose immutable original accepted-hit clips. `FaunaAnimationBridge` registers them on both sides; playback starts only after successful native melee, never on a rejected or juvenile hit. `FaunaClient` registers five actual model rigs; Core LivingAnimationMixin applies and restores layers. Core routine clips control forage/rest/rival/guard directly. No local playback state or extra damage. Fauna maps Core-owned behavior snapshots to per-species clips using the existing rev0 API; no Core extension is required.
 
 Catalog now includes moose, European bison and African wild dog. Pack hunting is declared only for the wild dog, with a four-member cap. All new entries are registered via existing Core contracts.
 
@@ -15,12 +15,16 @@ Catalog now includes six new species, totaling seventeen. Public method signatur
 
 
 ### Species routine clips (Core animation capability v1 rev1)
-FaunaRoutineClips exposes immutable original per-species routine definitions: idle and rest for all 17, forage only for ground-foraging profiles, guard only for parental defense/escort profiles, rivalry only for opted-in species. Core owns clip playback, priority, token, blending and synchronization via registerClip/play/stop/playback. Fauna only maps Core-owned behavior snapshots to species clips; no duplicated ecology or AI. The rig verifies actual bone availability at construction. The existing published Core 1.5.8 API v1 rev0 is sufficient; no Core extension is required. Existing melee clips remain priority 60. Native gait remains a baseline; these are additive standing-rest/alert/forage poses, not new sleep, burrow or feeding mechanics. Visual QA pending.
+FaunaRoutineClips exposes immutable original per-species routine definitions: idle and rest for all 17, forage only for ground-foraging profiles, guard only for parental defense/escort profiles, rivalry only for opted-in species. Core owns clip playback, priority, token, blending and synchronization via registerClip/play/stop/playback. Fauna only maps Core-owned behavior snapshots to species clips; no duplicated ecology or AI. The rig verifies actual bone availability at construction. The existing published Core 1.5.8 API v1 rev0 is sufficient; no Core extension is required. Existing melee clips remain priority 60. Native gait remains a baseline; these are additive routine poses, not new sleep, burrow or feeding mechanics. Visual QA pending.
 
 
 ### Recumbent rest (requires Core animations v1 rev0)
-All 17 REST clips now lower the whole rig, fold four legs and four shins, pose the head and tail, and hold the recumbent posture with restrained breathing. Core applies `ground_root` support correction to the baked hierarchy and owns entry/exit, cancellation, priority and sync. No second sleep clock, collision change or gameplay sleep mechanic. The client attenuates ordinary look/gait from Core playback. Eyes retain existing textures. Static geometry is not in-game visual certification.
+All 17 REST clips lower the whole rig, fold four legs and four shins, pose the head and tail, and hold a recumbent posture with restrained breathing. Static per-species root offsets are calibrated against baked cuboids; Core owns playback, blending, priority and sync. No second sleep clock, collision change or gameplay sleep mechanic. The client attenuates ordinary look/gait from Core playback. A dedicated transparent eye pass places eyes forward on species up to 2.2 blocks high and 2.0 blocks wide; larger species use lateral eyes. Static geometry is not in-game visual certification.
 
 
 ### Compatibility with published Core 1.5.8
 Fauna requires `worldlogic:fauna_ecology` v1 rev3 and `worldlogic:animations` v1 rev0. It registers all original attack and species-routine clips with Core's existing `registerClip` contract. The addon reads Core's authoritative `BehaviorSnapshot.mode()` and maps it to the appropriate species clip; Core alone owns clip playback, time, priority, blending and synchronization through `play`, `stop` and `playback`. No Core API extension, source modification or replacement Core JAR is required.
+
+
+## Habitat and eye placement
+Fauna spawn profiles and biome tags include vanilla Minecraft habitat biomes alongside WorldLogic biomes. The entity placement predicate checks the declared species habitat set directly and does not require the biome namespace to be worldlogic. Eye placement is front-facing by default; lateral eyes are reserved for species exceeding 2.2 blocks in height or 2.0 blocks in width. These are model presentation rules, not Core ecology changes.
