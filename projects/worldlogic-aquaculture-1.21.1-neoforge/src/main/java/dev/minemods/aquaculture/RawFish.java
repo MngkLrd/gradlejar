@@ -20,7 +20,7 @@ public class RawFish extends Item{
   if(level.isClientSide)return net.minecraft.world.InteractionResultHolder.success(whole);
   var parts=FishPortions.split(whole,species);
   if(parts.isEmpty()){player.displayClientMessage(Component.translatable("aquaculture.processing.no_yield"),true);return net.minecraft.world.InteractionResultHolder.fail(whole);}
-  int grams=FishPortions.edibleGrams(whole,species);
+  int grams=WholeFishCooking.cookedSpecies(whole)==species?WholeFishCooking.cookedGrams(whole,species):FishPortions.edibleGrams(whole,species);
   whole.shrink(1);
   if(!player.getAbilities().instabuild)player.getOffhandItem().hurtAndBreak(1,player,net.minecraft.world.entity.EquipmentSlot.OFFHAND);
   for(ItemStack part:parts){player.getInventory().add(part);if(!part.isEmpty())player.drop(part,false);}
@@ -31,6 +31,7 @@ public class RawFish extends Item{
   var t=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
   Species s=WholeFishCooking.species(stack);
   if(s==null)return;var mass=FishMass.read(t,s);if(mass.isEmpty())return;
+  WholeFishCooking.describe(stack).ifPresent(p->lines.add(Component.translatable("aquaculture.portion_mass",p.edibleMassGrams())));
   lines.add(Component.translatable("aquaculture.mass",String.format(Locale.ROOT,"%.3f",mass.getAsDouble())));
   lines.add(Component.translatable("aquaculture.length",Math.round(t.getDouble("wl_fish_length_m")*100)));
   lines.add(Component.translatable("aquaculture.age",t.getInt("wl_fish_age_years")));

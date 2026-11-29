@@ -9,7 +9,7 @@
       "rotation": [
         20,
         20,
-        45
+        -45
       ],
       "translation": [
         0,
@@ -131,6 +131,12 @@
         "aquaculture:throwing": 1
       },
       "model": "aquaculture:item/stone_spear_throwing"
+    },
+    {
+      "predicate": {
+        "aquaculture:skewered": 1
+      },
+      "model": "aquaculture:item/stone_spear_roasting"
     }
   ]
 }

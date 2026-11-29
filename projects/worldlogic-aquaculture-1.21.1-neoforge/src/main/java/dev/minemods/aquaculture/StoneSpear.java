@@ -14,9 +14,10 @@ public final class StoneSpear extends Item {
   if(!SpearSkewer.contents(stack).isEmpty()){
    if(!player.getItemInHand(hand==InteractionHand.MAIN_HAND?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND).isEmpty())return InteractionResultHolder.fail(stack);
    if(SpearSkewer.heat(level,player))return InteractionResultHolder.consume(stack);
-   if(!level.isClientSide){ItemStack fish=SpearSkewer.unload(stack);if(!fish.isEmpty()){player.getInventory().add(fish);if(!fish.isEmpty())player.drop(fish,false);player.swing(hand,true);}}
+   if(!level.isClientSide){ItemStack fish=SpearSkewer.unload(stack);if(!fish.isEmpty()){player.getInventory().add(fish);if(!fish.isEmpty())player.drop(fish,false);player.swing(hand==InteractionHand.OFF_HAND?InteractionHand.MAIN_HAND:InteractionHand.OFF_HAND,true);}}
    return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
   }
+  if(stack.getDamageValue()>=stack.getMaxDamage())return InteractionResultHolder.fail(stack);
   player.startUsingItem(hand);return InteractionResultHolder.consume(stack);
  }
  @Override public void inventoryTick(ItemStack stack,Level level,net.minecraft.world.entity.Entity entity,int slot,boolean selected){

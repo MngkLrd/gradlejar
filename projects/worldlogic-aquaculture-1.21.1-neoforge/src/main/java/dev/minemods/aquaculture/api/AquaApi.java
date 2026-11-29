@@ -14,7 +14,7 @@ public final class AquaApi {
  public record FoodPortion(String speciesId,int edibleMassGrams,Preparation preparation){}
  @FunctionalInterface public interface FoodContract { Optional<FoodPortion> foodPortion(ItemStack stack); }
  public static final WorldLogicCapabilities.Key<FoodContract> FOOD_PORTION=new WorldLogicCapabilities.Key<>(ResourceLocation.fromNamespaceAndPath("worldlogic_aqua","food_portion"),API_VERSION,FoodContract.class);
- /** One item, regardless of stack count. Empty for whole fish, blank/invalid portions or other items. Safe on either logical side; no mutation. */
+ /** One item, regardless of stack count. Empty for raw whole fish, blank/invalid portions or other items. Safe on either logical side; no mutation. */
  public static Optional<FoodPortion> foodPortion(ItemStack stack){
   if(stack==null||stack.isEmpty())return Optional.empty();
   if(stack.getItem() instanceof FishPortion item)return item.describe(stack);
