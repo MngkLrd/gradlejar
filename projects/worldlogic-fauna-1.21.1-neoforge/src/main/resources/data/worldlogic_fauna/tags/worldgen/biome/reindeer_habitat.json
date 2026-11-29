@@ -5,6 +5,13 @@
     "worldlogic:moist_tundra",
     "worldlogic:shrub_tundra",
     "worldlogic:forest_tundra",
-    "worldlogic:continental_taiga"
+    "worldlogic:continental_taiga",
+    "minecraft:snowy_plains",
+    "minecraft:snowy_taiga",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:grove",
+    "minecraft:snowy_slopes"
   ]
 }
