@@ -116,7 +116,10 @@ public final class WildSpeciesEntity extends PathfinderMob {
             if(value>=0&&value<=2)applyPresentation(value);
         }
     }
-    @Override public void setTarget(LivingEntity target){super.setTarget(isBaby()||profile().attack()<=0?null:target);}
+    @Override public void setTarget(LivingEntity target){
+        if(target!=null&&(target==this||!target.isAlive()||target.level()!=level()||isBaby()||profile().attack()<=0))target=null;
+        super.setTarget(target);
+    }
     @Override public boolean doHurtTarget(Entity target){
         if(isBaby()||profile().attack()<=0||target==this||!target.isAlive()||target.level()!=level())return false;
         boolean accepted=super.doHurtTarget(target);
