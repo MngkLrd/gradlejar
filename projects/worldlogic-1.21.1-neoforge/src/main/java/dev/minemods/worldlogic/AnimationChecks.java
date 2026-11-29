@@ -21,10 +21,16 @@ final class AnimationChecks{
    var next=api.play(cow,id,30,40).orElseThrow();
    require(!api.stop(cow,first)&&api.playback(cow).orElseThrow().token().equals(next),"stale token cannot cancel current action");
    require(api.stop(cow,next)&&api.playback(cow).isEmpty(),"current token cancellation");
+   // A resting visual is never eligible for an entity with motion, target or damage.
+   cow.setOnGround(true);cow.getNavigation().stop();cow.setDeltaMovement(0,0,0);
+   require(AnimationRuntime.stationaryRest(cow),"stationary ground rest");
+   cow.setDeltaMovement(.12,0,0);require(!AnimationRuntime.stationaryRest(cow),"moving rest rejected");
+   cow.setDeltaMovement(0,0,0);cow.setOnGround(false);require(!AnimationRuntime.stationaryRest(cow),"air rest rejected");
+   cow.setOnGround(true);cow.hurtTime=5;require(!AnimationRuntime.stationaryRest(cow),"injured rest rejected");cow.hurtTime=0;
   }finally{cow.discard();}
  }
  static void verify(){
-  var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,1).orElseThrow();
+  var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,2).orElseThrow();
   var clip=api.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")).orElseThrow();
   var species=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_fixture");
   var custom=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_loop");
