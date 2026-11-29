@@ -13,8 +13,8 @@ public final class FaunaAnimationBridge {
     private FaunaAnimationBridge(){}
     public static void register(){
         if(contract!=null)throw new IllegalStateException("Fauna animations registered twice");
-        var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,1)
-            .orElseThrow(()->new IllegalStateException("Fauna requires Core animations v1 rev1 (species routine routing)"));
+        var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,2)
+            .orElseThrow(()->new IllegalStateException("Fauna requires Core animations v1 rev2 (species routines and grounded rest)"));
         FaunaMotionClips.attacks().forEach((species,clip)->api.registerClip(id(species),clip));
         FaunaRoutineClips.all().forEach((species,routines)->routines.forEach((routine,clip)->{
             var clipId=routineId(species,routine);
