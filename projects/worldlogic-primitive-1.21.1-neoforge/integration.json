@@ -44,7 +44,7 @@
     {
       "id": "worldlogic:tool_morphology",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "domains": [
         "tool_morphology"
       ],
@@ -88,6 +88,18 @@
           "kind": "command",
           "entrypoint": "dev.minemods.primitive.FractureApi",
           "semantics": "Server-timed impact, explicit azimuth degrees [0,360), inclination and current face."
+        },
+        {
+          "id": "evaluate",
+          "kind": "query",
+          "entrypoint": "dev.minemods.primitive.FractureApi",
+          "semantics": "Role-specific immutable morphology quality for native sword, axe, pickaxe and hoe."
+        },
+        {
+          "id": "assemble_as",
+          "kind": "command",
+          "entrypoint": "dev.minemods.primitive.FractureApi",
+          "semantics": "Server-authoritative role-specific assembly, one head, handle and binding, native tool components."
         }
       ],
       "runtime_id": "worldlogicprimitive:tool_morphology"
@@ -176,7 +188,7 @@
         "worldlogic:survival_physics",
         "worldlogic:capability_discovery"
       ],
-      "integration_review": "Core 1.5.5 PhysicalMaterials impact energy and individual item composition; one Core exertion debit for accepted strikes. Native Tool component drives existing Excavation timing and correct-tool checks. No change to world rock fracture or other addons. Revision 1: Core source hardness and effective hammer mass, local crack stress, saved bounded crack planes, preview and mass-bounded existing flake salvage; native tool harvest rules retained."
+      "integration_review": "Core 1.5.5 PhysicalMaterials impact energy and individual item composition; one Core exertion debit for accepted strikes. Native Tool component drives existing Excavation timing and correct-tool checks. No change to world rock fracture or other addons. Revision 1: Core source hardness and effective hammer mass, local crack stress, saved bounded crack planes, preview and mass-bounded existing flake salvage; native tool harvest rules retained. Revision 2: four native tool classes and vanilla tags; TreeChopper recognizes AxeItem, existing stone axe route stays unchanged; its tier-speed floor requires peer adjustment. Excavation retains actual native mining rules."
     }
   ],
   "tests": [

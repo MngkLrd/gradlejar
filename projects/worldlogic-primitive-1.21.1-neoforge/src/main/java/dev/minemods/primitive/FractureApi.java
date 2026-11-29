@@ -22,6 +22,8 @@ public final class FractureApi {
         Outcome startDirected(ServerPlayer p,int rev,int face,FractureGeometry.V point,int angle,int azimuth);
         Outcome release(ServerPlayer p,int rev);
         Outcome assemble(ServerPlayer p,int rev);
+        FractureGeometry.ToolQuality evaluate(FractureGeometry.Shape shape,FractureGeometry.ToolKind kind);
+        Outcome assembleAs(ServerPlayer p,int rev,FractureGeometry.ToolKind kind);
     }
     private static final Contract CONTRACT=new Contract(){
         public Optional<Snapshot> inspect(ItemStack s){return FractureApi.inspect(s);}
@@ -29,6 +31,8 @@ public final class FractureApi {
         public Outcome startDirected(ServerPlayer p,int r,int f,FractureGeometry.V v,int a,int direction){return FractureApi.startDirected(p,r,f,v,a,direction);}
         public Outcome release(ServerPlayer p,int r){return FractureApi.release(p,r);}
         public Outcome assemble(ServerPlayer p,int r){return FractureApi.assemble(p,r);}
+        public FractureGeometry.ToolQuality evaluate(FractureGeometry.Shape s,FractureGeometry.ToolKind k){return FractureGeometry.evaluate(s,k);}
+        public Outcome assembleAs(ServerPlayer p,int r,FractureGeometry.ToolKind k){return FractureApi.assembleAs(p,r,k);}
     };
     private static final TagKey<Item> HAMMER=TagKey.create(Registries.ITEM,Primitive.key("knapping_hammers"));
     private static final TagKey<Item> BINDING=TagKey.create(Registries.ITEM,Primitive.key("bindings"));
@@ -36,8 +40,10 @@ public final class FractureApi {
     private static final Map<ServerPlayer,Pending> PENDING=new WeakHashMap<>();
     private FractureApi(){}
     static void register(){
-        WorldLogicCapabilities.register(KEY,1,Primitive.ID,CONTRACT);
-        for(Item i:List.of(Primitive.BLANK.get(),Primitive.PICK.get()))PhysicalMaterials.registerIndividualItemProvider(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i),FractureData::physical);
+        WorldLogicCapabilities.register(KEY,2,Primitive.ID,CONTRACT);
+        var items=new ArrayList<Item>();items.add(Primitive.BLANK.get());
+        for(var kind:FractureGeometry.ToolKind.values())items.add(Primitive.toolItem(kind));
+        for(Item i:items)PhysicalMaterials.registerIndividualItemProvider(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i),FractureData::physical);
     }
     public static Optional<Snapshot> inspect(ItemStack stack){return FractureData.read(stack).map(s->new Snapshot(s,FractureGeometry.mesh(s),FractureGeometry.quality(s)));}
     public static boolean held(ItemStack main,ItemStack off){return main.is(Primitive.BLANK.get())&&main.getCount()==1&&off.is(HAMMER);}
@@ -118,9 +124,10 @@ public final class FractureApi {
         }
         return volume>0?weighted/volume:Double.NaN;
     }
-    public static Outcome assemble(ServerPlayer p,int rev){
-        if(!eligible(p)||PENDING.containsKey(p)||p.getCooldowns().isOnCooldown(Primitive.BLANK.get()))return Outcome.REJECTED;
-        var s=current(p,rev);if(s.isEmpty()||!FractureGeometry.quality(s.get()).usable())return Outcome.REJECTED;
+    public static Outcome assemble(ServerPlayer p,int rev){return assembleAs(p,rev,FractureGeometry.ToolKind.PICKAXE);}
+    public static Outcome assembleAs(ServerPlayer p,int rev,FractureGeometry.ToolKind kind){
+        if(kind==null||!eligible(p)||PENDING.containsKey(p)||p.getCooldowns().isOnCooldown(Primitive.BLANK.get()))return Outcome.REJECTED;
+        var s=current(p,rev);if(s.isEmpty()||!FractureGeometry.evaluate(s.get(),kind).usable())return Outcome.REJECTED;
         int handle=-1,binding=-1;
         var inv=p.getInventory();
         for(int i=0;i<36;i++){if(i==inv.selected)continue;var item=inv.getItem(i);
@@ -128,7 +135,7 @@ public final class FractureApi {
             else if(binding<0&&item.is(BINDING))binding=i;
         }
         if(handle<0||binding<0||handle==binding)return Outcome.REJECTED;
-        var tool=FractureData.tool(s.get());inv.getItem(handle).shrink(1);inv.getItem(binding).shrink(1);
+        var tool=FractureData.tool(s.get(),kind);inv.getItem(handle).shrink(1);inv.getItem(binding).shrink(1);
         p.setItemInHand(InteractionHand.MAIN_HAND,tool);inv.setChanged();
         WorldLogicApi.addExertion(p,.3);
         return Outcome.ASSEMBLED;

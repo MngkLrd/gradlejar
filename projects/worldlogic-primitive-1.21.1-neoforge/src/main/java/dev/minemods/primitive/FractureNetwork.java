@@ -21,7 +21,7 @@ final class FractureNetwork {
     private record Rate(long tick,int count){}
     private static final java.util.WeakHashMap<ServerPlayer,Rate> RATE=new java.util.WeakHashMap<>();
     static void register(RegisterPayloadHandlersEvent event){
-        var registrar=event.registrar("2");
+        var registrar=event.registrar("3");
         registrar.playToClient(Feedback.TYPE,Feedback.CODEC,(message,context)->context.enqueueWork(()->FractureClient.feedback(message)));
         registrar.playToServer(Action.TYPE,Action.CODEC,(a,context)->{
             context.enqueueWork(()->{
@@ -34,7 +34,7 @@ final class FractureNetwork {
                 var outcome=switch(a.op){
                     case 0->FractureApi.startDirected(p,a.revision,a.face,new FractureGeometry.V(a.x/4096d,a.y/4096d,a.z/4096d),a.angle,a.azimuth);
                     case 1->FractureApi.release(p,a.revision);
-                    case 2->FractureApi.assemble(p,a.revision);
+                    case 2->a.face>=0&&a.face<FractureGeometry.ToolKind.values().length?FractureApi.assembleAs(p,a.revision,FractureGeometry.ToolKind.values()[a.face]):FractureApi.Outcome.REJECTED;
                     default->FractureApi.Outcome.REJECTED;
                 };
                 int revision=FractureData.read(p.getMainHandItem()).map(FractureGeometry.Shape::revision).orElse(-1);

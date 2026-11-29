@@ -33,6 +33,19 @@ public final class Primitive {
     private static final Tier DIG_TIER=new SimpleTier(BlockTags.INCORRECT_FOR_WOODEN_TOOL,24,1.8F,0.0F,5,()->Ingredient.of(Items.STICK));
     public static final DeferredItem<PickaxeItem> PICK=ITEMS.register("flint_pickaxe",()->new PickaxeItem(FLINT_TIER,
         new Item.Properties().attributes(PickaxeItem.createAttributes(FLINT_TIER,1.0F,-2.8F))));
+    public static final DeferredItem<SwordItem> SWORD=ITEMS.register("flint_sword",()->new SwordItem(FLINT_TIER,
+        new Item.Properties().attributes(SwordItem.createAttributes(FLINT_TIER,3,-2.4F))));
+    public static final DeferredItem<AxeItem> AXE=ITEMS.register("flint_axe",()->new AxeItem(FLINT_TIER,
+        new Item.Properties().attributes(AxeItem.createAttributes(FLINT_TIER,5.0F,-3.1F))));
+    public static final DeferredItem<HoeItem> HOE=ITEMS.register("flint_hoe",()->new HoeItem(FLINT_TIER,
+        new Item.Properties().attributes(HoeItem.createAttributes(FLINT_TIER,-1.0F,-2.0F))));
+    static Item toolItem(FractureGeometry.ToolKind kind){return switch(kind){
+        case PICKAXE->PICK.get();case SWORD->SWORD.get();case AXE->AXE.get();case HOE->HOE.get();
+    };}
+    static java.util.Optional<FractureGeometry.ToolKind> toolKind(ItemStack stack){
+        for(var kind:FractureGeometry.ToolKind.values())if(stack.is(toolItem(kind)))return java.util.Optional.of(kind);
+        return java.util.Optional.empty();
+    }
     public static final DeferredItem<ShovelItem> DIG=ITEMS.register("digging_stick",()->new ShovelItem(DIG_TIER,
         new Item.Properties().attributes(ShovelItem.createAttributes(DIG_TIER,1.5F,-3.0F))));
     public Primitive(IEventBus bus){
@@ -47,7 +60,7 @@ public final class Primitive {
     }
     static ResourceLocation key(String path){return ResourceLocation.fromNamespaceAndPath(ID,path);}
     private static void creative(BuildCreativeModeTabContentsEvent event){
-        if(event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)){event.accept(BLANK.get());event.accept(FLAKE.get());event.accept(LASH.get());event.accept(PICK.get());event.accept(DIG.get());}
+        if(event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)){event.accept(BLANK.get());event.accept(FLAKE.get());event.accept(LASH.get());event.accept(PICK.get());event.accept(SWORD.get());event.accept(AXE.get());event.accept(HOE.get());event.accept(DIG.get());}
     }
     private static void rightClick(PlayerInteractEvent.RightClickItem e){
         if(e.getHand()!=InteractionHand.MAIN_HAND||!e.getEntity().isShiftKeyDown()||e.getEntity().isCreative()||e.getEntity().isSpectator())return;
@@ -62,11 +75,12 @@ public final class Primitive {
     }
     private static void tooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e){
         FractureData.read(e.getItemStack()).ifPresent(s->{
-            var q=FractureGeometry.quality(s);
+            var kind=toolKind(e.getItemStack()).orElse(FractureGeometry.ToolKind.PICKAXE);
+            var q=FractureGeometry.evaluate(s,kind);
             var lines=e.getToolTip();
             lines.add(Component.translatable("worldlogicprimitive.tooltip.integrity",Math.round(q.integrity()*100),s.cracks().size()).withStyle(net.minecraft.ChatFormatting.GRAY));
-            lines.add(Component.translatable("worldlogicprimitive.tooltip.form",Math.round(q.sharpness()*100),Math.round(q.balance()*100)).withStyle(net.minecraft.ChatFormatting.GRAY));
-            if(e.getItemStack().is(PICK.get())){
+            lines.add(Component.translatable("worldlogicprimitive.tooltip.form",Math.round(q.edge()*100),Math.round(q.balance()*100)).withStyle(net.minecraft.ChatFormatting.GRAY));
+            if(toolKind(e.getItemStack()).isPresent()){
                 // Native max damage is the original manufacturing result, not a recalculation after an upgrade.
                 lines.add(Component.translatable("worldlogicprimitive.tooltip.durability",e.getItemStack().getMaxDamage()-e.getItemStack().getDamageValue(),e.getItemStack().getMaxDamage()).withStyle(net.minecraft.ChatFormatting.GRAY));
             }else lines.add(Component.translatable(q.usable()?"worldlogicprimitive.tooltip.ready":"worldlogicprimitive.tooltip.unready").withStyle(q.usable()?net.minecraft.ChatFormatting.GREEN:net.minecraft.ChatFormatting.GRAY));
@@ -85,7 +99,7 @@ public final class Primitive {
             var parts=new ArrayList<>(scaled(Items.FLINT,.60));
             parts.addAll(scaled(Items.STICK,1));
             parts.addAll(scaled(Items.STRING,1));
-            register(PICK.get(),parts);
+            for(var kind:FractureGeometry.ToolKind.values())register(toolItem(kind),parts);
         });
     }
     private static List<PhysicalMaterials.Component> scaled(Item item,double factor){

@@ -29,6 +29,7 @@ public final class FractureVerification {
         boolean invalid=false;try{FractureGeometry.strike(FractureGeometry.fresh(0),999,new FractureGeometry.V(0,0,0),.5,45,1);}catch(IllegalArgumentException expected){invalid=true;}
         check(invalid,"invalid target accepted");
         directedChecks();
+        toolChecks();
         System.out.println("Primitive geometry verification PASS chips="+chips+" usable="+usable+" broken="+broken+" durabilityVariants="+durability.size());
     }
     public static void directedChecks(){
@@ -69,6 +70,33 @@ public final class FractureVerification {
         var invalid=false;try{FractureGeometry.preview(s,f.plane(),point,.6,42,360,1);}catch(IllegalArgumentException ex){invalid=true;}
         check(invalid,"invalid direction accepted");
         System.out.println("Primitive directed fracture verification PASS");
+    }
+    public static FractureGeometry.Shape toolFixture(FractureGeometry.ToolKind kind,int firstSeed){
+        for(int seed=firstSeed;seed<firstSeed+64;seed++){
+            var s=FractureGeometry.fresh(seed);var random=new Random(seed*31L+47);
+            for(int i=0;i<20;i++){
+                var m=FractureGeometry.mesh(s);if(m.faces().isEmpty())break;
+                var f=m.faces().get(random.nextInt(m.faces().size()));
+                var h=FractureGeometry.strikeDirected(s,f.plane(),f.center(),.24+random.nextDouble()*.36,30+random.nextInt(25),random.nextInt(360),1);
+                if(h.result()==FractureGeometry.Result.SHATTER)break;s=h.shape();
+                if(FractureGeometry.evaluate(s,kind).usable())return s;
+            }
+        }
+        throw new IllegalStateException("no usable "+kind);
+    }
+    public static void toolChecks(){
+        for(var kind:FractureGeometry.ToolKind.values()){
+            check(!FractureGeometry.evaluate(FractureGeometry.fresh(3),kind).usable(),"unworked blank accepted "+kind);
+            var a=toolFixture(kind,0);var b=toolFixture(kind,64);
+            var q=FractureGeometry.evaluate(a,kind);var r=FractureGeometry.evaluate(b,kind);
+            check(q.usable()&&r.usable()&&q.durability()>0&&r.durability()>0,"invalid "+kind);
+            check(Math.abs(q.suitability()-r.suitability())>1e-6||q.durability()!=r.durability(),"identical properties "+kind);
+            var damaged=new FractureGeometry.Shape(a.seed(),a.cuts(),Math.min(999,a.damage()+200),a.revision(),a.cracks());
+            check(FractureGeometry.evaluate(damaged,kind).durability()<=q.durability(),"damage increased durability "+kind);
+            System.out.println("Primitive tool profile PASS "+kind+" suitability="+q.suitability()+" durability="+q.durability());
+        }
+        var a=toolFixture(FractureGeometry.ToolKind.SWORD,0);
+        check(Math.abs(FractureGeometry.evaluate(a,FractureGeometry.ToolKind.SWORD).suitability()-FractureGeometry.evaluate(a,FractureGeometry.ToolKind.HOE).suitability())>1e-6,"profiles identical");
     }
     public static void main(String[] args){run();}
 }

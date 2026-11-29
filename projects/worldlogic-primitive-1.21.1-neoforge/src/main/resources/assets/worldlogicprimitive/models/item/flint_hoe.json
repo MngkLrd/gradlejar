@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/handheld",
+  "loader": "worldlogicprimitive:fracture",
+  "hafted": true,
+  "kind": "HOE",
+  "textures": {
+    "rock": "minecraft:block/stone",
+    "wood": "minecraft:block/oak_planks",
+    "binding": "minecraft:block/hay_block_side",
+    "particle": "minecraft:block/stone"
+  }
+}

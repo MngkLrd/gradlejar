@@ -46,6 +46,10 @@ public final class FractureGeometry {
     }
     public enum Result { GLANCE, CHIP, CRACK, SHATTER, LIMIT }
     public record Hit(Shape shape,Result result,double lostVolume){}
+    public enum ToolKind { PICKAXE, SWORD, AXE, HOE;
+        public String id(){return name().toLowerCase(Locale.ROOT);}
+    }
+    public record ToolQuality(ToolKind kind,double edge,double section,double integrity,double balance,double mounting,double remaining,double suitability,double speed,int durability,double attackDamage,double attackSpeed,boolean usable){}
     public record Quality(double sharpness,double thickness,double integrity,double balance,double mounting,double remaining,double suitability,double speed,int durability,boolean usable){}
     public static Shape fresh(int seed){return new Shape(seed,List.of(),0,0);}
     public static List<Plane> planes(Shape s){
@@ -238,6 +242,58 @@ public final class FractureGeometry {
         var computed=computeQuality(s);
         synchronized(QUALITY_CACHE){QUALITY_CACHE.put(s,computed);if(QUALITY_CACHE.size()>256)QUALITY_CACHE.remove(QUALITY_CACHE.keySet().iterator().next());}
         return computed;
+    }
+    private record ToolKey(Shape shape,ToolKind kind){}
+    private static final Map<ToolKey,ToolQuality> TOOL_CACHE=new LinkedHashMap<>(32,.75f,true);
+    public static ToolQuality evaluate(Shape s,ToolKind kind){
+        Objects.requireNonNull(kind);
+        var key=new ToolKey(s,kind);
+        synchronized(TOOL_CACHE){var hit=TOOL_CACHE.get(key);if(hit!=null)return hit;}
+        var value=computeTool(s,kind);
+        synchronized(TOOL_CACHE){TOOL_CACHE.put(key,value);if(TOOL_CACHE.size()>256)TOOL_CACHE.remove(TOOL_CACHE.keySet().iterator().next());}
+        return value;
+    }
+    private static ToolQuality computeTool(Shape s,ToolKind kind){
+        var q=quality(s);
+        if(kind==ToolKind.PICKAXE)return new ToolQuality(kind,q.sharpness,q.thickness,q.integrity,q.balance,q.mounting,q.remaining,q.suitability,q.speed,q.durability,1,-2.8,q.usable);
+        Mesh m=mesh(s);double length=m.max.x-m.min.x;
+        double edgeX=m.min.x+length*.82,midX=m.min.x+length*.58;
+        double edgeY=widthAt(m,edgeX,false),edgeZ=widthAt(m,edgeX,true);
+        double midY=widthAt(m,midX,false),midZ=widthAt(m,midX,true);
+        double flat=clamp(1-Math.min(midY,midZ)/Math.max(.001,Math.max(midY,midZ)));
+        double taper=clamp(1-Math.min(edgeY,edgeZ)/Math.max(.10,Math.min(midY,midZ)));
+        double headWidth=clamp(edgeY/.80),headMass=clamp(q.remaining/.75);
+        double mountX=kind==ToolKind.SWORD?m.min.x+length*.19:0;
+        double mount=clamp(Math.min(widthAt(m,mountX,false),widthAt(m,mountX,true))/.34);
+        double balance=kind==ToolKind.SWORD?clamp(1-Math.abs(m.centroid.x-(m.min.x+length*.39))/Math.max(.1,length*.6)):q.balance;
+        double edge,section,suitability,speed,attack,attackSpeed;int durability;boolean geometry;
+        switch(kind){
+            case SWORD -> {
+                edge=clamp(.65*flat+.35*taper);section=clamp(Math.min(midY,midZ)/.47);
+                suitability=clamp(.36*edge+.24*clamp(length/1.45)+.20*mount+.20*balance);
+                speed=1;attack=2.2+2.0*edge*balance*q.integrity;attackSpeed=-2.7+.45*balance;
+                durability=(int)Math.round(65*q.remaining*(.35+.65*section)*q.integrity*q.integrity*(1-.18*edge));
+                geometry=length>=.95&&edge>=.20&&mount>=.32&&section>=.18;
+            }
+            case AXE -> {
+                edge=clamp(.50*flat+.20*taper+.30*headWidth);section=clamp(Math.min(midY,midZ)/.55);
+                suitability=clamp(.30*edge+.25*headWidth+.20*headMass+.25*mount);
+                speed=.85+3.1*edge*(.55+.45*headMass)*(.55+.45*balance)*q.integrity;
+                attack=3.0+2.6*headMass*edge*q.integrity;attackSpeed=-3.3+.35*balance;
+                durability=(int)Math.round(80*q.remaining*(.35+.65*section)*q.integrity*q.integrity);
+                geometry=length>=.70&&headWidth>=.30&&edge>=.22&&mount>=.36&&section>=.25;
+            }
+            case HOE -> {
+                edge=clamp(.62*headWidth+.38*flat);section=clamp(Math.min(midY,midZ)/.50);
+                suitability=clamp(.42*edge+.22*mount+.20*balance+.16*section);
+                speed=.75+2.6*edge*(.55+.45*balance)*q.integrity;attack=0;attackSpeed=-2.5+.45*balance;
+                durability=(int)Math.round(70*q.remaining*(.32+.68*section)*q.integrity*q.integrity);
+                geometry=length>=.70&&headWidth>=.38&&flat>=.12&&mount>=.32&&section>=.20;
+            }
+            default -> throw new IllegalStateException("unknown tool");
+        }
+        boolean usable=geometry&&s.cuts.size()>=2&&q.remaining>=.23&&q.integrity>=.30;
+        return new ToolQuality(kind,edge,section,q.integrity,balance,mount,q.remaining,suitability*q.integrity,speed,Math.max(1,durability),attack,attackSpeed,usable);
     }
     private static Quality computeQuality(Shape s){
         Mesh m=mesh(s);double remaining=clamp(m.volume/mesh(fresh(s.seed)).volume),integrity=1-s.damage/1000d;

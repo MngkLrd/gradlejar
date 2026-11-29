@@ -1,2 +1,2 @@
-# WorldLogic Primitive 0.3.0
-Dynamic Fracture: directed volumetric cuts, localized crack propagation, geometry-derived native pickaxe properties, persistent shape and crack data, partial material recovery. See [API.md](API.md) for mechanics, compatibility and known limitations. Shift+right click while holding a workpiece and offhand hammer; LMB charges strike, RMB rotates, wheel inclination, Shift+wheel azimuth. Candidate only, no graphical or release certification.
+# WorldLogic Primitive 0.4.0
+Directed Dynamic Fracture with four standard native tool families. Select role at top right of work screen, shape the same real blank and assemble with stick/binding when suitable. Minecraft 1.21.1 NeoForge / Core 1.5.5. See API.md for controls, role metrics, compatibility and known limitations. Candidate only.

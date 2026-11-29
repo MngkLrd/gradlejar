@@ -26,7 +26,7 @@ public final class FractureClient {
     private record Polygon(int face,List<P> points,double depth,int color){}
     private record Target(int face,FractureGeometry.V point){}
     private static final class WorkScreen extends Screen{
-        private double yaw=.65,pitch=.36;private int angle=42,azimuth=0,revision=-1;
+        private double yaw=.65,pitch=.36;private int angle=42,azimuth=0,revision=-1;private FractureGeometry.ToolKind kind=FractureGeometry.ToolKind.PICKAXE;
         private long pressed=-1;private boolean rotating=false;private Target locked;private List<FractureGeometry.Segment> crackLines=List.of();
         private net.minecraft.world.item.ItemStack cachedHammer=net.minecraft.world.item.ItemStack.EMPTY;
         private double hammerFactor=Double.NaN;
@@ -132,16 +132,18 @@ public final class FractureClient {
                     line(g,at,direction,0xffe7ce96);
                 }
             }
-            var q=cachedQuality;int x=Math.max(width/2+20,width-116),y=29;
-            y=stat(g,x,y,"sharp",q.sharpness());y=stat(g,x,y,"thickness",q.thickness());y=stat(g,x,y,"integrity",q.integrity());y=stat(g,x,y,"balance",q.balance());y=stat(g,x,y,"mount",q.mounting());y=stat(g,x,y,"remaining",q.remaining());
-            fitted(g,tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,width-x-12,0xffe6e1d3);
+            var q=FractureGeometry.evaluate(s,kind);int x=Math.max(width/2+20,width-116),y=29;
+            y=stat(g,x,y,"sharp",q.edge());y=stat(g,x,y,"thickness",q.section());y=stat(g,x,y,"integrity",q.integrity());y=stat(g,x,y,"balance",q.balance());y=stat(g,x,y,"mount",q.mounting());y=stat(g,x,y,"remaining",q.remaining());
+            fitted(g,kind==FractureGeometry.ToolKind.SWORD?tr("combat_stats",String.format(Locale.ROOT,"%.1f",Math.round(q.attackDamage())+2d),q.durability()):tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,width-x-12,0xffe6e1d3);
+            int kx=width-116;g.fill(kx,8,width-12,21,0xff424a42);
+            g.drawCenteredString(font,tr("kind."+kind.id()),(kx+width-12)/2,10,0xffe8ddc1);
             fitted(g,tr("direction",angle,azimuth),13,height-72,Math.max(50,width-134),0xffddd4bf);
             if(plan!=null)fitted(g,tr("risk",Math.min(100,plan.predictedDamage()/2)),13,height-60,Math.max(50,width-134),plan.predictedDamage()>=48?0xffef9270:0xffc7c9bd);
             g.fill(13,height-45,113,height-40,0xff454b43);g.fill(13,height-45,13+(int)(100*(pressed<0?0:strength)),height-40,0xffc7a364);
             fitted(g,tr("controls"),13,height-25,width-26,0xffe6e1d3);
             fitted(g,tr("controls2"),13,height-14,width-26,0xffc7c9bd);
             int bx=width-110,by=height-56;g.fill(bx,by,width-12,by+19,q.usable()&&!awaiting()?0xff5d7757:0xff414541);
-            g.drawCenteredString(font,tr("haft"),(bx+width-12)/2,by+5,0xffeeeeee);
+            g.drawCenteredString(font,tr("assemble"),(bx+width-12)/2,by+5,0xffeeeeee);
         }
         private void fitted(GuiGraphics g,Component text,int x,int y,int available,int color){
             float scale=Math.min(1f,Math.max(1,available)/(float)Math.max(1,font.width(text)));
@@ -158,7 +160,10 @@ public final class FractureClient {
             if(button==1){rotating=true;return true;}
             if(button!=0)return false;
             if(awaiting())return true;
-            if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){refresh(s);if(pressed<0&&cachedQuality.usable()){waitingUntil=System.nanoTime()+1_500_000_000L;simple(2,s.revision());}return true;}
+            if(pressed<0&&x>=width-116&&x<=width-12&&y>=8&&y<=21){
+                var kinds=FractureGeometry.ToolKind.values();kind=kinds[(kind.ordinal()+1)%kinds.length];return true;
+            }
+            if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){refresh(s);if(pressed<0&&FractureGeometry.evaluate(s,kind).usable()){waitingUntil=System.nanoTime()+1_500_000_000L;send(2,s.revision(),kind.ordinal(),new FractureGeometry.V(0,0,0),0);}return true;}
             if(pressed>=0)return true;
             Target hit=target(polygons(s),x,y);if(hit==null)return false;
             revision=s.revision();locked=hit;pressed=System.nanoTime();send(0,revision,hit.face,hit.point,angle);return true;

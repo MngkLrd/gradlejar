@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "worldlogic-primitive",
-  "description": "Diagnostic exact same-commit Core 1.5.5 plus Primitive 0.3.0; not release approval.",
+  "description": "Diagnostic exact same-commit Core 1.5.5 plus Primitive 0.4.0; not release approval.",
   "targets": [
     {
       "id": "neoforge-mc1.21.1",

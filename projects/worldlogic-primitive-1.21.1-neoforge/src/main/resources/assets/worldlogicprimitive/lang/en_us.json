@@ -36,5 +36,14 @@
   "worldlogicprimitive.tooltip.form": "Sharpness %s%% • balance %s%%",
   "worldlogicprimitive.tooltip.durability": "Durability %s / %s",
   "worldlogicprimitive.tooltip.ready": "Ready for hafting",
-  "worldlogicprimitive.tooltip.unready": "Needs shaping"
+  "worldlogicprimitive.tooltip.unready": "Needs shaping",
+  "worldlogicprimitive.fracture.kind.sword": "Sword",
+  "worldlogicprimitive.fracture.kind.axe": "Axe",
+  "worldlogicprimitive.fracture.kind.pickaxe": "Pickaxe",
+  "worldlogicprimitive.fracture.kind.hoe": "Hoe",
+  "worldlogicprimitive.fracture.assemble": "Assemble",
+  "worldlogicprimitive.fracture.combat_stats": "Damage %s / wear %s",
+  "item.worldlogicprimitive.flint_sword": "Flint sword",
+  "item.worldlogicprimitive.flint_axe": "Flint axe",
+  "item.worldlogicprimitive.flint_hoe": "Flint hoe"
 }

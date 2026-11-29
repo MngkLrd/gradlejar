@@ -36,5 +36,14 @@
   "worldlogicprimitive.tooltip.form": "Острота %s%% • баланс %s%%",
   "worldlogicprimitive.tooltip.durability": "Прочность %s / %s",
   "worldlogicprimitive.tooltip.ready": "Подходит для крепления",
-  "worldlogicprimitive.tooltip.unready": "Требует обработки"
+  "worldlogicprimitive.tooltip.unready": "Требует обработки",
+  "worldlogicprimitive.fracture.kind.sword": "Меч",
+  "worldlogicprimitive.fracture.kind.axe": "Топор",
+  "worldlogicprimitive.fracture.kind.pickaxe": "Кирка",
+  "worldlogicprimitive.fracture.kind.hoe": "Мотыга",
+  "worldlogicprimitive.fracture.assemble": "Собрать",
+  "worldlogicprimitive.fracture.combat_stats": "Урон %s / прочн. %s",
+  "item.worldlogicprimitive.flint_sword": "Кремнёвый меч",
+  "item.worldlogicprimitive.flint_axe": "Кремнёвый топор",
+  "item.worldlogicprimitive.flint_hoe": "Кремнёвая мотыга"
 }

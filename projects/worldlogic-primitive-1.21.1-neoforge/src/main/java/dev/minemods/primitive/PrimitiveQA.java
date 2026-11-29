@@ -121,6 +121,31 @@ final class PrimitiveQA {
                 }
                 case "fracture-geometry" -> FractureVerification.run();
                 case "fracture-directed" -> FractureVerification.directedChecks();
+                case "fracture-tool-profiles" -> FractureVerification.toolChecks();
+                case "fracture-tool-assembly" -> {
+                    var contract=WorldLogicCapabilities.find(FractureApi.KEY,2).orElseThrow();
+                    for(var kind:FractureGeometry.ToolKind.values()){
+                        var s=FractureVerification.toolFixture(kind,0);var q=contract.evaluate(s,kind);
+                        equip(p,new ItemStack(Primitive.BLANK.get()),new ItemStack(Items.FLINT));
+                        p.getCooldowns().removeCooldown(Primitive.BLANK.get());
+                        FractureData.write(p.getMainHandItem(),s);
+                        p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Items.STRING,2));
+                        check(contract.assembleAs(p,s.revision()+1,kind)==FractureApi.Outcome.REJECTED,"stale "+kind);
+                        check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.ASSEMBLED,"assembly "+kind);
+                        var out=p.getMainHandItem();
+                        check(out.is(Primitive.toolItem(kind))&&out.getMaxDamage()==q.durability(),"native output "+kind);
+                        check(FractureData.read(out).orElseThrow().equals(s),"shape lost "+kind);
+                        check(p.getInventory().countItem(Items.STICK)==1&&p.getInventory().countItem(Items.STRING)==1,"cost "+kind);
+                        check(PhysicalMaterials.itemResult(out).massKg()>0,"missing physical "+kind);
+                        switch(kind){
+                            case SWORD -> check(out.getItem() instanceof SwordItem&&out.is(net.minecraft.tags.ItemTags.SWORDS),"sword native");
+                            case AXE -> {check(out.getItem() instanceof AxeItem&&out.is(net.minecraft.tags.ItemTags.AXES),"axe native");check(Math.abs(out.getDestroySpeed(net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState())-q.speed())<.001,"axe speed");}
+                            case HOE -> {check(out.getItem() instanceof HoeItem&&out.is(net.minecraft.tags.ItemTags.HOES),"hoe native");check(Math.abs(out.getDestroySpeed(net.minecraft.world.level.block.Blocks.NETHER_WART_BLOCK.defaultBlockState())-q.speed())<.001,"hoe speed");}
+                            case PICKAXE -> check(out.is(net.minecraft.tags.ItemTags.PICKAXES)&&!out.isCorrectToolForDrops(net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState()),"pick tier");
+                        }
+                        check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.REJECTED,"duplicate "+kind);
+                    }
+                }
                 case "fracture-cracks-save" -> {
                     var s=FractureGeometry.fresh(19);var face=FractureGeometry.mesh(s).faces().getFirst();
                     var crack=FractureGeometry.Crack.of(FractureGeometry.Plane.of(face.normal(),face.normal().dot(face.center())-.05),face.center(),500);

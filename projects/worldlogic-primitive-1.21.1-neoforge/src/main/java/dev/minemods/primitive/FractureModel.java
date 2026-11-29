@@ -26,9 +26,9 @@ import net.minecraft.client.renderer.RenderType;
 public final class FractureModel {
     @SubscribeEvent public static void register(ModelEvent.RegisterGeometryLoaders e){e.register(Primitive.key("fracture"),new Loader());}
     private static final class Loader implements IGeometryLoader<Geometry>{
-        public Geometry read(JsonObject json,JsonDeserializationContext c){return new Geometry(json.has("hafted")&&json.get("hafted").getAsBoolean());}
+        public Geometry read(JsonObject json,JsonDeserializationContext c){return new Geometry(json.has("hafted")&&json.get("hafted").getAsBoolean(),json.has("kind")?FractureGeometry.ToolKind.valueOf(json.get("kind").getAsString()):FractureGeometry.ToolKind.PICKAXE);}
     }
-    private record Geometry(boolean hafted) implements IUnbakedGeometry<Geometry>{
+    private record Geometry(boolean hafted,FractureGeometry.ToolKind kind) implements IUnbakedGeometry<Geometry>{
         public BakedModel bake(IGeometryBakingContext c,ModelBaker baker,Function<Material,TextureAtlasSprite> sprites,ModelState state,ItemOverrides original){
             var rock=sprites.apply(c.getMaterial("rock"));var wood=sprites.apply(c.getMaterial("wood"));var binding=sprites.apply(c.getMaterial("binding"));
             var cache=new LinkedHashMap<FractureGeometry.Shape,BakedModel>(16,.75f,true);
@@ -37,28 +37,38 @@ public final class FractureModel {
                     var shape=FractureData.read(stack).orElse(null);if(shape==null)return base;
                     synchronized(cache){
                         var found=cache.get(shape);if(found!=null)return found;
-                        var model=build(shape,hafted,rock,wood,binding,c.getTransforms(),ItemOverrides.EMPTY);
+                        var model=build(shape,hafted,kind,rock,wood,binding,c.getTransforms(),ItemOverrides.EMPTY);
                         cache.put(shape,model);if(cache.size()>128)cache.remove(cache.keySet().iterator().next());return model;
                     }
                 }
             };
-            return build(FractureGeometry.fresh(0),hafted,rock,wood,binding,c.getTransforms(),overrides);
+            return build(FractureGeometry.fresh(0),hafted,kind,rock,wood,binding,c.getTransforms(),overrides);
         }
     }
-    private static BakedModel build(FractureGeometry.Shape s,boolean hafted,TextureAtlasSprite rock,TextureAtlasSprite wood,TextureAtlasSprite binding,ItemTransforms transforms,ItemOverrides overrides){
-        var quads=new ArrayList<BakedQuad>();double scale=hafted?.36:.49;
-        var offset=new FractureGeometry.V(.5,hafted?.73:.5,.5);
+    private static BakedModel build(FractureGeometry.Shape s,boolean hafted,FractureGeometry.ToolKind kind,TextureAtlasSprite rock,TextureAtlasSprite wood,TextureAtlasSprite binding,ItemTransforms transforms,ItemOverrides overrides){
+        var quads=new ArrayList<BakedQuad>();double scale=hafted?(kind==FractureGeometry.ToolKind.SWORD?.39:.36):.49;
+        boolean blade=hafted&&kind==FractureGeometry.ToolKind.SWORD;
+        var offset=new FractureGeometry.V(.5,hafted?.68:.5,.5);
+        var mesh=FractureGeometry.mesh(s);
+        double swordMount=mesh.min().x()+(mesh.max().x()-mesh.min().x())*.19;
+        if(blade)offset=new FractureGeometry.V(.5,.32-swordMount*scale,.5);
+        final var origin=offset;
+        java.util.function.Function<FractureGeometry.V,FractureGeometry.V> rotate=v->blade?new FractureGeometry.V(-v.y(),v.x(),v.z()):v;
+        java.util.function.Function<FractureGeometry.V,FractureGeometry.V> point=v->rotate.apply(v).mul(scale).add(origin);
         for(var f:FractureGeometry.mesh(s).faces()){
-            var v=f.vertices();for(int i=1;i+1<v.size();i++)triangle(quads,v.getFirst().mul(scale).add(offset),v.get(i).mul(scale).add(offset),v.get(i+1).mul(scale).add(offset),f.normal(),rock);
+            var v=f.vertices();for(int i=1;i+1<v.size();i++)triangle(quads,point.apply(v.getFirst()),point.apply(v.get(i)),point.apply(v.get(i+1)),rotate.apply(f.normal()),rock);
         }
         var faces=FractureGeometry.mesh(s).faces();
         for(var crack:FractureGeometry.crackSegments(s)){
             var face=faces.stream().filter(f->f.plane()==crack.face()).findFirst().orElseThrow();
-            var n=face.normal();var a=crack.a().mul(scale).add(offset).add(n.mul(.0008));var b=crack.b().mul(scale).add(offset).add(n.mul(.0008));
+            var n=rotate.apply(face.normal());var a=point.apply(crack.a()).add(n.mul(.0008));var b=point.apply(crack.b()).add(n.mul(.0008));
             var width=n.cross(b.sub(a)).unit().mul(.0015+.0015*crack.severity()/1000d);
             quad(quads,List.of(a.sub(width),b.sub(width),b.add(width),a.add(width)),n,rock,0xff554940);
         }
-        if(hafted){box(quads,.45,.07,.45,.55,.72,.55,wood);box(quads,.422,.66,.42,.578,.78,.58,binding);}
+        if(hafted){
+            if(blade){box(quads,.455,.06,.455,.545,.34,.545,wood);box(quads,.40,.29,.43,.60,.36,.57,binding);}
+            else{box(quads,.45,.07,.45,.55,.69,.55,wood);box(quads,.422,.61,.42,.578,.73,.58,binding);}
+        }
         return new Baked(List.copyOf(quads),rock,transforms,overrides);
     }
     private static void box(List<BakedQuad> out,double x,double y,double z,double X,double Y,double Z,TextureAtlasSprite sprite){

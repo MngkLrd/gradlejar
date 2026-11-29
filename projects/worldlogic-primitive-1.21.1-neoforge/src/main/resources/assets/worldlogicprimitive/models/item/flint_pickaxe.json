@@ -2,6 +2,7 @@
   "parent": "minecraft:item/handheld",
   "loader": "worldlogicprimitive:fracture",
   "hafted": true,
+  "kind": "PICKAXE",
   "textures": {
     "rock": "minecraft:block/stone",
     "wood": "minecraft:block/oak_planks",
