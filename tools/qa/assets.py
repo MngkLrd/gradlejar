@@ -21,11 +21,23 @@ def inspect(jar):
             toml=z.read("META-INF/neoforge.mods.toml").decode("utf-8")
         except KeyError:
             toml=""
-        sections=list(re.finditer(r"(?m)^\[\[dependencies\.[^\]]+\]\]\s*$",toml))
-        for index,section in enumerate(sections):
-            end=sections[index+1].start() if index+1<len(sections) else len(toml)
-            body=toml[section.end():end]
-            if re.search(r'(?m)^\s*type\s*=\s*"required"\s*
+        dependency_section=None
+        for line in toml.splitlines():
+            stripped=line.strip()
+            if stripped.startswith("[[dependencies.") and stripped.endswith("]]"):
+                if dependency_section and dependency_section.get("type")=="required" and dependency_section.get("modId"):
+                    external_namespaces.add(dependency_section["modId"])
+                dependency_section={}
+            elif stripped.startswith("["):
+                if dependency_section and dependency_section.get("type")=="required" and dependency_section.get("modId"):
+                    external_namespaces.add(dependency_section["modId"])
+                dependency_section=None
+            elif dependency_section is not None and "=" in stripped:
+                key,value=stripped.split("=",1)
+                dependency_section[key.strip()]=value.strip().strip('"')
+        if dependency_section and dependency_section.get("type")=="required" and dependency_section.get("modId"):
+            external_namespaces.add(dependency_section["modId"])
+        docs={}
         for n in sorted(names):
             if n.startswith("assets/") and n.endswith(".json"):
                 try:docs[n]=json.loads(z.read(n))
