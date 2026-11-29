@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "traumacraft:item/sphagnum_dressing"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.0625
+      },
+      "model": "traumacraft:item/sphagnum_dressing_ready"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:slime_ball",
+    {
+      "id": "worldlogicterrain:irish_moss",
+      "required": false
+    }
+  ]
+}

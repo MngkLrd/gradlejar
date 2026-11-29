@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:honeycomb",
+    {
+      "id": "worldlogic_thermal:plant_oil",
+      "required": false
+    }
+  ]
+}

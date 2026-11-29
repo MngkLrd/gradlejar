@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:wool",
+    {
+      "id": "worldlogic_thermal:woven_fiber",
+      "required": false
+    }
+  ]
+}

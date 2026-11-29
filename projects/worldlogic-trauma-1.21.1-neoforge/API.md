@@ -7,3 +7,6 @@ Hydration #220: optional rev5 exact same-tick 250 mB quote + commit on washed-lo
 
 ## Revision 9: bare-hand mining injury preview
 `bareHandRisk(BlockState, ItemStack)` returns immutable material class, fraction of maximum main-arm HP and bleeding probability. Pure preview, not authorization or an injury command. Actual injury occurs once on completed server block destruction with an empty main hand. No foreign stamina or protection mutation.
+
+## Revision 10: early medical preparation
+`previewPreparation(ItemStack)` returns a defensive output copy, exact clean-water requirement (0 or 250 mB) and duration (80 ticks). Pure query only; actual processing validates heat, both hands, permission, and same-tick Hydration withdrawal on the server. Wooden flasks are medicinal containers, not foreign liquid vessels. Legacy extract IDs remain valid. No new Core/Hydration state owner.

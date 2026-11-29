@@ -37,11 +37,12 @@ public final class TraumaEvents {
         BodyStates.resetForNewLife(p);
         LegacyFrostExposure.clear(p);
         WaterIllness.clear(p);
+        dev.minemods.traumacraft.content.FieldPreparation.tick(p);
         FunctionEvents.update(p);
         ModNetwork.progress(p,0,0);
     }
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
-        if(e.getEntity() instanceof ServerPlayer p){DeathReports.resetHistory(p);MetabolismBridge.forget(p);ClimbManager.cancel(p);ClimbManager.forget(p);BodyStates.flush(p);BodyStates.forget(p);TreatmentManager.forget(p);}
+        if(e.getEntity() instanceof ServerPlayer p){DeathReports.resetHistory(p);MetabolismBridge.forget(p);ClimbManager.cancel(p);ClimbManager.forget(p);BodyStates.flush(p);BodyStates.forget(p);TreatmentManager.forget(p);dev.minemods.traumacraft.content.FieldPreparation.cancel(p);}
     }
     public static void onClone(PlayerEvent.Clone e) {
         DeathReports.copyArchive(e.getOriginal(),e.getEntity());
@@ -64,7 +65,7 @@ public final class TraumaEvents {
         }
     }
     public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent e) {
-        if(e.getEntity() instanceof ServerPlayer p){ClimbManager.cancel(p);TreatmentManager.cancel(p);ModNetwork.sync(p);}
+        if(e.getEntity() instanceof ServerPlayer p){ClimbManager.cancel(p);TreatmentManager.cancel(p);dev.minemods.traumacraft.content.FieldPreparation.cancel(p);ModNetwork.sync(p);}
     }
     public static void onDamage(LivingDamageEvent.Pre e) {
         if(INTERNAL.get() || !(e.getEntity() instanceof ServerPlayer p) || !WorldLogicBridge.active(p)) return;
@@ -72,6 +73,7 @@ public final class TraumaEvents {
         if(!(amount>0)||!Float.isFinite(amount)) return;
         ClimbManager.cancel(p);
         TreatmentManager.cancel(p);
+        dev.minemods.traumacraft.content.FieldPreparation.cancel(p);
         if(!WorldLogicBridge.injuryEnabled(p)) return;
         BodyState b=BodyStates.get(p);
         // Engine kill/void are not physical impacts; retain the real pre-death anatomy in the report.

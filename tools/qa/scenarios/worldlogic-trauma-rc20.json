@@ -145,6 +145,12 @@
       "expect": "TRAUMAQA barehand PASS",
       "assertion": true,
       "name": "TR-BARE-HAND: materials, 35/100 percent, bleeding threshold, actual destruction and exclusions"
+    },
+    {
+      "command": "traumaqa pharmacy",
+      "expect": "TRAUMAQA pharmacy PASS",
+      "assertion": true,
+      "name": "TR-PHARMACY: wooden vessels, recipes, localized treatment, timed heat and water transaction"
     }
   ],
   "coverage": [
@@ -1041,6 +1047,48 @@
         {
           "backend": "server",
           "name": "TR-PRIMITIVE: herb workpiece placement, cell processing, partial resume, drop, canonical treatment roles"
+        }
+      ]
+    },
+    {
+      "id": "tr-pharmacy-recipes",
+      "kind": "mechanic",
+      "subject": "Actual grid recipes for wood/glass medicine, textiles, resin paste, gel and both syringe bodies; optional peer tag inputs checked when installed",
+      "targets": [
+        "neoforge-mc1.21.1"
+      ],
+      "checks": [
+        {
+          "backend": "server",
+          "name": "TR-PHARMACY: wooden vessels, recipes, localized treatment, timed heat and water transaction"
+        }
+      ]
+    },
+    {
+      "id": "tr-pharmacy-treatment",
+      "kind": "mechanic",
+      "subject": "Prepared sphagnum bleeding stages and burn-only salve, raw rejection and bounded repair",
+      "targets": [
+        "neoforge-mc1.21.1"
+      ],
+      "checks": [
+        {
+          "backend": "server",
+          "name": "TR-PHARMACY: wooden vessels, recipes, localized treatment, timed heat and water transaction"
+        }
+      ]
+    },
+    {
+      "id": "tr-pharmacy-processing",
+      "kind": "mechanic",
+      "subject": "Actual server active campfire, duration, cancellation, water remainder, species preservation, sterilization, defensive API",
+      "targets": [
+        "neoforge-mc1.21.1"
+      ],
+      "checks": [
+        {
+          "backend": "server",
+          "name": "TR-PHARMACY: wooden vessels, recipes, localized treatment, timed heat and water transaction"
         }
       ]
     }

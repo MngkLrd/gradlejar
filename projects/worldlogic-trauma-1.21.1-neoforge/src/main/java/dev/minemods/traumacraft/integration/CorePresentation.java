@@ -60,13 +60,30 @@ public final class CorePresentation {
   for(var s:HerbSpecies.values())if(s.botanical()){
    for(int dry:new int[]{0,HerbSpecies.DRY_SECONDS}){
     var powder=HerbSpecies.powder(s,1,dry);
-    var substrates=new ArrayList<>(List.of(new ItemStack(ModItems.RAG_DRESSING.get()),new ItemStack(Items.GLASS_BOTTLE)));
+    var substrates=new ArrayList<>(List.of(new ItemStack(ModItems.RAG_DRESSING.get()),new ItemStack(Items.GLASS_BOTTLE),new ItemStack(ModItems.WOODEN_BOTTLE.get())));
     BuiltInRegistries.ITEM.getTag(dev.minemods.traumacraft.item.BotanicalPowderItem.MEDICAL_RESIN).ifPresent(tag->tag.stream().map(h->new ItemStack(h.value())).forEach(substrates::add));
     for(var substrate:substrates){
      var out=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,substrate);
      if(!out.isEmpty())result.add(new WorldLogicRecipes.ProcessingRecipe(id("mix_"+s.id()+"_"+dry+"_"+BuiltInRegistries.ITEM.getKey(substrate.getItem()).getNamespace()+"_"+BuiltInRegistries.ITEM.getKey(substrate.getItem()).getPath()),"traumacraft.processing.mix",List.of(slot(INPUT,List.of(powder)),slot(INPUT,List.of(substrate)),slot(OUTPUT,List.of(out))),List.of("traumacraft.processing.mix1")));
     }
    }
+  }
+  var heat=new ArrayList<>(List.of(new ItemStack(Items.CAMPFIRE),new ItemStack(Items.SOUL_CAMPFIRE)));
+  for(String name:List.of("clay_hearth","clay_brazier","stone_stove","brick_fireplace")){
+   var item=BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("worldlogic_thermal",name));if(item!=Items.AIR)heat.add(new ItemStack(item));
+  }
+  var charges=new ArrayList<ItemStack>();
+  for(var item:List.of(ModItems.HERBAL_CHARGE.get(),ModItems.WOODEN_HERBAL_CHARGE.get())){
+   charges.add(new ItemStack(item));
+   for(var s:HerbSpecies.values())if(FieldPreparation.oral(s)){var in=new ItemStack(item);HerbSpecies.write(in,s,180);charges.add(in);}
+  }
+  charges.add(new ItemStack(ModItems.UNSTERILE_FABRIC.get()));charges.add(new ItemStack(ModItems.SPHAGNUM_DRESSING.get()));charges.add(new ItemStack(ModItems.BURN_SALVE.get()));
+  for(var in:charges){
+   var out=FieldPreparation.result(in);if(out.isEmpty())continue;
+   var slots=new ArrayList<WorldLogicRecipes.Slot>();slots.add(slot(INPUT,List.of(in)));
+   if(FieldPreparation.waterMb(in)>0)slots.add(slot(INPUT,List.of(PotionContents.createItemStack(Items.POTION,Potions.WATER))));
+   slots.add(slot(SUPPORT,heat));slots.add(slot(OUTPUT,List.of(out)));
+   result.add(new WorldLogicRecipes.ProcessingRecipe(id("prepare_"+BuiltInRegistries.ITEM.getKey(in.getItem()).getPath()+"_"+HerbSpecies.read(in).id()),"traumacraft.processing.prepare",slots,List.of("traumacraft.processing.prepare1",FieldPreparation.waterMb(in)>0?"traumacraft.processing.prepare2":"traumacraft.processing.prepare3")));
   }
   return List.copyOf(result);
  }

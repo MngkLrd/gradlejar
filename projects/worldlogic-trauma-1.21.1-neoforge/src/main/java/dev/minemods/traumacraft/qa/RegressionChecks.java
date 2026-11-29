@@ -23,7 +23,7 @@ public final class RegressionChecks {
     private static void require(boolean ok,String message){if(!ok)throw new IllegalStateException(message);}
     public static void register(RegisterCommandsEvent e){
         var root=Commands.literal("traumaqa").requires(s->s.hasPermission(4)&&s.getEntity()==null);
-        for(String name:new String[]{"state","treatment","bridge","damage","api","procedure","persistence","targeting","identity","thermal","respawn","bloodloss","physiology","wounds","primitive","publicapi","climb","ownership","frostcompat","waterillness","organs","deathreport","hydrationpack","adminrestore","barehand"})
+        for(String name:new String[]{"state","treatment","bridge","damage","api","procedure","persistence","targeting","identity","thermal","respawn","bloodloss","physiology","wounds","primitive","publicapi","climb","ownership","frostcompat","waterillness","organs","deathreport","hydrationpack","adminrestore","barehand","pharmacy"})
             root.then(Commands.literal(name).executes(c->run(c.getSource(),name)));
         e.getDispatcher().register(root);
     }
@@ -37,6 +37,7 @@ public final class RegressionChecks {
             BodyState b=BodyStates.get(p); b.reset();
             switch(name){
                 case "barehand" -> BareHandMiningChecks.verify(p);
+                case "pharmacy" -> PharmacyChecks.verify(p);
                 case "adminrestore" -> {
                     b.impact(BodyPart.STOMACH,20,WoundKind.PUNCTURE);
                     b.setBleeding(BodyPart.LEFT_ARM,2);

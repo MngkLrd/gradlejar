@@ -13,12 +13,21 @@ import java.util.EnumSet;
 /** Public server-thread API. Immutable snapshots; no internal NBT or mutable state exposed. */
 public final class TraumaApi {
     public static final int API_VERSION=1;
-    public static final int API_REVISION=9;
+    public static final int API_REVISION=10;
     public record BareHandRisk(String material,float armDamageFraction,float bleedingChance){}
     /** Pure preview: original block and held item, no permission, energy, or injury mutation. */
     public static BareHandRisk bareHandRisk(net.minecraft.world.level.block.state.BlockState state,net.minecraft.world.item.ItemStack held){
         var h=BareHandMining.risk(state,held);
         return new BareHandRisk(h.name(),h.damageFraction,h.bleedingChance());
+    }
+    public record PreparationPreview(net.minecraft.world.item.ItemStack output,int cleanWaterMb,int ticks){
+        public PreparationPreview{output=output.copy();}
+        @Override public net.minecraft.world.item.ItemStack output(){return output.copy();}
+    }
+    public static Optional<PreparationPreview> previewPreparation(net.minecraft.world.item.ItemStack stack){
+        if(stack==null)return Optional.empty();
+        var result=dev.minemods.traumacraft.content.FieldPreparation.result(stack);
+        return result.isEmpty()?Optional.empty():Optional.of(new PreparationPreview(result,dev.minemods.traumacraft.content.FieldPreparation.waterMb(stack),dev.minemods.traumacraft.content.FieldPreparation.TICKS));
     }
     public enum Zone { HEAD,CHEST,ABDOMEN,LEFT_ARM,RIGHT_ARM,LEFT_LEG,RIGHT_LEG }
     public enum Injury { CONTUSION,CUT,PUNCTURE,LACERATION,BURN,FROSTBITE }
@@ -85,7 +94,7 @@ public final class TraumaApi {
      */
     public static boolean adminRestore(ServerPlayer p){
         if(p==null||!p.serverLevel().getServer().isSameThread()||!p.isAlive()||p.isSpectator())return false;
-        dev.minemods.traumacraft.medical.TreatmentManager.cancel(p);
+        dev.minemods.traumacraft.medical.TreatmentManager.cancel(p);dev.minemods.traumacraft.content.FieldPreparation.cancel(p);
         dev.minemods.traumacraft.climb.ClimbManager.cancel(p);
         dev.minemods.traumacraft.climb.ClimbManager.forget(p);
         dev.minemods.traumacraft.integration.MetabolismBridge.forget(p);

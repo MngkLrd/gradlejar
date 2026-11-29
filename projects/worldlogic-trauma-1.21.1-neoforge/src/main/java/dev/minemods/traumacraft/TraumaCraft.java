@@ -34,6 +34,7 @@ public final class TraumaCraft {
         bus.addListener(EventPriority.LOWEST,FunctionEvents::jump);
         bus.addListener(EventPriority.HIGHEST,FunctionEvents::rightClickItem);
         bus.addListener(EventPriority.HIGHEST,FunctionEvents::rightClickBlock);
+        bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.content.FieldPreparation::right);
         bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.content.HerbInteraction::right);
         bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.content.HerbInteraction::left);
         bus.addListener(TraumaEvents::onLogin);

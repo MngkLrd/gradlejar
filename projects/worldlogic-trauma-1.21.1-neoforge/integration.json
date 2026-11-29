@@ -13,7 +13,7 @@
     {
       "id": "worldlogic:trauma_status",
       "version": 1,
-      "revision": 9,
+      "revision": 10,
       "domains": [
         "anatomical_injury",
         "clinical_physiology",
@@ -74,6 +74,12 @@
           "kind": "query",
           "entrypoint": "dev.minemods.traumacraft.api.TraumaApi",
           "semantics": "Pure preview of injury fraction and bleeding probability for the original block and empty main hand"
+        },
+        {
+          "id": "preview_preparation",
+          "kind": "query",
+          "entrypoint": "dev.minemods.traumacraft.api.TraumaApi",
+          "semantics": "Immutable defensive preparation preview, exact water and duration; no consumption"
         }
       ]
     }
@@ -198,16 +204,20 @@
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/integration/SurfaceWater.java",
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/health/MedicalAction.java",
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/integration/CorePresentation.java",
-        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/health/FieldMedicine.java"
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/health/FieldMedicine.java",
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/content/FieldPreparation.java",
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/item/PreparationItem.java"
       ],
-      "provides": [],
+      "provides": [
+        "worldlogic:trauma_status"
+      ],
       "consumes": [
         "worldlogic:field_processing",
         "worldlogic:hydration_physiology",
-        "worldlogic:botanical_resources"
+        "worldlogic:botanical_resources",
+        "worldlogic:thermal_status"
       ],
-      "integration_review": "Actual Hydration rev5 #271 exact withdrawal, Terrarian #250 tags and Core #253 processing catalogue.",
-      "no_public_surface_reason": "Processing presentation and existing treatment use authoritative local logic."
+      "integration_review": "Actual Hydration rev5 #271 exact withdrawal, Terrarian #250 tags and Core #253 processing catalogue. Actual Terrarian 1.8.0 sphagnum, wild_aloe, irish_moss and pine_resin; Thermal #186 woven_fiber, thread, prepared_hide, plant_oil and observed active hearth block states. Existing Hydration exact quote consumed only at completion. Optional tag recipes and explicit active heat state fallback; no Thermal heat/energy duplication."
     },
     {
       "id": "clinical_ui",

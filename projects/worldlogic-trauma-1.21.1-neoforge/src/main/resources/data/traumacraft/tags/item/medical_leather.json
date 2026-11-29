@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:leather",
+    {
+      "id": "worldlogic_thermal:prepared_hide",
+      "required": false
+    }
+  ]
+}

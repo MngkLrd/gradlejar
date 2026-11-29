@@ -37,7 +37,10 @@ public final class TraumaJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         for(var item:dev.minemods.traumacraft.content.HerbVisuals.items())for(var stack:dev.minemods.traumacraft.content.HerbVisuals.variants(item)){
             var species=dev.minemods.traumacraft.content.HerbSpecies.read(stack);
-            var key=stack.is(ModItems.HERBAL_POULTICE.get())||stack.is(ModItems.HERBAL_EXTRACT.get())?"tooltip.traumacraft.effect.":"tooltip.traumacraft.mix.";
+            if(dev.minemods.traumacraft.content.FieldPreparation.stateful(stack)){
+                registration.addItemStackInfo(stack,Component.translatable("tooltip.traumacraft.prepared"));continue;
+            }
+            var key=stack.is(ModItems.HERBAL_POULTICE.get())||dev.minemods.traumacraft.content.FieldPreparation.extract(stack)?"tooltip.traumacraft.effect.":"tooltip.traumacraft.mix.";
             registration.addItemStackInfo(stack,Component.translatable(key+species.id()));
         }
         for (var item : ModItems.MEDICINE) {

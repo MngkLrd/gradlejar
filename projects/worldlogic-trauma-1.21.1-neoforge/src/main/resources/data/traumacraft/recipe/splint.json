@@ -1,12 +1,12 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "equipment",
+  "category": "misc",
   "ingredients": [
     {
       "tag": "traumacraft:splint_supports"
     },
     {
-      "tag": "traumacraft:primitive_fibers"
+      "tag": "traumacraft:splint_ties"
     }
   ],
   "result": {

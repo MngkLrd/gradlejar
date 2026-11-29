@@ -72,6 +72,14 @@ public final class SurfaceWater {
     public static Optional<?> preview(ServerPlayer p){return preview(p,InteractionHand.MAIN_HAND);}
     public static Optional<?> preview(ServerPlayer p,InteractionHand hand){return transactional()?Provider.TX.quote(p,hand):Optional.empty();}
     public static boolean withdraw(ServerPlayer p,Object quote){return transactional()&&Provider.TX.debit(p,quote);}
+    /** Exactly one validated medical water dose, with a proper empty-container remainder. */
+    public static boolean consumeClean(ServerPlayer p,InteractionHand hand){
+        if(transactional()){var quote=preview(p,hand);return quote.isPresent()&&withdraw(p,quote.get());}
+        var stack=p.getItemInHand(hand);if(!clean(stack))return false;
+        stack.shrink(1);var empty=new ItemStack(Items.GLASS_BOTTLE);
+        if(stack.isEmpty())p.setItemInHand(hand,empty);else if(!p.getInventory().add(empty))p.drop(empty,false);
+        p.getInventory().setChanged();return true;
+    }
     public static boolean clean(ItemStack bottle){
         if(!waterBottle(bottle))return false;
         if(!ModList.get().isLoaded("hydration"))return true;

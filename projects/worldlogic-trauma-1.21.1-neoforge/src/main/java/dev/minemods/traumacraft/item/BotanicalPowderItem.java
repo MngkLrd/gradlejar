@@ -25,12 +25,13 @@ public final class BotanicalPowderItem extends Item {
         boolean oral=switch(species){case WATER_MINT,MARSHMALLOW,WILLOW_BARK -> true;default -> false;};
         if(species==HerbSpecies.CALENDULA&&HerbSpecies.dry(powder)!=HerbSpecies.DRY_SECONDS)return ItemStack.EMPTY;
         if(species==HerbSpecies.CALENDULA&&dressing.is(MEDICAL_RESIN))return new ItemStack(ModItems.ANTISEPTIC.get());
-        if(!(topical&&dressing.is(ModItems.RAG_DRESSING.get()))&&!(oral&&dressing.is(Items.GLASS_BOTTLE)&&HerbSpecies.dry(powder)==HerbSpecies.DRY_SECONDS))return ItemStack.EMPTY;
-        var out=new ItemStack(topical?ModItems.HERBAL_POULTICE.get():ModItems.HERBAL_EXTRACT.get());
+        if(oral)return dev.minemods.traumacraft.content.FieldPreparation.pack(powder,dressing);
+        if(!(topical&&dressing.is(ModItems.RAG_DRESSING.get())))return ItemStack.EMPTY;
+        var out=new ItemStack(ModItems.HERBAL_POULTICE.get());
         HerbSpecies.write(out,species,HerbSpecies.dry(powder));return out;
     }
     public static boolean mix(Player player){
-        if(player.isSpectator())return false;
+        if(player.isSpectator()||(player instanceof ServerPlayer sp&&dev.minemods.traumacraft.content.FieldPreparation.active(sp)))return false;
         if(player instanceof ServerPlayer p&&WorldLogicBridge.functionsEnabled(p)&&
                 (!PhysicalFunction.canUse(BodyStates.get(p),WorldLogicBridge.armForHand(p,InteractionHand.MAIN_HAND),false)||
                  !PhysicalFunction.canUse(BodyStates.get(p),WorldLogicBridge.armForHand(p,InteractionHand.OFF_HAND),false)))return false;

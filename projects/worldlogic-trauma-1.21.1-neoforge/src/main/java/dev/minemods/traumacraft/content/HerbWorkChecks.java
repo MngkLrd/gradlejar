@@ -107,7 +107,10 @@ public final class HerbWorkChecks {
                 boolean topical=switch(species){case CHAMOMILE,YARROW,PLANTAIN,CALENDULA -> true;default -> false;};
                 check(topical?poultice.is(ModItems.HERBAL_POULTICE.get())&&HerbSpecies.read(poultice)==species:poultice.isEmpty(),"topical species only");
                 var extract=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(Items.GLASS_BOTTLE));
-                check(topical?extract.isEmpty():extract.is(ModItems.HERBAL_EXTRACT.get())&&HerbSpecies.read(extract)==species,"dried oral species only");
+                check(topical?extract.isEmpty():extract.is(ModItems.HERBAL_CHARGE.get())&&HerbSpecies.read(extract)==species,"dried oral species only, unbrewed");
+                var wood=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(ModItems.WOODEN_BOTTLE.get()));
+                check(topical?wood.isEmpty():wood.is(ModItems.WOODEN_HERBAL_CHARGE.get())&&HerbSpecies.read(wood)==species,"wooden vessel alternative");
+                if(!topical)check(FieldPreparation.result(wood).is(ModItems.WOODEN_HERBAL_EXTRACT.get())&&HerbSpecies.read(FieldPreparation.result(wood))==species,"wood extract identity");
                 var resin=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(Items.HONEYCOMB));
                 check(species==HerbSpecies.CALENDULA?resin.is(ModItems.ANTISEPTIC.get()):resin.isEmpty(),"only dry calendula makes primitive antiseptic");
                 check(dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(HerbSpecies.powder(species,1,0),new ItemStack(Items.HONEYCOMB)).isEmpty(),"raw powder cannot make antiseptic");

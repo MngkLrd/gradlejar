@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "PRP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "R": {
+      "tag": "traumacraft:medical_resin"
+    }
+  },
+  "result": {
+    "id": "traumacraft:wooden_bottle",
+    "count": 1
+  }
+}

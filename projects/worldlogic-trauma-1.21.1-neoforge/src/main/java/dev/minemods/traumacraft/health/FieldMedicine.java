@@ -16,14 +16,17 @@ import net.minecraft.world.item.*;
 public final class FieldMedicine {
     private FieldMedicine(){}
     public static boolean special(ItemStack s){
-        return s.is(ModItems.ANTISEPTIC.get())||s.is(ModItems.HERBAL_EXTRACT.get())||
+        return s.is(ModItems.ANTISEPTIC.get())||dev.minemods.traumacraft.content.FieldPreparation.extract(s)||dev.minemods.traumacraft.content.FieldPreparation.stateful(s)||
             (s.is(ModItems.HERBAL_POULTICE.get())&&HerbSpecies.read(s)!=HerbSpecies.LEGACY);
     }
     public static boolean canApply(Player p,BodyState b,ItemStack s,BodyPart part){
-        if(b==null||part==null||b.health(part)<=0)return false;
+        if(b==null||part==null)return false;
+        if(s.is(ModItems.SPHAGNUM_DRESSING.get()))return dev.minemods.traumacraft.content.FieldPreparation.ready(s)&&b.bleeding(part)>0;
+        if(b.health(part)<=0)return false;
+        if(s.is(ModItems.BURN_SALVE.get()))return dev.minemods.traumacraft.content.FieldPreparation.ready(s)&&b.health(part)<part.maximum&&b.bleeding(part)==0&&!b.infected(part)&&(b.wounds(part)&WoundKind.BURN.bit)!=0;
         if(s.is(ModItems.ANTISEPTIC.get()))return b.canDisinfect(part);
         var species=HerbSpecies.read(s);
-        if(s.is(ModItems.HERBAL_EXTRACT.get())){
+        if(dev.minemods.traumacraft.content.FieldPreparation.extract(s)){
             if(HerbSpecies.dry(s)!=HerbSpecies.DRY_SECONDS)return false;
             return switch(species){
                 case WATER_MINT,MARSHMALLOW -> p!=null&&part==BodyPart.STOMACH&&WaterIllness.canTreat(p);
@@ -42,6 +45,8 @@ public final class FieldMedicine {
     }
     public static boolean apply(Player p,BodyState b,ItemStack s,BodyPart part){
         if(!canApply(p,b,s,part))return false;
+        if(s.is(ModItems.SPHAGNUM_DRESSING.get())){b.reduceBleeding(part);return true;}
+        if(s.is(ModItems.BURN_SALVE.get())){b.heal(part,8*dev.minemods.traumacraft.integration.MetabolismBridge.read(p).treatment());b.setPainkillerTicks(Math.max(b.painkillerTicks(),600));return true;}
         if(s.is(ModItems.ANTISEPTIC.get()))return b.disinfect(part);
         return switch(HerbSpecies.read(s)){
             case CHAMOMILE -> MedicalAction.apply(p,b,dev.minemods.traumacraft.item.MedicalItem.Type.HERBAL_POULTICE,part);
