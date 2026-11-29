@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import dev.minemods.traumacraft.health.BodyPart;
 import dev.minemods.traumacraft.health.BodyState;
 import dev.minemods.traumacraft.health.BodyStates;
+import dev.minemods.traumacraft.event.TraumaEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
