@@ -13,7 +13,7 @@ import java.util.EnumSet;
 /** Public server-thread API. Immutable snapshots; no internal NBT or mutable state exposed. */
 public final class TraumaApi {
     public static final int API_VERSION=1;
-    public static final int API_REVISION=7;
+    public static final int API_REVISION=8;
     public enum Zone { HEAD,CHEST,ABDOMEN,LEFT_ARM,RIGHT_ARM,LEFT_LEG,RIGHT_LEG }
     public enum Injury { CONTUSION,CUT,PUNCTURE,LACERATION,BURN,FROSTBITE }
     public record Region(Zone zone,float health,float maximum,float function,int bleeding,boolean fractured,boolean stabilized,Set<Injury> injuries){
@@ -56,6 +56,12 @@ public final class TraumaApi {
     private static BodyPart part(Zone z){
         // Public name is ABDOMEN; internal BodyPart uses STOMACH.
         return z==Zone.ABDOMEN?BodyPart.valueOf("STOMACH"):BodyPart.valueOf(z.name());
+    }
+    public record WoundStatus(Zone zone,int contamination,boolean infected,boolean canRinse,boolean canDisinfect){}
+    public static Optional<WoundStatus> woundStatus(ServerPlayer p,Zone zone){
+        if(!usable(p)||zone==null)return Optional.empty();
+        var b=BodyStates.get(p);var part=part(zone);
+        return Optional.of(new WoundStatus(zone,b.contamination(part),b.infected(part),b.canRinse(part),b.canDisinfect(part)));
     }
     public static Optional<Status> status(ServerPlayer p){
         if(!usable(p))return Optional.empty();

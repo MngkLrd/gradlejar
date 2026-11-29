@@ -16,6 +16,22 @@ public final class MedicalAction {
             default -> type;
         };
     }
+    /** Stack-aware treatment preserves botanical identity from preparation to application. */
+    public static boolean canApply(Player player,BodyState b,net.minecraft.world.item.ItemStack stack,BodyPart part){
+        if(stack==null||!(stack.getItem() instanceof MedicalItem medicine)||part==null)return false;
+        return FieldMedicine.special(stack)?FieldMedicine.canApply(player,b,stack,part):canApply(player,b,medicine.medicalType(),part);
+    }
+    public static BodyPart autoTarget(Player player,BodyState b,net.minecraft.world.item.ItemStack stack){
+        if(!(stack.getItem() instanceof MedicalItem m))return null;
+        if(!FieldMedicine.special(stack))return autoTarget(player,b,m.medicalType());
+        BodyPart chosen=null;float best=-1;
+        for(var p:BodyPart.values())if(canApply(player,b,stack,p)){float score=b.bleeding(p)*2+b.contamination(p)/100f+1-b.percent(p);if(score>best){chosen=p;best=score;}}
+        return chosen;
+    }
+    public static boolean apply(Player player,BodyState b,net.minecraft.world.item.ItemStack stack,BodyPart part){
+        if(!canApply(player,b,stack,part))return false;
+        return FieldMedicine.special(stack)?FieldMedicine.apply(player,b,stack,part):apply(player,b,((MedicalItem)stack.getItem()).medicalType(),part);
+    }
     private static boolean livingDamage(BodyState b,BodyPart p){return b.health(p)>0&&b.health(p)<p.maximum;}
     private static boolean limb(BodyPart p){return p.isLeg()||p==BodyPart.LEFT_ARM||p==BodyPart.RIGHT_ARM;}
     public static boolean canApply(BodyState b,MedicalItem.Type type,BodyPart part){

@@ -103,7 +103,10 @@ public final class HerbWorkChecks {
                 check(powders.size()==1&&powders.getFirst().getItem().getCount()==2,"exact typed output");
                 var powder=powders.getFirst().getItem();check(HerbSpecies.read(powder)==species&&HerbSpecies.dry(powder)==HerbSpecies.DRY_SECONDS,"powder identity and dry state");
                 var poultice=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(ModItems.RAG_DRESSING.get()));
-                check(species==HerbSpecies.CHAMOMILE?poultice.is(ModItems.HERBAL_POULTICE.get())&&HerbSpecies.read(poultice)==species:poultice.isEmpty(),"only indicated species makes bruise compress");
+                boolean topical=switch(species){case CHAMOMILE,YARROW,PLANTAIN,CALENDULA -> true;default -> false;};
+                check(topical?poultice.is(ModItems.HERBAL_POULTICE.get())&&HerbSpecies.read(poultice)==species:poultice.isEmpty(),"topical species only");
+                var extract=dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(Items.GLASS_BOTTLE));
+                check(topical?extract.isEmpty():extract.is(ModItems.HERBAL_EXTRACT.get())&&HerbSpecies.read(extract)==species,"dried oral species only");
                 check(dev.minemods.traumacraft.item.BotanicalPowderItem.prepare(powder,new ItemStack(Items.STICK)).isEmpty(),"wrong substrate rejected");
                 powders.forEach(ItemEntity::discard);
             }

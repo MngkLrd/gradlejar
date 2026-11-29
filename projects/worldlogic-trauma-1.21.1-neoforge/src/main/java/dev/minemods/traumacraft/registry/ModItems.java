@@ -26,8 +26,8 @@ public final class ModItems {
 
     // 5 newly craftable medical components.
     public static final DeferredHolder<Item, Item> STERILE_FABRIC = supply("sterile_fabric", 64);
-    public static final DeferredHolder<Item, Item> HERBAL_EXTRACT = supply("herbal_extract", 32);
-    public static final DeferredHolder<Item, Item> ANTISEPTIC = supply("antiseptic", 32);
+    public static final DeferredHolder<Item, Item> HERBAL_EXTRACT = medical("herbal_extract", MedicalItem.Type.ANALGESIC_TABLETS, 32);
+    public static final DeferredHolder<Item, Item> ANTISEPTIC = medical("antiseptic", MedicalItem.Type.MEDKIT, 32);
     public static final DeferredHolder<Item, Item> SYRINGE_BODY = supply("syringe_body", 64);
     public static final DeferredHolder<Item, Item> MEDICAL_POLYMER = supply("medical_polymer", 64);
 

@@ -127,6 +127,8 @@ public final class TraumaInventoryScreen extends InventoryScreen implements dev.
             }
             if(selected.isLeg()||selected==BodyPart.LEFT_ARM||selected==BodyPart.RIGHT_ARM)tip.add(Component.translatable("screen.traumacraft.function",Math.round(100*dev.minemods.traumacraft.health.PhysicalFunction.limb(ClientBodyState.fraction(selected),ClientBodyState.fractured(selected),ClientBodyState.stabilized(selected)))));
             if(selected==BodyPart.HEAD&&ClientBodyState.concussionTicks()>0)tip.add(Component.translatable("condition.traumacraft.concussion"));
+            int woundCondition=ClientBodyState.woundCondition(selected);
+            if(woundCondition>0)tip.add(Component.translatable(woundCondition>=2?"wound.traumacraft.infected":"wound.traumacraft.contaminated"));
             for(var kind:dev.minemods.traumacraft.health.WoundKind.values())if((ClientBodyState.wounds(selected)&kind.bit)!=0)tip.add(Component.translatable("wound.traumacraft."+kind.name().toLowerCase(Locale.ROOT)));
             if(ClientBodyState.bleeding(selected)>0)tip.add(Component.translatable("condition.traumacraft."+(ClientBodyState.bleeding(selected)==2?"heavy_bleed":"bleeding")));
             if(ClientBodyState.fractured(selected))tip.add(Component.translatable("condition.traumacraft."+(ClientBodyState.stabilized(selected)?"splinted":"fracture")));

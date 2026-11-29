@@ -30,7 +30,7 @@ public final class ClientBodyState {
             int i = part.ordinal();
             HP[i] = Math.max(0f, Math.min(part.maximum, packet.hp()[i]));
             BLEEDING[i] = (byte)Math.max(0, Math.min(2, packet.bleeding()[i]));
-            WOUNDS[i]=(byte)(packet.wounds()[i]&63);
+            WOUNDS[i]=packet.wounds()[i];
             FRACTURE[i] = packet.fracture()[i];
             STABILIZED[i] = packet.stabilized()[i];
         }
@@ -75,6 +75,7 @@ public final class ClientBodyState {
     public static void clear() { received = false; concussionTicks = 0; painkillerTicks = 0; thermal=ThermalCondition.NONE; illnessKind=DiseaseModel.Kind.NONE;illnessStage=DiseaseModel.Stage.HEALTHY;illnessTreated=false; }
     public static float hp(BodyPart part) { return received ? HP[part.ordinal()] : part.maximum; }
     public static float fraction(BodyPart part) { return hp(part) / part.maximum; }
+    public static int woundCondition(BodyPart part){return received?(WOUNDS[part.ordinal()]&255)>>>6:0;}
     public static int wounds(BodyPart part){return received?WOUNDS[part.ordinal()]&63:0;}
     public static int bleeding(BodyPart part) { return received ? BLEEDING[part.ordinal()] : 0; }
     public static boolean fractured(BodyPart part) { return received && FRACTURE[part.ordinal()]; }

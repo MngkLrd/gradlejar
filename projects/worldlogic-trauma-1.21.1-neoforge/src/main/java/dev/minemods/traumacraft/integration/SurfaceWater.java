@@ -46,9 +46,9 @@ public final class SurfaceWater {
                 return new Withdrawal(api.getMethod("previewWithdrawal",ServerPlayer.class,InteractionHand.class,int.class),api.getMethod("withdrawExact",ServerPlayer.class,quote),quote.getMethod("water"),status.getMethod("volumeMb"),status.getMethod("quality"),status.getMethod("salinityGkg"),status.getMethod("contaminationRisk"));
             }catch(ReflectiveOperationException|LinkageError|RuntimeException ex){return null;}
         }
-        Optional<?> quote(ServerPlayer p){
+        Optional<?> quote(ServerPlayer p,InteractionHand hand){
             try{
-                var opt=(Optional<?>)preview.invoke(null,p,InteractionHand.MAIN_HAND,250);
+                var opt=(Optional<?>)preview.invoke(null,p,hand,250);
                 if(opt.isEmpty())return Optional.empty();
                 var s=water.invoke(opt.get());
                 return cleanProfile(((Number)volume.invoke(s)).intValue(),(String)quality.invoke(s),((Number)salt.invoke(s)).doubleValue(),((Number)risk.invoke(s)).doubleValue())?opt:Optional.empty();
@@ -69,7 +69,8 @@ public final class SurfaceWater {
         }catch(ReflectiveOperationException|LinkageError|RuntimeException ex){return false;}
     }
     public static boolean transactional(){return ModList.get().isLoaded("hydration")&&Provider.TX!=null;}
-    public static Optional<?> preview(ServerPlayer p){return transactional()?Provider.TX.quote(p):Optional.empty();}
+    public static Optional<?> preview(ServerPlayer p){return preview(p,InteractionHand.MAIN_HAND);}
+    public static Optional<?> preview(ServerPlayer p,InteractionHand hand){return transactional()?Provider.TX.quote(p,hand):Optional.empty();}
     public static boolean withdraw(ServerPlayer p,Object quote){return transactional()&&Provider.TX.debit(p,quote);}
     public static boolean clean(ItemStack bottle){
         if(!waterBottle(bottle))return false;

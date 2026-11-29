@@ -18,11 +18,12 @@ import java.util.List;
 public final class BotanicalPowderItem extends Item {
     public BotanicalPowderItem(Properties p){super(p);}
     public static ItemStack prepare(ItemStack powder,ItemStack dressing){
-        if(!powder.is(ModItems.BOTANICAL_POWDER.get())||!dressing.is(ModItems.RAG_DRESSING.get()))return ItemStack.EMPTY;
+        if(!powder.is(ModItems.BOTANICAL_POWDER.get()))return ItemStack.EMPTY;
         var species=HerbSpecies.read(powder);
-        // Only the existing closed-bruise preparation is supported in this slice.
-        if(species!=HerbSpecies.CHAMOMILE)return ItemStack.EMPTY;
-        var out=new ItemStack(ModItems.HERBAL_POULTICE.get());
+        boolean topical=switch(species){case CHAMOMILE,YARROW,PLANTAIN,CALENDULA -> true;default -> false;};
+        boolean oral=switch(species){case WATER_MINT,MARSHMALLOW,WILLOW_BARK -> true;default -> false;};
+        if(!(topical&&dressing.is(ModItems.RAG_DRESSING.get()))&&!(oral&&dressing.is(Items.GLASS_BOTTLE)&&HerbSpecies.dry(powder)==HerbSpecies.DRY_SECONDS))return ItemStack.EMPTY;
+        var out=new ItemStack(topical?ModItems.HERBAL_POULTICE.get():ModItems.HERBAL_EXTRACT.get());
         HerbSpecies.write(out,species,HerbSpecies.dry(powder));return out;
     }
     public static boolean mix(Player player){
@@ -44,6 +45,6 @@ public final class BotanicalPowderItem extends Item {
     }
     @Override public void appendHoverText(ItemStack s,TooltipContext c,List<Component> lines,TooltipFlag flag){
         super.appendHoverText(s,c,lines,flag);HerbSpecies.tooltip(s,lines);
-        lines.add(Component.translatable(HerbSpecies.read(s)==HerbSpecies.CHAMOMILE?"tooltip.traumacraft.chamomile_mix":"tooltip.traumacraft.botanical_pending"));
+        lines.add(Component.translatable("tooltip.traumacraft.mix."+HerbSpecies.read(s).id()));
     }
 }

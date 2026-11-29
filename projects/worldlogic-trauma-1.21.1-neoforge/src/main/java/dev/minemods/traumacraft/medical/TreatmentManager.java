@@ -17,7 +17,7 @@ import java.util.UUID;
 /** One server-authoritative delayed medical action per player. */
 public final class TreatmentManager {
     public record Pending(BodyPart part, Item item, MedicalItem.Type treatment, int startTick,
-                          int duration, boolean cursor, InteractionHand hand, ItemStack originalStack,
+                          int duration, boolean cursor, InteractionHand hand, ItemStack originalStack, ItemStack dose,
                           double x, double y, double z) {}
     private static final Map<UUID, Pending> ACTIVE = new HashMap<>();
     private TreatmentManager() {}
@@ -44,9 +44,9 @@ public final class TreatmentManager {
         ItemStack stack = stack(player, cursor, hand);
         if (stack.isEmpty() || stack.getItem() != medicine) return false;
         BodyState body = BodyStates.get(player);
-        if (!MedicalAction.canApply(player,body, medicine.medicalType(), part)) return false;
+        if (!MedicalAction.canApply(player,body,stack,part)) return false;
         Pending pending = new Pending(part, medicine, medicine.medicalType(), player.tickCount,
-                duration(medicine.medicalType()), cursor, hand, cursor?ItemStack.EMPTY:stack,
+                duration(medicine.medicalType()), cursor, hand, cursor?ItemStack.EMPTY:stack,stack.copyWithCount(1),
                 player.getX(), player.getY(), player.getZ());
         // Cursor medicine is consumed at acceptance, not at completion.
         // Remaining cursor items are ordinary inventory items, never a treatment token.
@@ -95,7 +95,7 @@ public final class TreatmentManager {
             return;
         }
         ItemStack held = p.cursor()?ItemStack.EMPTY:stack(player,false,p.hand());
-        if (!p.cursor()&&(held.isEmpty() || held != p.originalStack() || held.getItem() != p.item())) {
+        if (!p.cursor()&&(held.isEmpty() || held != p.originalStack() || held.getItem() != p.item() || !ItemStack.isSameItemSameComponents(held,p.dose()))) {
             cancel(player);
             return;
         }
@@ -104,7 +104,7 @@ public final class TreatmentManager {
         ACTIVE.remove(player.getUUID());
         ModNetwork.progress(player, 0, 0);
         BodyState body = BodyStates.get(player);
-        if (!MedicalAction.apply(player, body, p.treatment(), p.part())) {
+        if (!MedicalAction.apply(player, body, p.dose(), p.part())) {
             stopHandUse(player, p);
             return;
         }

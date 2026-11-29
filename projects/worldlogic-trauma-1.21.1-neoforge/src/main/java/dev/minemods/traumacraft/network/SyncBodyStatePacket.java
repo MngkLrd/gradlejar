@@ -39,7 +39,7 @@ public record SyncBodyStatePacket(float[] hp,byte[] bleeding,byte[] wounds,boole
     public static SyncBodyStatePacket from(BodyState b,int thermalStage,DiseaseModel.State illness){
         int n=BodyPart.values().length;
         float[] h=new float[n];byte[] bleed=new byte[n],wounds=new byte[n];boolean[] f=new boolean[n],s=new boolean[n];
-        for(BodyPart p:BodyPart.values()){int i=p.ordinal();h[i]=b.health(p);bleed[i]=(byte)b.bleeding(p);wounds[i]=(byte)b.wounds(p);f[i]=b.fractured(p);s[i]=b.stabilized(p);}
+        for(BodyPart p:BodyPart.values()){int i=p.ordinal();h[i]=b.health(p);bleed[i]=(byte)b.bleeding(p);wounds[i]=(byte)(b.wounds(p)|(b.infected(p)?128:b.contamination(p)>20?64:0));f[i]=b.fractured(p);s[i]=b.stabilized(p);}
         return new SyncBodyStatePacket(h,bleed,wounds,f,s,b.concussionTicks(),b.painkillerTicks(),thermalStage,b.bloodMl(),b.pain(),b.shockStage(),illness.symptomatic()?illness.kind().ordinal():0,illness.symptomatic()?illness.stage().ordinal():0,illness.symptomatic()&&illness.support()>0,Clinical.from(b));
     }
 }
