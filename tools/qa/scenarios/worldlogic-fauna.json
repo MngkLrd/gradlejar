@@ -303,7 +303,7 @@
     {
       "id": "core-fauna-integration",
       "kind": "mechanic",
-      "subject": "Core profiles, adapters, sex, behavior settings, juvenile/old/adult presentation, unknown region; explicit interaction profiles; Core clip registration and unspawned action rejection; reject self/cross-species/juvenile mating, self/passive/juvenile melee; juvenile presentation NBT restore and adult attribute restoration; actual Core rev1 species routine routing and clip registration across all eligible species/modes, invalid unspawned playback rejection; Core rev2 recumbent clip registration, four leg and four shin tracks, 16/12 tick transition declarations",
+      "subject": "Core profiles, adapters, sex, behavior settings, juvenile/old/adult presentation, unknown region; explicit interaction profiles; Core clip registration and unspawned action rejection; reject self/cross-species/juvenile mating, self/passive/juvenile melee; juvenile presentation NBT restore and adult attribute restoration; Fauna's Core-mode-to-species-clip mapping; Core animations v1 rev0 clip registration, playback-token priority and unspawned action rejection; recumbent clip registration with four articulated legs and four shins, 16/12 tick fades",
       "checks": [
         {
           "backend": "server",
