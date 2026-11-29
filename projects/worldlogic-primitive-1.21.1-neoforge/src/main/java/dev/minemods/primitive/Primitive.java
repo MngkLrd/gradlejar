@@ -43,6 +43,7 @@ public final class Primitive {
         NeoForge.EVENT_BUS.addListener(Primitive::rightClick);
         NeoForge.EVENT_BUS.addListener(PrimitiveQA::register);
         NeoForge.EVENT_BUS.addListener(FractureApi::tick);
+        NeoForge.EVENT_BUS.addListener(Primitive::tooltip);
     }
     static ResourceLocation key(String path){return ResourceLocation.fromNamespaceAndPath(ID,path);}
     private static void creative(BuildCreativeModeTabContentsEvent event){
@@ -58,6 +59,18 @@ public final class Primitive {
         // Consume only the server-side interaction, including a cooldown rejection.
         e.setCancellationResult(InteractionResult.SUCCESS);
         e.setCanceled(true);
+    }
+    private static void tooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e){
+        FractureData.read(e.getItemStack()).ifPresent(s->{
+            var q=FractureGeometry.quality(s);
+            var lines=e.getToolTip();
+            lines.add(Component.translatable("worldlogicprimitive.tooltip.integrity",Math.round(q.integrity()*100),s.cracks().size()).withStyle(net.minecraft.ChatFormatting.GRAY));
+            lines.add(Component.translatable("worldlogicprimitive.tooltip.form",Math.round(q.sharpness()*100),Math.round(q.balance()*100)).withStyle(net.minecraft.ChatFormatting.GRAY));
+            if(e.getItemStack().is(PICK.get())){
+                // Native max damage is the original manufacturing result, not a recalculation after an upgrade.
+                lines.add(Component.translatable("worldlogicprimitive.tooltip.durability",e.getItemStack().getMaxDamage()-e.getItemStack().getDamageValue(),e.getItemStack().getMaxDamage()).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }else lines.add(Component.translatable(q.usable()?"worldlogicprimitive.tooltip.ready":"worldlogicprimitive.tooltip.unready").withStyle(q.usable()?net.minecraft.ChatFormatting.GREEN:net.minecraft.ChatFormatting.GRAY));
+        });
     }
     private static void setup(FMLCommonSetupEvent e){
         e.enqueueWork(()->{

@@ -13,10 +13,17 @@ final class FractureNetwork {
         },buf->new Action(buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt()));
         public Type<Action> type(){return TYPE;}
     }
+    record Feedback(int op,int outcome,int revision) implements CustomPacketPayload{
+        static final Type<Feedback> TYPE=new Type<>(Primitive.key("fracture_feedback"));
+        static final StreamCodec<ByteBuf,Feedback> CODEC=StreamCodec.of((buf,a)->{buf.writeInt(a.op);buf.writeInt(a.outcome);buf.writeInt(a.revision);},buf->new Feedback(buf.readInt(),buf.readInt(),buf.readInt()));
+        public Type<Feedback> type(){return TYPE;}
+    }
     private record Rate(long tick,int count){}
     private static final java.util.WeakHashMap<ServerPlayer,Rate> RATE=new java.util.WeakHashMap<>();
     static void register(RegisterPayloadHandlersEvent event){
-        event.registrar("2").playToServer(Action.TYPE,Action.CODEC,(a,context)->{
+        var registrar=event.registrar("2");
+        registrar.playToClient(Feedback.TYPE,Feedback.CODEC,(message,context)->context.enqueueWork(()->FractureClient.feedback(message)));
+        registrar.playToServer(Action.TYPE,Action.CODEC,(a,context)->{
             context.enqueueWork(()->{
                 if(!(context.player() instanceof ServerPlayer p))return;
                 long tick=p.serverLevel().getGameTime();var prior=RATE.get(p);
@@ -30,6 +37,8 @@ final class FractureNetwork {
                     case 2->FractureApi.assemble(p,a.revision);
                     default->FractureApi.Outcome.REJECTED;
                 };
+                int revision=FractureData.read(p.getMainHandItem()).map(FractureGeometry.Shape::revision).orElse(-1);
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new Feedback(a.op,outcome.ordinal(),revision));
                 if(outcome!=FractureApi.Outcome.STARTED)p.displayClientMessage(Component.translatable("worldlogicprimitive.fracture."+outcome.name().toLowerCase(java.util.Locale.ROOT)),true);
             });
         });

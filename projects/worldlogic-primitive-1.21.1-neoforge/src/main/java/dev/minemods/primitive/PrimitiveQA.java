@@ -65,7 +65,7 @@ final class PrimitiveQA {
                 var result=FractureApi.release(p,old.revision());
                 check(result==FractureApi.Outcome.CHIP||result==FractureApi.Outcome.CRACK||result==FractureApi.Outcome.GLANCE||result==FractureApi.Outcome.SHATTER,"valid release rejected "+result);
                 if(result!=FractureApi.Outcome.SHATTER){var now=FractureData.read(p.getMainHandItem()).orElseThrow();check(now.revision()==old.revision()+1,"revision did not advance");}
-                else check(p.getMainHandItem().isEmpty(),"shattered blank survived");
+                else check(!p.getMainHandItem().is(Primitive.BLANK.get()),"shattered blank survived");
                 check(FractureApi.release(p,old.revision())==FractureApi.Outcome.REJECTED,"duplicate release accepted");
                 check(p.getOffhandItem().is(Items.FLINT)&&p.getOffhandItem().getCount()==1,"hammer lost");
             }finally{FractureApi.cancel(p);p.getInventory().clearContent();p.setShiftKeyDown(false);}

@@ -31,5 +31,10 @@
   "worldlogicprimitive.fracture.limit": "Workpiece limit reached",
   "worldlogicprimitive.fracture.direction": "Angle %s° / direction %s°",
   "worldlogicprimitive.fracture.risk": "Estimated risk: %s%%",
-  "worldlogicprimitive.fracture.controls2": "Wheel: angle • Shift+wheel: direction"
+  "worldlogicprimitive.fracture.controls2": "Wheel: angle • Shift+wheel: direction",
+  "worldlogicprimitive.tooltip.integrity": "Integrity %s%% • cracks: %s",
+  "worldlogicprimitive.tooltip.form": "Sharpness %s%% • balance %s%%",
+  "worldlogicprimitive.tooltip.durability": "Durability %s / %s",
+  "worldlogicprimitive.tooltip.ready": "Ready for hafting",
+  "worldlogicprimitive.tooltip.unready": "Needs shaping"
 }

@@ -31,5 +31,10 @@
   "worldlogicprimitive.fracture.limit": "Достигнут предел обработки",
   "worldlogicprimitive.fracture.direction": "Угол %s° / направление %s°",
   "worldlogicprimitive.fracture.risk": "Оценка риска: %s%%",
-  "worldlogicprimitive.fracture.controls2": "Колесо: угол • Shift+колесо: направление"
+  "worldlogicprimitive.fracture.controls2": "Колесо: угол • Shift+колесо: направление",
+  "worldlogicprimitive.tooltip.integrity": "Целостность %s%% • трещины: %s",
+  "worldlogicprimitive.tooltip.form": "Острота %s%% • баланс %s%%",
+  "worldlogicprimitive.tooltip.durability": "Прочность %s / %s",
+  "worldlogicprimitive.tooltip.ready": "Подходит для крепления",
+  "worldlogicprimitive.tooltip.unready": "Требует обработки"
 }

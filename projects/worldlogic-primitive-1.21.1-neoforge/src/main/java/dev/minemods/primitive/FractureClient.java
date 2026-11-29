@@ -19,6 +19,9 @@ public final class FractureClient {
         var mc=Minecraft.getInstance();if(mc.screen!=null)return;
         mc.setScreen(new WorkScreen());e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
     }
+    static void feedback(FractureNetwork.Feedback message){
+        if(Minecraft.getInstance().screen instanceof WorkScreen screen)screen.accept(message);
+    }
     private record P(double x,double y,double z,FractureGeometry.V original){}
     private record Polygon(int face,List<P> points,double depth,int color){}
     private record Target(int face,FractureGeometry.V point){}
@@ -27,9 +30,26 @@ public final class FractureClient {
         private long pressed=-1;private boolean rotating=false;private Target locked;private List<FractureGeometry.Segment> crackLines=List.of();
         private net.minecraft.world.item.ItemStack cachedHammer=net.minecraft.world.item.ItemStack.EMPTY;
         private double hammerFactor=Double.NaN;
+        private long waitingUntil=-1,statusUntil=-1;
+        private int expectedRevision=-1;
+        private Component status=Component.empty();
         private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;private FractureGeometry.Quality cachedQuality;
         WorkScreen(){super(Component.translatable("worldlogicprimitive.fracture.title"));}
         public boolean isPauseScreen(){return false;}
+        private boolean awaiting(){
+            if(waitingUntil>=System.nanoTime())return true;
+            var current=shape();
+            return expectedRevision>=0&&current!=null&&current.revision()<expectedRevision&&System.nanoTime()<statusUntil;
+        }
+        private void accept(FractureNetwork.Feedback message){
+            var results=FractureApi.Outcome.values();
+            if(message.outcome()<0||message.outcome()>=results.length)return;
+            var result=results[message.outcome()];
+            if(message.op()==0&&result==FractureApi.Outcome.STARTED)return;
+            if(message.op()==0){pressed=-1;locked=null;}
+            waitingUntil=-1;expectedRevision=message.revision();
+            status=tr(result.name().toLowerCase(Locale.ROOT));statusUntil=System.nanoTime()+2_000_000_000L;
+        }
         private static Component tr(String key,Object... values){return Component.translatable("worldlogicprimitive.fracture."+key,values);}
         private void send(int op,int rev,int face,FractureGeometry.V v,int a){
             PacketDistributor.sendToServer(new FractureNetwork.Action(op,rev,face,(int)Math.round(v.x()*4096),(int)Math.round(v.y()*4096),(int)Math.round(v.z()*4096),a,azimuth));
@@ -83,7 +103,8 @@ public final class FractureClient {
         }
         @Override public void render(GuiGraphics g,int mx,int my,float dt){
             g.fill(0,0,width,height,0xda151917);g.fill(9,24,width-9,height-32,0xff262b28);
-            g.drawString(font,title,13,10,0xffe6e1d3,false);
+            fitted(g,title,13,10,width-26,0xffe6e1d3);
+            if(System.nanoTime()<statusUntil)fitted(g,status,13,25,width/2-20,0xffe6c591);
             var s=shape();if(s==null){g.drawCenteredString(font,tr("initializing"),width/2,height/2,0xffdddddd);return;}
             var polygons=polygons(s);var selected=pressed>=0?locked:target(polygons,mx,my);
             double strength=pressed<0?.45:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
@@ -113,25 +134,31 @@ public final class FractureClient {
             }
             var q=cachedQuality;int x=Math.max(width/2+20,width-116),y=29;
             y=stat(g,x,y,"sharp",q.sharpness());y=stat(g,x,y,"thickness",q.thickness());y=stat(g,x,y,"integrity",q.integrity());y=stat(g,x,y,"balance",q.balance());y=stat(g,x,y,"mount",q.mounting());y=stat(g,x,y,"remaining",q.remaining());
-            g.drawString(font,tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,0xffe6e1d3,false);
-            g.drawString(font,tr("direction",angle,azimuth),13,height-72,0xffddd4bf,false);
-            if(plan!=null)g.drawString(font,tr("risk",Math.min(100,plan.predictedDamage()/2)),13,height-60,plan.predictedDamage()>=48?0xffef9270:0xffc7c9bd,false);
+            fitted(g,tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,width-x-12,0xffe6e1d3);
+            fitted(g,tr("direction",angle,azimuth),13,height-72,Math.max(50,width-134),0xffddd4bf);
+            if(plan!=null)fitted(g,tr("risk",Math.min(100,plan.predictedDamage()/2)),13,height-60,Math.max(50,width-134),plan.predictedDamage()>=48?0xffef9270:0xffc7c9bd);
             g.fill(13,height-45,113,height-40,0xff454b43);g.fill(13,height-45,13+(int)(100*(pressed<0?0:strength)),height-40,0xffc7a364);
-            g.drawString(font,tr("controls"),13,height-25,0xffe6e1d3,false);
-            g.drawString(font,tr("controls2"),13,height-14,0xffc7c9bd,false);
-            int bx=width-110,by=height-56;g.fill(bx,by,width-12,by+19,q.usable()?0xff5d7757:0xff414541);
+            fitted(g,tr("controls"),13,height-25,width-26,0xffe6e1d3);
+            fitted(g,tr("controls2"),13,height-14,width-26,0xffc7c9bd);
+            int bx=width-110,by=height-56;g.fill(bx,by,width-12,by+19,q.usable()&&!awaiting()?0xff5d7757:0xff414541);
             g.drawCenteredString(font,tr("haft"),(bx+width-12)/2,by+5,0xffeeeeee);
+        }
+        private void fitted(GuiGraphics g,Component text,int x,int y,int available,int color){
+            float scale=Math.min(1f,Math.max(1,available)/(float)Math.max(1,font.width(text)));
+            g.pose().pushPose();g.pose().translate(x,y,0);g.pose().scale(scale,scale,1);
+            g.drawString(font,text,0,0,color,false);g.pose().popPose();
         }
         private void line(GuiGraphics g,P a,P b,int color){
             int steps=Math.max(1,(int)Math.ceil(Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))));
             for(int i=0;i<=steps;i++){double t=i/(double)steps;int x=(int)Math.round(a.x+(b.x-a.x)*t),y=(int)Math.round(a.y+(b.y-a.y)*t);g.fill(x,y,x+1,y+1,color);}
         }
-        private int stat(GuiGraphics g,int x,int y,String key,double amount){g.drawString(font,tr(key),x,y,0xffc7c9bd,false);int w=Math.max(20,width-x-14);g.fill(x,y+9,x+w,y+11,0xff424844);g.fill(x,y+9,x+(int)(w*amount),y+11,0xff9aab79);return y+14;}
+        private int stat(GuiGraphics g,int x,int y,String key,double amount){fitted(g,tr(key),x,y,width-x-12,0xffc7c9bd);int w=Math.max(20,width-x-14);g.fill(x,y+9,x+w,y+11,0xff424844);g.fill(x,y+9,x+(int)(w*amount),y+11,0xff9aab79);return y+14;}
         @Override public boolean mouseClicked(double x,double y,int button){
             var s=shape();if(s==null)return false;
             if(button==1){rotating=true;return true;}
             if(button!=0)return false;
-            if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){refresh(s);if(pressed<0&&cachedQuality.usable())simple(2,s.revision());return true;}
+            if(awaiting())return true;
+            if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){refresh(s);if(pressed<0&&cachedQuality.usable()){waitingUntil=System.nanoTime()+1_500_000_000L;simple(2,s.revision());}return true;}
             if(pressed>=0)return true;
             Target hit=target(polygons(s),x,y);if(hit==null)return false;
             revision=s.revision();locked=hit;pressed=System.nanoTime();send(0,revision,hit.face,hit.point,angle);return true;
@@ -141,7 +168,7 @@ public final class FractureClient {
         }
         @Override public boolean mouseReleased(double x,double y,int button){
             if(button==1){rotating=false;return true;}
-            if(button==0&&pressed>=0){simple(1,revision);pressed=-1;locked=null;return true;}return false;
+            if(button==0&&pressed>=0){waitingUntil=System.nanoTime()+1_500_000_000L;simple(1,revision);pressed=-1;locked=null;return true;}return false;
         }
         @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
             if(pressed<0){if(hasShiftDown())azimuth=Math.floorMod(azimuth+(int)Math.signum(vertical)*15,360);else angle=Math.max(0,Math.min(85,angle+(int)Math.signum(vertical)*3));}return true;
