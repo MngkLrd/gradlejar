@@ -4,6 +4,14 @@
     "worldlogic:dry_savanna",
     "worldlogic:humid_savanna",
     "worldlogic:thorn_scrub",
-    "worldlogic:subtropical_grassland"
+    "worldlogic:subtropical_grassland",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:desert",
+    "minecraft:plains"
   ]
 }
