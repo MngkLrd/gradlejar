@@ -4,6 +4,7 @@ import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
 import dev.minemods.worldlogic.fauna.entity.WildSpeciesEntity;
 import dev.minemods.worldlogic.fauna.integration.CoreFaunaBridge;
 import dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge;
+import dev.minemods.worldlogic.fauna.animation.FaunaRoutineController;
 import dev.minemods.worldlogic.fauna.integration.FaunaIntegrationChecks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -46,9 +47,10 @@ public final class FaunaMod {
         ENTITIES.register(bus);
         ITEMS.register(bus);
         NeoForge.EVENT_BUS.addListener(FaunaIntegrationChecks::register);
+        NeoForge.EVENT_BUS.addListener(FaunaRoutineController::tick);
         bus.addListener((FMLCommonSetupEvent event)->event.enqueueWork(()->{
             try { CoreFaunaBridge.register(); FaunaAnimationBridge.register(); }
-            catch(LinkageError err){throw new IllegalStateException("Install compatible Core 1.5.8 (fauna_ecology v1 rev3 and animations v1 rev2)",err);}
+            catch(LinkageError err){throw new IllegalStateException("Install Core 1.5.8 (fauna_ecology v1 rev3, animations v1 rev0)",err);}
         }));
         bus.addListener((RegisterSpawnPlacementsEvent event)->TYPES.forEach((p,t)->
             event.register(t.get(),SpawnPlacementTypes.ON_GROUND,Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
