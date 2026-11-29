@@ -6,6 +6,7 @@ import dev.minemods.traumacraft.health.BodyState;
 import dev.minemods.traumacraft.health.BodyStates;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.projectile.Arrow;
@@ -63,7 +64,12 @@ public final class HitLocationChecks {
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
         boolean accepted = player.hurt(player.damageSources().arrow(arrow, shooter), 2.0F);
-        check(accepted, label + ": ServerPlayer.hurt rejected the arrow before Trauma");
+        check(accepted, label + ": ServerPlayer.hurt rejected the arrow before Trauma (alive="
+                + player.isAlive() + ", removed=" + player.isRemoved() + ", creative=" + player.isCreative()
+                + ", spectator=" + player.isSpectator() + ", entityInvulnerable=" + player.isInvulnerable()
+                + ", abilitiesInvulnerable=" + player.getAbilities().invulnerable + ", sourceInvulnerable="
+                + player.isInvulnerableTo(player.damageSources().arrow(arrow, shooter)) + ", invulnerableTime="
+                + player.invulnerableTime + ", health=" + player.getHealth() + ")");
         check(body.health(expected) < before, label + ": accepted arrow was not routed to " + expected);
         check(player.invulnerableTime == 0, label + ": post-attack invulnerability was not set to zero");
         arrow.discard();
@@ -73,6 +79,7 @@ public final class HitLocationChecks {
         ServerLevel level = fixture.serverLevel();
         DamageableFakePlayer player = new DamageableFakePlayer(level);
         player.setPos(fixture.getX(), fixture.getY(), fixture.getZ());
+        level.addNewPlayer(player);
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         player.getAbilities().invulnerable = false;
         player.getAbilities().mayBuild = true;
@@ -147,7 +154,7 @@ public final class HitLocationChecks {
             body.reset();
             BodyStates.flush(player);
             BodyStates.forget(player);
-            player.discard();
+            level.removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
         }
     }
 }
