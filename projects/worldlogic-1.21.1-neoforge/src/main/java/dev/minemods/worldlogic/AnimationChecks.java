@@ -24,7 +24,7 @@ final class AnimationChecks{
   }finally{cow.discard();}
  }
  static void verify(){
-  var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,1).orElseThrow();
+  var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,2).orElseThrow();
   var clip=api.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")).orElseThrow();
   var species=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_fixture");
   var custom=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","routine_loop");
@@ -36,6 +36,11 @@ final class AnimationChecks{
   api.registerClip(action,new Clip(clip.lengthTicks(),false,clip.fadeInTicks(),clip.fadeOutTicks(),clip.tracks()));
   boolean denied=false;try{api.registerRoutine(species,Routine.REST,action);}catch(IllegalArgumentException ex){denied=true;}require(denied,"non-loop routine rejected");
   denied=false;try{api.registerRoutine(ResourceLocation.fromNamespaceAndPath("minecraft","cow"),Routine.IDLE,custom);}catch(IllegalArgumentException ex){denied=true;}require(denied,"foreign namespace rejected");
+  var motion=new LocomotionProfile(custom,Optional.of(custom),.45f,.85f);api.registerLocomotion(species,motion);api.registerLocomotion(species,motion);
+  require(api.locomotion(species).orElseThrow().equals(motion)&&api.locomotion(ResourceLocation.withDefaultNamespace("cow")).isEmpty(),"locomotion opt-in and vanilla fallback");
+  require(WorldLogicAnimations.locomotionWeights(motion,0).total()==0&&WorldLogicAnimations.locomotionWeights(motion,1).run()==1&&WorldLogicAnimations.locomotionWeights(motion,.65f).walk()>0&&WorldLogicAnimations.locomotionWeights(motion,.65f).run()>0,"smooth walk/run blending");
+  require(WorldLogicAnimations.locomotionPhase(Float.NaN)==0&&WorldLogicAnimations.locomotionPhase(-1)>=0&&WorldLogicAnimations.locomotionPhase(20)<1,"bounded motion phase");
+  denied=false;try{api.registerLocomotion(species,new LocomotionProfile(action,Optional.empty(),.45f,.85f));}catch(IllegalArgumentException ex){denied=true;}require(denied,"non-loop locomotion rejected");
   require(clip.loop()&&clip.time(33)==1&&clip.weight(0,10)==0&&clip.weight(10,0)==0,"loop/fades");
   var a=new Pose(0,0,0,0,0,0,0,0,0);var b=new Pose(0,0,0,1,0,0,0,0,0);
   var t=new Track("head",List.of(new Keyframe(0,a,Curve.LINEAR),new Keyframe(10,b,Curve.LINEAR)));

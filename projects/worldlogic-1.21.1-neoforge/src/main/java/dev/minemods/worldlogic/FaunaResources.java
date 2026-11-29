@@ -41,7 +41,7 @@ public final class FaunaResources{
   return m.level() instanceof ServerLevel l&&l.getServer().isSameThread()&&item.level()==l;
  }
  static boolean available(PathfinderMob m,ItemEntity item){
-  if(item==null||!sameThread(m,item)||!item.isAlive()||item.getItem().isEmpty()||item.hasPickUpDelay())return false;
+  if(item==null||!sameThread(m,item)||!item.isAddedToLevel()||!item.isAlive()||item.getItem().isEmpty()||item.hasPickUpDelay())return false;
   var l=(ServerLevel)m.level();if(!l.hasChunkAt(item.blockPosition()))return false;
   var c=CLAIMS.get(item);return c==null||c.until()<=l.getGameTime()||c.owner().equals(m.getUUID());
  }

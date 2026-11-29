@@ -86,6 +86,9 @@ public final class WorldLogicAnimationClient{
    AnimationRuntime.clip(next.clip()).ifPresent(clip->apply(scope,rig,clip,next.elapsedTicks()+partial,next.remainingTicks()-partial,factor));
   }else if(state.previous==null)TRANSITIONS.remove(e);
  }
+ private static void motionLoop(Scope scope,Map<String,ModelPart> rig,ResourceLocation id,float phase,float weight){
+  if(weight<=0)return;AnimationRuntime.clip(id).ifPresent(clip->{float tick=phase*clip.lengthTicks();for(var track:clip.tracks())scope.apply(rig.get(track.bone()),track.sample(tick),weight);});
+ }
  private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
  /** Called once after vanilla setupAnim. No persistent modification of renderer model parts. */
  public static Scope render(LivingEntity e,EntityModel<?> model,float partial){
@@ -102,6 +105,14 @@ public final class WorldLogicAnimationClient{
   // individually phased and reduced in water, air, injury and explicit actions.
   if(!(e instanceof Player)&&e.hurtTime==0&&!e.isInWater()&&e.onGround()&&!(e instanceof Wolf w&&w.isInSittingPose())){
    float calm=1-move;float strength=playback.isPresent()?.25f:1;
+   var locomotion=AnimationRuntime.locomotion(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
+   if(locomotion.isPresent()&&playback.map(a->a.priority()==0).orElse(true)){
+    var profile=locomotion.get();var weights=dev.minemods.worldlogic.api.WorldLogicAnimations.locomotionWeights(profile,move);
+    float phase=dev.minemods.worldlogic.api.WorldLogicAnimations.locomotionPhase(e.walkAnimation.position(partial));
+    motionLoop(scope,rig,profile.walk(),phase,weights.walk()*strength);
+    if(profile.run().isPresent())motionLoop(scope,rig,profile.run().get(),phase,weights.run()*strength);
+    strength*=1-weights.total(); // do not double generic secondary motion over an authored layer
+   }
    float breath=(float)Math.sin(age*.12f+seed)*.012f*calm;
    scope.apply(rig.get("body"),new Pose(0,0,0,0,0,0,0,breath,0),strength);
    scope.apply(rig.get("head"),rot((float)Math.sin(age*.19f+seed)*.018f*calm,0,(float)Math.sin(age*.12f+seed)*.012f),strength);

@@ -8,9 +8,19 @@ import dev.minemods.worldlogic.AnimationRuntime;
 /** Common API. No client class references; safe on a dedicated server. */
 public final class WorldLogicAnimations{
  private WorldLogicAnimations(){}
- public static final int API_VERSION=1,API_REVISION=1;
+ public static final int API_VERSION=1,API_REVISION=2;
  /** Core-selected visual routines; never gameplay commands. */
  public enum Routine{IDLE,FORAGE,REST,GUARD,RIVAL}
+ /** Additive locomotion loops; actual vanilla walk phase drives playback, not a second movement controller. */
+ public record LocomotionProfile(ResourceLocation walk,Optional<ResourceLocation> run,float runStart,float runFull){public LocomotionProfile{Objects.requireNonNull(walk);Objects.requireNonNull(run);if(!Float.isFinite(runStart)||!Float.isFinite(runFull)||runStart<.10f||runFull>1||runFull<=runStart)throw new IllegalArgumentException("Locomotion speed bounds");}}
+ public record LocomotionWeights(float walk,float run){public float total(){return walk+run;}}
+ public static LocomotionWeights locomotionWeights(LocomotionProfile profile,float speed){
+  if(!Float.isFinite(speed))return new LocomotionWeights(0,0);
+  float moving=smooth((speed-.04f)/.26f),run=profile.run().isPresent()?smooth((speed-profile.runStart())/(profile.runFull()-profile.runStart())):0;
+  return new LocomotionWeights(moving*(1-run),moving*run);
+ }
+ private static float smooth(float t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
+ public static float locomotionPhase(float limbPosition){if(!Float.isFinite(limbPosition))return 0;double cycle=limbPosition*.6662/(Math.PI*2);return (float)(cycle-Math.floor(cycle));}
  public enum Curve{LINEAR,SMOOTH,STEP}
  /** Additive model-space translation (pixels), rotation (radians), scale delta. */
  public record Pose(float x,float y,float z,float rx,float ry,float rz,float sx,float sy,float sz){
@@ -50,6 +60,8 @@ public final class WorldLogicAnimations{
   void registerRoutine(ResourceLocation species,Routine routine,ResourceLocation clip);
   /** Effective registered or built-in fallback, empty if no idle override. */
   Optional<ResourceLocation> routineClip(ResourceLocation species,Routine routine);
+  void registerLocomotion(ResourceLocation species,LocomotionProfile profile);
+  Optional<LocomotionProfile> locomotion(ResourceLocation species);
   /** Accepted actions only; server thread. Higher priority wins. Duration in game ticks. */
   Optional<UUID> play(LivingEntity entity,ResourceLocation clip,int priority,int durationTicks);
   boolean stop(LivingEntity entity,UUID token);
@@ -62,6 +74,8 @@ public final class WorldLogicAnimations{
   public Optional<Clip> clip(ResourceLocation id){return AnimationRuntime.clip(id);}
   public void registerRoutine(ResourceLocation species,Routine routine,ResourceLocation clip){AnimationRuntime.registerRoutine(species,routine,clip);}
   public Optional<ResourceLocation> routineClip(ResourceLocation species,Routine routine){return AnimationRuntime.routineClip(species,routine);}
+  public void registerLocomotion(ResourceLocation species,LocomotionProfile profile){AnimationRuntime.registerLocomotion(species,profile);}
+  public Optional<LocomotionProfile> locomotion(ResourceLocation species){return AnimationRuntime.locomotion(species);}
   public Optional<UUID> play(LivingEntity entity,ResourceLocation clip,int priority,int durationTicks){return AnimationRuntime.play(entity,clip,priority,durationTicks);}
   public boolean stop(LivingEntity entity,UUID token){return AnimationRuntime.stop(entity,token);}
   public Optional<Playback> playback(LivingEntity entity){return AnimationRuntime.playback(entity);}

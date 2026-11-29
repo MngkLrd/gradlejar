@@ -19,6 +19,7 @@ public final class AnimationRuntime{
  private static final Map<ResourceLocation,Clip> CLIPS=new ConcurrentHashMap<>();
  private record RoutineKey(ResourceLocation species,Routine routine){}
  private static final Map<RoutineKey,ResourceLocation> ROUTINES=new ConcurrentHashMap<>();
+ private static final Map<ResourceLocation,LocomotionProfile> LOCOMOTION=new ConcurrentHashMap<>();
  private static final Map<LivingEntity,Action> ACTIVE=new WeakHashMap<>();
  record Action(ResourceLocation id,UUID token,int priority,long start,long end){}
  private static ResourceLocation id(String name){return ResourceLocation.fromNamespaceAndPath("worldlogic",name);}
@@ -55,6 +56,17 @@ public final class AnimationRuntime{
   var custom=ROUTINES.get(new RoutineKey(species,routine));if(custom!=null)return Optional.of(custom);
   return Optional.ofNullable(switch(routine){case IDLE->null;case FORAGE->id("animal/forage");case REST->id("animal/rest");case GUARD->id("animal/alert");case RIVAL->id("animal/rival");});
  }
+ private static boolean motionLoop(ResourceLocation species,ResourceLocation id){
+  if(!species.getNamespace().equals(id.getNamespace()))return false;
+  return clip(id).filter(Clip::loop).map(c->c.tracks().stream().allMatch(t->t.frames().getFirst().tick()==0&&t.frames().getLast().tick()==c.lengthTicks()&&t.frames().getFirst().pose().equals(t.frames().getLast().pose()))).orElse(false);
+ }
+ public static synchronized void registerLocomotion(ResourceLocation species,LocomotionProfile profile){
+  Objects.requireNonNull(species);Objects.requireNonNull(profile);String ns=species.getNamespace();
+  if(ns.equals("minecraft")||ns.equals("worldlogic")||!motionLoop(species,profile.walk())||profile.run().isPresent()&&!motionLoop(species,profile.run().get()))throw new IllegalArgumentException("Locomotion requires owned seamless registered loops");
+  if(LOCOMOTION.size()>=2048&&!LOCOMOTION.containsKey(species))throw new IllegalStateException("Locomotion registry limit");
+  var old=LOCOMOTION.putIfAbsent(species,profile);if(old!=null&&!old.equals(profile))throw new IllegalArgumentException("Conflicting locomotion profile");
+ }
+ public static Optional<LocomotionProfile> locomotion(ResourceLocation species){return species==null?Optional.empty():Optional.ofNullable(LOCOMOTION.get(species));}
  private static boolean server(LivingEntity e){return e.level() instanceof ServerLevel l&&l.getServer().isSameThread()&&!(e instanceof FakePlayer);}
  public static Optional<UUID> play(LivingEntity e,ResourceLocation id,int priority,int ticks){
   if(!server(e)||!e.isAddedToLevel()||!e.isAlive()||priority<1||priority>100||ticks<1||ticks>1200)return Optional.empty();
