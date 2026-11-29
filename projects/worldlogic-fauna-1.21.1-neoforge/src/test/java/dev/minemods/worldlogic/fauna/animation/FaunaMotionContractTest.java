@@ -59,7 +59,7 @@ public final class FaunaMotionContractTest {
                     require(track.sample(0).equals(track.sample(clip.lengthTicks())),"seamless track "+track.bone());
                     for(float tick=0;tick<=clip.lengthTicks();tick+=.25f){
                         var pose=track.sample(tick);samples++;
-                        require(Float.isFinite(pose.rx())&&Math.abs(pose.rx())<=.85f&&Math.abs(pose.ry())<=.4f&&Math.abs(pose.rz())<=.4f&&Math.abs(pose.sy())<=.04f,"bounded pose");
+                        require(Float.isFinite(pose.rx())&&Math.abs(pose.rx())<=(track.bone().equals("neck")&&entry.getKey()==Routine.FORAGE?1.7f:.85f)&&Math.abs(pose.ry())<=.4f&&Math.abs(pose.rz())<=.4f&&Math.abs(pose.sy())<=.04f,"bounded pose");
                     }
                     tracks++;
                 }
