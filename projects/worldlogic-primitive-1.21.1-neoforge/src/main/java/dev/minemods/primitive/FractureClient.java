@@ -262,7 +262,9 @@ public final class FractureClient {
             boolean canInteract=s!=null&&pressed<0&&!awaiting();
             for(var button:roleButtons)button.active=canInteract;
             assembleButton.active=canInteract&&FractureGeometry.evaluate(s,kind).usable();
-            super.render(g,mx,my,dt);
+            // Screen.render() invokes renderBackground again in 1.21.1; render only the widgets so the knapping preview stays sharp.
+            for(var button:roleButtons)button.render(g,mx,my,dt);
+            assembleButton.render(g,mx,my,dt);
 
             int active=roleKinds.indexOf(kind);
             if(active>=0){

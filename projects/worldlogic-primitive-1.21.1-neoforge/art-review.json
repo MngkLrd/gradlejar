@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "assets": {
+    "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/flint_flake.png": {
+      "sha256": "9dd7ca50816832d3fed180eeed34a26a85b01d3bc8d1ad1436d1ea9a5e237576",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/charcoal",
+          "minecraft": "1.21.1",
+          "sha256": "8694dbb742b7aeea35fda24643f078a3624e083109a3968431f944ff3c178473"
+        },
+        {
+          "id": "minecraft:item/flint",
+          "minecraft": "1.21.1",
+          "sha256": "ba7c3c7a261bfcbc2f1d8c67b808d8bce73ff8f7445aa76d8dc62a7f28198fc0",
+          "source": "misode/mcmeta 1.21.1-assets archive"
+        }
+      ],
+      "comparison": "Vanilla charcoal and flint were inspected at native 16x16 and nearest-neighbour enlargement. The redraw keeps the dark mineral palette but replaces the generic lump with a tapered cutting flake, conchoidal scar and visible struck platform.",
+      "findings": {
+        "silhouette": "An asymmetric narrow leaf-like shard tapers to a single cutting tip and retains a wider struck platform at the heel.",
+        "cluster_structure": "Three connected stone planes follow the flake axis; stepped edge clusters describe successive removals instead of scattered noise.",
+        "micro_contrast": "A pale narrow arris is limited to the upper cutting edge while the central conchoidal scar remains mid-value.",
+        "light_and_volume": "The upper-left dorsal ridge carries the highlight and the lower-right hinge turns into a dark shaded plane.",
+        "material_continuity": "A cool charcoal-gray ramp stays consistent across the face and changes only at the bevel and fresh scar.",
+        "edge_variation": "Irregular notches alternate along both edges, with a sharp distal point and a blunt percussion platform.",
+        "variant_identity": "The flake reads as a detached blade-like chip rather than the broader stone core used for the workpiece.",
+        "vanilla_comparison": "Vanilla flint and charcoal were inspected beside the candidate; the new icon has a more functional cutting profile while retaining vanilla pixel scale.",
+        "functional_material_cues": "The thin cutting arris and impact bulb communicate a usable knapped flake for primitive tool assembly."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "charcoal",
+        "reference": "minecraft:item/charcoal",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "A dark irregular mineral silhouette uses connected charcoal-gray clusters, but the flake is narrowed into a blade-like chip with one readable cutting edge.",
+        "reference_limit": "Vanilla charcoal is a compact lump; its broad mass and warm ramp are not copied as the flake silhouette or functional edge.",
+        "native_view": "At native 16x16, the asymmetrical tip and wider percussion platform remain distinct from the charcoal comparator.",
+        "context_view": "Nearest-neighbour 4x icon-family review keeps the cutting bevel readable beside vanilla flint and the broader workpiece preform.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/stone_workpiece.png": {
+      "sha256": "07bcc7dbcb96db54e11e11ca98d3dfa411a4ac35bb89e49882852f98e532f74f",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/cobblestone",
+          "minecraft": "1.21.1",
+          "sha256": "bcda95fdf5afa91747657aa198fc0b69ebf44141de30a718075f74045e9a5def"
+        },
+        {
+          "id": "minecraft:block/stone",
+          "minecraft": "1.21.1",
+          "sha256": "33ac70ba8cb701087642a12c5fd29c1ba3006dc4730e9b014ed3a19ce7cdda7b"
+        }
+      ],
+      "comparison": "Vanilla cobblestone and stone were inspected at native 16x16 and nearest-neighbour enlargement. The flint blank retains a coherent rock ramp but replaces the square tile with an oblong hand-knapped preform.",
+      "findings": {
+        "silhouette": "An oblong bifacial preform has a tapered distal end, a broad striking platform and an uneven chipped perimeter; no cubic corners remain.",
+        "cluster_structure": "A broad upper face, central flake scar and darker side plane form connected clusters aligned to the stone blank's long axis.",
+        "micro_contrast": "Small bright edge clusters mark fresh removals while midtones dominate the body; no random white speckling is used.",
+        "light_and_volume": "The upper-left face and ridge catch the light while the lower-right side turns into a restrained shadow plane.",
+        "material_continuity": "The flint palette remains coherent across the body and changes only at the fresh scar, bevel and shaded turning face.",
+        "edge_variation": "Short chipped steps alternate with two broader facets, preventing the inventory icon from reading as a square block.",
+        "variant_identity": "Dark gray flint ramp keeps the preform separate from the brighter fresh scar and its narrow distal taper.",
+        "vanilla_comparison": "Vanilla stone and cobblestone show tiled mineral surfaces; the candidate translates their material cues into one compact non-tileable item silhouette.",
+        "functional_material_cues": "A broad striking platform, narrow distal edge and visible flake scar identify an unfinished tool blank rather than raw block material."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "stone_surface",
+        "reference": "minecraft:block/cobblestone",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Large adjacent rock planes use restrained gray ramps and uneven local edges from vanilla cobblestone, translated into a small non-tileable preform.",
+        "reference_limit": "Cobblestone is a repeating square block face; only its mineral ramp is reused, not its tile geometry or square silhouette.",
+        "native_view": "At native 16x16, the flint preform reads through its taper, chipped edge and distinct fresh scar.",
+        "context_view": "Nearest-neighbour 4x icon-family review keeps the preform silhouette legible beside the flint flake and other material variants.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/stone_workpiece_stone.png": {
+      "sha256": "78b899c5239585f5b47ea36bb510bfbcc806294dc689a5a916b8b92039cab98f",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/cobblestone",
+          "minecraft": "1.21.1",
+          "sha256": "bcda95fdf5afa91747657aa198fc0b69ebf44141de30a718075f74045e9a5def"
+        },
+        {
+          "id": "minecraft:block/stone",
+          "minecraft": "1.21.1",
+          "sha256": "33ac70ba8cb701087642a12c5fd29c1ba3006dc4730e9b014ed3a19ce7cdda7b"
+        }
+      ],
+      "comparison": "Vanilla cobblestone and stone were inspected at native 16x16 and nearest-neighbour enlargement. The stone blank retains a coherent rock ramp but replaces the square tile with an oblong hand-knapped preform.",
+      "findings": {
+        "silhouette": "An oblong bifacial preform has a tapered distal end, a broad striking platform and an uneven chipped perimeter; no cubic corners remain.",
+        "cluster_structure": "A broad upper face, central flake scar and darker side plane form connected clusters aligned to the stone blank's long axis.",
+        "micro_contrast": "Small bright edge clusters mark fresh removals while midtones dominate the body; no random white speckling is used.",
+        "light_and_volume": "The upper-left face and ridge catch the light while the lower-right side turns into a restrained shadow plane.",
+        "material_continuity": "The stone palette remains coherent across the body and changes only at the fresh scar, bevel and shaded turning face.",
+        "edge_variation": "Short chipped steps alternate with two broader facets, preventing the inventory icon from reading as a square block.",
+        "variant_identity": "Neutral gray-green stone planes and a pale chipped ridge distinguish this blank from the darker flint and deepslate variants.",
+        "vanilla_comparison": "Vanilla stone and cobblestone show tiled mineral surfaces; the candidate translates their material cues into one compact non-tileable item silhouette.",
+        "functional_material_cues": "A broad striking platform, narrow distal edge and visible flake scar identify an unfinished tool blank rather than raw block material."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "stone_surface",
+        "reference": "minecraft:block/cobblestone",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Large adjacent rock planes use restrained gray ramps and uneven local edges from vanilla cobblestone, translated into a small non-tileable preform.",
+        "reference_limit": "Cobblestone is a repeating square block face; only its mineral ramp is reused, not its tile geometry or square silhouette.",
+        "native_view": "At native 16x16, the stone preform reads through its taper, chipped edge and distinct fresh scar.",
+        "context_view": "Nearest-neighbour 4x icon-family review keeps the preform silhouette legible beside the flint flake and other material variants.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/stone_workpiece_cobblestone.png": {
+      "sha256": "a2c277c80961ac1f827c91975ef664931c8764553892ea32f06460f9c5251444",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/cobblestone",
+          "minecraft": "1.21.1",
+          "sha256": "bcda95fdf5afa91747657aa198fc0b69ebf44141de30a718075f74045e9a5def"
+        },
+        {
+          "id": "minecraft:block/stone",
+          "minecraft": "1.21.1",
+          "sha256": "33ac70ba8cb701087642a12c5fd29c1ba3006dc4730e9b014ed3a19ce7cdda7b"
+        }
+      ],
+      "comparison": "Vanilla cobblestone and stone were inspected at native 16x16 and nearest-neighbour enlargement. The cobblestone blank retains a coherent rock ramp but replaces the square tile with an oblong hand-knapped preform.",
+      "findings": {
+        "silhouette": "An oblong bifacial preform has a tapered distal end, a broad striking platform and an uneven chipped perimeter; no cubic corners remain.",
+        "cluster_structure": "A broad upper face, central flake scar and darker side plane form connected clusters aligned to the stone blank's long axis.",
+        "micro_contrast": "Small bright edge clusters mark fresh removals while midtones dominate the body; no random white speckling is used.",
+        "light_and_volume": "The upper-left face and ridge catch the light while the lower-right side turns into a restrained shadow plane.",
+        "material_continuity": "The cobblestone palette remains coherent across the body and changes only at the fresh scar, bevel and shaded turning face.",
+        "edge_variation": "Short chipped steps alternate with two broader facets, preventing the inventory icon from reading as a square block.",
+        "variant_identity": "Muted gray-brown mineral planes give the cobblestone blank a coarse identity without restoring a cubic block silhouette.",
+        "vanilla_comparison": "Vanilla stone and cobblestone show tiled mineral surfaces; the candidate translates their material cues into one compact non-tileable item silhouette.",
+        "functional_material_cues": "A broad striking platform, narrow distal edge and visible flake scar identify an unfinished tool blank rather than raw block material."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "stone_surface",
+        "reference": "minecraft:block/cobblestone",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Large adjacent rock planes use restrained gray ramps and uneven local edges from vanilla cobblestone, translated into a small non-tileable preform.",
+        "reference_limit": "Cobblestone is a repeating square block face; only its mineral ramp is reused, not its tile geometry or square silhouette.",
+        "native_view": "At native 16x16, the cobblestone preform reads through its taper, chipped edge and distinct fresh scar.",
+        "context_view": "Nearest-neighbour 4x icon-family review keeps the preform silhouette legible beside the flint flake and other material variants.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/stone_workpiece_calcite.png": {
+      "sha256": "15306b1984a9342a0fb78fbe469280046d49382ee4b01c08c4b5594f0f51e185",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/cobblestone",
+          "minecraft": "1.21.1",
+          "sha256": "bcda95fdf5afa91747657aa198fc0b69ebf44141de30a718075f74045e9a5def"
+        },
+        {
+          "id": "minecraft:block/stone",
+          "minecraft": "1.21.1",
+          "sha256": "33ac70ba8cb701087642a12c5fd29c1ba3006dc4730e9b014ed3a19ce7cdda7b"
+        }
+      ],
+      "comparison": "Vanilla cobblestone and stone were inspected at native 16x16 and nearest-neighbour enlargement. The calcite blank retains a coherent rock ramp but replaces the square tile with an oblong hand-knapped preform.",
+      "findings": {
+        "silhouette": "An oblong bifacial preform has a tapered distal end, a broad striking platform and an uneven chipped perimeter; no cubic corners remain.",
+        "cluster_structure": "A broad upper face, central flake scar and darker side plane form connected clusters aligned to the stone blank's long axis.",
+        "micro_contrast": "Small bright edge clusters mark fresh removals while midtones dominate the body; no random white speckling is used.",
+        "light_and_volume": "The upper-left face and ridge catch the light while the lower-right side turns into a restrained shadow plane.",
+        "material_continuity": "The calcite palette remains coherent across the body and changes only at the fresh scar, bevel and shaded turning face.",
+        "edge_variation": "Short chipped steps alternate with two broader facets, preventing the inventory icon from reading as a square block.",
+        "variant_identity": "Warm ivory planes and pale chipped edges identify calcite while preserving the shared bifacial preform construction.",
+        "vanilla_comparison": "Vanilla stone and cobblestone show tiled mineral surfaces; the candidate translates their material cues into one compact non-tileable item silhouette.",
+        "functional_material_cues": "A broad striking platform, narrow distal edge and visible flake scar identify an unfinished tool blank rather than raw block material."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "stone_surface",
+        "reference": "minecraft:block/cobblestone",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Large adjacent rock planes use restrained gray ramps and uneven local edges from vanilla cobblestone, translated into a small non-tileable preform.",
+        "reference_limit": "Cobblestone is a repeating square block face; only its mineral ramp is reused, not its tile geometry or square silhouette.",
+        "native_view": "At native 16x16, the calcite preform reads through its taper, chipped edge and distinct fresh scar.",
+        "context_view": "Nearest-neighbour 4x icon-family review keeps the preform silhouette legible beside the flint flake and other material variants.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/stone_workpiece_shale.png": {
+      "sha256": "5621a9a2253f5a457fea0b8a399c70fc481a149d503fae922bd13f47dba93655",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/cobblestone",
+          "minecraft": "1.21.1",
+          "sha256": "bcda95fdf5afa91747657aa198fc0b69ebf44141de30a718075f74045e9a5def"
+        },
+        {
+          "id": "minecraft:block/stone",
+          "minecraft": "1.21.1",
+          "sha256": "33ac70ba8cb701087642a12c5fd29c1ba3006dc4730e9b014ed3a19ce7cdda7b"
+        }
+      ],
+      "comparison": "Vanilla cobblestone and stone were inspected at native 16x16 and nearest-neighbour enlargement. The shale blank retains a coherent rock ramp but replaces the square tile with an oblong hand-knapped preform.",
+      "findings": {
+        "silhouette": "An oblong bifacial preform has a tapered distal end, a broad striking platform and an uneven chipped perimeter; no cubic corners remain.",
+        "cluster_structure": "A broad upper face, central flake scar and darker side plane form connected clusters aligned to the stone blank's long axis.",
+        "micro_contrast": "Small bright edge clusters mark fresh removals while midtones dominate the body; no random white speckling is used.",
+        "light_and_volume": "The upper-left face and ridge catch the light while the lower-right side turns into a restrained shadow plane.",
+        "material_continuity": "The shale palette remains coherent across the body and changes only at the fresh scar, bevel and shaded turning face.",
+        "edge_variation": "Short chipped steps alternate with two broader facets, preventing the inventory icon from reading as a square block.",
+        "variant_identity": "Warm taupe and brown-gray turning planes give shale a layered subdued identity distinct from neutral stone.",
+        "vanilla_comparison": "Vanilla stone and cobblestone show tiled mineral surfaces; the candidate translates their material cues into one compact non-tileable item silhouette.",
+        "functional_material_cues": "A broad striking platform, narrow distal edge and visible flake scar identify an unfinished tool blank rather than raw block material."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "stone_surface",
+        "reference": "minecraft:block/cobblestone",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Large adjacent rock planes use restrained gray ramps and uneven local edges from vanilla cobblestone, translated into a small non-tileable preform.",
+        "reference_limit": "Cobblestone is a repeating square block face; only its mineral ramp is reused, not its tile geometry or square silhouette.",
+        "native_view": "At native 16x16, the shale preform reads through its taper, chipped edge and distinct fresh scar.",
+        "context_view": "Nearest-neighbour 4x icon-family review keeps the preform silhouette legible beside the flint flake and other material variants.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-primitive-1.21.1-neoforge/src/main/resources/assets/worldlogicprimitive/textures/item/stone_workpiece_deepslate.png": {
+      "sha256": "87b5ae8cf463285fa3cedbd1fa49c7f862a8e3c7d068a611389435afd842d7cf",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/cobblestone",
+          "minecraft": "1.21.1",
+          "sha256": "bcda95fdf5afa91747657aa198fc0b69ebf44141de30a718075f74045e9a5def"
+        },
+        {
+          "id": "minecraft:block/stone",
+          "minecraft": "1.21.1",
+          "sha256": "33ac70ba8cb701087642a12c5fd29c1ba3006dc4730e9b014ed3a19ce7cdda7b"
+        }
+      ],
+      "comparison": "Vanilla cobblestone and stone were inspected at native 16x16 and nearest-neighbour enlargement. The deepslate blank retains a coherent rock ramp but replaces the square tile with an oblong hand-knapped preform.",
+      "findings": {
+        "silhouette": "An oblong bifacial preform has a tapered distal end, a broad striking platform and an uneven chipped perimeter; no cubic corners remain.",
+        "cluster_structure": "A broad upper face, central flake scar and darker side plane form connected clusters aligned to the stone blank's long axis.",
+        "micro_contrast": "Small bright edge clusters mark fresh removals while midtones dominate the body; no random white speckling is used.",
+        "light_and_volume": "The upper-left face and ridge catch the light while the lower-right side turns into a restrained shadow plane.",
+        "material_continuity": "The deepslate palette remains coherent across the body and changes only at the fresh scar, bevel and shaded turning face.",
+        "edge_variation": "Short chipped steps alternate with two broader facets, preventing the inventory icon from reading as a square block.",
+        "variant_identity": "Cool blue-gray faces and a darker side plane distinguish deepslate from the lighter stone and calcite blanks.",
+        "vanilla_comparison": "Vanilla stone and cobblestone show tiled mineral surfaces; the candidate translates their material cues into one compact non-tileable item silhouette.",
+        "functional_material_cues": "A broad striking platform, narrow distal edge and visible flake scar identify an unfinished tool blank rather than raw block material."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "stone_surface",
+        "reference": "minecraft:block/cobblestone",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Large adjacent rock planes use restrained gray ramps and uneven local edges from vanilla cobblestone, translated into a small non-tileable preform.",
+        "reference_limit": "Cobblestone is a repeating square block face; only its mineral ramp is reused, not its tile geometry or square silhouette.",
+        "native_view": "At native 16x16, the deepslate preform reads through its taper, chipped edge and distinct fresh scar.",
+        "context_view": "Nearest-neighbour 4x icon-family review keeps the preform silhouette legible beside the flint flake and other material variants.",
+        "context_type": "icon_family"
+      }
+    }
+  }
+}

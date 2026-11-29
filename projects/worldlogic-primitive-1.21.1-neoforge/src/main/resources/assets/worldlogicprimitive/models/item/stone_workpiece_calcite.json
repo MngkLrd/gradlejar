@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:block/calcite"
+    "layer0": "worldlogicprimitive:item/stone_workpiece_calcite"
   }
 }

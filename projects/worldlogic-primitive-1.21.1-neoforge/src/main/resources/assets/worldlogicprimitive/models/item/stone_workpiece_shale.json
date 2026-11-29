@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "worldlogic:block/shale"
+    "layer0": "worldlogicprimitive:item/stone_workpiece_shale"
   }
 }
