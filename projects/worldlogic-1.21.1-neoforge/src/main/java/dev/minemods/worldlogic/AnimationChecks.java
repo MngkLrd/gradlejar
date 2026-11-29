@@ -9,7 +9,7 @@ final class AnimationChecks{
  static void verifyWorld(net.minecraft.server.level.ServerLevel l){
   var id=ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage");
   var uuid=new UUID(1,2);var token=new UUID(3,4);var dim=l.dimension().location();
-  var channelA=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","tool"),channelB=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","injury");
+  var channelA=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","tool");var channelB=ResourceLocation.fromNamespaceAndPath("worldlogic_qa","injury");
   var states=List.of(new AnimationSync.State(7,uuid,dim,List.of(new AnimationSync.Wire(channelA,id,token,20,5,45),new AnimationSync.Wire(channelB,id,new UUID(5,6),30,2,18))),new AnimationSync.State(7,uuid,dim,List.of()));
   for(var state:states){var buffer=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),l.registryAccess());try{AnimationSync.CODEC.encode(buffer,state);require(AnimationSync.CODEC.decode(buffer).equals(state)&&buffer.readableBytes()==0,"wire state roundtrip");}finally{buffer.release();}}
   var cow=net.minecraft.world.entity.EntityType.COW.create(l);require(cow!=null,"playback entity");
@@ -77,7 +77,7 @@ final class AnimationChecks{
   rejected=false;try{new Track("head",List.of(new Keyframe(0,a,Curve.LINEAR),new Keyframe(0,b,Curve.LINEAR)));}catch(IllegalArgumentException ex){rejected=true;}require(rejected,"duplicate keyframe");
   var json=AnimationJson.parse(new java.io.StringReader("{\"length_ticks\":20,\"tracks\":{\"head\":[{\"tick\":0},{\"tick\":20,\"rotation\":[1,0,0]}]}}"));
    require(json.lengthTicks()==20&&Math.abs(json.tracks().getFirst().sample(10).rx()-.5f)<.00001&&json.tracks().getFirst().blendMode()==BlendMode.ADDITIVE,"legacy JSON clip remains compatible");
-   var layeredJson=AnimationJson.parse(new java.io.StringReader("{\\"length_ticks\\":10,\\"tracks\\":{\\"body\\":{\\"blend\\":\\"override\\",\\"weight\\":0.8,\\"priority\\":25,\\"keyframes\\":[{\\"tick\\":0},{\\"tick\\":10,\\"rotation\\":[0.2,0,0]}]}}}"));
+   var layeredJson=AnimationJson.parse(new java.io.StringReader("{\"length_ticks\":10,\"tracks\":{\"body\":{\"blend\":\"override\",\"weight\":0.8,\"priority\":25,\"keyframes\":[{\"tick\":0},{\"tick\":10,\"rotation\":[0.2,0,0]}]}}}"));
    var layeredTrack=layeredJson.tracks().getFirst();
    require(layeredTrack.blendMode()==BlendMode.OVERRIDE&&Math.abs(layeredTrack.weight()-.8f)<.0001&&layeredTrack.priority()==25,"JSON track blend mask and priority metadata");
    var mixed=WorldLogicAnimations.mix(Pose.ZERO,List.of(new PoseLayer(new Pose(0,0,0,.2f,0,0,0,0,0),1,10,BlendMode.ADDITIVE),new PoseLayer(new Pose(0,0,0,.8f,0,0,0,0,0),.5f,20,BlendMode.OVERRIDE),new PoseLayer(new Pose(0,0,0,.1f,0,0,0,0,0),1,30,BlendMode.ADDITIVE)));

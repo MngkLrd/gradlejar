@@ -127,7 +127,7 @@ public final class WorldLogicAnimationClient{
    long now=e.level().getGameTime();
    Map<ResourceLocation,Playback> incoming=new HashMap<>();for(var p:playbacks)if(p.remainingTicks()>0)incoming.put(p.channel(),p);
    var states=TRANSITIONS.computeIfAbsent(e,k->new HashMap<>());
-   Set<ResourceLocation> channels=new HashSet<>(states.keySet());channels.addAll(incoming.keySet());
+   Set<ResourceLocation> channels=new TreeSet<>(Comparator.comparing(ResourceLocation::toString));channels.addAll(states.keySet());channels.addAll(incoming.keySet());
    List<ActionBlend> result=new ArrayList<>();
    for(var channel:channels){
     var state=states.computeIfAbsent(channel,k->new Transition());var next=incoming.get(channel);
@@ -422,11 +422,8 @@ public final class WorldLogicAnimationClient{
   scope.apply(rig.get("left_hind_leg"),rot(-shift*.45f,0,0),strength);
   scope.apply(rig.get("right_hind_leg"),rot(shift*.35f,0,0),strength);
  }
- private static Pose add(Pose a,Pose b,float weight){
-  float w=clamp(weight,0,1);
-  return new Pose(a.x()+b.x()*w,a.y()+b.y()*w,a.z()+b.z()*w,a.rx()+b.rx()*w,a.ry()+b.ry()*w,a.rz()+b.rz()*w,a.sx()+b.sx()*w,a.sy()+b.sy()*w,a.sz()+b.sz()*w);
- }
- /** Called once after vanilla setupAnim. No persistent modification of renderer model parts. */
+ private static Pose add(Pose a,Pose b,float weight){return a.additive(b,weight);}
+  /** Called once after vanilla setupAnim. No persistent modification of renderer model parts. */
  public static Scope render(LivingEntity e,EntityModel<?> model,float partial){
    if(!e.isAlive()||e instanceof Player p&&TreeDescentSync.clientGripping(p))return EMPTY;
    var binder=RIGS.get(e.getType());Map<String,ModelPart> rig;

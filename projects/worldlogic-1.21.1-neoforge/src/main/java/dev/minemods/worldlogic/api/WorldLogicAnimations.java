@@ -30,10 +30,12 @@ public final class WorldLogicAnimations{
   /** Compose a weighted additive layer. Scale deltas compose multiplicatively. */
   public Pose additive(Pose b,float t){
    t=clamp(t);
-   return new Pose(x+b.x*t,y+b.y*t,z+b.z*t,rx+b.rx*t,ry+b.ry*t,rz+b.rz*t,
-    (1+sx)*(1+b.sx*t)-1,(1+sy)*(1+b.sy*t)-1,(1+sz)*(1+b.sz*t)-1);
+   return new Pose(limit(x+b.x*t),limit(y+b.y*t),limit(z+b.z*t),limit(rx+b.rx*t),limit(ry+b.ry*t),limit(rz+b.rz*t),
+    scale(sx,b.sx,t),scale(sy,b.sy,t),scale(sz,b.sz,t));
   }
   private static float mix(float a,float b,float t){return a+(b-a)*t;}
+  private static float limit(float v){return Math.max(-64,Math.min(64,v));}
+  private static float scale(float a,float b,float t){return Math.max(-.95f,Math.min(1f,(1+a)*(1+b*t)-1));}
   private static float angle(float a,float b,float t){return a+wrapRadians(b-a)*t;}
   private static float wrapRadians(float v){float tau=(float)(Math.PI*2);v%=tau;if(v>Math.PI)v-=tau;if(v< -Math.PI)v+=tau;return v;}
   private static float clamp(float t){if(!Float.isFinite(t))return 0;return Math.max(0,Math.min(1,t));}
