@@ -14,13 +14,18 @@ final class AnimationJson{
   var tracks=o.getAsJsonObject("tracks");if(tracks.size()>64)throw new IllegalArgumentException("Too many tracks");
   List<Track> result=new ArrayList<>();
   for(var entry:tracks.entrySet()){
-   var frames=entry.getValue().getAsJsonArray();if(frames.size()>128)throw new IllegalArgumentException("Too many frames");
+   JsonElement value=entry.getValue();JsonObject spec=value.isJsonObject()?value.getAsJsonObject():null;
+   JsonArray frames=spec==null?value.getAsJsonArray():spec.getAsJsonArray("keyframes");
+   if(frames==null||frames.size()>128)throw new IllegalArgumentException("Missing or excessive keyframes");
+   BlendMode mode=spec!=null&&spec.has("blend")?BlendMode.valueOf(spec.get("blend").getAsString().toUpperCase(Locale.ROOT)):BlendMode.ADDITIVE;
+   float weight=spec!=null&&spec.has("weight")?spec.get("weight").getAsFloat():1;
+   int priority=spec!=null&&spec.has("priority")?spec.get("priority").getAsInt():0;
    List<Keyframe> keys=new ArrayList<>();
    for(var item:frames){var k=item.getAsJsonObject();float[] t=vec(k,"translation"),r=vec(k,"rotation"),s=vec(k,"scale_delta");
     var curve=k.has("curve")?Curve.valueOf(k.get("curve").getAsString().toUpperCase(Locale.ROOT)):Curve.LINEAR;
     keys.add(new Keyframe(k.get("tick").getAsFloat(),new Pose(t[0],t[1],t[2],r[0],r[1],r[2],s[0],s[1],s[2]),curve));
    }
-   result.add(new Track(entry.getKey(),keys));
+   result.add(new Track(entry.getKey(),keys,mode,weight,priority));
   }
   return new Clip(o.get("length_ticks").getAsInt(),o.has("loop")&&o.get("loop").getAsBoolean(),o.has("fade_in")?o.get("fade_in").getAsInt():0,o.has("fade_out")?o.get("fade_out").getAsInt():0,result);
  }
