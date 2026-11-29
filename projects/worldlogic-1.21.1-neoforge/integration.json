@@ -474,13 +474,18 @@
         "animations"
       ],
       "entrypoints": [
-        "dev.minemods.worldlogic.api.WorldLogicAnimations"
+        "dev.minemods.worldlogic.api.WorldLogicAnimations",
+        "dev.minemods.worldlogic.api.client.WorldLogicAnimationClient"
       ],
       "documentation": "projects/worldlogic-1.21.1-neoforge/API.md",
       "source_paths": [
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/api/WorldLogicAnimations.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationRuntime.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationSync.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationSync.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/api/client/WorldLogicAnimationClient.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/QuadrupedAnimationAccess.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/WolfAnimationAccess.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/LivingAnimationMixin.java"
       ],
       "operations": [
         {
@@ -500,6 +505,12 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
           "semantics": "Read active clip ID, priority, token, elapsed and remaining game ticks."
+        },
+        {
+          "id": "register_rig",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.client.WorldLogicAnimationClient",
+          "semantics": "Client-only semantic bone binding for living entity model; explicit scoped clip application for other model renderers."
         }
       ]
     }
@@ -859,13 +870,17 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationRuntime.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationSync.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationChecks.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/RuleSync.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/RuleSync.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/api/client/WorldLogicAnimationClient.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/QuadrupedAnimationAccess.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/WolfAnimationAccess.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/LivingAnimationMixin.java"
       ],
       "provides": [
         "worldlogic:animations"
       ],
       "consumes": [],
-      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 14."
+      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 14. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person explicit bridge only, no automatic hand renderer hook."
     }
   ],
   "tests": [
