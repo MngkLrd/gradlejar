@@ -47,7 +47,7 @@ public final class FaunaRoutineClips {
         Map.entry("wild_boar",new RestPose(1.95f,0.85f,-1.95f,-0.85f,0.04f,0.00f,-0.25f,0.16f,0.12f,0.00f,0.25f,0.00f,0.30f,12.00f,4.86f)),
         Map.entry("lynx",new RestPose(1.95f,-2.90f,-1.95f,-1.15f,0.48f,0.00f,0.10f,0.35f,0.15f,0.00f,0.30f,0.00f,0.35f,12.00f,6.50f)),
         Map.entry("red_squirrel",new RestPose(1.95f,-2.65f,-1.95f,-1.15f,0.12f,0.00f,-0.06f,0.22f,0.35f,0.65f,0.25f,0.65f,0.45f,19.00f,1.89f)),
-        Map.entry("moose",new RestPose(1.95f,-2.90f,-1.95f,-1.15f,0.04f,0.55f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,6.00f,11.56f)),
+        Map.entry("moose",new RestPose(1.95f,-2.90f,-1.95f,-1.15f,0.04f,0.45f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,6.00f,11.56f)),
         Map.entry("european_bison",new RestPose(1.55f,-2.75f,-1.55f,-0.55f,0.04f,-0.12f,-0.12f,0.12f,1.12f,0.00f,0.35f,0.00f,0.25f,8.00f,5.86f)),
         Map.entry("african_wild_dog",new RestPose(1.55f,-2.90f,-1.95f,-0.55f,0.28f,0.08f,0.08f,0.25f,0.40f,0.45f,0.25f,0.00f,0.40f,13.00f,5.41f)),
         Map.entry("reindeer",new RestPose(1.95f,-2.90f,-1.95f,2.90f,0.04f,0.55f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,9.00f,8.95f)),
