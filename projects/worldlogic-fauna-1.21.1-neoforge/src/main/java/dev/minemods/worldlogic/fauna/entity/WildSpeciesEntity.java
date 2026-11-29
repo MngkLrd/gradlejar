@@ -41,6 +41,11 @@ public final class WildSpeciesEntity extends PathfinderMob {
             // Vanilla panic at lower priority covers direct injury/fire even outside Core ecology worlds.
             goalSelector.addGoal(2,new PanicGoal(this,1.35));
         } else {
+            // Young defensive species cannot fight. Fall back to injury/fire panic below Core escape.
+            goalSelector.addGoal(2,new PanicGoal(this,1.35) {
+                @Override public boolean canUse(){return WildSpeciesEntity.this.isBaby() && super.canUse();}
+                @Override public boolean canContinueToUse(){return WildSpeciesEntity.this.isBaby() && super.canContinueToUse();}
+            });
             goalSelector.addGoal(2,new MeleeAttackGoal(this,1.15,false) {
                 @Override public boolean canUse(){return !WildSpeciesEntity.this.isBaby() && super.canUse();}
                 @Override public boolean canContinueToUse(){return !WildSpeciesEntity.this.isBaby() && super.canContinueToUse();}
@@ -98,7 +103,7 @@ public final class WildSpeciesEntity extends PathfinderMob {
         getAttribute(Attributes.SCALE).setBaseValue(value==0?.55:1);
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(profile().speed()*(value==2?.72:value==0?.85:1));
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(value==0?0:profile().attack()*(value==2?.80:1));
-        if(value==0){setTarget(null);getNavigation().stop();}
+        if(value==0||profile().attack()<=0){setTarget(null);getNavigation().stop();}
         refreshDimensions();
     }
     @Override public void addAdditionalSaveData(CompoundTag tag){
@@ -111,9 +116,9 @@ public final class WildSpeciesEntity extends PathfinderMob {
             if(value>=0&&value<=2)applyPresentation(value);
         }
     }
-    @Override public void setTarget(LivingEntity target){super.setTarget(isBaby()?null:target);}
+    @Override public void setTarget(LivingEntity target){super.setTarget(isBaby()||profile().attack()<=0?null:target);}
     @Override public boolean doHurtTarget(Entity target){
-        if(isBaby())return false;
+        if(isBaby()||profile().attack()<=0||target==this||!target.isAlive()||target.level()!=level())return false;
         boolean accepted=super.doHurtTarget(target);
         if(accepted)FaunaAnimationBridge.acceptedHit(this);
         return accepted;
