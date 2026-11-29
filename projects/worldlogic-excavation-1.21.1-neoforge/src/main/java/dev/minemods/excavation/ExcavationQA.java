@@ -193,7 +193,7 @@ final class ExcavationQA {
         if(name.equals("inclusions")){
             int visible=0;for(int x=0;x<16;x++)for(int y=0;y<16;y++)for(int z=0;z<16;z++)if(InclusionPattern.visible(x,y,z,0x459ad3))visible++;
             check(visible>0&&visible<4096,"Bounded spatial mineral clusters");
-            check(MiningMotion.support(MiningMotion.sample(.45f)).weight()==1,"Support grip follows strike");
+            check(MiningAnimationClips.all().values().stream().allMatch(clip->clip.tracks().stream().anyMatch(track->track.bone().equals("off_hand"))),"Core mining clips include support-hand tracks");
             return;
         }
         if(name.equals("dynamic")){
@@ -234,7 +234,9 @@ final class ExcavationQA {
             var a=NotchGeometry.carve("000000",2,7,8,2,123,normal);
             var b=NotchGeometry.carve("000000",2,7,8,2,123,grazing);
             check(((Integer.parseInt(a.substring(6),16)>>>11)&31)>((Integer.parseInt(b.substring(6),16)>>>11)&31),"Direct blow deeper");
-            check(MiningMotion.sample(.22f).pitch() < MiningMotion.sample(.45f).pitch(),"Windup and impact");
+            var pickaxe=MiningAnimationClips.all().get(MiningAnimationClips.id(false,true));
+            var mainArm=pickaxe.tracks().stream().filter(track->track.bone().equals("right_arm")).findFirst().orElseThrow();
+            check(mainArm.frames().stream().anyMatch(frame->frame.tick()==1)&&mainArm.frames().stream().anyMatch(frame->frame.tick()==2&&Math.abs(frame.pose().rx())>.2f),"Core clip has distinct windup and impact keyframes");
             return;
         }
         if(name.equals("torch")){
