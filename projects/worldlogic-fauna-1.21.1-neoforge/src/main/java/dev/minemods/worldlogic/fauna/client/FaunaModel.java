@@ -46,6 +46,7 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         var bones=new LinkedHashMap<String,ModelPart>();
         // Deer generic forage moves the long neck, not just its skull.
         bones.put("head",deer?neck:head);bones.put("skull",head);
+        bones.put("ground_root",root);
         bones.put("body",root.getChild("body"));bones.put("tail",tail);
         bones.put("left_ear",earL);bones.put("right_ear",earR);
         bones.put("left_front_leg",fl);bones.put("right_front_leg",fr);
@@ -70,11 +71,22 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         root.getAllParts().forEach(ModelPart::resetPose);
         if(deer){head.getChild("antler_l").visible=animal.hasAntlers();head.getChild("antler_r").visible=animal.hasAntlers();}
         if(horned){head.getChild("horn_l").visible=!animal.isBaby();head.getChild("horn_r").visible=!animal.isBaby();}
-        head.yRot+=Mth.clamp(yaw,-65,65)*Mth.DEG_TO_RAD;
-        head.xRot+=Mth.clamp(pitch,-35,35)*Mth.DEG_TO_RAD;
+        // Suppress native look/gait only while Core reports a resting clip.
+        // This is a read of Core's playback envelope, not another animation clock.
+        float awake=1;
+        var animation=dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge.contract();
+        var restId=dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge.routineId(animal.profile().path(),dev.minemods.worldlogic.api.WorldLogicAnimations.Routine.REST);
+        var playback=animation.playback(animal).orElse(null);
+        if(playback!=null&&playback.clip().equals(restId)){
+            var clip=animation.clip(restId).orElseThrow();
+            float partial=Mth.clamp(age-animal.tickCount,0,1);
+            awake=1-clip.weight(playback.elapsedTicks()+partial,playback.remainingTicks()-partial);
+        }
+        head.yRot+=Mth.clamp(yaw,-65,65)*Mth.DEG_TO_RAD*awake;
+        head.xRot+=Mth.clamp(pitch,-35,35)*Mth.DEG_TO_RAD*awake;
         // Native locomotion baseline only. Core applies all routine/action/idle layers after setupAnim.
         float phase=limbSwing*.6662f*pace;
-        float a=Mth.clamp(amount,0,1)*stepAmplitude;
+        float a=Mth.clamp(amount,0,1)*stepAmplitude*awake;
         for(int i=0;i<legs.length;i++){
             float stride=Mth.cos(phase+gaitOffsets[i]);
             legs[i].xRot+=stride*a;
