@@ -21,3 +21,6 @@ Current main is canonical. Start with [AGENTS.md](../AGENTS.md), then read only 
 | Research history or evidence audit | [Vanilla research](research/VANILLA-RESEARCH.md), [real mod review](research/VANILLA-REAL-ART-REVIEW.md) |
 
 Use the common art requirements and relevant guide(s); mixed features may need more than one. Historical research is not an everyday reading assignment. Original flat docs paths are compatibility pointers retaining old heading links; do not use them as a second source of truth. No new CI stage; do not run unrelated tests merely because a document exists.
+
+
+For pixel-art silhouettes, geometry and material readability, see [Structure QA](art/STRUCTURE-QA.md).
