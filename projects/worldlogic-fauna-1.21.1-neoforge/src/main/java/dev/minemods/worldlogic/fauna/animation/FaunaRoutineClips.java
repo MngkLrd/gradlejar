@@ -42,23 +42,23 @@ public final class FaunaRoutineClips {
                             float neck,float head,float headYaw,float tailPitch,float tailYaw,
                             float tipPitch,float midYaw,float tipYaw,float bodyCenterY,float lower){}
     private static final Map<String,RestPose> REST_POSES=Map.ofEntries(
-        Map.entry("red_deer",new RestPose(1.75f,-2.90f,-1.95f,-1.15f,0.04f,0.65f,0.10f,0.38f,0.00f,0.00f,0.00f,0.00f,0.00f,9.00f,8.90f)),
-        Map.entry("brown_bear",new RestPose(1.95f,1.15f,-1.95f,-1.15f,0.35f,0.03f,0.10f,0.30f,0.15f,0.00f,0.00f,0.00f,0.00f,10.00f,3.86f)),
-        Map.entry("wild_boar",new RestPose(1.95f,0.85f,-1.95f,-0.85f,0.04f,0.00f,-0.25f,0.16f,0.12f,0.00f,0.25f,0.00f,0.30f,12.00f,4.86f)),
-        Map.entry("lynx",new RestPose(1.95f,-2.90f,-1.95f,-1.15f,0.48f,0.00f,0.10f,0.35f,0.15f,0.00f,0.30f,0.00f,0.35f,12.00f,6.50f)),
-        Map.entry("red_squirrel",new RestPose(1.95f,-2.65f,-1.95f,-1.15f,0.12f,0.00f,-0.06f,0.22f,0.35f,0.65f,0.25f,0.65f,0.45f,19.00f,1.89f)),
-        Map.entry("moose",new RestPose(1.95f,-2.90f,-1.95f,-1.15f,0.04f,0.55f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,6.00f,11.56f)),
-        Map.entry("european_bison",new RestPose(1.55f,-2.75f,-1.55f,-0.55f,0.04f,-0.12f,-0.12f,0.12f,1.12f,0.00f,0.35f,0.00f,0.25f,8.00f,5.86f)),
-        Map.entry("african_wild_dog",new RestPose(1.55f,-2.90f,-1.95f,-0.55f,0.28f,0.08f,0.08f,0.25f,0.40f,0.45f,0.25f,0.00f,0.40f,13.00f,5.41f)),
-        Map.entry("reindeer",new RestPose(1.95f,-2.90f,-1.95f,2.90f,0.04f,0.55f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,9.00f,8.95f)),
-        Map.entry("saiga",new RestPose(1.95f,1.15f,-1.95f,-1.15f,0.04f,0.12f,-0.06f,0.20f,0.00f,0.00f,0.00f,0.00f,0.00f,13.00f,6.94f)),
-        Map.entry("snow_leopard",new RestPose(1.95f,1.15f,-1.95f,-1.15f,0.48f,0.00f,0.10f,0.38f,0.44f,0.84f,0.10f,0.85f,0.85f,12.00f,5.82f)),
-        Map.entry("badger",new RestPose(1.55f,0.55f,-1.95f,-0.55f,0.16f,0.00f,-0.13f,0.20f,0.18f,0.00f,0.00f,0.00f,0.00f,17.00f,1.58f)),
-        Map.entry("wolverine",new RestPose(1.55f,0.55f,-1.95f,-0.85f,0.26f,0.00f,0.05f,0.22f,0.25f,0.40f,0.15f,0.00f,0.45f,15.00f,3.48f)),
-        Map.entry("musk_ox",new RestPose(1.55f,-2.75f,-1.55f,2.90f,0.03f,0.02f,-0.10f,0.15f,0.25f,0.00f,0.00f,0.00f,0.00f,10.00f,3.77f)),
-        Map.entry("lemming",new RestPose(1.95f,1.15f,-1.95f,-1.15f,0.00f,0.00f,-0.10f,0.12f,0.00f,0.00f,0.00f,0.00f,0.00f,21.00f,0.37f)),
-        Map.entry("wildebeest",new RestPose(1.75f,-2.90f,-1.95f,-1.15f,0.04f,0.19f,0.04f,0.22f,1.20f,0.00f,0.25f,0.00f,0.22f,9.00f,8.90f)),
-        Map.entry("spotted_hyena",new RestPose(1.55f,-2.75f,-1.95f,-0.85f,0.26f,0.00f,0.06f,0.24f,0.40f,0.30f,0.25f,0.00f,0.30f,13.00f,6.07f))
+        Map.entry("red_deer",new RestPose(1.75f,-2.90f,-1.95f,-1.15f,0.04f,0.65f,0.10f,0.38f,0.00f,0.00f,0.00f,0.00f,0.00f,9.00f,6.74f)),
+        Map.entry("brown_bear",new RestPose(1.95f,1.15f,-1.95f,-1.15f,0.35f,0.03f,0.10f,0.30f,0.15f,0.00f,0.00f,0.00f,0.00f,10.00f,1.63f)),
+        Map.entry("wild_boar",new RestPose(1.95f,0.85f,-1.95f,-0.85f,0.04f,0.00f,-0.25f,0.16f,0.12f,0.00f,0.25f,0.00f,0.30f,12.00f,2.94f)),
+        Map.entry("lynx",new RestPose(1.95f,-2.90f,-1.95f,-1.15f,0.48f,0.00f,0.10f,0.35f,0.15f,0.00f,0.30f,0.00f,0.35f,12.00f,4.30f)),
+        Map.entry("red_squirrel",new RestPose(1.95f,-2.65f,-1.95f,-1.15f,0.12f,0.00f,-0.06f,0.22f,0.35f,0.65f,0.25f,0.65f,0.45f,19.00f,1.00f)),
+        Map.entry("moose",new RestPose(1.95f,-2.90f,-1.95f,-1.15f,0.04f,0.55f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,6.00f,8.82f)),
+        Map.entry("european_bison",new RestPose(1.55f,-2.75f,-1.55f,-0.55f,0.04f,-0.12f,-0.12f,0.12f,1.12f,0.00f,0.35f,0.00f,0.25f,8.00f,3.83f)),
+        Map.entry("african_wild_dog",new RestPose(1.55f,-2.90f,-1.95f,-0.55f,0.28f,0.08f,0.08f,0.25f,0.40f,0.45f,0.25f,0.00f,0.40f,13.00f,3.73f)),
+        Map.entry("reindeer",new RestPose(1.95f,-2.90f,-1.95f,2.90f,0.04f,0.55f,0.10f,0.30f,0.00f,0.00f,0.00f,0.00f,0.00f,9.00f,6.22f)),
+        Map.entry("saiga",new RestPose(1.95f,1.15f,-1.95f,-1.15f,0.04f,0.12f,-0.06f,0.20f,0.00f,0.00f,0.00f,0.00f,0.00f,13.00f,5.59f)),
+        Map.entry("snow_leopard",new RestPose(1.95f,1.15f,-1.95f,-1.15f,0.48f,0.00f,0.10f,0.38f,0.44f,0.84f,0.10f,0.85f,0.85f,12.00f,3.67f)),
+        Map.entry("badger",new RestPose(1.55f,0.55f,-1.95f,-0.55f,0.16f,0.00f,-0.13f,0.20f,0.18f,0.00f,0.00f,0.00f,0.00f,17.00f,0.28f)),
+        Map.entry("wolverine",new RestPose(1.55f,0.55f,-1.95f,-0.85f,0.26f,0.00f,0.05f,0.22f,0.25f,0.40f,0.15f,0.00f,0.45f,15.00f,1.56f)),
+        Map.entry("musk_ox",new RestPose(1.55f,-2.75f,-1.55f,2.90f,0.03f,0.02f,-0.10f,0.15f,0.25f,0.00f,0.00f,0.00f,0.00f,10.00f,1.82f)),
+        Map.entry("lemming",new RestPose(1.95f,1.15f,-1.95f,-1.15f,0.00f,0.00f,-0.10f,0.12f,0.00f,0.00f,0.00f,0.00f,0.00f,21.00f,-0.54f)),
+        Map.entry("wildebeest",new RestPose(1.75f,-2.90f,-1.95f,-1.15f,0.04f,0.19f,0.04f,0.22f,1.20f,0.00f,0.25f,0.00f,0.22f,9.00f,6.74f)),
+        Map.entry("spotted_hyena",new RestPose(1.55f,-2.75f,-1.95f,-0.85f,0.26f,0.00f,0.06f,0.24f,0.40f,0.30f,0.25f,0.00f,0.30f,13.00f,4.25f))
     );
     private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
     private static Pose breath(float y){return new Pose(0,0,0,0,0,0,0,y,0);}
@@ -97,7 +97,7 @@ public final class FaunaRoutineClips {
     private static Clip rest(String species,Tuning t){
         int n=t.rest();var out=new ArrayList<Track>();var p=Objects.requireNonNull(REST_POSES.get(species),species);
         // Entire model moves together (body, chest, rump, head, legs). Root recentering
-        // compensates side lean; Core resolves actual lowest cuboid during every blend.
+        // compensates side lean; the authored offset is calibrated against each species' baked cuboid geometry.
         float center=(float)(p.bodyCenterY()*Math.sin(p.roll()));
         out.add(hold("ground_root",n,new Pose(center,p.lower(),0,0,0,p.roll(),0,0,0)));
         out.add(hold("left_front_leg",n,rot(p.front(),0,.03f)));
@@ -110,7 +110,7 @@ public final class FaunaRoutineClips {
         out.add(hold("right_hind_shin",n,rot(p.hindShin(),0,0)));
         if(t.neck())out.add(wave("neck",n,rot(p.neck(),0,0),rot(p.neck()+.018f,0,0)));
         out.add(wave("skull",n,rot(p.head(),p.headYaw(),p.roll()*.25f),rot(p.head()+.022f,p.headYaw(),p.roll()*.25f)));
-        out.add(wave("body",n,breath(.010f),breath(t.style()==Style.BEAR?.028f:.021f)));
+        out.add(wave("body",n,breath(.006f),breath(t.style()==Style.BEAR?.014f:.012f)));
         ears(out,n,.06f,t.ear()*.10f);
         // The large cat/squirrel tail curls across the flank; short tails remain still.
         out.add(wave("tail",n,rot(p.tailPitch(),p.tailYaw(),0),rot(p.tailPitch()+.012f,p.tailYaw()+t.tail()*.035f,0)));
