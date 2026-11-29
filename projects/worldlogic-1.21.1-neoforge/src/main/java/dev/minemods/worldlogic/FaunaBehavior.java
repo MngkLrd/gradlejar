@@ -71,7 +71,7 @@ public final class FaunaBehavior {
  public static Optional<BehaviorSnapshot> snapshot(PathfinderMob m){
   if(!(m.level() instanceof ServerLevel l)||!l.getServer().isSameThread()||FaunaRuntime.profile(m)==null)return Optional.empty();
   var s=MEMORY.get(m);var tag=m.getPersistentData();
-  Mode mode=m.getTarget()!=null?Mode.ENGAGED:s==null?Mode.IDLE:s.mode;
+  Mode mode=m.getTarget()!=null?(FaunaInteractions.defending(m,m.getTarget())?Mode.GUARD:Mode.ENGAGED):s==null?Mode.IDLE:s.mode;
   return Optional.of(new BehaviorSnapshot(mode,s==null?0:Math.max(0,s.until-l.getGameTime()),tag.hasUUID(PARENT)?Optional.of(tag.getUUID(PARENT)):Optional.empty(),FaunaRuntime.home(m),settings(m)));
  }
  static Mode currentMode(PathfinderMob m){var s=MEMORY.get(m);return s==null?Mode.IDLE:s.mode;}
@@ -86,7 +86,7 @@ public final class FaunaBehavior {
   final PathfinderMob m;Vec3 destination;long next,until;
   EscapeGoal(PathfinderMob m){this.m=m;setFlags(EnumSet.of(Flag.MOVE));}
   @Override public boolean canUse(){
-   if(!valid(m)||!(m.level() instanceof ServerLevel l))return false;sense(m,l);long now=l.getGameTime();if(now<next||!frightened(m,now))return false;next=now+20;
+   if(!valid(m)||!(m.level() instanceof ServerLevel l))return false;sense(m,l);if(FaunaInteractions.guarding(m)&&FaunaRuntime.hunger(m)<80&&m.getHealth()>m.getMaxHealth()*.6)return false;long now=l.getGameTime();if(now<next||!frightened(m,now))return false;next=now+20;
    destination=LandRandomPos.getPosAway(m,12,5,mem(m).threat);
    return destination!=null&&WildHerds.loaded(l,destination)&&destination.distanceToSqr(mem(m).threat)>m.position().distanceToSqr(mem(m).threat);
   }
@@ -117,7 +117,7 @@ public final class FaunaBehavior {
   final PathfinderMob m;ItemEntity food;Vec3 dest;Mode chosen=Mode.IDLE;long next,until;
   RoutineGoal(PathfinderMob m){this.m=m;setFlags(EnumSet.of(Flag.MOVE));}
   @Override public boolean canUse(){
-   if(!valid(m)||!(m.level() instanceof ServerLevel l)||frightened(m,l.getGameTime()))return false;long now=l.getGameTime();if(now<next)return false;next=now+80+m.getRandom().nextInt(40);
+   if(!valid(m)||!(m.level() instanceof ServerLevel l)||frightened(m,l.getGameTime())||FaunaInteractions.guarding(m))return false;long now=l.getGameTime();if(now<next)return false;next=now+80+m.getRandom().nextInt(40);
    food=null;dest=null;chosen=Mode.IDLE;var p=settings(m);int hunger=FaunaRuntime.hunger(m);
    double excess=Math.max(0,Math.sqrt(FaunaRuntime.home(m).distSqr(m.blockPosition()))-p.territoryRadius());
    var utility=scores(m,l,0,excess,false);

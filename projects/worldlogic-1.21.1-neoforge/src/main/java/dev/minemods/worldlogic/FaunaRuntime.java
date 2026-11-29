@@ -96,7 +96,7 @@ public final class FaunaRuntime {
  static boolean nativeBirth(PathfinderMob m){return m.getType()==EntityType.COW||m.getType()==EntityType.SHEEP||m.getType()==EntityType.PIG||m.getType()==EntityType.CHICKEN;}
  static boolean canReproduce(PathfinderMob m){return nativeBirth(m)||adapter(m)!=null;}
  static boolean fertile(PathfinderMob m,Profile p){
-  return canReproduce(m)&&(!(m instanceof Animal a)||!a.isBaby()&&a.getAge()==0)&&!managed(m)&&m.isAlive()&&stage(m,p)==LifeStage.ADULT&&hunger(m)<35&&FaunaSocial.fatigue(m)<70&&m.getHealth()>=m.getMaxHealth()*.8&&m.getPersistentData().getLong(COOL)<=0&&m.getPersistentData().getLong(PREG)<=0&&m.getTarget()==null&&!Ecology.panicked(m,m.level().getGameTime());
+  return canReproduce(m)&&(!(m instanceof Animal a)||!a.isBaby()&&a.getAge()==0)&&!managed(m)&&m.isAlive()&&stage(m,p)==LifeStage.ADULT&&hunger(m)<35&&!FaunaInteractions.defeated(m,m.level().getGameTime())&&FaunaSocial.fatigue(m)<70&&m.getHealth()>=m.getMaxHealth()*.8&&m.getPersistentData().getLong(COOL)<=0&&m.getPersistentData().getLong(PREG)<=0&&m.getTarget()==null&&!Ecology.panicked(m,m.level().getGameTime());
  }
  static boolean seasonAllows(ServerLevel l,BlockPos pos){
   return WorldLogicApi.season(l,pos).map(s->s.kind()==WorldLogicApi.SeasonKind.SPRING||s.kind()==WorldLogicApi.SeasonKind.SUMMER).orElse(false);
@@ -113,9 +113,9 @@ public final class FaunaRuntime {
  public static void tick(EntityTickEvent.Post e){
   if(!(e.getEntity() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l)||!m.isAlive())return;
   var p=profile(m);if(p==null)return;
-  if(Math.floorMod(m.tickCount+m.getId(),20)==0)FaunaSocial.restTick(m);
+  if(Math.floorMod(m.tickCount+m.getId(),20)==0){FaunaSocial.restTick(m);FaunaInteractions.tick(m,l);}
   // A hunting target may become invalid after acquisition (feeding, growth, excessive distance).
-  if(Math.floorMod(m.tickCount+m.getId(),40)==0&&m.getTarget()!=null&&m.getLastHurtByMob()!=m.getTarget()&&p.prey().contains(FaunaBehavior.id(m.getTarget()))&&!canHunt(m,m.getTarget()))m.setTarget(null);
+  if(Math.floorMod(m.tickCount+m.getId(),40)==0&&m.getTarget()!=null&&m.getLastHurtByMob()!=m.getTarget()&&!FaunaInteractions.defending(m,m.getTarget())&&p.prey().contains(FaunaBehavior.id(m.getTarget()))&&!canHunt(m,m.getTarget()))m.setTarget(null);
   if(Math.floorMod(m.tickCount+m.getId(),200)!=0)return;
   init(m,p);FaunaSocial.tick(m);var n=m.getPersistentData();n.putLong(AGE,Math.min(life(m,p)+DAY,age(m,p)+200));elapse(n,COOL,200);
   // Farm animals retain AnimalCare as the sole hunger writer during passive feeding.
@@ -180,7 +180,8 @@ public final class FaunaRuntime {
  static void installGoals(PathfinderMob m){
   var p=profile(m);if(p==null)return;
   FaunaBehavior.install(m);
-  if(p.biomes().isEmpty())return;
+  FaunaInteractions.install(m);
+  if(p.biomes().isEmpty()||FaunaInteractions.settings(m).packHunting())return;
   if(!p.prey().isEmpty())((MobGoalsAccess)m).worldlogic$targets().addGoal(3,new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<LivingEntity>(m,LivingEntity.class,20,true,false,e->canHunt(m,e)){
    @Override public boolean canUse(){return hunger(m)>=45&&!managed(m)&&super.canUse();}
    @Override public boolean canContinueToUse(){return m.getTarget()!=null&&canHunt(m,m.getTarget())&&super.canContinueToUse();}
@@ -191,11 +192,11 @@ public final class FaunaRuntime {
  }
  public static void kill(LivingDeathEvent e){
   if(!(e.getSource().getEntity() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l))return;
-  var p=profile(m);if(p!=null&&p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType())))feed(m,65);
+  var p=profile(m);if(p!=null&&p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType()))&&!FaunaInteractions.defending(m,e.getEntity()))FaunaInteractions.feedKill(m,e.getEntity(),l);
  }
  public static boolean suppressTarget(Mob m,LivingEntity target){
   if(!(m instanceof PathfinderMob a)||target==null||!(m.level() instanceof ServerLevel l)||!active(l)||managed(a))return false;
-  var p=profile(a);if(p==null||p.prey().isEmpty()||a.getLastHurtByMob()==target)return false;
+  var p=profile(a);if(p==null||p.prey().isEmpty()||a.getLastHurtByMob()==target||FaunaInteractions.defending(a,target))return false;
   var listed=p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()));
   return listed?!canHunt(a,target):target instanceof Animal;
  }
@@ -215,7 +216,7 @@ public final class FaunaRuntime {
   if(e.isCanceled()||!(e.getTarget() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l)||!e.getEntity().isShiftKeyDown()||!Survival.active(e.getEntity()))return;
   var p=profile(m);if(p==null||!p.taming())return;Player player=e.getEntity();
   if(e.getItemStack().isEmpty()){player.displayClientMessage(Component.translatable("message.worldlogic.fauna_trust",trust(m,player.getUUID())),true);return;}
-  if(!p.food().contains(BuiltInRegistries.ITEM.getKey(e.getItemStack().getItem()))||m.distanceToSqr(player)>16||!m.hasLineOfSight(player)||m.getTarget()!=null)return;
+  if(!p.food().contains(BuiltInRegistries.ITEM.getKey(e.getItemStack().getItem()))||m.distanceToSqr(player)>16||!m.hasLineOfSight(player)||m.getTarget()!=null||FaunaInteractions.guarding(m))return;
   if(trust(m,player.getUUID())>=100&&hunger(m)==0){
    e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);return;
   }

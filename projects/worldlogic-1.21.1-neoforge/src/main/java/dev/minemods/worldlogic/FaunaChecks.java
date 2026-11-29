@@ -25,6 +25,7 @@ final class FaunaChecks{
    var children=l.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,a.getBoundingBox().inflate(3),c->c!=a&&c!=b&&c.isBaby()&&c.getPersistentData().getBoolean("worldlogic_fauna_wild_birth"));
    created.addAll(children);require(children.size()==1&&FaunaRuntime.age(children.getFirst(),profile)==0,"one actual juvenile");
    require(FaunaSocial.relation(children.getFirst(),FaunaBehavior.PARENT).orElseThrow().equals(a.getUUID()),"actual parent identity");
+   require(FaunaInteractions.ownChild(a,children.getFirst())&&!FaunaInteractions.ownChild(b,children.getFirst()),"only actual parent protects offspring");
   }finally{a.discard();b.discard();created.forEach(net.minecraft.world.entity.Entity::discard);saved.forEach((pos,state)->l.setBlock(pos,state,2|16));}
  }
  static void verify(ServerLevel l,Animal a,Animal b){
@@ -59,6 +60,10 @@ final class FaunaChecks{
   require(!FaunaRuntime.canHunt(wolf,sheep),"sated predator");
   wolf.getPersistentData().putInt("worldlogic_hunger",60);require(FaunaRuntime.canHunt(wolf,sheep),"hungry explicit prey");
   require(!FaunaRuntime.canHunt(wolf,a),"unlisted prey");
+  require(FaunaInteractions.settings(wolf).packHunting()&&!FaunaInteractions.settings(a).packHunting(),"species specific pack opt-in");
+  for(int count=1;count<=8;count++)require(java.util.Arrays.stream(FaunaInteractions.shares(65,count)).sum()==65,"one finite kill credit");
+  var i=api.interactions(wolf).orElseThrow();require(i.huntTarget().isEmpty()&&i.profile().maxPack()==4,"actual interaction snapshot");
+  a.getPersistentData().putLong(FaunaInteractions.DEFEAT,l.getGameTime()+100);require(FaunaInteractions.defeated(a,l.getGameTime())&&!FaunaInteractions.defeated(a,l.getGameTime()+100),"persisted surrender cooldown");
   require(!FaunaBehavior.settings(wolf).groundForaging()&&FaunaBehavior.settings(a).groundForaging(),"species-specific ground diet");
   var fox=EntityType.FOX.create(l);require(fox!=null&&!FaunaBehavior.settings(fox).groundForaging()&&FaunaBehavior.settings(fox).activity()==WorldLogicFauna.Activity.NIGHT,"fox cannot graze");
   var behavior=api.behavior(a).orElseThrow();require(behavior.profile().groundForaging(),"behavior API reflects authoritative settings");
