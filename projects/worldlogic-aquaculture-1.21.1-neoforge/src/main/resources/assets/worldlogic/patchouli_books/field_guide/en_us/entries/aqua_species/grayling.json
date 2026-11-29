@@ -1,0 +1,21 @@
+{
+  "name": "Grayling",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_grayling",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_grayling",
+      "text": "Grayling wears its dorsal fin like a crown. Approach quietly.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:grayling",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() cold freshwater.$(br)$(bold)Temperature:$() 0–17 °C.$(br)$(bold)Salt:$() 0–2 g/kg.$(br)$(bold)Depth:$() 1+ blocks.$(br)$(bold)Food:$() plankton.$(br)$(bold)Mass:$() 100–200 g."
+    }
+  ]
+}

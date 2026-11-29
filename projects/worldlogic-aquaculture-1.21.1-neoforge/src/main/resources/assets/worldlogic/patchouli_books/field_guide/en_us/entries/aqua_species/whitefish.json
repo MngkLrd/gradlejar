@@ -1,0 +1,21 @@
+{
+  "name": "Whitefish",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_whitefish",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 10,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_whitefish",
+      "text": "Whitefish likes cool water and company. Your company is suspicious.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:whitefish",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() cold freshwater.$(br)$(bold)Temperature:$() 0–18 °C.$(br)$(bold)Salt:$() 0–5 g/kg.$(br)$(bold)Depth:$() 2+ blocks.$(br)$(bold)Food:$() plankton.$(br)$(bold)Mass:$() 100–320 g."
+    }
+  ]
+}

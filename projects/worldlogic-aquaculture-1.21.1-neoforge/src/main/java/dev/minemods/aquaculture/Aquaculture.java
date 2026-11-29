@@ -35,6 +35,8 @@ public final class Aquaculture {
  public static final String ID="aquaculture";
  public static final DeferredRegister<EntityType<?>> ENTITIES=DeferredRegister.create(Registries.ENTITY_TYPE,ID);
  public static final DeferredRegister<Item> ITEMS=DeferredRegister.create(Registries.ITEM,ID);
+ public static final Supplier<Item> STONE_SPEAR=ITEMS.register("stone_spear",()->new StoneSpear(new Item.Properties().durability(48)));
+ public static final Supplier<EntityType<ThrownStoneSpear>> SPEAR_PROJECTILE=ENTITIES.register("thrown_stone_spear",()->EntityType.Builder.<ThrownStoneSpear>of(ThrownStoneSpear::new,MobCategory.MISC).sized(.25f,.25f).clientTrackingRange(6).updateInterval(1).build(ID+":thrown_stone_spear"));
  public static final Map<String,Supplier<EntityType<Cod>>> TYPES=new LinkedHashMap<>();
  public static final Supplier<EntityType<RoeClutch>> ROE=ENTITIES.register("roe_clutch",()->EntityType.Builder.<RoeClutch>of(RoeClutch::new,MobCategory.MISC).sized(.65f,.35f).clientTrackingRange(6).build(ID+":roe_clutch"));
  public static final Map<MarineSpecies,Supplier<EntityType<MarineAnimal>>> MARINE=new EnumMap<>(MarineSpecies.class);
@@ -62,11 +64,11 @@ public final class Aquaculture {
  }
  public static final Supplier<CreativeModeTab> AQUA_TAB=TABS.register("aqua",()->CreativeModeTab.builder()
   .title(Component.translatable("itemGroup.aquaculture.aqua")).icon(()->new ItemStack(RAW.get("perch").get()))
-  .displayItems((parameters,output)->{RAW.values().forEach(item->output.accept(item.get()));EGGS.values().forEach(item->output.accept(item.get()));for(Species s:Species.ALL){output.accept(FishPortions.stack(s,dev.minemods.aquaculture.api.AquaApi.Preparation.RAW,100));output.accept(FishPortions.stack(s,dev.minemods.aquaculture.api.AquaApi.Preparation.COOKED,80));}}).build());
+  .displayItems((parameters,output)->{output.accept(STONE_SPEAR.get());RAW.values().forEach(item->output.accept(item.get()));EGGS.values().forEach(item->output.accept(item.get()));for(Species s:Species.ALL){output.accept(FishPortions.stack(s,dev.minemods.aquaculture.api.AquaApi.Preparation.RAW,100));output.accept(FishPortions.stack(s,dev.minemods.aquaculture.api.AquaApi.Preparation.COOKED,80));}}).build());
  public Aquaculture(IEventBus bus){
   ENTITIES.register(bus);ITEMS.register(bus);TABS.register(bus);FishCooking.SERIALIZERS.register(bus);bus.addListener(this::attributes);
   bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(()->{AquaPhysical.register();dev.minemods.aquaculture.api.AquaApi.register();dev.minemods.worldlogic.api.WorldLogicRecipes.registerProcessingProvider(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MOD_ID,"fish_cutting"),FishPortions::processing);}));
-  NeoForge.EVENT_BUS.addListener(AquaBreathing::breathe);NeoForge.EVENT_BUS.addListener(AquaBreathing::drown);NeoForge.EVENT_BUS.addListener(AquaSpawns::filter);NeoForge.EVENT_BUS.addListener(AquaSpawns::placement);NeoForge.EVENT_BUS.addListener(PopulationRuntime::tick);NeoForge.EVENT_BUS.addListener(PopulationRuntime::load);NeoForge.EVENT_BUS.addListener(PopulationRuntime::unload);NeoForge.EVENT_BUS.addListener(this::drops);NeoForge.EVENT_BUS.addListener(this::commands);
+  NeoForge.EVENT_BUS.addListener(AquaBreathing::breathe);NeoForge.EVENT_BUS.addListener(AquaBreathing::drown);NeoForge.EVENT_BUS.addListener(AquaFishing::onFished);NeoForge.EVENT_BUS.addListener(AquaSpawns::filter);NeoForge.EVENT_BUS.addListener(AquaSpawns::placement);NeoForge.EVENT_BUS.addListener(PopulationRuntime::tick);NeoForge.EVENT_BUS.addListener(PopulationRuntime::load);NeoForge.EVENT_BUS.addListener(PopulationRuntime::unload);NeoForge.EVENT_BUS.addListener(this::drops);NeoForge.EVENT_BUS.addListener(this::commands);
  }
  private void attributes(EntityAttributeCreationEvent e){
   for(MarineSpecies s:MarineSpecies.values())e.put(MARINE.get(s).get(),MarineAnimal.attributes(s).build());
@@ -170,6 +172,7 @@ public final class Aquaculture {
  }
  private void commands(RegisterCommandsEvent e){
   e.getDispatcher().register(Commands.literal("aquaculture").requires(src->src.hasPermission(2))
+   .then(Commands.literal("fishing_selftest").executes(c->{try{FishingChecks.run(c.getSource().getLevel());}catch(RuntimeException|LinkageError failure){return qaFailure(c.getSource(),failure);}c.getSource().sendSuccess(()->Component.literal("AQUA_FISHING_PASS"),false);return Command.SINGLE_SUCCESS;}))
    .then(Commands.literal("portion_selftest").executes(c->{
     try{PortionChecks.run(c.getSource().getLevel());}catch(RuntimeException|LinkageError failure){return qaFailure(c.getSource(),failure);}
     c.getSource().sendSuccess(()->Component.literal("AQUA_PORTION_36_PASS"),false);return Command.SINGLE_SUCCESS;
@@ -184,7 +187,7 @@ public final class Aquaculture {
    }))
    .then(Commands.literal("content_selftest").executes(c->{
     try{AquaContentChecks.run(c.getSource().getLevel());}catch(RuntimeException|LinkageError failure){return qaFailure(c.getSource(),failure);}
-    c.getSource().sendSuccess(()->Component.literal("AQUA_CONTENT_152_PASS"),false);return Command.SINGLE_SUCCESS;
+    c.getSource().sendSuccess(()->Component.literal("AQUA_CONTENT_153_PASS"),false);return Command.SINGLE_SUCCESS;
    }))
    .then(Commands.literal("physical_selftest").executes(c->{
     try{AquaPhysicalChecks.run(c.getSource().getLevel());}catch(RuntimeException|LinkageError failure){return qaFailure(c.getSource(),failure);}c.getSource().sendSuccess(()->Component.literal("AQUA_PHYSICAL_PASS"),false);return Command.SINGLE_SUCCESS;

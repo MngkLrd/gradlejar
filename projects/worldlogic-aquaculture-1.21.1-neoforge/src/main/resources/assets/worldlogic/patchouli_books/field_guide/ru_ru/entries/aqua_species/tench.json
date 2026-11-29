@@ -1,0 +1,21 @@
+{
+  "name": "Линь",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_tench",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_tench",
+      "text": "Линь любит тихую воду. Спешка здесь — верный способ поужинать воздухом.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:tench",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() болота и тихие воды.$(br)$(bold)Температура:$() 6…30 °C.$(br)$(bold)Соль:$() 0–4 г/кг.$(br)$(bold)Глубина:$() от 2 бл.$(br)$(bold)Корм:$() донные беспозвоночные.$(br)$(bold)Масса:$() 100–300 г."
+    }
+  ]
+}

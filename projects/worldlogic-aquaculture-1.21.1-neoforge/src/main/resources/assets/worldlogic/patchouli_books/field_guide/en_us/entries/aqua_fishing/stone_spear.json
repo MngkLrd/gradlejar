@@ -1,0 +1,19 @@
+{
+  "name": "Stone spear",
+  "category": "worldlogic:aqua_fishing",
+  "icon": "aquaculture:stone_spear",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "aquaculture:stone_spear",
+      "text": "Two sticks, cobblestone and a little hope. Arrange them diagonally."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:stone_spear",
+      "text": "Hold use, aim and release. A real projectile hits fish. Recover the spear after impact; 48 uses."
+    }
+  ]
+}

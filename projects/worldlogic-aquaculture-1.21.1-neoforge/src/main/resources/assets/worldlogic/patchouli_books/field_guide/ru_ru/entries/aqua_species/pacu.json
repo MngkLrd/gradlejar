@@ -1,0 +1,21 @@
+{
+  "name": "Паку",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_pacu",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 21,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_pacu",
+      "text": "Паку — любитель растительной еды. Не все зубастые создания мечтают съесть тебя.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:pacu",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() тёплая пресная вода.$(br)$(bold)Температура:$() 22…34 °C.$(br)$(bold)Соль:$() 0–3 г/кг.$(br)$(bold)Глубина:$() от 3 бл.$(br)$(bold)Корм:$() водные растения.$(br)$(bold)Масса:$() 200–1000 г."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Wels catfish",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_catfish",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 12,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_catfish",
+      "text": "Catfish has whiskers. That does not make it your friend.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:catfish",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() wetlands and quiet waters.$(br)$(bold)Temperature:$() 8–30 °C.$(br)$(bold)Salt:$() 0–3 g/kg.$(br)$(bold)Depth:$() 3+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 200–800 g."
+    }
+  ]
+}

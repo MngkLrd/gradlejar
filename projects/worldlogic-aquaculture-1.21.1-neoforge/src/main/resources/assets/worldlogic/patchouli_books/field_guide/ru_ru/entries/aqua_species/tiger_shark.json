@@ -1,0 +1,19 @@
+{
+  "name": "Тигровая акула",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:tiger_shark_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 37,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:tiger_shark",
+      "scale": 0.47619047619047616,
+      "text": "Тигровая акула: тёплые моря и охота. Твои ноги не предназначены для дегустации."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Где:$() море, солёность от 22 г/кг.$(br)Температура 19…34 °C.$(br)Глубина от 5 блоков.$(br)Длина до 4.2 м.$(br)Это не обычный улов. Держи дистанцию."
+    }
+  ]
+}

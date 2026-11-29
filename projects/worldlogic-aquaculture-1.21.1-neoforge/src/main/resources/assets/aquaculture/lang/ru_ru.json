@@ -214,5 +214,8 @@
   "item.aquaculture.raw_mahi_mahi_portion": "Сырая порция: Махи-махи",
   "item.aquaculture.cooked_mahi_mahi_portion": "Приготовленная порция: Махи-махи",
   "item.aquaculture.raw_parrotfish_portion": "Сырая порция: Рыба-попугай",
-  "item.aquaculture.cooked_parrotfish_portion": "Приготовленная порция: Рыба-попугай"
+  "item.aquaculture.cooked_parrotfish_portion": "Приготовленная порция: Рыба-попугай",
+  "item.aquaculture.stone_spear": "Каменное рыболовное копьё",
+  "entity.aquaculture.thrown_stone_spear": "Брошенное рыболовное копьё",
+  "aquaculture.fishing.empty": "Никто не клюнул. Поищи живую рыбу у берега."
 }

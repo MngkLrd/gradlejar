@@ -1,0 +1,21 @@
+{
+  "name": "Пикша",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_haddock",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 28,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_haddock",
+      "text": "Пикша — холодноводная рыба. У неё пятно на боку, не дефект текстуры.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:haddock",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() прохладное море.$(br)$(bold)Температура:$() 0…18 °C.$(br)$(bold)Соль:$() 20–39 г/кг.$(br)$(bold)Глубина:$() от 4 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 140–400 г."
+    }
+  ]
+}

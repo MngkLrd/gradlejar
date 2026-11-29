@@ -1,0 +1,19 @@
+{
+  "name": "Great white shark",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:great_white_shark_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 36,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:great_white_shark",
+      "scale": 0.3846153846153846,
+      "text": "Great white: hunts and bites with its snout. Do not test reach with your body."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Habitat:$() sea, at least 22 g/kg salt.$(br)Temperature 5–26 °C.$(br)Depth 7+ blocks.$(br)Length up to 5.2 m.$(br)Not ordinary fishing prey. Keep your distance."
+    }
+  ]
+}

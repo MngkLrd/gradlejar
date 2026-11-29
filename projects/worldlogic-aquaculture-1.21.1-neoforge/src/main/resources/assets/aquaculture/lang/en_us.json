@@ -214,5 +214,8 @@
   "item.aquaculture.raw_mahi_mahi_portion": "Raw Mahi-mahi portion",
   "item.aquaculture.cooked_mahi_mahi_portion": "Cooked Mahi-mahi portion",
   "item.aquaculture.raw_parrotfish_portion": "Raw Parrotfish portion",
-  "item.aquaculture.cooked_parrotfish_portion": "Cooked Parrotfish portion"
+  "item.aquaculture.cooked_parrotfish_portion": "Cooked Parrotfish portion",
+  "item.aquaculture.stone_spear": "Stone fishing spear",
+  "entity.aquaculture.thrown_stone_spear": "Thrown fishing spear",
+  "aquaculture.fishing.empty": "Nothing nearby took the hook. Try a populated shore."
 }

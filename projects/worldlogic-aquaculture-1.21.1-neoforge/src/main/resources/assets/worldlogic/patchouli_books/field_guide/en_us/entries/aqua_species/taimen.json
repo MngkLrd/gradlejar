@@ -1,0 +1,21 @@
+{
+  "name": "Taimen",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_taimen",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_taimen",
+      "text": "Taimen looks huge. That is not a license to run a meat factory.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:taimen",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() cold freshwater.$(br)$(bold)Temperature:$() 1–19 °C.$(br)$(bold)Salt:$() 0–2 g/kg.$(br)$(bold)Depth:$() 3+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 200–800 g."
+    }
+  ]
+}

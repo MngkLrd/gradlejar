@@ -1,0 +1,21 @@
+{
+  "name": "Рыба-попугай",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_parrotfish",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 35,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_parrotfish",
+      "text": "Рыба-попугай любит растения. Не жди, что она повторит твои ругательства.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:parrotfish",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() тёплое море.$(br)$(bold)Температура:$() 21…34 °C.$(br)$(bold)Соль:$() 25–40 г/кг.$(br)$(bold)Глубина:$() от 2 бл.$(br)$(bold)Корм:$() водные растения.$(br)$(bold)Масса:$() 100–300 г."
+    }
+  ]
+}

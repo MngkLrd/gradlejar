@@ -134,6 +134,9 @@ public final class FishEcology {
    boolean noisy=player.isSprinting()||player.getDeltaMovement().horizontalDistance()>.13||player.swinging;
    if(d<(noisy?36:4)&&d<dangerDistance){danger=player.position();dangerDistance=d;}
   }
+  for(ThrownStoneSpear spear:l.getEntitiesOfClass(ThrownStoneSpear.class,f.getBoundingBox().inflate(4))){
+   double d=f.distanceToSqr(spear);if(d<dangerDistance&&spear.getDeltaMovement().lengthSqr()>.04){danger=spear.position();dangerDistance=d;}
+  }
   for(Fish other:neighbors){
    if(canHunt(other,Aquaculture.species(other),f,s)){
     double d=f.distanceToSqr(other);
@@ -186,6 +189,7 @@ public final class FishEcology {
     }
    }
   }
+  if(AquaFishing.bait(l,f,s))return;
   if(sample&&FishLife.courtship(l,f,s)){tag.putString("wl_fish_activity","courtship");return;}
   if(RiverBehavior.step(l,f,s))return;
   Vec3 school=schoolTarget(f,s,neighbors);

@@ -1,0 +1,19 @@
+{
+  "name": "Нарвал",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:narwhal_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 38,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:narwhal",
+      "scale": 0.4166666666666667,
+      "text": "Нарвал поднимается за воздухом. Рог не даёт ему обязанности колоть тебе лёд."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Где:$() море, солёность от 22 г/кг.$(br)Температура -2…12 °C.$(br)Глубина от 5 блоков.$(br)Длина до 4.8 м.$(br)Это не обычный улов. Держи дистанцию."
+    }
+  ]
+}

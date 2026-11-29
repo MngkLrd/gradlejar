@@ -1,0 +1,21 @@
+{
+  "name": "Tilapia",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_tilapia",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_tilapia",
+      "text": "Tilapia likes warmth and greenery. At least someone picked a good holiday.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:tilapia",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() warm freshwater.$(br)$(bold)Temperature:$() 19–34 °C.$(br)$(bold)Salt:$() 0–12 g/kg.$(br)$(bold)Depth:$() 1+ blocks.$(br)$(bold)Food:$() aquatic plants.$(br)$(bold)Mass:$() 100–200 g."
+    }
+  ]
+}

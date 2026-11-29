@@ -1,0 +1,19 @@
+{
+  "name": "Разделка и готовка",
+  "category": "worldlogic:aqua_fishing",
+  "icon": "aquaculture:raw_perch_portion",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_perch",
+      "text": "Не ешь целиком. Рыба в основной руке, ножницы во второй. Присядь и нажми ПКМ. Получишь от одной до четырёх порций; кости и внутренности удаляются."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:cooked_perch_portion",
+      "text": "Положи сырую порцию в печь, коптильню или на костёр. При готовке часть воды уйдёт, масса уменьшится. Метаболизм сам рассчитает пищевую ценность."
+    }
+  ]
+}

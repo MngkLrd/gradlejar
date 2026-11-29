@@ -59,6 +59,11 @@ public final class Fish extends Cod {
    }
    return level().isClientSide?InteractionResult.SUCCESS:InteractionResult.CONSUME;
   }
+  if(s!=null&&food.isEmpty()&&!player.isShiftKeyDown()&&AquaFishing.handEligible(this,s,player)){
+   if(level().isClientSide)return InteractionResult.SUCCESS;
+   if(level() instanceof net.minecraft.server.level.ServerLevel l&&AquaFishing.capture(l,this,player,position()))return InteractionResult.CONSUME;
+   return InteractionResult.FAIL;
+  }
   if(s!=null&&!food.isEmpty()&&food.is(FishFeeding.foodTag(s))){
    if(level().isClientSide)return InteractionResult.SUCCESS;
    var result=FishFeeding.offer(this,s,food,player.getAbilities().instabuild);

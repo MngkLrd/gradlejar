@@ -1,0 +1,19 @@
+{
+  "name": "Большая белая акула",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:great_white_shark_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 36,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:great_white_shark",
+      "scale": 0.3846153846153846,
+      "text": "Белая акула: видит добычу, кусает мордой. Не проверяй дистанцию своим телом."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Где:$() море, солёность от 22 г/кг.$(br)Температура 5…26 °C.$(br)Глубина от 7 блоков.$(br)Длина до 5.2 м.$(br)Это не обычный улов. Держи дистанцию."
+    }
+  ]
+}

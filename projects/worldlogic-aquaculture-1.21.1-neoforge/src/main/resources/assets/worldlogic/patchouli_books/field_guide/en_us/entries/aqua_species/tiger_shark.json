@@ -1,0 +1,19 @@
+{
+  "name": "Tiger shark",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:tiger_shark_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 37,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:tiger_shark",
+      "scale": 0.47619047619047616,
+      "text": "Tiger shark: warm seas and hunting. Your legs are not a tasting menu."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Habitat:$() sea, at least 22 g/kg salt.$(br)Temperature 19–34 °C.$(br)Depth 5+ blocks.$(br)Length up to 4.2 m.$(br)Not ordinary fishing prey. Keep your distance."
+    }
+  ]
+}

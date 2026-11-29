@@ -1,0 +1,21 @@
+{
+  "name": "Окунь",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_perch",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_perch",
+      "text": "Окунь носит полосы, будто уже отсидел за нападение на мальков.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:perch",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() умеренная пресная вода.$(br)$(bold)Температура:$() 2…25 °C.$(br)$(bold)Соль:$() 0–5 г/кг.$(br)$(bold)Глубина:$() от 1 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 100–200 г."
+    }
+  ]
+}

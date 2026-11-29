@@ -1,0 +1,19 @@
+{
+  "name": "Морская змея",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:sea_snake_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 41,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:sea_snake",
+      "scale": 0.65,
+      "text": "Морская змея дышит воздухом и защищается. Не гладь незнакомые шнуры."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Где:$() море, солёность от 22 г/кг.$(br)Температура 22…36 °C.$(br)Глубина от 2 блоков.$(br)Длина до 1.5 м.$(br)Это не обычный улов. Держи дистанцию."
+    }
+  ]
+}

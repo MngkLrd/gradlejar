@@ -1,0 +1,21 @@
+{
+  "name": "Rudd",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_rudd",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 16,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_rudd",
+      "text": "Rudd dresses for a party. It is still a fish.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:rudd",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() wetlands and quiet waters.$(br)$(bold)Temperature:$() 5–29 °C.$(br)$(bold)Salt:$() 0–4 g/kg.$(br)$(bold)Depth:$() 1+ blocks.$(br)$(bold)Food:$() aquatic plants.$(br)$(bold)Mass:$() 90–200 g."
+    }
+  ]
+}

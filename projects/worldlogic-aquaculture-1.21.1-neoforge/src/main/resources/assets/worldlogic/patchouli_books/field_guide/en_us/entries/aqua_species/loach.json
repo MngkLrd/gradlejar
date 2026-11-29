@@ -1,0 +1,21 @@
+{
+  "name": "Weather loach",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_loach",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 14,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_loach",
+      "text": "Loach hides near the bed. Congratulations, dinner is underfoot.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:loach",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() wetlands and quiet waters.$(br)$(bold)Temperature:$() 3–29 °C.$(br)$(bold)Salt:$() 0–2 g/kg.$(br)$(bold)Depth:$() 1+ blocks.$(br)$(bold)Food:$() benthos.$(br)$(bold)Mass:$() 40–140 g."
+    }
+  ]
+}

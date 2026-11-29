@@ -1,0 +1,21 @@
+{
+  "name": "Лещ",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_bream",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_bream",
+      "text": "Лещ плоский и неторопливый. Не путай его с плиткой пола.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:bream",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() умеренная пресная вода.$(br)$(bold)Температура:$() 4…27 °C.$(br)$(bold)Соль:$() 0–4 г/кг.$(br)$(bold)Глубина:$() от 3 бл.$(br)$(bold)Корм:$() водные растения.$(br)$(bold)Масса:$() 130–500 г."
+    }
+  ]
+}

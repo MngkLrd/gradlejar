@@ -1,0 +1,21 @@
+{
+  "name": "Tench",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_tench",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_tench",
+      "text": "Tench likes calm water. Rush and dine on air.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:tench",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() wetlands and quiet waters.$(br)$(bold)Temperature:$() 6–30 °C.$(br)$(bold)Salt:$() 0–4 g/kg.$(br)$(bold)Depth:$() 2+ blocks.$(br)$(bold)Food:$() benthos.$(br)$(bold)Mass:$() 100–300 g."
+    }
+  ]
+}

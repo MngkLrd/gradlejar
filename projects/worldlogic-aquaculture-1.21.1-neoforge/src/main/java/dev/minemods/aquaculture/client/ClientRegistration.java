@@ -22,6 +22,7 @@ public final class ClientRegistration {
  @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){
   for(MarineSpecies s:MarineSpecies.values())e.registerEntityRenderer(Aquaculture.MARINE.get(s).get(),ctx->new MarineRenderer(ctx,s));
   e.registerEntityRenderer(Aquaculture.ROE.get(),RoeRenderer::new);
+  e.registerEntityRenderer(Aquaculture.SPEAR_PROJECTILE.get(),SpearRenderer::new);
   for(var s:Species.ALL)e.registerEntityRenderer(Aquaculture.TYPES.get(s.id()).get(),ctx->new RegionalFishRenderer(ctx,s));
  }
  private static final class RegionalFishRenderer extends MobRenderer<Cod,AquaFishModel>{

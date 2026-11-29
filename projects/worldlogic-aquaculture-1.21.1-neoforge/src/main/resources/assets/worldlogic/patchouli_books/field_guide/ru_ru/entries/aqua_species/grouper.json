@@ -1,0 +1,21 @@
+{
+  "name": "Групер",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_grouper",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 32,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_grouper",
+      "text": "Групер любит тёплое море и укрытия. Из его дома не получится уютная рыболовная лавка.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:grouper",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() тёплое море.$(br)$(bold)Температура:$() 20…34 °C.$(br)$(bold)Соль:$() 24–40 г/кг.$(br)$(bold)Глубина:$() от 4 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 180–800 г."
+    }
+  ]
+}

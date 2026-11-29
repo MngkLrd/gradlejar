@@ -3182,6 +3182,43 @@
         "context_view": "Raw and cooked use same serving silhouette with preparation-specific palette; separate species names and masses in tooltip.",
         "context_type": "icon_family"
       }
+    },
+    "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/resources/assets/aquaculture/textures/item/stone_spear.png": {
+      "sha256": "a9ff252b346267910e145cf9acc7748636731a08b687a4ae445171f063fbe87b",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/stone_sword",
+          "minecraft": "1.21.1",
+          "sha256": "07aecbf30be9ccac9f4dec994f3cf75384596e9c1308ff75ba2dd1f73c990851"
+        }
+      ],
+      "comparison": "Original diagonal primitive spear: extended wood shaft, small chipped stone tip rather than the sword's short handle and broad blade. Native 16x16 comparison.",
+      "findings": {
+        "silhouette": "Long narrow diagonal shaft with widened asymmetrical triangular tip and open surrounding space.",
+        "cluster_structure": "Continuous shaft ramp, bounded grey point and warm lashing pixels.",
+        "micro_contrast": "Pale tip edge stands against darker grey chip; restrained wood highlight against brown shadow.",
+        "light_and_volume": "Top-right stone bevel is brighter, bottom-left edge and shaft underside darker.",
+        "material_continuity": "Continuous brown wood ramp connects to muted fiber and distinct stone cluster.",
+        "edge_variation": "Chipped tip steps by individual pixels while shaft remains narrow and straight.",
+        "variant_identity": "No sword crossguard or broad blade; recognizable long primitive fishing spear.",
+        "vanilla_comparison": "Stone sword uses the same bottom-left to top-right orientation and material contrast, not the same silhouette.",
+        "functional_material_cues": "Stone point, binding and long wooden shaft visibly match the three-ingredient crafting intent."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/stone_sword",
+        "reference_minecraft": "1.21.1",
+        "custom_reason": "A primitive thrown spear has no exact vanilla item analogue; stone sword is a close same-material diagonal tool comparator.",
+        "reference_source": "Actual version-pinned misode/mcmeta 1.21.1-assets stone sword PNG, viewed and SHA-256 verified.",
+        "applied_pattern": "Readable diagonal tool silhouette, small stone bevel cluster and restrained wood ramp.",
+        "reference_limit": "Sword geometry differs from shaft and tip; custom flight uses the original item sprite.",
+        "native_view": "16x16 authored RGBA PNG inspected at native size and 12x nearest-neighbor enlargement.",
+        "context_view": "Transparent pixel-art item on dark field, handheld model and fixed display context supplied; client render not run.",
+        "context_type": "icon_family"
+      }
     }
   }
 }

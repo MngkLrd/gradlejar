@@ -22,7 +22,7 @@ public final class PopulationRuntime {
  }
  private static synchronized List<Long> batch(ServerLevel l){
   var q=ACTIVE.get(l);if(q==null||q.isEmpty())return List.of();
-  List<Long> batch=new ArrayList<>();int n=Math.min(12,q.size());
+  List<Long> batch=new ArrayList<>();int n=Math.min(24,q.size());
   for(int i=0;i<n;i++){long k=q.getFirst();q.remove(k);q.add(k);batch.add(k);}return batch;
  }
  public static void tick(ServerTickEvent.Post e){
@@ -35,8 +35,8 @@ public final class PopulationRuntime {
  static void seed(ServerLevel l,ChunkPos c){
   var random=l.random;
   BlockPos fallback=null;
-  // Three bounded surface probes in the already entity-ticking chunk; prefer banks before open water.
-  for(int attempt=0;attempt<3;attempt++){
+  // Five bounded surface probes in the already entity-ticking chunk; prefer banks before open water.
+  for(int attempt=0;attempt<5;attempt++){
    int x=c.getMinBlockX()+random.nextInt(16),z=c.getMinBlockZ()+random.nextInt(16);
    if(!l.hasChunkAt(new BlockPos(x,l.getSeaLevel(),z)))continue;
    int surface=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z)-1;

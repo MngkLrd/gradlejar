@@ -1,0 +1,19 @@
+{
+  "name": "Электрический скат",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:electric_ray_spawn_egg",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 42,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:electric_ray",
+      "scale": 0.65,
+      "text": "Электрический скат заряжает разряд при угрозе. Не путай его с батарейкой."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Где:$() море, солёность от 22 г/кг.$(br)Температура 7…32 °C.$(br)Глубина от 3 блоков.$(br)Длина до 1.1 м.$(br)Это не обычный улов. Держи дистанцию."
+    }
+  ]
+}

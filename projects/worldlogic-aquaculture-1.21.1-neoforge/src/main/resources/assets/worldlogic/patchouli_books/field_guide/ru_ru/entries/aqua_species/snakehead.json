@@ -1,0 +1,21 @@
+{
+  "name": "Змееголов",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_snakehead",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_snakehead",
+      "text": "Змееголов прячется у берега. Следи за водой, а не за собственным отражением.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:snakehead",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() тёплая пресная вода.$(br)$(bold)Температура:$() 17…34 °C.$(br)$(bold)Соль:$() 0–5 г/кг.$(br)$(bold)Глубина:$() от 1 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 160–600 г."
+    }
+  ]
+}

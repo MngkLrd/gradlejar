@@ -1,0 +1,21 @@
+{
+  "name": "Барракуда",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_barracuda",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 31,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_barracuda",
+      "text": "Барракуда выглядит как аргумент против купания. Не подходи шумно.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:barracuda",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() тёплое море.$(br)$(bold)Температура:$() 19…34 °C.$(br)$(bold)Соль:$() 20–40 г/кг.$(br)$(bold)Глубина:$() от 2 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 180–800 г."
+    }
+  ]
+}

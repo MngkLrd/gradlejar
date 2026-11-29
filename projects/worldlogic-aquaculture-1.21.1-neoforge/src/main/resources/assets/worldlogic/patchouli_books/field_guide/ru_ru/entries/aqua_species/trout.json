@@ -1,0 +1,21 @@
+{
+  "name": "Форель",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_trout",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_trout",
+      "text": "Форель любит холодную воду. Устрой ей горячую ванну — и потеряешь ужин.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:trout",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() холодная пресная вода.$(br)$(bold)Температура:$() 1…19 °C.$(br)$(bold)Соль:$() 0–3 г/кг.$(br)$(bold)Глубина:$() от 1 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 130–360 г."
+    }
+  ]
+}

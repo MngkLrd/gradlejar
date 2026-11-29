@@ -1,0 +1,21 @@
+{
+  "name": "Arapaima",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_arapaima",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 19,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_arapaima",
+      "text": "Arapaima is enormous; game-scale meals are not a monthly pantry.$(br2)Approach quietly. Sneak + empty hand to inspect.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:arapaima",
+      "scale": 0.8,
+      "text": "$(bold)Habitat:$() warm freshwater.$(br)$(bold)Temperature:$() 23–34 °C.$(br)$(bold)Salt:$() 0–3 g/kg.$(br)$(bold)Depth:$() 4+ blocks.$(br)$(bold)Food:$() small fish.$(br)$(bold)Mass:$() 160–660 g."
+    }
+  ]
+}

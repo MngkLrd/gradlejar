@@ -132,6 +132,24 @@
         "worldlogic:material_properties"
       ],
       "integration_review": "Inspected Metabolism API v1 rev6 and actual FoodProfiles/finish path; ordinary FOOD completion only, peer nutrition profiles still pending #259. Core owns registry and physical result; Aqua owns real edible yield and preparation. 0.4.7: owner-approved gameplay-scale masses, legacy one-time normalization and max four portions; all consumers use identical mass."
+    },
+    {
+      "id": "real_fishing",
+      "source_paths": [
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/AquaFishing.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/StoneSpear.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/ThrownStoneSpear.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/mixin/FishingHookMixin.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/FishEcology.java",
+        "projects/worldlogic-aquaculture-1.21.1-neoforge/src/main/java/dev/minemods/aquaculture/PopulationRuntime.java"
+      ],
+      "provides": [],
+      "consumes": [
+        "worldlogic:environment",
+        "worldlogic:material_properties"
+      ],
+      "integration_review": "Real entity capture uses existing Aqua population and catch ownership, Core water classification and physical provider; normal projectile damage and no peer physiology writes. Patchouli optional addon resources extend Core guide.",
+      "no_public_surface_reason": "Player actions are internal server-side transactions; existing portion API exposes downstream edible data."
     }
   ],
   "tests": [

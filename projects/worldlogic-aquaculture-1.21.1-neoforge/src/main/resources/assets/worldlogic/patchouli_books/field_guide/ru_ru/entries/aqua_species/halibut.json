@@ -1,0 +1,21 @@
+{
+  "name": "Палтус",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_halibut",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 27,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_halibut",
+      "text": "Палтус лежит у дна. Море приготовило тебе плоский сюрприз.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:halibut",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() прохладное море.$(br)$(bold)Температура:$() -2…17 °C.$(br)$(bold)Соль:$() 20–39 г/кг.$(br)$(bold)Глубина:$() от 5 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 160–660 г."
+    }
+  ]
+}

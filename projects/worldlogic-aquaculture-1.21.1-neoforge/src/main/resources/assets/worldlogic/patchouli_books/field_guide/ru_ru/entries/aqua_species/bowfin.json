@@ -1,0 +1,21 @@
+{
+  "name": "Амия",
+  "category": "worldlogic:aqua_species",
+  "icon": "aquaculture:raw_bowfin",
+  "flag": "mod:worldlogic_aqua",
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "aquaculture:raw_bowfin",
+      "text": "Амия напоминает древнего хищника. Ей не нужна твоя оценка внешности.$(br2)Подкрадись. Shift + пустая рука — осмотр.",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:entity",
+      "entity": "aquaculture:bowfin",
+      "scale": 0.8,
+      "text": "$(bold)Где:$() болота и тихие воды.$(br)$(bold)Температура:$() 10…31 °C.$(br)$(bold)Соль:$() 0–4 г/кг.$(br)$(bold)Глубина:$() от 2 бл.$(br)$(bold)Корм:$() мелкая рыба.$(br)$(bold)Масса:$() 160–600 г."
+    }
+  ]
+}
