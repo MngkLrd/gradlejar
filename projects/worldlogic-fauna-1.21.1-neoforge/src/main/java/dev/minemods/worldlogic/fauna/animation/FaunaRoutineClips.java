@@ -117,7 +117,7 @@ public final class FaunaRoutineClips {
         if(t.mid())out.add(hold("tail_mid",n,rot(0,p.midYaw(),0)));
         if(t.tip())out.add(hold("tail_tip",n,rot(p.tipPitch(),p.tipYaw(),0)));
         // Fade in once on REST entry; the looping pose holds rather than standing each cycle.
-        // Core handles cancellation and a grounded, bounded stand-up blend.
+        // Fauna stops the clip on the authoritative mode change; Core blends it out.
         return new Clip(n,true,16,12,out);
     }
     private static Clip forage(Tuning t){
