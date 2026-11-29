@@ -8,7 +8,7 @@ import dev.minemods.worldlogic.AnimationRuntime;
 /** Common API. No client class references; safe on a dedicated server. */
 public final class WorldLogicAnimations{
  private WorldLogicAnimations(){}
- public static final int API_VERSION=1,API_REVISION=1;
+ public static final int API_VERSION=1,API_REVISION=2;
  /** Core-selected visual routines; never gameplay commands. */
  public enum Routine{IDLE,FORAGE,REST,GUARD,RIVAL}
  public enum Curve{LINEAR,SMOOTH,STEP}
