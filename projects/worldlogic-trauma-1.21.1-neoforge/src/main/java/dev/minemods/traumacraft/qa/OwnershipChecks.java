@@ -12,6 +12,7 @@ import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import java.util.LinkedHashMap;
 
 /** Real registered damage-event listener on official server; emulates Core ownership switch state. */
@@ -19,8 +20,15 @@ public final class OwnershipChecks {
     private OwnershipChecks(){}
     private static void require(boolean value,String label){if(!value)throw new IllegalStateException("Ownership QA: "+label);}
     private static float post(ServerPlayer p,DamageSource source,float amount){
-        var e=new LivingDamageEvent.Pre(p,new DamageContainer(source,amount));
-        NeoForge.EVENT_BUS.post(e);return e.getNewDamage();
+        float oldHealth=p.getHealth(),oldAbsorption=p.getAbsorptionAmount();
+        var container=new DamageContainer(source,amount);
+        NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(p,container));
+        var e=new LivingDamageEvent.Pre(p,container);
+        NeoForge.EVENT_BUS.post(e);
+        if(e.getNewDamage()>0)NeoForge.EVENT_BUS.post(new LivingDamageEvent.Post(p,container));
+        require(p.getHealth()==oldHealth&&p.getAbsorptionAmount()==oldAbsorption,
+                "vanilla health and absorption restored after accepted damage Post");
+        return e.getNewDamage();
     }
     public static void verify(ServerPlayer p){
         var saved=Rules.snapshot();
@@ -34,10 +42,12 @@ public final class OwnershipChecks {
             require(!WorldLogicApi.ruleEnabled("injuries")&&!WorldLogicApi.ruleEnabled("shoulder_impact"),"Core legacy rules disabled");
             var b=BodyStates.get(p);b.reset();
             require(WorldLogicBridge.injuryEnabled(p)&&WorldLogicBridge.functionsEnabled(p),"Trauma stays active when Core delegates");
-            require(post(p,p.damageSources().fall(),5)==0,"vanilla HP damage disabled for nonlethal anatomical fall");
+            float fallBacking=post(p,p.damageSources().fall(),5);
+            require(fallBacking>0&&fallBacking<=.0011f,"tiny accepted backing damage preserves projectile/hit success");
             require(b.health(BodyPart.LEFT_LEG)==45&&b.health(BodyPart.RIGHT_LEG)==45&&b.fractured(BodyPart.LEFT_LEG)&&b.fractured(BodyPart.RIGHT_LEG),"one registered fall event damages legs exactly once");
             require(b.health(BodyPart.HEAD)==35&&b.health(BodyPart.CHEST)==85,"unrelated regions untouched");
-            require(post(p,p.damageSources().inFire(),2)==0,"vanilla damage disabled for nonlethal fire");
+            float fireBacking=post(p,p.damageSources().inFire(),2);
+            require(fireBacking>0&&fireBacking<=.0011f,"tiny accepted backing damage preserves fire event success");
             require(b.health(BodyPart.CHEST)==79&&(b.wounds(BodyPart.CHEST)&WoundKind.BURN.bit)!=0,"registered fire event still damages anatomy");
             post(p,p.damageSources().fall(),0);
             require(b.health(BodyPart.LEFT_LEG)==45,"zero damage ignored");
