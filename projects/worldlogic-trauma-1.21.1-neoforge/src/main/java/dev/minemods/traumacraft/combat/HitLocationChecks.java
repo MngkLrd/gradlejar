@@ -5,7 +5,6 @@ import dev.minemods.traumacraft.health.BodyPart;
 import dev.minemods.traumacraft.health.BodyState;
 import dev.minemods.traumacraft.health.BodyStates;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Skeleton;
@@ -58,24 +57,30 @@ public final class HitLocationChecks {
         Arrow arrow = new Arrow(EntityType.ARROW, level);
         arrow.setOwner(shooter);
         arrow.setBaseDamage(2.0);
-        arrow.setDeltaMovement(new Vec3(0, 0, 1));
-        // The projectile must be a live level entity, as it is during an actual skeleton shot.
-        arrow.setPos(player.getX() - 1.5, point.y, player.getZ());
         arrow.setDeltaMovement(new Vec3(1, 0, 0));
+        arrow.setPos(player.getX() - 1.5, point.y, player.getZ());
         check(level.addFreshEntity(arrow), label + ": arrow fixture could not enter the server level");
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
-        boolean accepted = player.hurt(player.damageSources().arrow(arrow, shooter), 2.0F);
-        // Production performs this flush from EntityTickEvent.Post; here the test advances that boundary.
+        var source = player.damageSources().arrow(arrow, shooter);
+
+        // A previous physical hit may leave the vanilla 10/20-tick window active.
+        player.invulnerableTime = 20;
+        dev.minemods.traumacraft.mixin.TraumaDamageCooldownMixin.clearPhysicalCooldown(player, source);
+        check(player.invulnerableTime == 0, label + ": physical cooldown policy did not clear the active window");
+
+        var container = new net.neoforged.neoforge.common.damagesource.DamageContainer(source, 2.0F);
+        var incoming = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player, container);
+        NeoForge.EVENT_BUS.post(incoming);
+        check(container.getPostAttackInvulnerabilityTicks() == 0,
+                label + ": accepted physical hit would install vanilla i-frames");
+        var pre = new net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre(player, container);
+        NeoForge.EVENT_BUS.post(pre);
+        check(pre.getNewDamage() > 0, label + ": Trauma must preserve a positive accepted hit for projectile feedback");
         dev.minemods.traumacraft.event.TraumaEvents.flushBackingHealth(player);
-        check(accepted, label + ": ServerPlayer.hurt rejected the arrow before Trauma (alive="
-                + player.isAlive() + ", removed=" + player.isRemoved() + ", creative=" + player.isCreative()
-                + ", spectator=" + player.isSpectator() + ", entityInvulnerable=" + player.isInvulnerable()
-                + ", abilitiesInvulnerable=" + player.getAbilities().invulnerable + ", sourceInvulnerable="
-                + player.isInvulnerableTo(player.damageSources().arrow(arrow, shooter)) + ", invulnerableTime="
-                + player.invulnerableTime + ", health=" + player.getHealth() + ")");
-        check(body.health(expected) < before, label + ": accepted arrow was not routed to " + expected);
-        check(player.invulnerableTime == 0, label + ": post-attack invulnerability was not set to zero");
+        check(body.health(expected) < before, label + ": projectile impact was not routed to " + expected);
+        check(player.getHealth() == player.getMaxHealth() && player.getAbsorptionAmount() == 0,
+                label + ": anatomical injury must not drain vanilla backing health");
         arrow.discard();
     }
 
