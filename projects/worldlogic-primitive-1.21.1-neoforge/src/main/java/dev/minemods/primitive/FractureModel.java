@@ -101,7 +101,7 @@ public final class FractureModel {
         for(var v:points){
             double u=dir.getAxis()==Direction.Axis.X?v.z():v.x(),vv=dir.getAxis()==Direction.Axis.Y?v.z():1-v.y();
             data[j++]=Float.floatToRawIntBits((float)v.x());data[j++]=Float.floatToRawIntBits((float)v.y());data[j++]=Float.floatToRawIntBits((float)v.z());data[j++]=color;
-            data[j++]=Float.floatToRawIntBits(sprite.getU((float)u));data[j++]=Float.floatToRawIntBits(sprite.getV((float)vv));data[j++]=0;data[j++]=normal;
+            data[j++]=Float.floatToRawIntBits(sprite.getU((float)Math.max(0,Math.min(1,u))));data[j++]=Float.floatToRawIntBits(sprite.getV((float)Math.max(0,Math.min(1,vv))));data[j++]=0;data[j++]=normal;
         }
         out.add(new BakedQuad(data,-1,dir,sprite,true));
     }

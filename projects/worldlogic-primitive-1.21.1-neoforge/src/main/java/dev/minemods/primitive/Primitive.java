@@ -35,7 +35,7 @@ public final class Primitive {
     private static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB,ID);
     private static final net.neoforged.neoforge.registries.DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("primitive",()->CreativeModeTab.builder()
         .title(Component.translatable("itemGroup.worldlogicprimitive.primitive")).icon(()->new ItemStack(FLAKE.get()))
-        .displayItems((parameters,output)->{for(var s:StoneSource.values())output.accept(blank(s));output.accept(FLAKE.get());output.accept(LASH.get());output.accept(PICK.get());output.accept(SWORD.get());output.accept(AXE.get());output.accept(HOE.get());output.accept(DIG.get());}).build());
+        .displayItems((parameters,output)->{for(var s:StoneSource.values())output.accept(blank(s));output.accept(Primitive.FLAKE.get());output.accept(Primitive.LASH.get());output.accept(Primitive.PICK.get());output.accept(Primitive.SWORD.get());output.accept(Primitive.AXE.get());output.accept(Primitive.HOE.get());output.accept(Primitive.DIG.get());}).build());
     public static final DeferredItem<Item> LASH=ITEMS.register("plant_lashing",()->new Item(new Item.Properties()));
     private static final Tier FLINT_TIER=new SimpleTier(BlockTags.INCORRECT_FOR_STONE_TOOL,48,3.0F,1.0F,5,()->Ingredient.of(FLAKE.get()));
     private static final Tier DIG_TIER=new SimpleTier(BlockTags.INCORRECT_FOR_WOODEN_TOOL,24,1.8F,0.0F,5,()->Ingredient.of(Items.STICK));

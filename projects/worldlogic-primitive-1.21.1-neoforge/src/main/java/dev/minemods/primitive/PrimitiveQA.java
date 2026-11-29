@@ -136,7 +136,7 @@ final class PrimitiveQA {
                         var restored=ItemStack.parse(l.registryAccess(),tool.save(l.registryAccess())).orElseThrow();
                         check(StoneSource.of(restored)==source&&FractureData.read(restored).orElseThrow().equals(shape),"material persistence "+source);
                         check(PhysicalMaterials.itemResult(restored).massKg()>0,"tool mass "+source);
-                        var slots=source==StoneSource.FLINT?List.of(new ItemStack(input),new ItemStack(input),ItemStack.EMPTY,ItemStack.EMPTY):List.of(new ItemStack(input),ItemStack.EMPTY,ItemStack.EMPTY,ItemStack.EMPTY);
+                        var slots=source==StoneSource.FLINT?List.of(new ItemStack(input),new ItemStack(input),ItemStack.EMPTY,ItemStack.EMPTY):List.of(new ItemStack(input),ItemStack.EMPTY,ItemStack.EMPTY,new ItemStack(input));
                         var recipe=l.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,CraftingInput.of(2,2,slots),l).orElseThrow();
                         check(recipe.value().assemble(CraftingInput.of(2,2,slots),l.registryAccess()).is(Primitive.blank(source)),"blank recipe "+source);
                     }
@@ -184,6 +184,10 @@ final class PrimitiveQA {
                     p.getCooldowns().removeCooldown(Primitive.BLANK.get());
                     var shape=fixture();FractureData.write(p.getMainHandItem(),shape);
                     check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.REJECTED,"assembled without resources");
+                    p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Items.STRING,2));
+                    check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.REJECTED,"vanilla string accepted");
+                    check(p.getInventory().countItem(Items.STRING)==2&&p.getInventory().countItem(Items.STICK)==2,"rejected inputs consumed");
+                    p.getInventory().clearContent();equip(p,new ItemStack(Primitive.BLANK.get()),new ItemStack(Items.FLINT));FractureData.write(p.getMainHandItem(),shape);
                     p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Primitive.LASH.get(),2));
                     check(FractureApi.assemble(p,shape.revision()+1)==FractureApi.Outcome.REJECTED,"assembled stale data");
                     check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.ASSEMBLED,"valid haft failed");

@@ -1,11 +1,15 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    {
+  "pattern": [
+    "S ",
+    " S"
+  ],
+  "key": {
+    "S": {
       "item": "minecraft:cobblestone"
     }
-  ],
+  },
   "result": {
     "id": "worldlogicprimitive:stone_workpiece_cobblestone",
     "count": 1

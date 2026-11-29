@@ -135,7 +135,7 @@ public final class FractureApi {
         var inv=p.getInventory();
         for(int i=0;i<36;i++){if(i==inv.selected)continue;var item=inv.getItem(i);
             if(handle<0&&item.is(Items.STICK))handle=i;
-            else if(binding<0&&item.is(BINDING))binding=i;
+            else if(binding<0&&item.is(BINDING)&&!item.is(Items.STRING))binding=i;
         }
         if(handle<0||binding<0||handle==binding)return Outcome.REJECTED;
         var tool=FractureData.tool(s.get(),kind,StoneSource.of(p.getMainHandItem()),inv.getItem(binding));inv.getItem(handle).shrink(1);inv.getItem(binding).shrink(1);

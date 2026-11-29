@@ -37,7 +37,7 @@ public final class FractureClient {
         @Override protected void init(){
             panelWidth=Math.min(292,width-12);panelHeight=Math.min(218,height-12);
             left=(width-panelWidth)/2;top=(height-panelHeight)/2;
-            workLeft=left+9;workTop=top+30;workWidth=panelWidth-18;workHeight=Math.max(24,panelHeight-98);
+            workLeft=left+9;workTop=top+30;workWidth=panelWidth-18;workHeight=Math.max(24,panelHeight-108);
             int half=(panelWidth-24)/2,by=top+panelHeight-49;
             roleButton=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(tr("kind."+kind.id()),button->{
                 if(pressed>=0||awaiting())return;
@@ -124,6 +124,7 @@ public final class FractureClient {
         }
         // Render original pixel textures mapped to the actual facets, not a flat tint.
         private void textured(GuiGraphics g,List<Polygon> polygons,StoneSource source){
+            if(polygons.isEmpty())return;
             if(minecraft.getResourceManager().getResource(source.guiTexture()).isEmpty()){
                 for(var p:polygons)fill(g,p,p.color);return;
             }
@@ -132,19 +133,17 @@ public final class FractureClient {
             com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0,source.guiTexture());
             com.mojang.blaze3d.systems.RenderSystem.disableCull();
             var buffer=com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.TRIANGLES,com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
-            int count=0;
-            for(var p:polygons){
+             for(var p:polygons){
                 var face=cachedMesh.faces().stream().filter(f->f.plane()==p.face).findFirst().orElseThrow();
                 var n=face.normal();var axis=net.minecraft.core.Direction.getNearest(n.x(),n.y(),n.z()).getAxis();
                 int light=(int)(255*(.65+.35*Math.max(0,n.dot(new FractureGeometry.V(-.4,.75,.5).unit()))));
                 for(int i=1;i+1<p.points.size();i++)for(P v:List.of(p.points.getFirst(),p.points.get(i),p.points.get(i+1))){
                     var q=v.original;float u=(float)(.5+(axis==net.minecraft.core.Direction.Axis.X?q.z():q.x())*.52);
                     float vv=(float)(.5-(axis==net.minecraft.core.Direction.Axis.Y?q.z():q.y())*.52);
-                    buffer.addVertex(g.pose().last().pose(),(float)v.x,(float)v.y,0).setUv(u,vv).setColor(light,light,light,255);count++;
+                    buffer.addVertex(g.pose().last().pose(),(float)v.x,(float)v.y,0).setUv(u,vv).setColor(light,light,light,255);
                 }
             }
-            if(count>0)com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buffer.buildOrThrow());
-            else {var unused=buffer.build();if(unused!=null)unused.close();}
+            com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buffer.buildOrThrow());
             com.mojang.blaze3d.systems.RenderSystem.enableCull();
         }
         @Override public void render(GuiGraphics g,int mx,int my,float dt){
