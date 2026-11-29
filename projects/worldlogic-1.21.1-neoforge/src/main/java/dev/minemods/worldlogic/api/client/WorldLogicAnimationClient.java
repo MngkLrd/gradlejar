@@ -106,7 +106,7 @@ public final class WorldLogicAnimationClient{
   }
   if(next!=null){
    float factor=state.previous==null?1:Math.min(1,Math.max(0,now-state.changed+partial)/5);
-   AnimationRuntime.clip(next.clip()).ifPresent(clip->apply(scope,rig,clip,next.elapsedTicks()+partial,next.remainingTicks()-partial,factor));
+   AnimationRuntime.clip(next.clip()).ifPresent(clip->{if(!groundedClip(clip)||e.onGround()&&!e.isInWater())apply(scope,rig,clip,next.elapsedTicks()+partial,next.remainingTicks()-partial,factor);});
   }else if(state.previous==null)TRANSITIONS.remove(e);
  }
  private static Pose rot(float x,float y,float z){return new Pose(0,0,0,x,y,z,0,0,0);}
