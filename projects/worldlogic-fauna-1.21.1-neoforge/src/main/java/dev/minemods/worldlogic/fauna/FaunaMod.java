@@ -48,7 +48,7 @@ public final class FaunaMod {
         NeoForge.EVENT_BUS.addListener(FaunaIntegrationChecks::register);
         bus.addListener((FMLCommonSetupEvent event)->event.enqueueWork(()->{
             try { CoreFaunaBridge.register(); FaunaAnimationBridge.register(); }
-            catch(LinkageError err){throw new IllegalStateException("Install compatible Core 1.5.8 (fauna_ecology v1 rev3 and animations v1 rev0)",err);}
+            catch(LinkageError err){throw new IllegalStateException("Install compatible Core 1.5.8 (fauna_ecology v1 rev3 and animations v1 rev1)",err);}
         }));
         bus.addListener((RegisterSpawnPlacementsEvent event)->TYPES.forEach((p,t)->
             event.register(t.get(),SpawnPlacementTypes.ON_GROUND,Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
