@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import dev.minemods.traumacraft.health.BodyPart;
 import dev.minemods.traumacraft.health.BodyState;
 import dev.minemods.traumacraft.health.BodyStates;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -140,7 +141,18 @@ public final class HitLocationChecks {
             check(HitLocation.impact(player, player.damageSources().mobAttack(shooter)).region() == BodyPart.RIGHT_ARM,
                     "melee approach from the victim's right");
 
+            for (float yaw : new float[]{0, 90, 180, 270}) {
+                body.reset();
+                player.setYRot(yaw);
+                player.yBodyRot = yaw;
+                player.yHeadRot = yaw;
+                arrowHit(player, level, shooter, sidePoint(player, yaw, .70, .22),
+                        BodyPart.LEFT_ARM, "actual captured left-arm arrow at yaw " + yaw);
+            }
             body.reset();
+            player.setYRot(0);
+            player.yBodyRot = 0;
+            player.yHeadRot = 0;
             player.invulnerableTime = 0;
             arrowHit(player, level, shooter, sidePoint(player, 0, .70, .22), BodyPart.LEFT_ARM, "left arm");
             check(body.health(BodyPart.LEFT_ARM) < BodyPart.LEFT_ARM.maximum
