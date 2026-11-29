@@ -1,0 +1,8 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.148' }
+group='dev.minemods.primitive'
+version='0.1.0'
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+neoForge { version=project.neo_version; runs { client { client() }; server { server(); programArgument '--nogui' } }; mods { worldlogicprimitive { sourceSet(sourceSets.main) } } }
+dependencies { compileOnly 'dev.minemods.worldlogic:worldlogic-neoforge-mc1.21.1:1.5.5'; runtimeOnly 'dev.minemods.worldlogic:worldlogic-neoforge-mc1.21.1:1.5.5' }
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.release=21 }
+tasks.named('jar') { archiveFileName='worldlogicprimitive-neoforge-mc1.21.1-0.1.0.jar' }

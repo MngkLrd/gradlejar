@@ -1,0 +1,12 @@
+{
+  "item.worldlogicprimitive.flint_flake": "Flint flake",
+  "item.worldlogicprimitive.plant_lashing": "Plant lashing",
+  "item.worldlogicprimitive.flint_pickaxe": "Flint pickaxe",
+  "item.worldlogicprimitive.digging_stick": "Digging stick",
+  "worldlogicprimitive.action.done": "Hand processing complete",
+  "worldlogicprimitive.processing.knap": "Flint knapping",
+  "worldlogicprimitive.processing.carve": "Carve a digging stick",
+  "worldlogicprimitive.processing.strip": "Strip plant lashing",
+  "worldlogicprimitive.processing.hands": "Hold the input in the main hand and the support/tool in the offhand.",
+  "worldlogicprimitive.processing.sneak": "Sneak and right-click in the air. Only a successful action consumes materials."
+}

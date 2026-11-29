@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:string",
+    "worldlogicprimitive:plant_lashing",
+    {
+      "id": "worldlogic_thermal:plant_thread",
+      "required": false
+    }
+  ]
+}

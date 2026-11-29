@@ -1,0 +1,12 @@
+{
+  "item.worldlogicprimitive.flint_flake": "Кремнёвый отщеп",
+  "item.worldlogicprimitive.plant_lashing": "Растительная перевязь",
+  "item.worldlogicprimitive.flint_pickaxe": "Кремнёвая кирка",
+  "item.worldlogicprimitive.digging_stick": "Палка-копалка",
+  "worldlogicprimitive.action.done": "Ручная обработка завершена",
+  "worldlogicprimitive.processing.knap": "Раскалывание кремня",
+  "worldlogicprimitive.processing.carve": "Заострение палки-копалки",
+  "worldlogicprimitive.processing.strip": "Снятие растительной перевязи",
+  "worldlogicprimitive.processing.hands": "Возьми сырьё в основную руку, а опору или инструмент — во вторую.",
+  "worldlogicprimitive.processing.sneak": "Присядь и нажми ПКМ по воздуху. Только успешное действие расходует сырьё."
+}

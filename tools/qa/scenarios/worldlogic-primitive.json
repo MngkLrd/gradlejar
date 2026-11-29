@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "name": "WorldLogic Primitive 0.1.0",
+  "coverage": [
+    {
+      "id": "knap",
+      "kind": "mechanic",
+      "subject": "Flint knapping",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "knap"
+        }
+      ]
+    },
+    {
+      "id": "two-flints",
+      "kind": "mechanic",
+      "subject": "Flint hammer alternative",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "two-flints"
+        }
+      ]
+    },
+    {
+      "id": "carve",
+      "kind": "mechanic",
+      "subject": "Pointed digging stick",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "carve"
+        }
+      ]
+    },
+    {
+      "id": "strip",
+      "kind": "mechanic",
+      "subject": "Plant lashing",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "strip"
+        }
+      ]
+    },
+    {
+      "id": "invalid",
+      "kind": "mechanic",
+      "subject": "Invalid action has no side effects",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "invalid"
+        }
+      ]
+    },
+    {
+      "id": "pickaxe",
+      "kind": "recipe",
+      "subject": "Flint pickaxe recipe and native tier",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "pickaxe"
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "kind": "mechanic",
+      "subject": "Core material and JEI catalog integration",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "integration"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "command": "wlprimitive qa knap",
+      "expect": "Primitive QA PASS knap",
+      "assertion": true,
+      "name": "knap"
+    },
+    {
+      "command": "wlprimitive qa two-flints",
+      "expect": "Primitive QA PASS two-flints",
+      "assertion": true,
+      "name": "two-flints"
+    },
+    {
+      "command": "wlprimitive qa carve",
+      "expect": "Primitive QA PASS carve",
+      "assertion": true,
+      "name": "carve"
+    },
+    {
+      "command": "wlprimitive qa strip",
+      "expect": "Primitive QA PASS strip",
+      "assertion": true,
+      "name": "strip"
+    },
+    {
+      "command": "wlprimitive qa invalid",
+      "expect": "Primitive QA PASS invalid",
+      "assertion": true,
+      "name": "invalid"
+    },
+    {
+      "command": "wlprimitive qa pickaxe",
+      "expect": "Primitive QA PASS pickaxe",
+      "assertion": true,
+      "name": "pickaxe"
+    },
+    {
+      "command": "wlprimitive qa integration",
+      "expect": "Primitive QA PASS integration",
+      "assertion": true,
+      "name": "integration"
+    }
+  ]
+}
