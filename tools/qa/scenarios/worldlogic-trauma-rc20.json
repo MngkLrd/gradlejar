@@ -156,7 +156,7 @@
       "command": "traumaqa hitlocation",
       "expect": "TRAUMAQA hitlocation PASS",
       "assertion": true,
-      "name": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, real skeleton arrows, melee approach and centerline; fall remains bilateral"
+      "name": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, captured projectile-impact event pipeline, active cooldown policy, melee approach and centerline; fall remains bilateral"
     }
   ],
   "coverage": [
@@ -1101,14 +1101,14 @@
     {
       "id": "tr-hit-location",
       "kind": "mechanic",
-      "subject": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, real skeleton arrows, melee approach and centerline; fall remains bilateral",
+      "subject": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, captured projectile-impact event pipeline, active cooldown policy, melee approach and centerline; fall remains bilateral",
       "targets": [
         "neoforge-mc1.21.1"
       ],
       "checks": [
         {
           "backend": "server",
-          "name": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, real skeleton arrows, melee approach and centerline; fall remains bilateral"
+          "name": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, captured projectile-impact event pipeline, active cooldown policy, melee approach and centerline; fall remains bilateral"
         }
       ]
     }
