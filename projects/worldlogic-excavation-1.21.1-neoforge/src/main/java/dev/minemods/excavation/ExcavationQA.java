@@ -123,6 +123,20 @@ final class ExcavationQA {
             check((stamp>>>19)==1&&((stamp>>>16)&7)==7&&(Integer.parseInt(key.substring(11,15),16)&7)==expected.ordinal(),"Persisted distinct shape");
             return;
         }
+        if(name.equals("session")){
+            fake.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
+            StrikeNetwork.clearSession(fake);
+            check(StrikeNetwork.acceptRequestTick(fake),"First packet admitted");
+            check(!StrikeNetwork.acceptRequestTick(fake),"Same-tick packet rejected");
+            check(api.strike(fake,pos).status()==ExcavationApi.Status.ACCEPTED,"Session fixture accepted strike");
+            check(Excavation.hasRetainedTarget(fake,pos),"Retained target recorded");
+            check(Excavation.ticksUntilReady(fake)>0,"Cadence recorded");
+            StrikeNetwork.clearSession(fake);
+            check(!Excavation.hasRetainedTarget(fake,pos)&&Excavation.ticksUntilReady(fake)==0,"Session clears aim and cadence");
+            check(StrikeNetwork.acceptRequestTick(fake),"New session accepts first packet");
+            StrikeNetwork.clearSession(fake);
+            return;
+        }
         if(name.equals("retained")){
             fake.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
             for(int i=0;i<4;i++){

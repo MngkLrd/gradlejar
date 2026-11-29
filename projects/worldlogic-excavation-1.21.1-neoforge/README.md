@@ -14,3 +14,5 @@ Reference: TreeChopper 0.9.1 branch worldlogic-treechopper-0.5.0 @ 3249de4 (Tree
 0.5.0: differentiated material chip shapes, shovel-only soil layers, host dust and source chips, native impact/crack audio, revealed mineral clusters, two-handed pose (empty offhand). #279 pending directional fabric contract. No time multiplier change.
 
 0.6.0: work-correlated voxel removal, independently encoded shoulder, float timing boundary correction, retained target, two-tick validated impact windup, position-seeded inclusions, updated guide and approximate shared grip. Graphical and actual network held-input evidence remain required.
+
+0.6.1: reuse immutable cached voxel prefixes without altering persisted shapes; reuse the face mask, bound incoming requests to one per player tick, clear retained aim/cadence and pending work on disconnect/dimension transition, and revalidate the queued target at impact. Cold/warm geometry parity and session gate regression added. Core 1.5.3 exact diagnostic retained; no new API or save schema.

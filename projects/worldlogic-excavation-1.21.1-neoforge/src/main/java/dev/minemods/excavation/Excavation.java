@@ -38,7 +38,8 @@ public final class Excavation {
     private static final ThreadLocal<Permit> BREAK=new ThreadLocal<>(), CLICK=new ThreadLocal<>();
     private record Cadence(int lastTick,int gap){}
     private static final Map<ServerPlayer,Cadence> LAST=new WeakHashMap<>();
-    private static final Map<ServerPlayer,BlockPos> LAST_TARGET=new WeakHashMap<>();
+    private record Retained(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,BlockPos pos){}
+    private static final Map<ServerPlayer,Retained> LAST_TARGET=new WeakHashMap<>();
     static final Supplier<BlockEntityType<ChipProgress>> PROGRESS=ENTITIES.register("fracture",()->BlockEntityType.Builder.of(ChipProgress::new,Catalog.CHIPS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
     static {
         for(var spec:Catalog.DATA.specs()){
@@ -70,6 +71,8 @@ public final class Excavation {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Excavation::guardFinalDrops);
         NeoForge.EVENT_BUS.addListener(ExcavationQA::register);
         NeoForge.EVENT_BUS.addListener(StrikeNetwork::tick);
+        NeoForge.EVENT_BUS.addListener(Excavation::logout);
+        NeoForge.EVENT_BUS.addListener(Excavation::dimensionChanged);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ExcavationQA::observeBreak);
     }
     private static void setup(FMLCommonSetupEvent event){
@@ -269,7 +272,7 @@ public final class Excavation {
         }
         int gap=plan.complete()?1:timing.gapAfter(FractureMath.acceptedIndex(old,timing));
         LAST.put(player,new Cadence(player.tickCount,gap));
-        if(plan.complete())LAST_TARGET.remove(player);else LAST_TARGET.put(player,pos.immutable());
+        if(plan.complete())LAST_TARGET.remove(player);else LAST_TARGET.put(player,new Retained(level.dimension(),pos.immutable()));
         player.swing(InteractionHand.MAIN_HAND,true);
         MiningEffects.emit(level,pos,location,face,original,spec,fabric,plan.complete());
         return new ExcavationApi.Result(plan.complete()?ExcavationApi.Status.BROKEN:ExcavationApi.Status.ACCEPTED,plan.units(),inspect(level,pos));
@@ -290,7 +293,7 @@ public final class Excavation {
     static Optional<BlockHitResult> aimedHit(ServerPlayer player,BlockPos pos){
         HitResult hit=player.pick(player.blockInteractionRange(),1f,false);
         if(hit instanceof BlockHitResult b&&hit.getType()==HitResult.Type.BLOCK&&b.getBlockPos().equals(pos))return Optional.of(b);
-        if(!pos.equals(LAST_TARGET.get(player))||!(player.serverLevel().getBlockState(pos).getBlock() instanceof ChipBlock))return Optional.empty();
+        if(!hasRetainedTarget(player,pos)||!player.serverLevel().hasChunkAt(pos)||!(player.serverLevel().getBlockState(pos).getBlock() instanceof ChipBlock))return Optional.empty();
         return retainedEntry(player,pos,hit).map(v->new BlockHitResult(v,entryFace(player,pos,Direction.UP),pos,false));
     }
     static boolean canWindup(ServerPlayer player,BlockPos pos){
@@ -315,5 +318,15 @@ public final class Excavation {
         if(units>0)Block.popResource(level,pos,Catalog.fragment(spec.family(),1,units));
     }
     static double intermediateEffort(float hardness,int hits){return Math.min(5,.6+hardness*.5)/Math.max(1,hits);}
+    static boolean hasRetainedTarget(ServerPlayer p,BlockPos pos){
+        Retained r=LAST_TARGET.get(p);return r!=null&&r.dimension().equals(p.serverLevel().dimension())&&r.pos().equals(pos);
+    }
+    static void clearSession(ServerPlayer p){LAST.remove(p);LAST_TARGET.remove(p);}
+    private static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event){
+        if(event.getEntity() instanceof ServerPlayer p)StrikeNetwork.clearSession(p);
+    }
+    private static void dimensionChanged(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event){
+        if(event.getEntity() instanceof ServerPlayer p)StrikeNetwork.clearSession(p);
+    }
     static void qaReset(ServerPlayer p){LAST.remove(p);}
 }

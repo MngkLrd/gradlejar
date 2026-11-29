@@ -991,6 +991,17 @@
           "name": "position-seeded-inclusions"
         }
       ]
+    },
+    {
+      "id": "session-packet-cadence-cleanup",
+      "kind": "mechanic",
+      "subject": "Per-tick request gate and session aim/cadence cleanup",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "session-packet-cadence-cleanup"
+        }
+      ]
     }
   ],
   "steps": [
@@ -1900,6 +1911,16 @@
       "expect": "Excavation QA PASS seeded",
       "assertion": true,
       "name": "position-seeded-inclusions"
+    },
+    {
+      "command": "setblock 1002 200 1050 minecraft:iron_ore",
+      "expect": "Changed the block|Successfully filled|Filled"
+    },
+    {
+      "command": "wlexcavation qa 1002 200 1050 session",
+      "expect": "Excavation QA PASS session",
+      "assertion": true,
+      "name": "session-packet-cadence-cleanup"
     }
   ]
 }

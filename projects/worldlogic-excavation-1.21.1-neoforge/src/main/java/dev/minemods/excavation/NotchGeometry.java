@@ -9,7 +9,8 @@ public final class NotchGeometry {
     public record Face(int side,Box box,boolean exterior){}
     public record Geometry(List<Box> boxes,List<Face> faces,int remaining){}
     private static final int LIMIT=128;
-    private static final Map<String,Geometry> CACHE=new LinkedHashMap<>(16,.75f,true);
+    private record Cached(Geometry geometry,boolean[] solid){}
+    private static final Map<String,Cached> CACHE=new LinkedHashMap<>(16,.75f,true);
     private NotchGeometry(){}
     /** Six legacy face-depth hex digits followed by up to eight 5-digit localized cuts. */
     public static String legacy(int raw){return String.format(java.util.Locale.ROOT,"%06x",FractureMath.sanitize(raw));}
@@ -42,19 +43,28 @@ public final class NotchGeometry {
     }
     public static Geometry get(int raw){return get(legacy(raw));}
     public static synchronized Geometry get(String key){
+        Cached cached=CACHE.get(key);if(cached!=null)return cached.geometry();
         if(!valid(key))throw new IllegalArgumentException("Invalid notch geometry");
-        Geometry g=CACHE.get(key);if(g!=null)return g;
-        boolean[] solid=solid(key);int remaining=0;
+        // Reuse the longest cached stamp prefix. Clone before cutting: old shapes remain immutable.
+        Cached prefix=null;int start=6;
+        for(int i=6;i<key.length();){
+            Cached candidate=CACHE.get(key.substring(0,i));
+            if(candidate!=null){prefix=candidate;start=i;}
+            int stamp=Integer.parseInt(key.substring(i,i+5),16);
+            i+=extended(stamp)?9:5;
+        }
+        boolean[] solid=prefix==null?solid(key):solid(key,prefix.solid().clone(),start);
+        int remaining=0;
         for(boolean voxel:solid)if(voxel)remaining++;
         List<Box> boxes=pack(solid);
         List<Face> faces=new ArrayList<>();
+        boolean[] mask=new boolean[256];
         for(int side=0;side<6;side++)for(int plane=0;plane<16;plane++){
-            boolean[] mask=new boolean[256];
             for(int v=0;v<16;v++)for(int u=0;u<16;u++){
                 int x=side<2?u:side<4?u:plane;
                 int y=side<2?plane:v;
                 int z=side<2?v:side<4?plane:u;
-                if(!at(solid,x,y,z))continue;
+                if(!at(solid,x,y,z)){mask[v*16+u]=false;continue;}
                 int nx=x+(side==4?-1:side==5?1:0),ny=y+(side==0?-1:side==1?1:0),nz=z+(side==2?-1:side==3?1:0);
                 mask[v*16+u]=!at(solid,nx,ny,nz);
             }
@@ -69,11 +79,12 @@ public final class NotchGeometry {
                 faces.add(new Face(face,b,boundary==0||boundary==16));
             }
         }
-        g=new Geometry(List.copyOf(boxes),List.copyOf(faces),remaining);
-        CACHE.put(key,g);if(CACHE.size()>LIMIT)CACHE.remove(CACHE.keySet().iterator().next());
+        Geometry g=new Geometry(List.copyOf(boxes),List.copyOf(faces),remaining);
+        CACHE.put(key,new Cached(g,solid));if(CACHE.size()>LIMIT)CACHE.remove(CACHE.keySet().iterator().next());
         return g;
     }
     static synchronized int cacheSize(){return CACHE.size();}
+    static synchronized void clearCacheForVerification(){CACHE.clear();}
     private static boolean[] solid(String encoded){
         int key=Integer.parseInt(encoded.substring(0,6),16);
         boolean[] solid=new boolean[4096];
@@ -83,7 +94,10 @@ public final class NotchGeometry {
                 ||cut(FractureMath.depth(key,4),z,y,x)||cut(FractureMath.depth(key,5),z,y,15-x);
             solid[index(x,y,z)]=!removed;
         }
-        for(int i=6;i<encoded.length();){
+        return solid(encoded,solid,6);
+    }
+    private static boolean[] solid(String encoded,boolean[] solid,int start){
+        for(int i=start;i<encoded.length();){
             int stamp=Integer.parseInt(encoded.substring(i,i+5),16);
             if(extended(stamp)){
                 progressive(solid,stamp,Integer.parseInt(encoded.substring(i+5,i+9),16));

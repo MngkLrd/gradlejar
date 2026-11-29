@@ -22,28 +22,36 @@ final class StrikeNetwork {
     static void animate(ServerPlayer player,int ticks){
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,new MiningPose(player.getId(),ticks));
     }
-    private record Pending(BlockPos pos,net.minecraft.server.level.ServerLevel level,net.minecraft.world.item.ItemStack tool,int impactTick){}
+    private record Pending(BlockPos pos,net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,net.minecraft.world.item.ItemStack tool,net.minecraft.world.level.block.state.BlockState target,int impactTick){}
     private static final java.util.WeakHashMap<ServerPlayer,Pending> PENDING=new java.util.WeakHashMap<>();
+    private static final java.util.WeakHashMap<ServerPlayer,Integer> LAST_REQUEST=new java.util.WeakHashMap<>();
+    static boolean acceptRequestTick(ServerPlayer player){
+        Integer last=LAST_REQUEST.put(player,player.tickCount);
+        return last==null||last!=player.tickCount;
+    }
+    static void clearSession(ServerPlayer player){
+        PENDING.remove(player);LAST_REQUEST.remove(player);Excavation.clearSession(player);
+    }
     static void request(ServerPlayer player,BlockPos pos){
-        if(PENDING.containsKey(player))return;
+        if(!acceptRequestTick(player)||PENDING.containsKey(player))return;
         if(!player.getMainHandItem().is(net.minecraft.tags.ItemTags.PICKAXES)){Excavation.strike(player,pos);return;}
         int wait=Excavation.ticksUntilReady(player);
         if(wait>2||!Excavation.canWindup(player,pos))return;
         // Start a two-tick windup during the last two ticks of cooldown.
         // Steady-state first-to-last impact timing stays unchanged.
-        PENDING.put(player,new Pending(pos.immutable(),player.serverLevel(),player.getMainHandItem(),player.tickCount+2));
+        PENDING.put(player,new Pending(pos.immutable(),player.serverLevel().dimension(),player.getMainHandItem(),player.serverLevel().getBlockState(pos),player.tickCount+2));
         animate(player,4);
     }
     static void tick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event){
         if(!(event.getEntity() instanceof ServerPlayer player))return;
         Pending p=PENDING.get(player);if(p==null)return;
-        if(!player.isAlive()||player.serverLevel()!=p.level()||player.getMainHandItem()!=p.tool()||player.isUsingItem()){
+        if(!player.isAlive()||!player.serverLevel().dimension().equals(p.dimension())||player.getMainHandItem()!=p.tool()||player.isUsingItem()){
             PENDING.remove(player);return;
         }
         if(player.tickCount<p.impactTick())return;
         PENDING.remove(player);
         // Full reach, current aim, protection, tool and energy checks at impact.
-        Excavation.strike(player,p.pos());
+        if(player.serverLevel().hasChunkAt(p.pos())&&player.serverLevel().getBlockState(p.pos()).equals(p.target()))Excavation.strike(player,p.pos());
     }
     static void register(RegisterPayloadHandlersEvent event){
         var registrar=event.registrar("3");

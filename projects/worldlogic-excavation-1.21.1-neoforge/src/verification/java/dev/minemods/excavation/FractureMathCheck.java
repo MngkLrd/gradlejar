@@ -110,7 +110,28 @@ public final class FractureMathCheck {
             check(changed>0,"Persisted shoulder effect "+fabric);
         }
         System.out.println("EXCAVATION_PROGRESSIVE_PASS: "+volumeCases+" volume stages, 600 float boundary cases");
-        check(NotchGeometry.cacheSize()<=128,"bounded cache");
+        // Compare warmed-prefix replay with full cold reconstruction, including legacy and soil stamps.
+        for(int face=0;face<6;face++)for(int seed=0;seed<12;seed++){
+            String key=NotchGeometry.legacy(1<<(face*4));
+            NotchGeometry.get(key);
+            for(int stage=1;stage<=4;stage++){
+                String next=NotchGeometry.carveProgressive(key,(face+stage)%6,seed,15-seed,2,seed,normal,NotchGeometry.Fabric.ANGULAR,stage*36);
+                var warm=NotchGeometry.get(next);
+                NotchGeometry.clearCacheForVerification();
+                var cold=NotchGeometry.get(next);
+                check(warm.equals(cold),"Prefix cache must preserve exact collision and face mesh");
+                key=next;
+            }
+        }
+        String soil=NotchGeometry.layer("000000",60);
+        NotchGeometry.get(soil);
+        String soilNext=NotchGeometry.layer(soil,120);
+        var warmSoil=NotchGeometry.get(soilNext);
+        NotchGeometry.clearCacheForVerification();
+        check(warmSoil.equals(NotchGeometry.get(soilNext)),"Soil prefix preserves geometry");
+        for(int seed=0;seed<160;seed++)NotchGeometry.get(NotchGeometry.carveProgressive("000000",seed%6,seed%16,(seed/16)%16,2,seed,normal,NotchGeometry.Fabric.ANGULAR,36));
+        check(NotchGeometry.cacheSize()<=128,"bounded cache after churn");
+        System.out.println("EXCAVATION_PREFIX_PASS: 288 warm/cold rock stages, soil and bounded cache churn");
         System.out.println("EXCAVATION_MATH_PASS: 1024 mixed-tool sequences, 90 directional geometries, conserved reserve and bounded cache");
     }
 }
