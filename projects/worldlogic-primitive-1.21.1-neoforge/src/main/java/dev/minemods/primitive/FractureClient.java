@@ -34,8 +34,6 @@ public final class FractureClient {
         private Component status=Component.empty();
         private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;
         private int left,top,panelWidth,panelHeight,workLeft,workTop,workWidth,workHeight;
-        private static final ResourceLocation PANEL_BACKGROUND=ResourceLocation.withDefaultNamespace("tooltip/background");
-        private static final ResourceLocation PANEL_FRAME=ResourceLocation.withDefaultNamespace("tooltip/frame");
         private static final ResourceLocation WORK_SURFACE=ResourceLocation.withDefaultNamespace("textures/block/spruce_planks.png");
         private final List<FractureGeometry.ToolKind> roleKinds=List.of(FractureGeometry.ToolKind.SWORD,FractureGeometry.ToolKind.AXE,FractureGeometry.ToolKind.PICKAXE,FractureGeometry.ToolKind.HOE);
         private final List<net.minecraft.client.gui.components.Button> roleButtons=new ArrayList<>();
@@ -134,9 +132,21 @@ public final class FractureClient {
             }
         }
         private void drawPanel(GuiGraphics g){
-            g.blitSprite(PANEL_BACKGROUND,left,top,panelWidth,panelHeight);
-            g.blitSprite(PANEL_FRAME,left,top,panelWidth,panelHeight);
-            g.fill(left+12,top+31,left+panelWidth-12,top+32,0xff51483c);
+            g.fill(left,top,left+panelWidth,top+panelHeight,0xff0d0b08);
+            g.fill(left+1,top+1,left+panelWidth-1,top+panelHeight-1,0xff806a49);
+            g.fill(left+2,top+2,left+panelWidth-2,top+panelHeight-2,0xff26221c);
+            g.fill(left+4,top+4,left+panelWidth-4,top+panelHeight-4,0xff302b24);
+            g.enableScissor(left+4,top+4,left+panelWidth-4,top+29);
+            if(minecraft.getResourceManager().getResource(WORK_SURFACE).isPresent()){
+                for(int y=top+4;y<top+29;y+=16)
+                    for(int x=left+4;x<left+panelWidth-4;x+=16)
+                        g.blit(WORK_SURFACE,x,y,0,0,16,16,16,16);
+                g.fill(left+4,top+4,left+panelWidth-4,top+29,0x88000000);
+            }else{
+                g.fill(left+4,top+4,left+panelWidth-4,top+29,0xff42382b);
+            }
+            g.disableScissor();
+            g.fill(left+12,top+31,left+panelWidth-12,top+32,0xff766044);
         }
         private void drawWorkSurface(GuiGraphics g){
             g.fill(workLeft-2,workTop-2,workLeft+workWidth+2,workTop+workHeight+2,0xff171411);
