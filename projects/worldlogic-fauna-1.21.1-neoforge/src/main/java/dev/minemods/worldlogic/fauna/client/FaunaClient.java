@@ -9,6 +9,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 @Mod(value=FaunaSpecies.NAMESPACE,dist=Dist.CLIENT)
 public final class FaunaClient {
     public FaunaClient(IEventBus bus){
+        bus.addListener(FaunaVanillaEyes::addLayers);
         bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e)->{
             for(var p:FaunaSpecies.all()) e.registerLayerDefinition(FaunaModel.layer(p),()->FaunaModel.createLayer(p));
         });
