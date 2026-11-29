@@ -48,6 +48,12 @@ public final class Balance {
  }
  static boolean fallReasonEnabled(String reason){return switch(reason){case "slope","edge"->false;case "jump"->Rules.on("failed_jump_falls");default->true;};}
  static boolean jumpCollisionEligible(boolean airborneJump,double speed,double current,double peak){return airborneJump&&(speed>=.04||current>=.04||peak>=.08);}
+ static boolean jumpCollisionEligible(boolean airborneJump,double speed,double current,double peak,boolean horizontalCollision){
+  return jumpCollisionEligible(airborneJump,speed,current,peak)||airborneJump&&horizontalCollision&&(speed>=.02||current>=.02||peak>=.04);
+ }
+ static boolean failedJumpCollision(boolean airborneJump,boolean obstacle,boolean step,double speed,double current,double peak,boolean horizontalCollision){
+  return airborneJump&&obstacle&&!step&&jumpCollisionEligible(airborneJump,speed,current,peak,horizontalCollision);
+ }
  static boolean failedJumpLanding(boolean enabled,boolean owned,boolean grounded,boolean wasGrounded,long failedUntil,long now,long cooldown,double y,double jumpY,boolean sneaking){
   return enabled&&!owned&&grounded&&!wasGrounded&&failedUntil>0&&failedUntil>=now&&now>=cooldown&&y<jumpY+.50&&!sneaking;
  }
@@ -76,7 +82,7 @@ public final class Balance {
   if(!eligible(p)||!Rules.on("physical_falls")){release(p,s);s.position=null;return;}
   if(s.owned){
    if(now>=s.downUntil||p.getForcedPose()!=Pose.SWIMMING){release(p,s);}
-   else{p.setSprinting(false);if(p.isUsingItem())p.stopUsingItem();Vec3 v=p.getDeltaMovement();double damping=canCrawl(p)?.9:.65;p.setDeltaMovement(v.x*damping,v.y,v.z*damping);ImpactDynamics.rollDown(l,p);if(now-s.started==8&&p instanceof ServerPlayer sp)RuleSync.send(sp);}
+   else{p.setSprinting(false);if(p.isUsingItem())p.stopUsingItem();Vec3 v=p.getDeltaMovement();double damping=canCrawl(p)?.9:.65;p.setDeltaMovement(v.x*damping,v.y,v.z*damping);if(now-s.started==8&&p instanceof ServerPlayer sp)RuleSync.send(sp);}
    s.position=p.position();s.last=now;s.ground=p.onGround();s.sprint=false;return;
   }
   if(s.position==null||s.last!=now-1||p.position().distanceToSqr(s.position)>4){
@@ -86,10 +92,10 @@ public final class Balance {
   boolean injured=Rules.on("injured_balance")&&Survival.injured(p,now);
   double fatigue=Rules.on("exertion")?Survival.fatigue(p):0,burden=Condition.burden(p),weak=Condition.weakness(p);
   double min=Math.max(.13,threshold(injured,fatigue,burden)-Trauma.balancePenalty(p));if(dark(l,p))min=Math.max(.13,min*.85);
-  if(s.ground&&!p.onGround()&&delta.y>.075){s.jumpAt=now;s.jumpY=s.position.y;s.jumpSpeed=Math.max(speed,current);s.failedUntil=0;}
+  if(s.ground&&!p.onGround()&&delta.y>.075&&now-s.jumpAt>1){s.jumpAt=now;s.jumpY=s.position.y;s.jumpSpeed=Math.max(speed,current);s.failedUntil=0;}
   boolean airborneJump=!p.onGround()&&now-s.jumpAt<=20;
-  if(airborneJump)s.jumpSpeed=Math.max(s.jumpSpeed,speed);
-  boolean jumpCollision=jumpCollisionEligible(airborneJump,speed,current,s.jumpSpeed);
+  if(airborneJump)s.jumpSpeed=Math.max(s.jumpSpeed,Math.max(speed,current));
+  boolean jumpCollision=jumpCollisionEligible(airborneJump,speed,current,s.jumpSpeed,p.horizontalCollision);
   if(now>=s.cooldown&&!p.isShiftKeyDown()&&p.getForcedPose()==null&&(speed>=min&&(s.sprint||p.isSprinting())||jumpCollision)){
    Vec3 forward=previous.multiply(1,0,1).normalize();
    AABB box=p.getBoundingBox();
@@ -97,9 +103,10 @@ public final class Balance {
    boolean x=Math.abs(previous.x)>.095&&Math.abs(delta.x)<Math.abs(previous.x)*.40&&blocked(l,p,box,new Vec3(Math.copySign(.13,previous.x),0,0),0);
    boolean z=Math.abs(previous.z)>.095&&Math.abs(delta.z)<Math.abs(previous.z)*.40&&blocked(l,p,box,new Vec3(0,0,Math.copySign(.13,previous.z)),0);
    boolean front=current<speed*.5&&blocked(l,p,box,forward.scale(.18),0);
-   boolean obstacle=x||z||front;
-   boolean step=obstacle&&!blocked(l,p,box,forward.scale(.18),.62);
-   if(obstacle&&airborneJump&&!step){s.failedUntil=Rules.on("failed_jump_falls")?now+24:0;}
+   boolean contact=airborneJump&&p.horizontalCollision&&(speed>=.02||current>=.02||s.jumpSpeed>=.04);
+   boolean obstacle=x||z||front||contact;
+   boolean step=obstacle&&forward.horizontalDistance()>.02&&!blocked(l,p,box,forward.scale(.18),.62);
+   if(failedJumpCollision(airborneJump,obstacle,step,speed,current,s.jumpSpeed,p.horizontalCollision)){s.failedUntil=Rules.on("failed_jump_falls")?now+24:0;}
    else if(obstacle&&!step){
     if(p.onGround()&&s.ground&&s.sprint&&delta.y<.10){
      fall(l,p,s,forward,"collision",Math.min(1.4,speed/min*.55),injured);
@@ -138,7 +145,14 @@ public final class Balance {
   if(e.getSource().getEntity()==null)return;
   State s=state(p);long now=p.level().getGameTime();s.downUntil=Math.min(s.started+75,Math.max(s.downUntil,now+12));s.cooldown=s.downUntil+60;
  }
- public static void jump(LivingEvent.LivingJumpEvent e){if(e.getEntity() instanceof Player p&&down(p)){Vec3 v=p.getDeltaMovement();p.setDeltaMovement(v.x,0,v.z);p.hurtMarked=true;}}
+ public static void jump(LivingEvent.LivingJumpEvent e){
+  if(!(e.getEntity() instanceof Player p))return;
+  if(down(p)){Vec3 v=p.getDeltaMovement();p.setDeltaMovement(v.x,0,v.z);p.hurtMarked=true;return;}
+  if(p.level() instanceof ServerLevel l&&eligible(p)&&Rules.on("failed_jump_falls")){
+   State s=state(p);s.jumpAt=l.getGameTime();s.jumpY=p.getY();
+   s.jumpSpeed=Math.max(s.velocity.horizontalDistance(),p.getDeltaMovement().horizontalDistance());s.failedUntil=0;
+  }
+ }
  public static void attack(AttackEntityEvent e){if(down(e.getEntity()))e.setCanceled(true);}
  public static void interact(PlayerInteractEvent e){if(e instanceof net.neoforged.bus.api.ICancellableEvent c&&down(e.getEntity()))c.setCanceled(true);}
  public static void use(LivingEntityUseItemEvent.Start e){if(e.getEntity() instanceof Player p&&down(p))e.setCanceled(true);}
