@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic:alpine_meadow",
+    "worldlogic:alpine_tundra",
+    "worldlogic:montane_conifer_forest"
+  ]
+}

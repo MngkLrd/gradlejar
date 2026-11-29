@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="worldlogic_fauna"
+version="0.1.0"
+displayName="WorldLogic: Fauna"
+authors="MineMods"
+description="Terrestrial species content for WorldLogic."
+[[dependencies.worldlogic_fauna]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.80,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.worldlogic_fauna]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.worldlogic_fauna]]
+modId="worldlogic"
+type="required"
+versionRange="[1.5.8,2.0.0)"
+ordering="AFTER"
+side="BOTH"
