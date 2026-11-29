@@ -14,6 +14,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class TraumaEvents {
     private static final ThreadLocal<Boolean> INTERNAL=ThreadLocal.withInitial(()->false);
@@ -67,6 +68,14 @@ public final class TraumaEvents {
     public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent e) {
         if(e.getEntity() instanceof ServerPlayer p){ClimbManager.cancel(p);TreatmentManager.cancel(p);dev.minemods.traumacraft.content.FieldPreparation.cancel(p);ModNetwork.sync(p);}
     }
+    /** Trauma owns survival damage. Set the supported post-attack window before hurtServer applies it. */
+    public static void onIncomingDamage(LivingIncomingDamageEvent e) {
+        if(INTERNAL.get() || !(e.getEntity() instanceof ServerPlayer p) || !WorldLogicBridge.active(p)) return;
+        // This runs after native immunity checks but before vanilla installs its 20-tick cooldown.
+        // Each accepted contact must reach the anatomical damage pipeline; retain no vanilla i-frame.
+        e.setInvulnerabilityTicks(0);
+    }
+
     public static void onDamage(LivingDamageEvent.Pre e) {
         if(INTERNAL.get() || !(e.getEntity() instanceof ServerPlayer p) || !WorldLogicBridge.active(p)) return;
         float amount=e.getNewDamage();
@@ -85,12 +94,7 @@ public final class TraumaEvents {
         DeathReports.hit(p,b,e.getSource(),alreadyFatal);
         // Anatomical damage is the only normal survival damage. Preserve engine-level kill/void.
         if(!VitalityBridge.engineFatalSource(e.getSource())) e.setNewDamage(b.vitalDestroyed()?Math.max(amount,p.getHealth()+p.getAbsorptionAmount()+1):0f);
-        if(!b.vitalDestroyed()) {
-            // Trauma has already accepted and recorded this impact. Keep the visual hurt timer,
-            // but remove vanilla's long damage-difference window so later arrows/attacks are not
-            // rejected before LivingDamageEvent.Pre can route them to the correct body zone.
-            p.invulnerableTime=Math.min(p.invulnerableTime,10);
-        }
+        // Post-attack invulnerability is configured earlier by onIncomingDamage().
         ModNetwork.sync(p);
     }
     public static void applyDamage(ServerPlayer p,BodyState b,DamageSource source,float amount) {

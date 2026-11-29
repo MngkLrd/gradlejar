@@ -53,7 +53,7 @@ public final class HitLocationChecks {
                 + ", invulnerableTime=" + player.invulnerableTime + ")");
         check(body.health(expected) < before, label + ": accepted arrow was not routed to " + expected
                 + " (active=" + dev.minemods.traumacraft.integration.WorldLogicBridge.active(player) + ")");
-        check(player.invulnerableTime <= 10, label + ": vanilla long damage gate was not shortened");
+        check(player.invulnerableTime == 0, label + ": Trauma post-attack invulnerability was not disabled");
         arrow.discard();
     }
 
