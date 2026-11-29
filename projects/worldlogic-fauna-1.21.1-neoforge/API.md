@@ -5,7 +5,7 @@ Development only. Operator integration fixture exists, not executed. No runtime 
 
 `FaunaInteractionPresets` is exposed through FaunaContent and registered in Core `registerInteractions`. No duplicate social state. Runtime fixture checks actual `interactions` profile.
 
-`FaunaMotionClips.attacks()/attack(species)` expose immutable original accepted-hit clips. `FaunaAnimationBridge` registers them on both sides; playback starts only after successful native melee, never on a rejected or juvenile hit. `FaunaClient` registers five actual model rigs; Core LivingAnimationMixin applies and restores layers. Core routine clips control forage/rest/rival/guard directly. No local playback state or extra damage. Fauna maps Core-owned behavior snapshots to per-species clips using the existing rev0 API; no Core extension is required.
+`FaunaMotionClips.attacks()/attack(species)` expose immutable original accepted-hit clips. `FaunaAnimationBridge` registers them on both sides; playback starts only after successful native melee, never on a rejected or juvenile hit. `FaunaClient` registers all 17 Fauna model rigs; Core LivingAnimationMixin applies and restores layers. Fauna maps Core forage/rest/rival/guard behavior snapshots to registered clips; Core controls playback, timing, blending and sync. No local playback state or extra damage. Fauna maps Core-owned behavior snapshots to per-species clips using the existing rev0 API; no Core extension is required.
 
 Catalog now includes moose, European bison and African wild dog. Pack hunting is declared only for the wild dog, with a four-member cap. All new entries are registered via existing Core contracts.
 
@@ -14,7 +14,7 @@ Catalog now includes reindeer, saiga and snow leopard, totaling eleven species. 
 Catalog now includes six new species, totaling seventeen. Public method signatures unchanged; two pack hunters and new prey links use existing Core profiles.
 
 
-### Species routine clips (Core animation capability v1 rev1)
+### Species routine clips (published Core animation capability v1 rev0)
 FaunaRoutineClips exposes immutable original per-species routine definitions: idle and rest for all 17, forage only for ground-foraging profiles, guard only for parental defense/escort profiles, rivalry only for opted-in species. Core owns clip playback, priority, token, blending and synchronization via registerClip/play/stop/playback. Fauna only maps Core-owned behavior snapshots to species clips; no duplicated ecology or AI. The rig verifies actual bone availability at construction. The existing published Core 1.5.8 API v1 rev0 is sufficient; no Core extension is required. Existing melee clips remain priority 60. Native gait remains a baseline; these are additive routine poses, not new sleep, burrow or feeding mechanics. Visual QA pending.
 
 
