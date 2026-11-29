@@ -75,10 +75,10 @@ public final class WorldLogicAnimationClient{
   var playback=AnimationRuntime.playback(e);
   if(playback.isPresent()){
    var a=playback.get();var clip=AnimationRuntime.clip(a.clip()).orElse(null);
-   if(clip!=null){
-    float elapsed=a.elapsedTicks()+partial,remaining=a.remainingTicks()-partial;
-    for(var track:clip.tracks())if(track.bone().equals(bone))return Optional.of(Pose.ZERO.lerp(track.sample(clip.time(elapsed)),clip.weight(elapsed,remaining)));
-   }
+   if(clip==null)return Optional.empty();
+   float elapsed=a.elapsedTicks()+partial,remaining=a.remainingTicks()-partial;
+   for(var track:clip.tracks())if(track.bone().equals(bone))return Optional.of(Pose.ZERO.lerp(track.sample(clip.time(elapsed)),clip.weight(elapsed,remaining)));
+   return Optional.empty(); // An explicit action suppresses locomotion even if it has no hand track.
   }
   if(e instanceof Player player)return samplePlayerMotion(player,bone,partial);
   return Optional.empty();
