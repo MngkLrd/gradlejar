@@ -37,14 +37,6 @@ public abstract class MiningHandMixin {
         stack.popPose();
     }
 
-    /** Apply Core's main_hand/off_hand additive pose to the actual first-person arm and held item. */
-    @Inject(method="renderArmWithItem",at=@At(value="INVOKE",target="Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V",ordinal=0,shift=At.Shift.AFTER))
-    private void worldlogic$applyHand(AbstractClientPlayer player,float partial,float pitch,InteractionHand hand,float swing,ItemStack item,float equip,PoseStack stack,MultiBufferSource buffers,int light,CallbackInfo ci){
-        if(player.isInvisible()||player.isUsingItem())return;
-        String bone=hand==InteractionHand.MAIN_HAND?"main_hand":"off_hand";
-        WorldLogicAnimationClient.sample(player,bone,partial).ifPresent(p->worldlogic$apply(stack,p));
-    }
-
     @Unique
     private static void worldlogic$apply(PoseStack stack,WorldLogicAnimations.Pose pose){
         stack.translate(pose.x()/16f,pose.y()/16f,pose.z()/16f);
