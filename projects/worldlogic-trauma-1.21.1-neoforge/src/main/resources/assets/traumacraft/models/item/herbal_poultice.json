@@ -2,5 +2,31 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "traumacraft:item/herbal_poultice"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.0625
+      },
+      "model": "traumacraft:item/herbs/poultice_chamomile"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.125
+      },
+      "model": "traumacraft:item/herbs/poultice_yarrow"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.1875
+      },
+      "model": "traumacraft:item/herbs/poultice_plantain"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.25
+      },
+      "model": "traumacraft:item/herbs/poultice_calendula"
+    }
+  ]
 }

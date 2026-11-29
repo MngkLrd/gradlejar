@@ -2,5 +2,91 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "traumacraft:item/raw_herbs"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.0625
+      },
+      "model": "traumacraft:item/herbs/bundle_chamomile_fresh"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.125
+      },
+      "model": "traumacraft:item/herbs/bundle_yarrow_fresh"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.1875
+      },
+      "model": "traumacraft:item/herbs/bundle_plantain_fresh"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.25
+      },
+      "model": "traumacraft:item/herbs/bundle_calendula_fresh"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.3125
+      },
+      "model": "traumacraft:item/herbs/bundle_water_mint_fresh"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.375
+      },
+      "model": "traumacraft:item/herbs/bundle_marshmallow_fresh"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.4375
+      },
+      "model": "traumacraft:item/herbs/bundle_willow_bark_fresh"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.5
+      },
+      "model": "traumacraft:item/herbs/bundle_chamomile_dried"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.5625
+      },
+      "model": "traumacraft:item/herbs/bundle_yarrow_dried"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.625
+      },
+      "model": "traumacraft:item/herbs/bundle_plantain_dried"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.6875
+      },
+      "model": "traumacraft:item/herbs/bundle_calendula_dried"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.75
+      },
+      "model": "traumacraft:item/herbs/bundle_water_mint_dried"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.8125
+      },
+      "model": "traumacraft:item/herbs/bundle_marshmallow_dried"
+    },
+    {
+      "predicate": {
+        "traumacraft:herb_variant": 0.875
+      },
+      "model": "traumacraft:item/herbs/bundle_willow_bark_dried"
+    }
+  ]
 }

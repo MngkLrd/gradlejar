@@ -18,10 +18,13 @@ public final class ModCreativeTabs {
                     .icon(() -> ModItems.MEDKIT.get().getDefaultInstance())
                     .displayItems((params, output) -> {
                         for (var supply : ModItems.COMPONENTS) {
-                            if(supply==ModItems.BOTANICAL_POWDER){for(var species:dev.minemods.traumacraft.content.HerbSpecies.values())if(species.botanical())output.accept(dev.minemods.traumacraft.content.HerbSpecies.powder(species,1,0));}
-                            else output.accept(supply.get());
+                            if(supply!=ModItems.BOTANICAL_POWDER)output.accept(supply.get());
+                            for(var variant:dev.minemods.traumacraft.content.HerbVisuals.variants(supply.get()))output.accept(variant);
                         }
-                        for (var treatment : ModItems.MEDICINE) output.accept(treatment.get());
+                        for (var treatment : ModItems.MEDICINE){
+                            output.accept(treatment.get());
+                            for(var variant:dev.minemods.traumacraft.content.HerbVisuals.variants(treatment.get()))output.accept(variant);
+                        }
                     })
                     .build());
 

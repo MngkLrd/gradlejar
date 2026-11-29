@@ -19,6 +19,9 @@ public final class ClientEvents {
     public static void register(IEventBus modBus){
         modBus.addListener(ClientEvents::registerScreens);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e)->e.enqueueWork(()->{
+            var prop=ResourceLocation.fromNamespaceAndPath(TraumaCraft.MOD_ID,"herb_variant");
+            for(var item:dev.minemods.traumacraft.content.HerbVisuals.items())
+                net.minecraft.client.renderer.item.ItemProperties.register(item,prop,(stack,level,entity,seed)->dev.minemods.traumacraft.content.HerbVisuals.predicate(stack));
             dev.minemods.worldlogic.api.client.WorldLogicTabs.register(ResourceLocation.fromNamespaceAndPath(TraumaCraft.LOADER_MOD_ID,"dashboard"),40,net.minecraft.network.chat.Component.translatable("screen.traumacraft.tab"),()->new net.minecraft.world.item.ItemStack(dev.minemods.traumacraft.registry.ModItems.BANDAGE.get()),parent->{
                 var mc=Minecraft.getInstance();var p=mc.player;
                 if(p==null||p.isCreative()||p.isSpectator()||!MedicalDashboardLayout.available(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight()))return null;
@@ -27,11 +30,18 @@ public final class ClientEvents {
         }));
         modBus.addListener(ClientEvents::registerLayers);
         NeoForge.EVENT_BUS.addListener(ClientEvents::opening);
+        NeoForge.EVENT_BUS.addListener(ClientEvents::flavor);
         NeoForge.EVENT_BUS.addListener(ClientEvents::hideVanillaHealth);
         NeoForge.EVENT_BUS.addListener(ClientEvents::logout);
         NeoForge.EVENT_BUS.addListener(ClientClimbState::input);
         NeoForge.EVENT_BUS.addListener(ClientClimbState::tick);
         NeoForge.EVENT_BUS.addListener(ClientDeathReport::tick);
+    }
+    private static void flavor(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e){
+        String key=dev.minemods.traumacraft.item.ItemFlavor.key(e.getItemStack());
+        if(key==null)return;
+        e.getToolTip().add(net.minecraft.network.chat.Component.empty());
+        e.getToolTip().add(net.minecraft.network.chat.Component.translatable(key).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC));
     }
     private static void registerScreens(RegisterMenuScreensEvent e){
         e.register(ModMenus.MEDICAL_POUCH.get(),MedicalPouchScreen::new);

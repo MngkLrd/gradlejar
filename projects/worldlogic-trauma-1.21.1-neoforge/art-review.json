@@ -1451,6 +1451,1406 @@
         "custom_reason": "No medical carrying case construction rule; bundle is an actual inventory container with closure and soft material planes.",
         "reference_source": "Version-pinned InventivetalentDev/minecraft-assets tag 1.21.1, actual PNG fetched via GitHub contents API and SHA-256 computed over decoded bytes; inspected directly, official client archive unavailable locally."
       }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_calendula_dried.png": {
+      "sha256": "09cf6be90ba8b653b33dfd7a078ca839bf06d31bb8ccd07cfa4a4a9dddb0c45e",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: one large stepped orange blossom with splayed leaves rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+      "findings": {
+        "silhouette": "one large stepped orange blossom with splayed leaves with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fully dried sprig thickness",
+        "material_continuity": "Ochre and brown replace live green while preserving each connected stem and leaf",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "one large stepped orange blossom with splayed leaves distinguishes it from the other six bundles; the ochre drying state retains its outline",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: one large stepped orange blossom with splayed leaves rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: one large stepped orange blossom with splayed leaves with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; one large stepped orange blossom with splayed leaves distinguishes it from the other six bundles; the ochre drying state retains its outline. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_calendula_fresh.png": {
+      "sha256": "6c6c75cdde564150638dbb5e816bb0e678fa75a66adf74aa39932b33bcc6dcb2",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: one large stepped orange blossom with splayed leaves rather than a copied wheat shape; the fresh material retains botanical amber-orange accents.",
+      "findings": {
+        "silhouette": "one large stepped orange blossom with splayed leaves with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fresh sprig thickness",
+        "material_continuity": "The amber-orange plant parts keep a separate continuous ramp from the darker stem",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "one large stepped orange blossom with splayed leaves distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: one large stepped orange blossom with splayed leaves rather than a copied wheat shape; the fresh material retains botanical amber-orange accents.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: one large stepped orange blossom with splayed leaves with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; one large stepped orange blossom with splayed leaves distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_chamomile_dried.png": {
+      "sha256": "41ad1c6ffad13b7582ce371a1e38aac10aea613f9916ba32cb1a039dd024b1ac",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: two round heads on crossed short stems rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+      "findings": {
+        "silhouette": "two round heads on crossed short stems with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fully dried sprig thickness",
+        "material_continuity": "Ochre and brown replace live green while preserving each connected stem and leaf",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "two round heads on crossed short stems distinguishes it from the other six bundles; the ochre drying state retains its outline",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: two round heads on crossed short stems rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: two round heads on crossed short stems with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; two round heads on crossed short stems distinguishes it from the other six bundles; the ochre drying state retains its outline. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_chamomile_fresh.png": {
+      "sha256": "049ad19e8587c61b15af2010c14f8557751476e21ff98fe1fb93626414dd2a72",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: two round heads on crossed short stems rather than a copied wheat shape; the fresh material retains botanical cream-yellow accents.",
+      "findings": {
+        "silhouette": "two round heads on crossed short stems with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fresh sprig thickness",
+        "material_continuity": "The cream-yellow plant parts keep a separate continuous ramp from the darker stem",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "two round heads on crossed short stems distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: two round heads on crossed short stems rather than a copied wheat shape; the fresh material retains botanical cream-yellow accents.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: two round heads on crossed short stems with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; two round heads on crossed short stems distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_marshmallow_dried.png": {
+      "sha256": "f77b5fa86a4644c3e001983328252122aa7d5622489a53cb47e4bfc941cd111d",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: one broad pink blossom, paired leaves and forked root rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+      "findings": {
+        "silhouette": "one broad pink blossom, paired leaves and forked root with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fully dried sprig thickness",
+        "material_continuity": "Ochre and brown replace live green while preserving each connected stem and leaf",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "one broad pink blossom, paired leaves and forked root distinguishes it from the other six bundles; the ochre drying state retains its outline",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: one broad pink blossom, paired leaves and forked root rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: one broad pink blossom, paired leaves and forked root with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; one broad pink blossom, paired leaves and forked root distinguishes it from the other six bundles; the ochre drying state retains its outline. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_marshmallow_fresh.png": {
+      "sha256": "f0329a1494d1f8cb19311a93ffa7286ceec2f2f6765083fa31aa07d9e046e2c8",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: one broad pink blossom, paired leaves and forked root rather than a copied wheat shape; the fresh material retains botanical muted rose and cream accents.",
+      "findings": {
+        "silhouette": "one broad pink blossom, paired leaves and forked root with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fresh sprig thickness",
+        "material_continuity": "The muted rose and cream plant parts keep a separate continuous ramp from the darker stem",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "one broad pink blossom, paired leaves and forked root distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: one broad pink blossom, paired leaves and forked root rather than a copied wheat shape; the fresh material retains botanical muted rose and cream accents.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: one broad pink blossom, paired leaves and forked root with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; one broad pink blossom, paired leaves and forked root distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_plantain_dried.png": {
+      "sha256": "a60f8a89851107a9f3af09e28d7a49bb2ca6d8b62c034b45232c375953bcce44",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: wide paired ribbed leaves and an upright narrow seed spike rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+      "findings": {
+        "silhouette": "wide paired ribbed leaves and an upright narrow seed spike with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fully dried sprig thickness",
+        "material_continuity": "Ochre and brown replace live green while preserving each connected stem and leaf",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "wide paired ribbed leaves and an upright narrow seed spike distinguishes it from the other six bundles; the ochre drying state retains its outline",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: wide paired ribbed leaves and an upright narrow seed spike rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: wide paired ribbed leaves and an upright narrow seed spike with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; wide paired ribbed leaves and an upright narrow seed spike distinguishes it from the other six bundles; the ochre drying state retains its outline. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_plantain_fresh.png": {
+      "sha256": "b77ec42281516c3dcc901edd36601205e8a870c6d680e2b3dfb5fc3016d2c484",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: wide paired ribbed leaves and an upright narrow seed spike rather than a copied wheat shape; the fresh material retains botanical olive green accents.",
+      "findings": {
+        "silhouette": "wide paired ribbed leaves and an upright narrow seed spike with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fresh sprig thickness",
+        "material_continuity": "The olive green plant parts keep a separate continuous ramp from the darker stem",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "wide paired ribbed leaves and an upright narrow seed spike distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: wide paired ribbed leaves and an upright narrow seed spike rather than a copied wheat shape; the fresh material retains botanical olive green accents.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: wide paired ribbed leaves and an upright narrow seed spike with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; wide paired ribbed leaves and an upright narrow seed spike distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_water_mint_dried.png": {
+      "sha256": "d1252ef561d535265c6586b0caba148378a5512cc1f260cab095fcd88b772301",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: four opposed angular leaves and a violet terminal bud rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+      "findings": {
+        "silhouette": "four opposed angular leaves and a violet terminal bud with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fully dried sprig thickness",
+        "material_continuity": "Ochre and brown replace live green while preserving each connected stem and leaf",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "four opposed angular leaves and a violet terminal bud distinguishes it from the other six bundles; the ochre drying state retains its outline",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: four opposed angular leaves and a violet terminal bud rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: four opposed angular leaves and a violet terminal bud with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; four opposed angular leaves and a violet terminal bud distinguishes it from the other six bundles; the ochre drying state retains its outline. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_water_mint_fresh.png": {
+      "sha256": "9665b74a90dcef82c1766211ebdb5d561f60bc73e7c5b09e4d40ce059fc11176",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: four opposed angular leaves and a violet terminal bud rather than a copied wheat shape; the fresh material retains botanical cool blue-green accents.",
+      "findings": {
+        "silhouette": "four opposed angular leaves and a violet terminal bud with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fresh sprig thickness",
+        "material_continuity": "The cool blue-green plant parts keep a separate continuous ramp from the darker stem",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "four opposed angular leaves and a violet terminal bud distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: four opposed angular leaves and a violet terminal bud rather than a copied wheat shape; the fresh material retains botanical cool blue-green accents.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: four opposed angular leaves and a violet terminal bud with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; four opposed angular leaves and a violet terminal bud distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_willow_bark_dried.png": {
+      "sha256": "b7ec77607d7c5e5375c61240ee3cec9bf4da0626683a21ca24a574aca4918e76",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: two curved chips with a pale exposed upper rim rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+      "findings": {
+        "silhouette": "two curved chips with a pale exposed upper rim with transparent gaps defining the pieces",
+        "cluster_structure": "Two adjacent warm curved chip faces remain larger than their pale grain lines",
+        "micro_contrast": "Pale short upper strip separates the exposed grain from the dark curled face",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fully dried sprig thickness",
+        "material_continuity": "Ochre and brown replace live green while preserving each connected stem and leaf",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "two curved chips with a pale exposed upper rim distinguishes it from the other six bundles; the ochre drying state retains its outline",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Bark grain and curled broken rims communicate harvested bark, not a full log",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: two curved chips with a pale exposed upper rim rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: two curved chips with a pale exposed upper rim with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; two curved chips with a pale exposed upper rim distinguishes it from the other six bundles; the ochre drying state retains its outline. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_willow_bark_fresh.png": {
+      "sha256": "25a5fe67495158563ee5c551dde547d40ded4a89142a15f14c874d7d4d98a26c",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: two curved chips with a pale exposed upper rim rather than a copied wheat shape; the fresh material retains botanical warm umber accents.",
+      "findings": {
+        "silhouette": "two curved chips with a pale exposed upper rim with transparent gaps defining the pieces",
+        "cluster_structure": "Two adjacent warm curved chip faces remain larger than their pale grain lines",
+        "micro_contrast": "Pale short upper strip separates the exposed grain from the dark curled face",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fresh sprig thickness",
+        "material_continuity": "The warm umber plant parts keep a separate continuous ramp from the darker stem",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "two curved chips with a pale exposed upper rim distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Bark grain and curled broken rims communicate harvested bark, not a full log",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: two curved chips with a pale exposed upper rim rather than a copied wheat shape; the fresh material retains botanical warm umber accents.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: two curved chips with a pale exposed upper rim with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; two curved chips with a pale exposed upper rim distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_yarrow_dried.png": {
+      "sha256": "1dd5d1cc7ae22a1a56707530dae70bcbf9830d0b344e360d7898fd969af277b5",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: five tiny clustered umbels above feathered sprigs rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+      "findings": {
+        "silhouette": "five tiny clustered umbels above feathered sprigs with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fully dried sprig thickness",
+        "material_continuity": "Ochre and brown replace live green while preserving each connected stem and leaf",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "five tiny clustered umbels above feathered sprigs distinguishes it from the other six bundles; the ochre drying state retains its outline",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: five tiny clustered umbels above feathered sprigs rather than a copied wheat shape; the dry material has a warm reduced-saturation ramp.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: five tiny clustered umbels above feathered sprigs with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; five tiny clustered umbels above feathered sprigs distinguishes it from the other six bundles; the ochre drying state retains its outline. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/bundle_yarrow_fresh.png": {
+      "sha256": "eba9b5b0fadb7f816c4f56982ed7c3e6a35c1a22a2c136817f2dad6f99f97ac8",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/wheat",
+          "minecraft": "1.21.1",
+          "sha256": "9ed5d3338d238528fa04c9fd86bd1e5f87a194576eed3f5e6bb86dcf18470039"
+        },
+        {
+          "id": "minecraft:item/kelp",
+          "minecraft": "1.21.1",
+          "sha256": "f1f2e2024b930082dc5f6c406ec704e3309a9e15c67b122aa9563bbdebc6f286"
+        }
+      ],
+      "comparison": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: five tiny clustered umbels above feathered sprigs rather than a copied wheat shape; the fresh material retains botanical ivory and olive-gold accents.",
+      "findings": {
+        "silhouette": "five tiny clustered umbels above feathered sprigs with transparent gaps defining the pieces",
+        "cluster_structure": "The dominant flower, root or leaf groups above the stem carry the silhouette; small accents follow their attachment",
+        "micro_contrast": "Small lighter centers or vein strokes separate neighboring plant clusters",
+        "light_and_volume": "Dark outer edge and lighter upper-left faces give the fresh sprig thickness",
+        "material_continuity": "The ivory and olive-gold plant parts keep a separate continuous ramp from the darker stem",
+        "edge_variation": "Unequal stepped contours and open corners interrupt the perimeter",
+        "variant_identity": "five tiny clustered umbels above feathered sprigs distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state",
+        "vanilla_comparison": "Wheat provides the small held-plant scale and thin stem/seed transitions; kelp provides joined leaf planes",
+        "functional_parts": "Plant head or broad leaf group is visibly joined to its harvested stem/root",
+        "use_context": "The narrow lower anchor and transparent background keep this bundle readable in a generated inventory item model"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/wheat",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Compared at 16 pixels and 4x with Minecraft wheat and kelp: five tiny clustered umbels above feathered sprigs rather than a copied wheat shape; the fresh material retains botanical ivory and olive-gold accents.",
+        "reference_limit": "The vanilla wheat and kelp shapes inform natural clusters and size, not species botany; the harvested bundle and bark have different silhouettes.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: five tiny clustered umbels above feathered sprigs with transparent gaps defining the pieces.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; five tiny clustered umbels above feathered sprigs distinguishes it from the other six bundles; the live colors indicate an unprocessed drying state. Actual graphical client not run.",
+        "custom_reason": "Atlas has sapling/block and tool rules, but no harvested plant bundle or bark-strip functional inventory-item rule; wheat and kelp are appropriate actual item references.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/extract_marshmallow.png": {
+      "sha256": "219489037604cdd4feb8bf35893f771228e1c934b09390d400f04b6292868de0",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/glass_bottle",
+          "minecraft": "1.21.1",
+          "sha256": "6a09a39bb6c41bc92bd5eca1f51caf5b582a85f68206b164476c8e14a4669416"
+        },
+        {
+          "id": "minecraft:item/honey_bottle",
+          "minecraft": "1.21.1",
+          "sha256": "c41e02d9398446543c77a4a50678715d6182004e8f170c6b5c12d84578fe5d98"
+        }
+      ],
+      "comparison": "Inspected the actual empty glass bottle and honey bottle: neck/shoulder contrast and localized contents informed a wider original medical container with muted rose and cream contents.",
+      "findings": {
+        "silhouette": "Narrow capped neck over stepped shoulders and wide rounded bottle base",
+        "cluster_structure": "A cork cluster, cool glass perimeter, muted rose and cream content mass and small pale label are separate connected regions",
+        "micro_contrast": "A short pale upper-left glass gleam and three-pixel label contrast with the darker bottle edge",
+        "light_and_volume": "Cool edge highlights on the left shoulder and darker lower-right base describe a curved container",
+        "material_continuity": "Blue glass rim surrounds muted rose and cream contained material and a separately shaded brown stopper",
+        "edge_variation": "Neck constriction, stepped shoulders and contracted bottom prevent a rectangular flask",
+        "variant_identity": "The muted rose and cream contents and matching label distinguish marshmallow while the shared glass neck anchors the family",
+        "vanilla_comparison": "Glass bottle has a thin neck and cool cutout rim; honey bottle demonstrates visible contents without losing that neck/body separation",
+        "construction": "Stopper, two-pixel neck, turning shoulder, filled body and base each remain readable",
+        "surface_turn": "Left vertical glint turns into a cooler broad shoulder above the dark bottom-right edge",
+        "material_specific_shading": "The glass has sharp cool edge lighting; plant contents remain matte with shorter warm or green transitions"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "glass_vessel",
+        "reference": "minecraft:item/glass_bottle",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Inspected the actual empty glass bottle and honey bottle: neck/shoulder contrast and localized contents informed a wider original medical container with muted rose and cream contents.",
+        "reference_limit": "The medication is a packaged botanical preparation, not a vanilla potion or honey bottle; color signifies its contents rather than a potion effect.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: Narrow capped neck over stepped shoulders and wide rounded bottle base.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; The muted rose and cream contents and matching label distinguish marshmallow while the shared glass neck anchors the family. Actual graphical client not run."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/extract_water_mint.png": {
+      "sha256": "949109a40cdfb66ca43698408fab0c68b74ced216afaf062ec7b4ee8643ab9e5",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/glass_bottle",
+          "minecraft": "1.21.1",
+          "sha256": "6a09a39bb6c41bc92bd5eca1f51caf5b582a85f68206b164476c8e14a4669416"
+        },
+        {
+          "id": "minecraft:item/honey_bottle",
+          "minecraft": "1.21.1",
+          "sha256": "c41e02d9398446543c77a4a50678715d6182004e8f170c6b5c12d84578fe5d98"
+        }
+      ],
+      "comparison": "Inspected the actual empty glass bottle and honey bottle: neck/shoulder contrast and localized contents informed a wider original medical container with cool blue-green contents.",
+      "findings": {
+        "silhouette": "Narrow capped neck over stepped shoulders and wide rounded bottle base",
+        "cluster_structure": "A cork cluster, cool glass perimeter, cool blue-green content mass and small pale label are separate connected regions",
+        "micro_contrast": "A short pale upper-left glass gleam and three-pixel label contrast with the darker bottle edge",
+        "light_and_volume": "Cool edge highlights on the left shoulder and darker lower-right base describe a curved container",
+        "material_continuity": "Blue glass rim surrounds cool blue-green contained material and a separately shaded brown stopper",
+        "edge_variation": "Neck constriction, stepped shoulders and contracted bottom prevent a rectangular flask",
+        "variant_identity": "The cool blue-green contents and matching label distinguish water mint while the shared glass neck anchors the family",
+        "vanilla_comparison": "Glass bottle has a thin neck and cool cutout rim; honey bottle demonstrates visible contents without losing that neck/body separation",
+        "construction": "Stopper, two-pixel neck, turning shoulder, filled body and base each remain readable",
+        "surface_turn": "Left vertical glint turns into a cooler broad shoulder above the dark bottom-right edge",
+        "material_specific_shading": "The glass has sharp cool edge lighting; plant contents remain matte with shorter warm or green transitions"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "glass_vessel",
+        "reference": "minecraft:item/glass_bottle",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Inspected the actual empty glass bottle and honey bottle: neck/shoulder contrast and localized contents informed a wider original medical container with cool blue-green contents.",
+        "reference_limit": "The medication is a packaged botanical preparation, not a vanilla potion or honey bottle; color signifies its contents rather than a potion effect.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: Narrow capped neck over stepped shoulders and wide rounded bottle base.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; The cool blue-green contents and matching label distinguish water mint while the shared glass neck anchors the family. Actual graphical client not run."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/extract_willow_bark.png": {
+      "sha256": "ad564d8bbbfb70c99312992fc3dc290800f15fac6daadff83ef848547e07ca3e",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/glass_bottle",
+          "minecraft": "1.21.1",
+          "sha256": "6a09a39bb6c41bc92bd5eca1f51caf5b582a85f68206b164476c8e14a4669416"
+        },
+        {
+          "id": "minecraft:item/honey_bottle",
+          "minecraft": "1.21.1",
+          "sha256": "c41e02d9398446543c77a4a50678715d6182004e8f170c6b5c12d84578fe5d98"
+        }
+      ],
+      "comparison": "Inspected the actual empty glass bottle and honey bottle: neck/shoulder contrast and localized contents informed a wider original medical container with warm umber contents.",
+      "findings": {
+        "silhouette": "Narrow capped neck over stepped shoulders and wide rounded bottle base",
+        "cluster_structure": "A cork cluster, cool glass perimeter, warm umber content mass and small pale label are separate connected regions",
+        "micro_contrast": "A short pale upper-left glass gleam and three-pixel label contrast with the darker bottle edge",
+        "light_and_volume": "Cool edge highlights on the left shoulder and darker lower-right base describe a curved container",
+        "material_continuity": "Blue glass rim surrounds warm umber contained material and a separately shaded brown stopper",
+        "edge_variation": "Neck constriction, stepped shoulders and contracted bottom prevent a rectangular flask",
+        "variant_identity": "The warm umber contents and matching label distinguish willow bark while the shared glass neck anchors the family",
+        "vanilla_comparison": "Glass bottle has a thin neck and cool cutout rim; honey bottle demonstrates visible contents without losing that neck/body separation",
+        "construction": "Stopper, two-pixel neck, turning shoulder, filled body and base each remain readable",
+        "surface_turn": "Left vertical glint turns into a cooler broad shoulder above the dark bottom-right edge",
+        "material_specific_shading": "The glass has sharp cool edge lighting; plant contents remain matte with shorter warm or green transitions"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "glass_vessel",
+        "reference": "minecraft:item/glass_bottle",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Inspected the actual empty glass bottle and honey bottle: neck/shoulder contrast and localized contents informed a wider original medical container with warm umber contents.",
+        "reference_limit": "The medication is a packaged botanical preparation, not a vanilla potion or honey bottle; color signifies its contents rather than a potion effect.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: Narrow capped neck over stepped shoulders and wide rounded bottle base.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; The warm umber contents and matching label distinguish willow bark while the shared glass neck anchors the family. Actual graphical client not run."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/poultice_calendula.png": {
+      "sha256": "1845bd004cde5ed4da7b75b7ad12eef192aa13588e2257f90c682d82a7381960",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/paper",
+          "minecraft": "1.21.1",
+          "sha256": "8ffee002bbc339552eb4d6be5948eb4eb66d016c19e7bbc55bc1cd4a575cc44a"
+        }
+      ],
+      "comparison": "Paper provides the restrained light plane and stepped perimeter; the folded cloth pad and amber-orange filling form a different functional silhouette.",
+      "findings": {
+        "silhouette": "Wide folded linen pad with a raised amber-orange plant filling at its open top",
+        "cluster_structure": "Large left ivory flap and smaller right beige folded plane surround the central filling",
+        "micro_contrast": "Pale two-pixel upper seam contrasts with the darker herb rim and interior",
+        "light_and_volume": "Upper-left linen flap is brighter than the bent lower-right fold and underside",
+        "material_continuity": "Cloth keeps a soft cream-to-beige ramp while the amber-orange plant material uses a separate palette",
+        "edge_variation": "Asymmetric corners and sloped right seam avoid a rigid square swatch",
+        "variant_identity": "Herb-colored filling distinguishes calendula from the other three compresses while the cloth remains shared",
+        "vanilla_comparison": "Vanilla paper has a broad light face and stepped darker edge; here a soft diagonal fold replaces a single flat sheet",
+        "functional_material_cues": "Contrasting exposed plant filling above a wrapped linen body makes this a prepared dressing, not plain cloth"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "paper",
+        "reference": "minecraft:item/paper",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Paper provides the restrained light plane and stepped perimeter; the folded cloth pad and amber-orange filling form a different functional silhouette.",
+        "reference_limit": "Paper is only a light folded-material cue, not a cloth construction template; the soft pad needs a separate filled upper opening.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: Wide folded linen pad with a raised amber-orange plant filling at its open top.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; Herb-colored filling distinguishes calendula from the other three compresses while the cloth remains shared. Actual graphical client not run."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/poultice_chamomile.png": {
+      "sha256": "e455c1eda2351492dc09f8ed9886ebff558958e4798aacbbcecbfd0f0a9c046e",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/paper",
+          "minecraft": "1.21.1",
+          "sha256": "8ffee002bbc339552eb4d6be5948eb4eb66d016c19e7bbc55bc1cd4a575cc44a"
+        }
+      ],
+      "comparison": "Paper provides the restrained light plane and stepped perimeter; the folded cloth pad and cream-yellow filling form a different functional silhouette.",
+      "findings": {
+        "silhouette": "Wide folded linen pad with a raised cream-yellow plant filling at its open top",
+        "cluster_structure": "Large left ivory flap and smaller right beige folded plane surround the central filling",
+        "micro_contrast": "Pale two-pixel upper seam contrasts with the darker herb rim and interior",
+        "light_and_volume": "Upper-left linen flap is brighter than the bent lower-right fold and underside",
+        "material_continuity": "Cloth keeps a soft cream-to-beige ramp while the cream-yellow plant material uses a separate palette",
+        "edge_variation": "Asymmetric corners and sloped right seam avoid a rigid square swatch",
+        "variant_identity": "Herb-colored filling distinguishes chamomile from the other three compresses while the cloth remains shared",
+        "vanilla_comparison": "Vanilla paper has a broad light face and stepped darker edge; here a soft diagonal fold replaces a single flat sheet",
+        "functional_material_cues": "Contrasting exposed plant filling above a wrapped linen body makes this a prepared dressing, not plain cloth"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "paper",
+        "reference": "minecraft:item/paper",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Paper provides the restrained light plane and stepped perimeter; the folded cloth pad and cream-yellow filling form a different functional silhouette.",
+        "reference_limit": "Paper is only a light folded-material cue, not a cloth construction template; the soft pad needs a separate filled upper opening.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: Wide folded linen pad with a raised cream-yellow plant filling at its open top.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; Herb-colored filling distinguishes chamomile from the other three compresses while the cloth remains shared. Actual graphical client not run."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/poultice_plantain.png": {
+      "sha256": "692577730d3241bd983a6d480bb90c83b247cdb022ea9e8f8231d9d1e3cb0f50",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/paper",
+          "minecraft": "1.21.1",
+          "sha256": "8ffee002bbc339552eb4d6be5948eb4eb66d016c19e7bbc55bc1cd4a575cc44a"
+        }
+      ],
+      "comparison": "Paper provides the restrained light plane and stepped perimeter; the folded cloth pad and olive green filling form a different functional silhouette.",
+      "findings": {
+        "silhouette": "Wide folded linen pad with a raised olive green plant filling at its open top",
+        "cluster_structure": "Large left ivory flap and smaller right beige folded plane surround the central filling",
+        "micro_contrast": "Pale two-pixel upper seam contrasts with the darker herb rim and interior",
+        "light_and_volume": "Upper-left linen flap is brighter than the bent lower-right fold and underside",
+        "material_continuity": "Cloth keeps a soft cream-to-beige ramp while the olive green plant material uses a separate palette",
+        "edge_variation": "Asymmetric corners and sloped right seam avoid a rigid square swatch",
+        "variant_identity": "Herb-colored filling distinguishes plantain from the other three compresses while the cloth remains shared",
+        "vanilla_comparison": "Vanilla paper has a broad light face and stepped darker edge; here a soft diagonal fold replaces a single flat sheet",
+        "functional_material_cues": "Contrasting exposed plant filling above a wrapped linen body makes this a prepared dressing, not plain cloth"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "paper",
+        "reference": "minecraft:item/paper",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Paper provides the restrained light plane and stepped perimeter; the folded cloth pad and olive green filling form a different functional silhouette.",
+        "reference_limit": "Paper is only a light folded-material cue, not a cloth construction template; the soft pad needs a separate filled upper opening.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: Wide folded linen pad with a raised olive green plant filling at its open top.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; Herb-colored filling distinguishes plantain from the other three compresses while the cloth remains shared. Actual graphical client not run."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/poultice_yarrow.png": {
+      "sha256": "3b9270d1d639c985be2c206de560442aabe44c840ac466370d9d1c24ffe477c7",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/paper",
+          "minecraft": "1.21.1",
+          "sha256": "8ffee002bbc339552eb4d6be5948eb4eb66d016c19e7bbc55bc1cd4a575cc44a"
+        }
+      ],
+      "comparison": "Paper provides the restrained light plane and stepped perimeter; the folded cloth pad and ivory and olive-gold filling form a different functional silhouette.",
+      "findings": {
+        "silhouette": "Wide folded linen pad with a raised ivory and olive-gold plant filling at its open top",
+        "cluster_structure": "Large left ivory flap and smaller right beige folded plane surround the central filling",
+        "micro_contrast": "Pale two-pixel upper seam contrasts with the darker herb rim and interior",
+        "light_and_volume": "Upper-left linen flap is brighter than the bent lower-right fold and underside",
+        "material_continuity": "Cloth keeps a soft cream-to-beige ramp while the ivory and olive-gold plant material uses a separate palette",
+        "edge_variation": "Asymmetric corners and sloped right seam avoid a rigid square swatch",
+        "variant_identity": "Herb-colored filling distinguishes yarrow from the other three compresses while the cloth remains shared",
+        "vanilla_comparison": "Vanilla paper has a broad light face and stepped darker edge; here a soft diagonal fold replaces a single flat sheet",
+        "functional_material_cues": "Contrasting exposed plant filling above a wrapped linen body makes this a prepared dressing, not plain cloth"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "paper",
+        "reference": "minecraft:item/paper",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Paper provides the restrained light plane and stepped perimeter; the folded cloth pad and ivory and olive-gold filling form a different functional silhouette.",
+        "reference_limit": "Paper is only a light folded-material cue, not a cloth construction template; the soft pad needs a separate filled upper opening.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: Wide folded linen pad with a raised ivory and olive-gold plant filling at its open top.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; Herb-colored filling distinguishes yarrow from the other three compresses while the cloth remains shared. Actual graphical client not run."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_calendula_dried.png": {
+      "sha256": "89f101411b49732ca79f5bc6ce460947739eb69685817e8c64b3d9de145bd8f5",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; stepped orange mound with uneven right-hand lobe has intentionally matte dried botanical shading.",
+      "findings": {
+        "silhouette": "stepped orange mound with uneven right-hand lobe with empty space above the heap",
+        "cluster_structure": "A broad amber-orange base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "Warm duller powder palette keeps granules connected and marks loss of moisture",
+        "edge_variation": "The stepped mound follows stepped orange mound with uneven right-hand lobe instead of a uniform oval",
+        "variant_identity": "stepped orange mound with uneven right-hand lobe identifies this species; muted dry tone separates it from the fresh powder",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; stepped orange mound with uneven right-hand lobe has intentionally matte dried botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: stepped orange mound with uneven right-hand lobe with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; stepped orange mound with uneven right-hand lobe identifies this species; muted dry tone separates it from the fresh powder. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_calendula_fresh.png": {
+      "sha256": "60c017f3e11396955364faa6408a2cca92a38a347c06f714fa55816590e805fe",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; stepped orange mound with uneven right-hand lobe has intentionally matte fresh botanical shading.",
+      "findings": {
+        "silhouette": "stepped orange mound with uneven right-hand lobe with empty space above the heap",
+        "cluster_structure": "A broad amber-orange base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "The crushed material uses a coherent amber-orange ramp without glass or metal shine",
+        "edge_variation": "The stepped mound follows stepped orange mound with uneven right-hand lobe instead of a uniform oval",
+        "variant_identity": "stepped orange mound with uneven right-hand lobe identifies this species; fresh hue complements the source plant",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; stepped orange mound with uneven right-hand lobe has intentionally matte fresh botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: stepped orange mound with uneven right-hand lobe with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; stepped orange mound with uneven right-hand lobe identifies this species; fresh hue complements the source plant. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_chamomile_dried.png": {
+      "sha256": "0b65a5c2e783861c0315a608f6f06bc9d5a928924f90a1f85e9e20f824a62278",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; low dome with a left shoulder and gentle right fall has intentionally matte dried botanical shading.",
+      "findings": {
+        "silhouette": "low dome with a left shoulder and gentle right fall with empty space above the heap",
+        "cluster_structure": "A broad cream-yellow base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "Warm duller powder palette keeps granules connected and marks loss of moisture",
+        "edge_variation": "The stepped mound follows low dome with a left shoulder and gentle right fall instead of a uniform oval",
+        "variant_identity": "low dome with a left shoulder and gentle right fall identifies this species; muted dry tone separates it from the fresh powder",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; low dome with a left shoulder and gentle right fall has intentionally matte dried botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: low dome with a left shoulder and gentle right fall with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; low dome with a left shoulder and gentle right fall identifies this species; muted dry tone separates it from the fresh powder. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_chamomile_fresh.png": {
+      "sha256": "6a7dea935fad2a48bea896cab5c161e42d4a497a60ab9242fdc613e14c5945fb",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; low dome with a left shoulder and gentle right fall has intentionally matte fresh botanical shading.",
+      "findings": {
+        "silhouette": "low dome with a left shoulder and gentle right fall with empty space above the heap",
+        "cluster_structure": "A broad cream-yellow base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "The crushed material uses a coherent cream-yellow ramp without glass or metal shine",
+        "edge_variation": "The stepped mound follows low dome with a left shoulder and gentle right fall instead of a uniform oval",
+        "variant_identity": "low dome with a left shoulder and gentle right fall identifies this species; fresh hue complements the source plant",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; low dome with a left shoulder and gentle right fall has intentionally matte fresh botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: low dome with a left shoulder and gentle right fall with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; low dome with a left shoulder and gentle right fall identifies this species; fresh hue complements the source plant. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_marshmallow_dried.png": {
+      "sha256": "b99f47a7ae00fc07268b581b6dbfc3da569765f5dae90e57d1cc7d776da4fe97",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; rounded compact pile with wide upper ridge has intentionally matte dried botanical shading.",
+      "findings": {
+        "silhouette": "rounded compact pile with wide upper ridge with empty space above the heap",
+        "cluster_structure": "A broad muted rose and cream base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "Warm duller powder palette keeps granules connected and marks loss of moisture",
+        "edge_variation": "The stepped mound follows rounded compact pile with wide upper ridge instead of a uniform oval",
+        "variant_identity": "rounded compact pile with wide upper ridge identifies this species; muted dry tone separates it from the fresh powder",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; rounded compact pile with wide upper ridge has intentionally matte dried botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: rounded compact pile with wide upper ridge with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; rounded compact pile with wide upper ridge identifies this species; muted dry tone separates it from the fresh powder. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_marshmallow_fresh.png": {
+      "sha256": "45c39b9bf7031ef95e8dac475cb2c20708a0fe05feeef36acff1a69725bc6be4",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; rounded compact pile with wide upper ridge has intentionally matte fresh botanical shading.",
+      "findings": {
+        "silhouette": "rounded compact pile with wide upper ridge with empty space above the heap",
+        "cluster_structure": "A broad muted rose and cream base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "The crushed material uses a coherent muted rose and cream ramp without glass or metal shine",
+        "edge_variation": "The stepped mound follows rounded compact pile with wide upper ridge instead of a uniform oval",
+        "variant_identity": "rounded compact pile with wide upper ridge identifies this species; fresh hue complements the source plant",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; rounded compact pile with wide upper ridge has intentionally matte fresh botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: rounded compact pile with wide upper ridge with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; rounded compact pile with wide upper ridge identifies this species; fresh hue complements the source plant. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_plantain_dried.png": {
+      "sha256": "1f599977c676c2a4b80b1951aa2a320c486f280b36c767b909cf26d41ddc4e87",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; tall central peak above two broad lower shoulders has intentionally matte dried botanical shading.",
+      "findings": {
+        "silhouette": "tall central peak above two broad lower shoulders with empty space above the heap",
+        "cluster_structure": "A broad olive green base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "Warm duller powder palette keeps granules connected and marks loss of moisture",
+        "edge_variation": "The stepped mound follows tall central peak above two broad lower shoulders instead of a uniform oval",
+        "variant_identity": "tall central peak above two broad lower shoulders identifies this species; muted dry tone separates it from the fresh powder",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; tall central peak above two broad lower shoulders has intentionally matte dried botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: tall central peak above two broad lower shoulders with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; tall central peak above two broad lower shoulders identifies this species; muted dry tone separates it from the fresh powder. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_plantain_fresh.png": {
+      "sha256": "4c13b8f2d98180ff8b25c35e23de1f80bc8d6668514a8b3a0e91f262fafa968c",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; tall central peak above two broad lower shoulders has intentionally matte fresh botanical shading.",
+      "findings": {
+        "silhouette": "tall central peak above two broad lower shoulders with empty space above the heap",
+        "cluster_structure": "A broad olive green base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "The crushed material uses a coherent olive green ramp without glass or metal shine",
+        "edge_variation": "The stepped mound follows tall central peak above two broad lower shoulders instead of a uniform oval",
+        "variant_identity": "tall central peak above two broad lower shoulders identifies this species; fresh hue complements the source plant",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; tall central peak above two broad lower shoulders has intentionally matte fresh botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: tall central peak above two broad lower shoulders with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; tall central peak above two broad lower shoulders identifies this species; fresh hue complements the source plant. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_water_mint_dried.png": {
+      "sha256": "c3ea4679a2e3fe2443aac8d77ef230753eac102abcc6c70e41b8cdda533c286a",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; long low mound with right-hand crest has intentionally matte dried botanical shading.",
+      "findings": {
+        "silhouette": "long low mound with right-hand crest with empty space above the heap",
+        "cluster_structure": "A broad cool blue-green base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "Warm duller powder palette keeps granules connected and marks loss of moisture",
+        "edge_variation": "The stepped mound follows long low mound with right-hand crest instead of a uniform oval",
+        "variant_identity": "long low mound with right-hand crest identifies this species; muted dry tone separates it from the fresh powder",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; long low mound with right-hand crest has intentionally matte dried botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: long low mound with right-hand crest with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; long low mound with right-hand crest identifies this species; muted dry tone separates it from the fresh powder. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_water_mint_fresh.png": {
+      "sha256": "1ada56654632a2532c604466fa095c254c595d0ff89f6bad5746d09e3deab344",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; long low mound with right-hand crest has intentionally matte fresh botanical shading.",
+      "findings": {
+        "silhouette": "long low mound with right-hand crest with empty space above the heap",
+        "cluster_structure": "A broad cool blue-green base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "The crushed material uses a coherent cool blue-green ramp without glass or metal shine",
+        "edge_variation": "The stepped mound follows long low mound with right-hand crest instead of a uniform oval",
+        "variant_identity": "long low mound with right-hand crest identifies this species; fresh hue complements the source plant",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; long low mound with right-hand crest has intentionally matte fresh botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: long low mound with right-hand crest with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; long low mound with right-hand crest identifies this species; fresh hue complements the source plant. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_willow_bark_dried.png": {
+      "sha256": "b1f2d5cbd029def6dc5943b269f378ba8847f67ca03b478d06156a5ac2761614",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; two angular chip clusters with offset bottom edges has intentionally matte dried botanical shading.",
+      "findings": {
+        "silhouette": "two angular chip clusters with offset bottom edges with empty space above the heap",
+        "cluster_structure": "A broad warm umber base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "Warm duller powder palette keeps granules connected and marks loss of moisture",
+        "edge_variation": "The stepped mound follows two angular chip clusters with offset bottom edges instead of a uniform oval",
+        "variant_identity": "two angular chip clusters with offset bottom edges identifies this species; muted dry tone separates it from the fresh powder",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; two angular chip clusters with offset bottom edges has intentionally matte dried botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: two angular chip clusters with offset bottom edges with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; two angular chip clusters with offset bottom edges identifies this species; muted dry tone separates it from the fresh powder. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_willow_bark_fresh.png": {
+      "sha256": "77f5518a37eb2b21419c8aa712b35d4083952b367bb4629edddece37e663fc93",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; two angular chip clusters with offset bottom edges has intentionally matte fresh botanical shading.",
+      "findings": {
+        "silhouette": "two angular chip clusters with offset bottom edges with empty space above the heap",
+        "cluster_structure": "A broad warm umber base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "The crushed material uses a coherent warm umber ramp without glass or metal shine",
+        "edge_variation": "The stepped mound follows two angular chip clusters with offset bottom edges instead of a uniform oval",
+        "variant_identity": "two angular chip clusters with offset bottom edges identifies this species; fresh hue complements the source plant",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; two angular chip clusters with offset bottom edges has intentionally matte fresh botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: two angular chip clusters with offset bottom edges with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; two angular chip clusters with offset bottom edges identifies this species; fresh hue complements the source plant. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_yarrow_dried.png": {
+      "sha256": "ef4ef8e9ee9b1622a87f47fae0293a34fd089f58693ee730f17d183896a6c6da",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; two close heaps above a stepped lower edge has intentionally matte dried botanical shading.",
+      "findings": {
+        "silhouette": "two close heaps above a stepped lower edge with empty space above the heap",
+        "cluster_structure": "A broad ivory and olive-gold base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "Warm duller powder palette keeps granules connected and marks loss of moisture",
+        "edge_variation": "The stepped mound follows two close heaps above a stepped lower edge instead of a uniform oval",
+        "variant_identity": "two close heaps above a stepped lower edge identifies this species; muted dry tone separates it from the fresh powder",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; two close heaps above a stepped lower edge has intentionally matte dried botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: two close heaps above a stepped lower edge with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; two close heaps above a stepped lower edge identifies this species; muted dry tone separates it from the fresh powder. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
+    },
+    "projects/worldlogic-trauma-1.21.1-neoforge/src/main/resources/assets/traumacraft/textures/item/herbs/powder_yarrow_fresh.png": {
+      "sha256": "182eaad1c8620908700a92c241130d82a05813be1cb88f284987641f0f2ed1f7",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/sugar",
+          "minecraft": "1.21.1",
+          "sha256": "978323ef2f75967c503f533cd55fcac6a2733cb2c2f9d19857c6a49bb4a1c4c6"
+        }
+      ],
+      "comparison": "Sugar has bright contiguous granule clusters on a compact pile; two close heaps above a stepped lower edge has intentionally matte fresh botanical shading.",
+      "findings": {
+        "silhouette": "two close heaps above a stepped lower edge with empty space above the heap",
+        "cluster_structure": "A broad ivory and olive-gold base sits beneath a left-of-center raised granule cluster and smaller right ridge",
+        "micro_contrast": "Two adjacent bright flecks along the upper ridge and one in the right ridge break the midtone",
+        "light_and_volume": "The upper granules face the light; a continuous darker base describes the low mound",
+        "material_continuity": "The crushed material uses a coherent ivory and olive-gold ramp without glass or metal shine",
+        "edge_variation": "The stepped mound follows two close heaps above a stepped lower edge instead of a uniform oval",
+        "variant_identity": "two close heaps above a stepped lower edge identifies this species; fresh hue complements the source plant",
+        "vanilla_comparison": "Vanilla sugar is a compact crystalline pile; this herb powder uses the same inventory-scale mound principle without copying white crystal colors",
+        "functional_parts": "Raised granular top and compact base communicate loose crushed plant material",
+        "use_context": "Centered low heap leaves clear negative space at the native inventory scale and remains distinguishable from the upright bundle"
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:item/sugar",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Sugar has bright contiguous granule clusters on a compact pile; two close heaps above a stepped lower edge has intentionally matte fresh botanical shading.",
+        "reference_limit": "Sugar is a shape comparator only; herbal powder is not bright crystalline sugar and is not edible by itself.",
+        "native_view": "Inspected the actual 16x16 icon beside the reference and at 4x: two close heaps above a stepped lower edge with empty space above the heap.",
+        "context_type": "icon_family",
+        "context_view": "Viewed the seven plant rows in a native-size and nearest-neighbor family sheet; two close heaps above a stepped lower edge identifies this species; fresh hue complements the source plant. Actual graphical client not run.",
+        "custom_reason": "No atlas rule covers a dry nonfood ground botanical heap; sugar gives a directly comparable inventory-pile shape.",
+        "reference_source": "Version-pinned misode/mcmeta 1.21.1-assets, decoded PNG bytes inspected in a local same-scale sheet; SHA-256 computed over decoded bytes; official archive not separately downloaded."
+      }
     }
   }
 }

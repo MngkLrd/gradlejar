@@ -1029,6 +1029,20 @@
           "name": "TR-BARE-HAND: materials, 35/100 percent, bleeding threshold, actual destruction and exclusions"
         }
       ]
+    },
+    {
+      "id": "tr-herb-visual-subtypes",
+      "kind": "mechanic",
+      "subject": "35 unique typed presentation states across four existing items, exact full drying threshold, legacy fallback; static PNG review separate from graphical client",
+      "targets": [
+        "neoforge-mc1.21.1"
+      ],
+      "checks": [
+        {
+          "backend": "server",
+          "name": "TR-PRIMITIVE: herb workpiece placement, cell processing, partial resume, drop, canonical treatment roles"
+        }
+      ]
     }
   ]
 }
