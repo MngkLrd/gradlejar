@@ -1,0 +1,73 @@
+name: Fauna Core 1.5.8 compatibility candidate
+
+on:
+  push:
+    branches:
+      - worldlogic-fauna-core-rev0-compat
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout Fauna sources
+        uses: actions/checkout@v4
+
+      - name: Install Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Gradle 9.2.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Download existing Core 1.5.8 API v1 rev0 build
+        uses: actions/download-artifact@v4
+        with:
+          name: jar-worldlogic-1.21.1-neoforge-1.5.8-0
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 46257772120
+          path: ${{ runner.temp }}/worldlogic-core
+
+      - name: Verify Core dependency checksum
+        run: |
+          set -euo pipefail
+          cd "${{ runner.temp }}/worldlogic-core"
+          sha256sum --check worldlogic-neoforge-mc1.21.1-1.5.8.jar.sha256
+          test -s worldlogic-neoforge-mc1.21.1-1.5.8.jar
+
+      - name: Compile Fauna and run contract tests
+        env:
+          CORE_JAR: ${{ runner.temp }}/worldlogic-core/worldlogic-neoforge-mc1.21.1-1.5.8.jar
+        run: |
+          set -euo pipefail
+          cd projects/worldlogic-fauna-1.21.1-neoforge
+          gradle --no-daemon --stacktrace clean build -PworldlogicCoreJar="$CORE_JAR" 2>&1 | tee "$GITHUB_WORKSPACE/fauna-build.log"
+
+      - name: Verify candidate contents
+        run: |
+          set -euo pipefail
+          jarfile=projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.0.jar
+          test -s "$jarfile"
+          jar tf "$jarfile" | grep -q 'META-INF/neoforge.mods.toml'
+          unzip -p "$jarfile" META-INF/neoforge.mods.toml | grep -q 'modId="worldlogic_fauna"'
+          sha256sum "$jarfile"
+
+      - name: Upload unapproved test candidate (not a release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fauna-0.1.0-NOT-RELEASE
+          path: |
+            projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.0.jar
+            fauna-build.log
+          if-no-files-found: ignore
+          retention-days: 7
