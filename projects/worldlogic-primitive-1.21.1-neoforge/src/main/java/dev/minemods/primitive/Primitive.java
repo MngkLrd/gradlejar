@@ -43,11 +43,11 @@ public final class Primitive {
     private static void rightClick(PlayerInteractEvent.RightClickItem e){
         if(e.getHand()!=InteractionHand.MAIN_HAND||!e.getEntity().isShiftKeyDown()||e.getEntity().isCreative()||e.getEntity().isSpectator())return;
         if(PrimitiveApi.preview(e.getEntity().getMainHandItem(),e.getEntity().getOffhandItem()).isEmpty())return;
-        if(e.getEntity() instanceof ServerPlayer p){
-            var result=PrimitiveApi.perform(p);
-            if(result==PrimitiveApi.Outcome.APPLIED)p.displayClientMessage(Component.translatable("worldlogicprimitive.action.done"),true);
-        }
-        // Both logical sides consume the matching interaction, including a cooldown rejection.
+        // Do not cancel the client event: the vanilla use-item packet must reach the server.
+        if(!(e.getEntity() instanceof ServerPlayer p))return;
+        var result=PrimitiveApi.perform(p);
+        if(result==PrimitiveApi.Outcome.APPLIED)p.displayClientMessage(Component.translatable("worldlogicprimitive.action.done"),true);
+        // Consume only the server-side interaction, including a cooldown rejection.
         e.setCancellationResult(InteractionResult.SUCCESS);
         e.setCanceled(true);
     }
