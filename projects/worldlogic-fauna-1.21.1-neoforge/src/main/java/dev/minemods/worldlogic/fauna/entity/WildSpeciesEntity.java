@@ -73,7 +73,8 @@ public final class WildSpeciesEntity extends PathfinderMob {
     // Vanilla SCALE is the single size multiplier; never apply a second baby scale.
     @Override public float getAgeScale(){return 1.0f;}
     // Sex and pose are derived network presentation bytes, never saved as another authority.
-    public boolean hasAntlers(){return !isBaby()&&entityData.get(SEX)==2;}
+    public boolean isMale(){return entityData.get(SEX)==2;}
+    public boolean hasAntlers(){return profile()==FaunaSpecies.RED_DEER&&!isBaby()&&isMale();}
     public boolean restingPose(){return entityData.get(POSE)==1;}
     public boolean foragingPose(){return entityData.get(POSE)==2;}
     public void applyCoreSex(WorldLogicFauna.Sex sex){
