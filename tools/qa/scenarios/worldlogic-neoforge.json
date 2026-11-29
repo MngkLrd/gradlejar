@@ -136,10 +136,7 @@
       "expect": "World Logic settings saved"
     },
     {
-      "wait": 120
-    },
-    {
-      "wait": 120
+      "wait": 15
     },
     {
       "name": "Default-on modeled weather tick and vanilla rain/thunder transitions",
