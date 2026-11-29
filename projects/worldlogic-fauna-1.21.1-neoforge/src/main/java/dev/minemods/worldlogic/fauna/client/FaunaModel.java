@@ -28,7 +28,7 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     }
     public FaunaModel(ModelPart root,FaunaSpecies.Profile p) {
         this.root=root;
-        restClipId=dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge.routineId(p.path(),dev.minemods.worldlogic.api.WorldLogicAnimations.Routine.REST);
+        restClipId=dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge.routineId(p.path(),dev.minemods.worldlogic.fauna.animation.FaunaRoutineClips.Routine.REST);
         deer=p==FaunaSpecies.RED_DEER||p==FaunaSpecies.MOOSE||p==FaunaSpecies.REINDEER||p==FaunaSpecies.SAIGA;
         squirrel=p==FaunaSpecies.RED_SQUIRREL||p==FaunaSpecies.LEMMING;
         horned=p==FaunaSpecies.MUSK_OX||p==FaunaSpecies.WILDEBEEST;
