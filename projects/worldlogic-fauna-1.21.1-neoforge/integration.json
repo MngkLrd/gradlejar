@@ -58,20 +58,23 @@
       "min_revision": 0,
       "required": true,
       "operations": [
-        "registerSpecies",
-        "registerLifecycle",
-        "profile",
+        "register_species",
+        "register_lifecycle",
         "snapshot",
         "habitat",
         "population"
       ],
-      "notes": "Requires Core 1.5.5 lifecycle-adapter build at 6be512c or compatible later; same-revision earlier artifact lacks registerLifecycle."
+      "notes": "Requires Core 1.5.5 lifecycle-adapter build at 6be512c or compatible later; same-revision earlier artifact lacks registerLifecycle.",
+      "fallback": "Required exact lifecycle-adapter contract; fail clearly if absent or incompatible.",
+      "status": "implemented"
     },
     {
       "id": "worldlogic:capability_discovery",
       "version": 1,
       "min_revision": 0,
-      "required": true
+      "required": true,
+      "status": "implemented",
+      "fallback": "Required typed discovery; no duplicate registry."
     }
   ],
   "features": [
@@ -92,7 +95,7 @@
         "worldlogic:fauna_ecology",
         "worldlogic:capability_discovery"
       ],
-      "integration_review": "Typed Core 1.5.5 (6be512c) registration, species profiles, same-type offspring factory and presentation callback. Core owns needs, trust, age, pregnancy, hunting, group/population and insertion. Native spawn placement/biome modifiers restrict to real Core biome IDs; Core vetoes unsuitable habitat. Bear aquatic prey deferred. No actual joint QA yet."
+      "integration_review": "Typed Core 1.5.5 (6be512c) registration, species profiles, same-type offspring factory and presentation callback. Core owns needs, trust, age, pregnancy, hunting, group/population and insertion. Native spawn placement/biome modifiers restrict to real Core biome IDs; Core vetoes unsuitable habitat. Bear aquatic prey deferred. No actual joint QA yet. Local reproduction cap for solitary animals is three, not a social group size. Native spawn ground uses sturdy dry substrate instead of requiring vanilla grass."
     }
   ],
   "tests": [

@@ -30,7 +30,7 @@ public final class FaunaIntegrationChecks {
             var expected=content.ecologyPreset(profile.id()).orElseThrow();
             var actual=api.profile(id).orElseThrow();
             require(actual.biomes().stream().map(ResourceLocation::toString).collect(java.util.stream.Collectors.toSet()).equals(expected.biomes()),"biomes "+id);
-            require(actual.maturityDays()==expected.maturityDays()&&actual.groupLimit()==expected.groupLimit(),"profile "+id);
+            require(actual.maturityDays()==expected.maturityDays()&&actual.groupLimit()==expected.groupLimit()&&actual.groupLimit()>=3,"profile and capacity for parents plus one child "+id);
             var adult=FaunaMod.types().get(profile).get().create(level);
             require(adult!=null,"entity factory "+id);
             var before=api.snapshot(adult,null).orElseThrow();
@@ -40,6 +40,8 @@ public final class FaunaIntegrationChecks {
             var juvenile=(WildSpeciesEntity)child;
             CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.JUVENILE);
             require(juvenile.isBaby()&&juvenile.getAttributeValue(Attributes.SCALE)<.6&&juvenile.getAttributeValue(Attributes.ATTACK_DAMAGE)==0,"juvenile presentation "+id);
+            require(juvenile.getBbWidth()<adult.getBbWidth()*.7&&juvenile.getBbWidth()>adult.getBbWidth()*.4,"single juvenile hitbox scale "+id);
+            juvenile.setTarget(adult);require(juvenile.getTarget()==null,"juvenile targeting rejected "+id);
             CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.OLD);
             require(juvenile.isOld()&&!juvenile.isBaby()&&juvenile.getAttributeValue(Attributes.MOVEMENT_SPEED)<profile.speed(),"old presentation "+id);
             CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.ADULT);

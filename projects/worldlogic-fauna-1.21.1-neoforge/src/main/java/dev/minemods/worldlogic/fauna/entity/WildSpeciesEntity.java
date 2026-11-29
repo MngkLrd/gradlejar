@@ -9,7 +9,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -67,6 +66,8 @@ public final class WildSpeciesEntity extends PathfinderMob {
     }
     /** Presentation only; Core remains the only source of age and lifecycle progression. */
     @Override public boolean isBaby(){return entityData.get(STAGE)==0;}
+    // Vanilla SCALE is the single size multiplier; never apply a second baby scale.
+    @Override public float getAgeScale(){return 1.0f;}
     public boolean isOld(){return entityData.get(STAGE)==2;}
     public WildSpeciesEntity createOffspring(ServerLevel level){
         return FaunaMod.types().get(profile()).get().create(level);
@@ -103,7 +104,7 @@ public final class WildSpeciesEntity extends PathfinderMob {
         var preset=FaunaEcologyPresets.find(id).orElse(null);
         var biome=level.getBiome(pos).unwrapKey().map(k->k.location().toString()).orElse("");
         return preset!=null&&biome.startsWith("worldlogic:")&&preset.biomes().contains(biome)
-            &&level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK)
+            &&level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),net.minecraft.core.Direction.UP)
             &&level.getFluidState(pos).isEmpty()&&level.getRawBrightness(pos,0)>8;
     }
     @Override protected void registerGoals() {

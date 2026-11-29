@@ -41,7 +41,7 @@ public final class FaunaSpecies {
         0.95f, 1.65f, 24, 0.32, 0, 20, set("minecraft:wheat","minecraft:apple"), set("woodland","meadow"), set(), 0x805034,0xCEB38B);
     public static final Profile BROWN_BEAR = new Profile(NAMESPACE+":brown_bear", Diet.OMNIVORE, Social.SOLITARY, Response.DEFEND,
         1.45f, 1.45f, 42, 0.25, 7, 24, set("minecraft:salmon","minecraft:cod","minecraft:sweet_berries","minecraft:honey_bottle"),
-        set("woodland","taiga","mountain"), set(), 0x59402D,0xA07C54);
+        set("woodland","taiga","mountain"), set("minecraft:rabbit"), 0x59402D,0xA07C54);
     public static final Profile WILD_BOAR = new Profile(NAMESPACE+":wild_boar", Diet.OMNIVORE, Social.FAMILY, Response.DEFEND,
         0.95f, 0.95f, 24, 0.30, 4, 16, set("minecraft:carrot","minecraft:potato","minecraft:beetroot","minecraft:apple"),
         set("woodland","shrubland"), set(), 0x54473D,0xB49B7F);

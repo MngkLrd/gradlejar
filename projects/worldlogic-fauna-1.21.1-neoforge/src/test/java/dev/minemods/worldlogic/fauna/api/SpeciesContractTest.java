@@ -25,11 +25,13 @@ public final class SpeciesContractTest {
             var p=FaunaEcologyPresets.find(profile.id()).orElseThrow();
             check(p.biomes().stream().anyMatch(b->b.startsWith("worldlogic:")),"Core biome identifiers");
             check(p.lifespanDays()>p.maturityDays()+4,"age range");
+            check(p.groupLimit()>=3,"parents and one offspring fit local cap");
             check(p.minThermal()<=p.maxThermal(),"thermal range");
             check(p.minMoisture()<=p.maxMoisture(),"moisture range");
         }
         check(FaunaEcologyPresets.find("minecraft:wolf").isEmpty(),"no Core-owned species");
         check(!FaunaEcologyPresets.find(FaunaSpecies.BROWN_BEAR.id()).orElseThrow().taming(),"bear not tameable");
+        check(FaunaSpecies.BROWN_BEAR.preyHints().equals(java.util.Set.of("minecraft:rabbit")),"terrestrial-only bear prey");
         try { FaunaEcologyPresets.all().clear(); throw new AssertionError("mutable presets"); }
         catch (UnsupportedOperationException expected) {}
         System.out.println("FAUNA_SPECIES_CONTRACT_PASSED");
