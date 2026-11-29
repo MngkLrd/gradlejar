@@ -110,8 +110,8 @@
         "register_rig"
       ],
       "status": "implemented",
-      "fallback": "Required Core playback; no local action timeline or routine state.",
-      "notes": "Published Core 1.5.8 animation capability v1 rev0. Fauna registers original species clips and requests playback through the existing contract; no Core-side selector or API extension."
+      "fallback": "Core v1 rev0 playback remains mandatory; Fauna maps authoritative Core behavior snapshots to clips without duplicating playback, timing, blending or sync.",
+      "notes": "Published Core 1.5.8 animation capability v1 rev0 only. Fauna registers clips with registerClip and requests them through play/stop/playback. Small addon-side mode-to-clip mapping; Core remains the only animation runtime."
     }
   ],
   "features": [
