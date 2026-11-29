@@ -17,3 +17,6 @@ Projectile anatomy uses the exact server-side `EntityHitResult` captured by NeoF
 
 
 The 0.10.1 backing-health epsilon is restored at the end of the player tick, after `LivingEntity.hurt` has returned. This preserves projectile/melee success and hit feedback; the tiny temporary vanilla-health delta is not a second injury and is flushed before the next player tick.
+
+## 0.10.2 physical hit cooldown correction (no public API revision)
+For Trauma-managed survival ServerPlayers, the `LivingEntity.hurt` HEAD mixin clears only the existing post-hit timer for ordinary physical sources (projectile, fall, entity attacker), before vanilla's timer rejection. Native `isInvulnerableTo`, creative/spectator, bypass-invulnerability, engine-fatal, armor, shield and damage processing remain in the vanilla path. `LivingIncomingDamageEvent` still sets the next post-hit window to zero after native immunity checks. Hit location remains server-side and consumes the exact same-tick projectile `EntityHitResult` captured by `ProjectileImpactEvent`; anatomical left/right is relative to body yaw, centerline hits are torso. No save, item, network or Core API revision.
