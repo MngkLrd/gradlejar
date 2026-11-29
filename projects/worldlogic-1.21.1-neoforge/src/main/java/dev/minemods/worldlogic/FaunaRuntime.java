@@ -31,6 +31,9 @@ public final class FaunaRuntime {
  static final long DAY=24000L;
  static final String AGE="worldlogic_fauna_age",LIFE="worldlogic_fauna_lifespan",PREG="worldlogic_fauna_pregnancy",COOL="worldlogic_fauna_cooldown",TRUST="worldlogic_fauna_trust",HOME="worldlogic_fauna_home";
  private static final Map<ResourceLocation,Profile> PROFILES=new ConcurrentHashMap<>();
+ private static final Map<ResourceLocation,LifecycleAdapter> ADAPTERS=new ConcurrentHashMap<>();
+ private static final Map<PathfinderMob,LifeStage> APPLIED=new WeakHashMap<>();
+ private static final String MATE="worldlogic_fauna_mate";
  private static ResourceLocation mc(String x){return ResourceLocation.withDefaultNamespace(x);}
  private static Set<ResourceLocation> ids(String... names){var out=new HashSet<ResourceLocation>();for(String n:names)out.add(ResourceLocation.parse(n.contains(":")?n:"minecraft:"+n));return Set.copyOf(out);}
  static{
@@ -50,6 +53,15 @@ public final class FaunaRuntime {
   if(p.biomes().isEmpty())throw new IllegalArgumentException("Addon species requires explicit habitat biome IDs");
   var old=PROFILES.putIfAbsent(species,p);if(old!=null&&!old.equals(p))throw new IllegalArgumentException("Duplicate species "+species);
  }
+ public static void registerLifecycle(ResourceLocation species,LifecycleAdapter adapter){
+  if(!PROFILES.containsKey(species)||species.getNamespace().equals("minecraft")||species.getNamespace().equals("worldlogic"))throw new IllegalArgumentException("Addon registered profile required");
+  if(ADAPTERS.putIfAbsent(species,Objects.requireNonNull(adapter))!=null)throw new IllegalArgumentException("Duplicate lifecycle "+species);
+ }
+ private static LifecycleAdapter adapter(PathfinderMob m){return ADAPTERS.get(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));}
+ public static Optional<Population> population(ServerLevel l,BlockPos pos,ResourceLocation species){
+  if(!thread(l)||!PROFILES.containsKey(species))return Optional.empty();
+  return Optional.of(FaunaPopulation.population(l,pos,species));
+ }
  public static Optional<Profile> profile(ResourceLocation id){return Optional.ofNullable(PROFILES.get(id));}
  static Profile profile(PathfinderMob m){return PROFILES.get(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));}
  static boolean active(ServerLevel l){return l.dimension().equals(Level.OVERWORLD)&&NaturalWaterGeneration.enabled(l.getChunkSource().getGenerator())&&Rules.on("wild_herds");}
@@ -62,7 +74,7 @@ public final class FaunaRuntime {
  private static boolean thread(ServerLevel l){return l.getServer().isSameThread();}
  public static Optional<Snapshot> snapshot(PathfinderMob m,UUID observer){
   var p=profile(m);if(p==null||!(m.level() instanceof ServerLevel l)||!thread(l))return Optional.empty();
-  return Optional.of(new Snapshot(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()),stage(m,p),age(m,p),hunger(m),trust(m,observer),managed(m),Math.max(0,m.getPersistentData().getLong(PREG)),Math.max(0,m.getPersistentData().getLong(COOL)),nativeBirth(m)));
+  return Optional.of(new Snapshot(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()),stage(m,p),age(m,p),hunger(m),trust(m,observer),managed(m),Math.max(0,m.getPersistentData().getLong(PREG)),Math.max(0,m.getPersistentData().getLong(COOL)),canReproduce(m)));
  }
  public static Optional<Habitat> habitat(ServerLevel l,BlockPos pos,ResourceLocation species){
   var p=PROFILES.get(species);if(p==null||!thread(l)||!l.hasChunkAt(pos)||l.isOutsideBuildHeight(pos))return Optional.empty();
@@ -81,8 +93,9 @@ public final class FaunaRuntime {
   if(h.isPresent()&&h.get().climateKnown()&&!h.get().suitable())e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
  }
  static boolean nativeBirth(PathfinderMob m){return m.getType()==EntityType.COW||m.getType()==EntityType.SHEEP||m.getType()==EntityType.PIG||m.getType()==EntityType.CHICKEN;}
+ static boolean canReproduce(PathfinderMob m){return nativeBirth(m)||adapter(m)!=null;}
  static boolean fertile(PathfinderMob m,Profile p){
-  return nativeBirth(m)&&m instanceof Animal a&&!a.isBaby()&&a.getAge()==0&&!managed(m)&&m.isAlive()&&stage(m,p)==LifeStage.ADULT&&hunger(m)<35&&m.getHealth()>=m.getMaxHealth()*.8&&m.getPersistentData().getLong(COOL)<=0&&m.getPersistentData().getLong(PREG)<=0&&m.getTarget()==null&&!Ecology.panicked(m,m.level().getGameTime());
+  return canReproduce(m)&&(!(m instanceof Animal a)||!a.isBaby()&&a.getAge()==0)&&!managed(m)&&m.isAlive()&&stage(m,p)==LifeStage.ADULT&&hunger(m)<35&&m.getHealth()>=m.getMaxHealth()*.8&&m.getPersistentData().getLong(COOL)<=0&&m.getPersistentData().getLong(PREG)<=0&&m.getTarget()==null&&!Ecology.panicked(m,m.level().getGameTime());
  }
  static boolean seasonAllows(ServerLevel l,BlockPos pos){
   return WorldLogicApi.season(l,pos).map(s->s.kind()==WorldLogicApi.SeasonKind.SPRING||s.kind()==WorldLogicApi.SeasonKind.SUMMER).orElse(false);
@@ -109,30 +122,37 @@ public final class FaunaRuntime {
    long remaining=Math.max(0,p.maturityDays()*DAY-age(m,p));
    a.setAge((int)-Math.min(Integer.MAX_VALUE,remaining));
   }
+  var adapter=adapter(m);var stage=stage(m,p);
+  if(adapter!=null&&APPLIED.get(m)!=stage){adapter.applyStage(m,stage);APPLIED.put(m,stage);}
   // Old age is limited to wild individuals. No hunger damage, no managed death.
   if(age(m,p)>=life(m,p)&&!managed(m)){m.kill();return;}
-  if(!(m instanceof Animal a)||!nativeBirth(m))return;
-  if(managed(m)){n.remove(PREG);return;}
+  if(!canReproduce(m))return;
+  if(managed(m)){n.remove(PREG);n.remove(MATE);return;}
   long pregnancy=n.getLong(PREG);
-  if(pregnancy>0){elapse(n,PREG,200);if(n.getLong(PREG)==0&&!birth(l,a,p))n.putLong(PREG,200);return;}
+  if(pregnancy>0){elapse(n,PREG,200);if(n.getLong(PREG)==0){if(!birth(l,m,p))n.putLong(PREG,200);else n.remove(MATE);}return;}
   if(Math.floorMod(m.tickCount+m.getId(),1200)!=0||!fertile(m,p)||!seasonAllows(l,m.blockPosition()))return;
-  var nearby=l.getEntitiesOfClass(Animal.class,m.getBoundingBox().inflate(12,5,12),b->b.isAlive()&&b.getType()==m.getType());
+  var nearby=l.getEntitiesOfClass(PathfinderMob.class,m.getBoundingBox().inflate(12,5,12),b->b.isAlive()&&b.getType()==m.getType());
   if(nearby.size()>=p.groupLimit())return;
-  for(Animal mate:nearby){
+  for(PathfinderMob mate:nearby){
    if(mate==m||m.getUUID().compareTo(mate.getUUID())>=0||!fertile(mate,p)||!m.hasLineOfSight(mate))continue;
-   n.putLong(PREG,p.gestationDays()*DAY);n.putLong(COOL,p.birthIntervalDays()*DAY);mate.getPersistentData().putLong(COOL,p.birthIntervalDays()*DAY);break;
+   n.putUUID(MATE,mate.getUUID());n.putLong(PREG,p.gestationDays()*DAY);n.putLong(COOL,p.birthIntervalDays()*DAY);mate.getPersistentData().putLong(COOL,p.birthIntervalDays()*DAY);break;
   }
  }
- static boolean birth(ServerLevel l,Animal parent,Profile p){
-  if(!parent.isAlive()||managed(parent)||hunger(parent)>65||!l.hasChunkAt(parent.blockPosition()))return false;
-  if(l.getEntitiesOfClass(Animal.class,parent.getBoundingBox().inflate(12,5,12),a->a.getType()==parent.getType()&&a.isAlive()).size()>=p.groupLimit())return false;
-  // Vanilla supported species use their own offspring factory; no extra vanilla love-mode spawn.
-  if(parent.getType()!=EntityType.COW&&parent.getType()!=EntityType.SHEEP&&parent.getType()!=EntityType.PIG&&parent.getType()!=EntityType.CHICKEN)return false;
-  var child=parent.getBreedOffspring(l,parent);if(child==null)return false;
+ static boolean birth(ServerLevel l,PathfinderMob parent,Profile p){
+  if(!parent.isAlive()||managed(parent)||hunger(parent)>65||!l.hasChunkAt(parent.blockPosition())||!canReproduce(parent))return false;
+  if(l.getEntitiesOfClass(PathfinderMob.class,parent.getBoundingBox().inflate(12,5,12),a->a.getType()==parent.getType()&&a.isAlive()).size()>=p.groupLimit())return false;
+  var n=parent.getPersistentData();var found=n.hasUUID(MATE)?l.getEntity(n.getUUID(MATE)):null;
+  Optional<PathfinderMob> mate=found instanceof PathfinderMob m&&m.getType()==parent.getType()&&m.isAlive()?Optional.of(m):Optional.empty();
+  PathfinderMob child;var adapter=adapter(parent);
+  if(adapter!=null)child=adapter.offspring(l,parent,mate);
+  else if(parent instanceof Animal a)child=a.getBreedOffspring(l,mate.filter(AgeableMob.class::isInstance).map(AgeableMob.class::cast).orElse(a));
+  else return false;
+  if(child==null||child==parent||mate.filter(m->m==child).isPresent()||child.getType()!=parent.getType()||child.level()!=l||child.isAddedToLevel())return false;
   child.moveTo(parent.getX()+.8,parent.getY(),parent.getZ()+.8,0,0);
-  child.setAge((int)-(p.maturityDays()*DAY));
-  if(!l.hasChunkAt(child.blockPosition())||!l.noCollision(child)||!l.getFluidState(child.blockPosition()).isEmpty()||!l.getBlockState(child.blockPosition().below()).isFaceSturdy(l,child.blockPosition().below(),net.minecraft.core.Direction.UP))return false;
+  if(child instanceof AgeableMob a)a.setAge((int)-(p.maturityDays()*DAY));
   child.getPersistentData().putLong(AGE,0);child.getPersistentData().putBoolean("worldlogic_fauna_wild_birth",true);
+  if(adapter!=null)adapter.applyStage(child,LifeStage.JUVENILE);
+  if(!l.hasChunkAt(child.blockPosition())||!l.noCollision(child)||!l.getFluidState(child.blockPosition()).isEmpty()||!l.getBlockState(child.blockPosition().below()).isFaceSturdy(l,child.blockPosition().below(),net.minecraft.core.Direction.UP))return false;
   return l.addFreshEntity(child);
  }
  static void installGoals(PathfinderMob m){

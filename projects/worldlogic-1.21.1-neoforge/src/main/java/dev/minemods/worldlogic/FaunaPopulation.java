@@ -41,6 +41,15 @@ final class FaunaPopulation extends SavedData{
   if(time==null){if(d.survey.size()<LIMIT){d.survey.put(key,now+REVIEW);d.setDirty();}return false;}
   return now>=time;
  }
+ static dev.minemods.worldlogic.api.WorldLogicFauna.Population population(ServerLevel l,BlockPos pos,net.minecraft.resources.ResourceLocation species){
+  int x=origin(pos.getX()),z=origin(pos.getZ());
+  boolean ready=ready(l,x,z);int wild=0,managed=0;
+  if(ready)for(var m:l.getEntitiesOfClass(PathfinderMob.class,new AABB(x,l.getMinBuildHeight(),z,x+SIZE,l.getMaxBuildHeight(),z+SIZE),a->a.isAlive()&&net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(a.getType()).equals(species))){
+   if(FaunaRuntime.managed(m))managed++;else wild++;
+  }
+  long due=get(l).survey.getOrDefault(key(x,z),l.getGameTime()+REVIEW);
+  return new dev.minemods.worldlogic.api.WorldLogicFauna.Population(species,x,z,ready,ready?wild:-1,ready?managed:-1,Math.max(0,due-l.getGameTime()));
+ }
  static boolean distant(ServerLevel l,PathfinderMob m){
   boolean near=false;for(Player p:l.players()){if(p.isSpectator())continue;double dist=p.distanceToSqr(m);if(dist<48*48)return false;if(dist<=96*96){near=true;if(p.hasLineOfSight(m))return false;}}return near;
  }
@@ -62,18 +71,25 @@ final class FaunaPopulation extends SavedData{
   var box=new AABB(x,l.getMinBuildHeight(),z,x+SIZE,l.getMaxBuildHeight(),z+SIZE);
   var residents=l.getEntitiesOfClass(Mob.class,box,a->a.isAlive()&&a.getType().getCategory()==MobCategory.CREATURE);
   if(residents.size()>=4)return;
+  var spawnState=l.getChunkSource().getLastSpawnState();
+  if(spawnState==null)return;
+  int globalCap=Math.max(2,MobCategory.CREATURE.getMaxInstancesPerChunk()*spawnState.getSpawnableChunkCount()/289);
+  int remaining=globalCap-spawnState.getMobCategoryCounts().getInt(MobCategory.CREATURE);
+  if(remaining<=0)return;
   for(int attempt=0;attempt<12;attempt++){
    int px=x+8+l.random.nextInt(SIZE-16),pz=z+8+l.random.nextInt(SIZE-16);
    int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,px,pz);var pos=new BlockPos(px,y,pz);
    if(!natural(l,pos))continue;
-   List<EntityType<? extends Animal>> species=List.of(EntityType.COW,EntityType.SHEEP,EntityType.PIG,EntityType.CHICKEN);
+   var species=l.getBiome(pos).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().map(s->s.type)
+    .filter(t->FaunaRuntime.profile(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t)).map(p->p.diet()!=dev.minemods.worldlogic.api.WorldLogicFauna.Diet.CARNIVORE&&p.prey().isEmpty()).orElse(false)).distinct().toList();
+   if(species.isEmpty())continue;
    var type=species.get(l.random.nextInt(species.size()));
    if(residents.stream().anyMatch(a->a.getType()==type))continue;
    var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
    if(!FaunaRuntime.habitat(l,pos,id).map(h->h.suitable()).orElse(false))continue;
-   int count=0;for(int n=0;n<2;n++){
+   int count=0;for(int n=0;n<Math.min(2,remaining);n++){
     BlockPos q=pos.offset(n*2,0,0);if(!natural(l,q)||!FaunaRuntime.habitat(l,q,id).map(h->h.suitable()).orElse(false)||!SpawnPlacements.isSpawnPositionOk(type,l,q)||!SpawnPlacements.checkSpawnRules(type,l,MobSpawnType.NATURAL,q,l.random))continue;
-    var m=type.create(l);if(m==null)continue;m.moveTo(q.getX()+.5,q.getY(),q.getZ()+.5,0,0);
+    if(!(type.create(l) instanceof PathfinderMob m))continue;m.moveTo(q.getX()+.5,q.getY(),q.getZ()+.5,0,0);
     if(!distant(l,m)||!m.checkSpawnRules(l,MobSpawnType.NATURAL)||!m.checkSpawnObstruction(l)||!l.noCollision(m))continue;
     if(!net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(m,l,MobSpawnType.NATURAL))continue;
     net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(m,l,l.getCurrentDifficultyAt(q),MobSpawnType.NATURAL,null);

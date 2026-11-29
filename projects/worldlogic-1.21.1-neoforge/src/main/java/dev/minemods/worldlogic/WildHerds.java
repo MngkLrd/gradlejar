@@ -35,7 +35,7 @@ public final class WildHerds {
  static boolean managed(PathfinderMob a){return FaunaRuntime.managed(a);}
  static boolean eligible(PathfinderMob a){
   return Rules.on("wild_herds")&&a.level() instanceof ServerLevel l&&l.dimension().equals(Level.OVERWORLD)
-   &&profile(a.getType())!=null&&a.isAlive()&&!(a instanceof AgeableMob age&&age.isBaby())
+   &&profile(a.getType())!=null&&a.isAlive()&&FaunaRuntime.stage(a,FaunaRuntime.profile(a))!=dev.minemods.worldlogic.api.WorldLogicFauna.LifeStage.JUVENILE
    &&!managed(a)&&!a.isInWater()&&!a.isInLava()&&!a.isOnFire()&&a.getTarget()==null&&!Ecology.panicked(a,l.getGameTime());
  }
  public static void join(EntityJoinLevelEvent e){

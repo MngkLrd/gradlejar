@@ -30,15 +30,26 @@ public final class WorldLogicFauna {
  public record Snapshot(ResourceLocation species,LifeStage stage,long ageTicks,int hunger,int trust,boolean managed,
                         long pregnancyTicks,long breedingCooldownTicks,boolean nativeReproduction){}
  public record Habitat(ResourceLocation biome,boolean suitable,boolean climateKnown,String reason){}
+ /** The addon constructs an unspawned child and applies synchronized visual/attribute growth.
+  * Core owns all age, gestation, pairing and world insertion. Callbacks run on the server thread. */
+ public interface LifecycleAdapter{
+  PathfinderMob offspring(ServerLevel level,PathfinderMob parent,Optional<PathfinderMob> loadedMate);
+  void applyStage(PathfinderMob animal,LifeStage stage);
+ }
+ public record Population(ResourceLocation species,int regionX,int regionZ,boolean fullyLoaded,int wild,int managed,long nextSurveyTicks){}
  public interface Contract{
   void registerSpecies(ResourceLocation species,Profile profile);
+  void registerLifecycle(ResourceLocation species,LifecycleAdapter adapter);
   Optional<Profile> profile(ResourceLocation species);
   Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer);
   Optional<Habitat> habitat(ServerLevel level,BlockPos pos,ResourceLocation species);
+  Optional<Population> population(ServerLevel level,BlockPos pos,ResourceLocation species);
  }
  public static final WorldLogicCapabilities.Key<Contract> KEY=new WorldLogicCapabilities.Key<>(ResourceLocation.fromNamespaceAndPath("worldlogic","fauna_ecology"),1,Contract.class);
  public static void register(){WorldLogicCapabilities.register(KEY,API_REVISION,"worldlogic",new Contract(){
   public void registerSpecies(ResourceLocation species,Profile profile){FaunaRuntime.registerSpecies(species,profile);}
+  public void registerLifecycle(ResourceLocation species,LifecycleAdapter adapter){FaunaRuntime.registerLifecycle(species,adapter);}
+  public Optional<Population> population(ServerLevel level,BlockPos pos,ResourceLocation species){return FaunaRuntime.population(level,pos,species);}
   public Optional<Profile> profile(ResourceLocation species){return FaunaRuntime.profile(species);}
   public Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer){return FaunaRuntime.snapshot(animal,observer);}
   public Optional<Habitat> habitat(ServerLevel level,BlockPos pos,ResourceLocation species){return FaunaRuntime.habitat(level,pos,species);}

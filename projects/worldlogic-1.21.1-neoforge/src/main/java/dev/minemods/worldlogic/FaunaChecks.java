@@ -8,6 +8,24 @@ import dev.minemods.worldlogic.api.WorldLogicFauna;
 import dev.minemods.worldlogic.api.WorldLogicCapabilities;
 final class FaunaChecks{
  private static void require(boolean b,String s){if(!b)throw new IllegalStateException("fauna: "+s);}
+ private static void verifyLive(ServerLevel l,WorldLogicFauna.Profile profile){
+  var a=EntityType.COW.create(l);var b=EntityType.COW.create(l);require(a!=null&&b!=null,"live herd entities");
+  var origin=new net.minecraft.core.BlockPos(2,111,6);var saved=new java.util.LinkedHashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
+  var created=new java.util.ArrayList<net.minecraft.world.entity.PathfinderMob>();
+  try{
+   for(int x=1;x<=14;x++)for(int z=3;z<=10;z++)for(int y=110;y<=113;y++){
+    var pos=new net.minecraft.core.BlockPos(x,y,z);saved.put(pos,l.getBlockState(pos));l.setBlock(pos,y==110?net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState():net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2|16);
+   }
+   a.setUUID(new UUID(20,2));b.setUUID(new UUID(20,1));a.moveTo(2.5,111,6.5,0,0);b.moveTo(11.5,111,6.5,0,0);
+   require(l.addFreshEntity(a)&&l.addFreshEntity(b),"live herd insertion");
+   var goal=new WildHerds.HerdGoal(a);goal.next=0;
+   require(goal.canUse()&&goal.following==b,"actual loaded group leader selection");goal.start();
+   require(!a.getNavigation().isDone(),"actual navigable follower path");goal.stop();
+   require(FaunaRuntime.birth(l,a,profile),"actual live offspring spawn");
+   var children=l.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,a.getBoundingBox().inflate(3),c->c!=a&&c!=b&&c.isBaby()&&c.getPersistentData().getBoolean("worldlogic_fauna_wild_birth"));
+   created.addAll(children);require(children.size()==1&&FaunaRuntime.age(children.getFirst(),profile)==0,"one actual juvenile");
+  }finally{a.discard();b.discard();created.forEach(net.minecraft.world.entity.Entity::discard);saved.forEach((pos,state)->l.setBlock(pos,state,2|16));}
+ }
  static void verify(ServerLevel l,Animal a,Animal b){
   FaunaPopulation.verify(l);
   var api=WorldLogicCapabilities.find(WorldLogicFauna.KEY,0).orElseThrow();
@@ -33,6 +51,9 @@ final class FaunaChecks{
   wolf.getPersistentData().putInt("worldlogic_hunger",60);require(FaunaRuntime.canHunt(wolf,sheep),"hungry explicit prey");
   require(!FaunaRuntime.canHunt(wolf,a),"unlisted prey");
   require(api.habitat(l,new net.minecraft.core.BlockPos(29000000,80,29000000),ResourceLocation.withDefaultNamespace("cow")).isEmpty(),"no force-loaded habitat lookup");
+  var unknown=api.population(l,new net.minecraft.core.BlockPos(29000000,80,29000000),ResourceLocation.withDefaultNamespace("cow")).orElseThrow();
+  require(!unknown.fullyLoaded()&&unknown.wild()==-1&&unknown.managed()==-1,"unknown population is not zero");
+  verifyLive(l,p);
   org.slf4j.LoggerFactory.getLogger("WorldLogic").info("WORLDLOGIC_FAUNA_CHECKS_PASSED");
  }
 }

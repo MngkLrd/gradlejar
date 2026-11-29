@@ -410,6 +410,18 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
           "semantics": "Loaded-only biome, regional climate and solid land substrate suitability."
+        },
+        {
+          "id": "register_lifecycle",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Register a child factory and stage visual callback; Core owns conception, age, pregnancy and insertion."
+        },
+        {
+          "id": "population",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Bounded fully loaded regional population; unknown counts are -1."
         }
       ]
     }
