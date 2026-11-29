@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "World Logic NeoForge 1.5.5 / fauna phases A+B",
+  "name": "World Logic NeoForge 1.5.6 / fauna behavior refinement",
   "steps": [
     {
       "command": "worldlogic preset realistic",

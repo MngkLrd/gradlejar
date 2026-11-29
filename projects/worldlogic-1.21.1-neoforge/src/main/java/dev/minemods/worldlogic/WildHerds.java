@@ -101,7 +101,7 @@ public final class WildHerds {
   @Override public void start(){
    FaunaBehavior.mode(a,dev.minemods.worldlogic.api.WorldLogicFauna.Mode.HERD);
    until=a.level().getGameTime()+(destination==null?40:100);
-   if(destination!=null)a.getNavigation().moveTo(destination.x,destination.y,destination.z,p.speed());
+   if(destination!=null)a.getNavigation().moveTo(destination.x,destination.y,destination.z,p.speed());else a.getNavigation().stop();
   }
   @Override public boolean canContinueToUse(){
    return eligible(a)&&a.level().getGameTime()<until

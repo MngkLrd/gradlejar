@@ -65,7 +65,7 @@ public final class FaunaBehavior {
    if(p.isCreative()||p.isSpectator()||FaunaRuntime.trust(m,p.getUUID())>=60)continue;
    double d=m.distanceToSqr(p),range=p.isShiftKeyDown()?3:7;if(d<best&&d<range*range&&m.hasLineOfSight(p)){best=d;point=p.position();}
   }
-  if(point!=null){if(!frightened(m,now))alarm(m,point,l);else remember(m,point,now,100);}
+  if(point!=null){if(!frightened(m,now)){remember(m,point,now,100);alarm(m,point,l);}else remember(m,point,now,100);}
  }
  static void install(PathfinderMob m){var goals=((MobGoalsAccess)m).worldlogic$goals();goals.addGoal(1,new EscapeGoal(m));goals.addGoal(3,new ParentGoal(m));goals.addGoal(4,new RoutineGoal(m));}
  public static Optional<BehaviorSnapshot> snapshot(PathfinderMob m){

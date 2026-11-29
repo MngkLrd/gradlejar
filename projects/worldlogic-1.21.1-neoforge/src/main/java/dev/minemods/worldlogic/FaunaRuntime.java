@@ -88,9 +88,7 @@ public final class FaunaRuntime {
  public static void position(MobSpawnEvent.PositionCheck e){
   if(!(e.getEntity() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l))return;
   if(e.getSpawnType()!=MobSpawnType.NATURAL&&e.getSpawnType()!=MobSpawnType.CHUNK_GENERATION)return;
-  var p=profile(m);if(p==null)return;
-  FaunaBehavior.install(m);
-  if(p.biomes().isEmpty())return; // preserve native creature tables
+  var p=profile(m);if(p==null||p.biomes().isEmpty())return; // preserve native creature tables
   var h=habitat(l,m.blockPosition(),BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));
   if(h.isPresent()&&h.get().climateKnown()&&!h.get().suitable())e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
  }
@@ -113,7 +111,10 @@ public final class FaunaRuntime {
  static void moveHome(PathfinderMob m,BlockPos pos){m.getPersistentData().putLong(HOME,pos.asLong());}
  public static void tick(EntityTickEvent.Post e){
   if(!(e.getEntity() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l)||!m.isAlive())return;
-  var p=profile(m);if(p==null||Math.floorMod(m.tickCount+m.getId(),200)!=0)return;
+  var p=profile(m);if(p==null)return;
+  // A hunting target may become invalid after acquisition (feeding, growth, excessive distance).
+  if(Math.floorMod(m.tickCount+m.getId(),40)==0&&m.getTarget()!=null&&m.getLastHurtByMob()!=m.getTarget()&&p.prey().contains(FaunaBehavior.id(m.getTarget()))&&!canHunt(m,m.getTarget()))m.setTarget(null);
+  if(Math.floorMod(m.tickCount+m.getId(),200)!=0)return;
   init(m,p);var n=m.getPersistentData();n.putLong(AGE,Math.min(life(m,p)+DAY,age(m,p)+200));elapse(n,COOL,200);
   // Farm animals retain AnimalCare as the sole hunger writer during passive feeding.
   if(!(m instanceof Animal a&&AnimalCare.farm(a))){
@@ -158,14 +159,16 @@ public final class FaunaRuntime {
   return l.addFreshEntity(child);
  }
  static void installGoals(PathfinderMob m){
-  var p=profile(m);if(p==null||p.biomes().isEmpty())return;
+  var p=profile(m);if(p==null)return;
+  FaunaBehavior.install(m);
+  if(p.biomes().isEmpty())return;
   if(!p.prey().isEmpty())((MobGoalsAccess)m).worldlogic$targets().addGoal(3,new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<LivingEntity>(m,LivingEntity.class,20,true,false,e->canHunt(m,e)){
    @Override public boolean canUse(){return hunger(m)>=45&&!managed(m)&&super.canUse();}
    @Override public boolean canContinueToUse(){return m.getTarget()!=null&&canHunt(m,m.getTarget())&&super.canContinueToUse();}
   });
  }
  static boolean canHunt(PathfinderMob m,LivingEntity prey){
-  var p=profile(m);return p!=null&&!managed(m)&&m.isAlive()&&hunger(m)>=45&&prey.isAlive()&&p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(prey.getType()))&&m.distanceToSqr(prey)<=24*24;
+  var p=profile(m);return p!=null&&!managed(m)&&m.isAlive()&&stage(m,p)!=LifeStage.JUVENILE&&hunger(m)>=45&&prey.isAlive()&&p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(prey.getType()))&&m.distanceToSqr(prey)<=24*24;
  }
  public static void kill(LivingDeathEvent e){
   if(!(e.getSource().getEntity() instanceof PathfinderMob m)||!(m.level() instanceof ServerLevel l)||!active(l))return;
@@ -175,7 +178,7 @@ public final class FaunaRuntime {
   if(!(m instanceof PathfinderMob a)||target==null||!(m.level() instanceof ServerLevel l)||!active(l)||managed(a))return false;
   var p=profile(a);if(p==null||p.prey().isEmpty()||a.getLastHurtByMob()==target)return false;
   var listed=p.prey().contains(BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()));
-  return listed?hunger(a)<45:target instanceof Animal;
+  return listed?!canHunt(a,target):target instanceof Animal;
  }
  static int trust(PathfinderMob m,UUID observer){
   if(observer==null)return 0;
@@ -194,7 +197,9 @@ public final class FaunaRuntime {
   var p=profile(m);if(p==null||!p.taming())return;Player player=e.getEntity();
   if(e.getItemStack().isEmpty()){player.displayClientMessage(Component.translatable("message.worldlogic.fauna_trust",trust(m,player.getUUID())),true);return;}
   if(!p.food().contains(BuiltInRegistries.ITEM.getKey(e.getItemStack().getItem()))||m.distanceToSqr(player)>16||!m.hasLineOfSight(player)||m.getTarget()!=null)return;
-  if(trust(m,player.getUUID())>=100&&hunger(m)==0)return;
+  if(trust(m,player.getUUID())>=100&&hunger(m)==0){
+   e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);return;
+  }
   if(!changeTrust(m,player.getUUID(),l.getGameTime(),8,true)){
    // A refused trust offering must not fall through to a vanilla feeding/breeding action.
    e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);return;
