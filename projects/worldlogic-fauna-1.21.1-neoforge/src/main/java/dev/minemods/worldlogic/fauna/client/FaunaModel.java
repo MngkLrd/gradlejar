@@ -22,11 +22,13 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     private final float pace,stepAmplitude,tailSwing;
     private final boolean squirrel;
     private final Map<String,ModelPart> rig;
+    private final ResourceLocation restClipId;
     public static ModelLayerLocation layer(FaunaSpecies.Profile p) {
         return new ModelLayerLocation(ResourceLocation.parse(p.id()),"main");
     }
     public FaunaModel(ModelPart root,FaunaSpecies.Profile p) {
         this.root=root;
+        restClipId=dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge.routineId(p.path(),dev.minemods.worldlogic.api.WorldLogicAnimations.Routine.REST);
         deer=p==FaunaSpecies.RED_DEER||p==FaunaSpecies.MOOSE||p==FaunaSpecies.REINDEER||p==FaunaSpecies.SAIGA;
         squirrel=p==FaunaSpecies.RED_SQUIRREL||p==FaunaSpecies.LEMMING;
         horned=p==FaunaSpecies.MUSK_OX||p==FaunaSpecies.WILDEBEEST;
@@ -75,10 +77,9 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         // This is a read of Core's playback envelope, not another animation clock.
         float awake=1;
         var animation=dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge.contract();
-        var restId=dev.minemods.worldlogic.fauna.animation.FaunaAnimationBridge.routineId(animal.profile().path(),dev.minemods.worldlogic.api.WorldLogicAnimations.Routine.REST);
         var playback=animation.playback(animal).orElse(null);
-        if(playback!=null&&playback.clip().equals(restId)){
-            var clip=animation.clip(restId).orElseThrow();
+        if(playback!=null&&playback.clip().equals(restClipId)&&animal.onGround()&&!animal.isInWater()){
+            var clip=animation.clip(restClipId).orElseThrow();
             float partial=Mth.clamp(age-animal.tickCount,0,1);
             awake=1-clip.weight(playback.elapsedTicks()+partial,playback.remainingTicks()-partial);
         }
