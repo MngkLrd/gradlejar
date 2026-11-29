@@ -13,21 +13,23 @@
     {
       "id": "worldlogic_fauna:species_content",
       "version": 1,
-      "revision": 2,
+      "revision": 3,
       "domains": [
         "species_content"
       ],
       "entrypoints": [
         "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
         "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets",
-        "dev.minemods.worldlogic.fauna.api.FaunaContent"
+        "dev.minemods.worldlogic.fauna.api.FaunaContent",
+        "dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets"
       ],
       "documentation": "projects/worldlogic-fauna-1.21.1-neoforge/API.md",
       "source_paths": [
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaContent.java",
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaBehaviorPresets.java"
       ],
       "operations": [
         {
@@ -47,6 +49,12 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets",
           "semantics": "Return immutable species habitat and life-cycle tolerances; no runtime ecology evaluation."
+        },
+        {
+          "id": "behavior_preset",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets",
+          "semantics": "Return immutable species activity, foraging, fear and territory/perception settings."
         }
       ]
     }
@@ -55,17 +63,20 @@
     {
       "id": "worldlogic:fauna_ecology",
       "version": 1,
-      "min_revision": 0,
+      "min_revision": 2,
       "required": true,
       "operations": [
         "register_species",
         "register_lifecycle",
         "snapshot",
         "habitat",
-        "population"
+        "population",
+        "register_behavior",
+        "behavior",
+        "individual"
       ],
-      "notes": "Requires Core 1.5.5 lifecycle-adapter build at 6be512c or compatible later; same-revision earlier artifact lacks registerLifecycle.",
-      "fallback": "Required exact lifecycle-adapter contract; fail clearly if absent or incompatible.",
+      "notes": "Core 1.5.6 revision 2 source at 3d9a45d7c836e07a7efbbf64830fc9c6d0f11c1a; compatible artifact not certified.",
+      "fallback": "Required revision 2; fail clearly instead of duplicate AI.",
       "status": "implemented"
     },
     {
@@ -86,7 +97,9 @@
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/entity/WildSpeciesEntity.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java",
         "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java",
-        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/FaunaIntegrationChecks.java"
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/FaunaIntegrationChecks.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaBehaviorPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/client/FaunaModel.java"
       ],
       "provides": [
         "worldlogic_fauna:species_content"
@@ -95,7 +108,7 @@
         "worldlogic:fauna_ecology",
         "worldlogic:capability_discovery"
       ],
-      "integration_review": "Typed Core 1.5.5 (6be512c) registration, species profiles, same-type offspring factory and presentation callback. Core owns needs, trust, age, pregnancy, hunting, group/population and insertion. Native spawn placement/biome modifiers restrict to real Core biome IDs; Core vetoes unsuitable habitat. Bear aquatic prey deferred. No actual joint QA yet. Local reproduction cap for solitary animals is three, not a social group size. Native spawn ground uses sturdy dry substrate instead of requiring vanilla grass."
+      "integration_review": "Core v1 rev2 owns ecology, social/sex state, perception, fear, rest and routine decisions. Five species register behavior presets; presentation reads sex and current mode with staggered bounded sampling. Removed player avoidance goal; retain lower-priority panic for injury/fire and defensive melee. Core-only natural spawn and previous lifecycle adapters preserved. Joint compile/runtime and client review pending."
     }
   ],
   "tests": [

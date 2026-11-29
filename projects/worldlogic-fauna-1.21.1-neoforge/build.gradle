@@ -36,6 +36,6 @@ dependencies {
 tasks.named('compileJava') {
     doFirst {
         if (!coreJar.isPresent() || !file(coreJar.get()).isFile())
-            throw new GradleException('Set -PworldlogicCoreJar=/path/to/compatible-core-1.5.5.jar (lifecycle adapter required)')
+            throw new GradleException('Set -PworldlogicCoreJar=/path/to/compatible-core-1.5.6.jar (fauna_ecology revision 2 required)')
     }
 }

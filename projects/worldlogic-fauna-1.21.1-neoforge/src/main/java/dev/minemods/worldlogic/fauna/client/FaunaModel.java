@@ -11,6 +11,7 @@ import net.minecraft.util.Mth;
 public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     private final ModelPart root,head,tail,fl,fr,rl,rr;
     private final boolean deer;
+    private final ModelPart neck;
     private final float pace,tailSwing;
     public static ModelLayerLocation layer(FaunaSpecies.Profile p) {
         return new ModelLayerLocation(ResourceLocation.parse(p.id()),"main");
@@ -18,7 +19,8 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     public FaunaModel(ModelPart root,FaunaSpecies.Profile p) {
         this.root=root;
         deer=p==FaunaSpecies.RED_DEER;
-        head=p==FaunaSpecies.RED_DEER?root.getChild("neck").getChild("head"):root.getChild("head");
+        neck=deer?root.getChild("neck"):null;
+        head=deer?neck.getChild("head"):root.getChild("head");
         tail=root.getChild("tail");fl=root.getChild("fl");fr=root.getChild("fr");rl=root.getChild("rl");rr=root.getChild("rr");
         pace=switch(p.path()){case "red_deer" -> 1.15f;case "brown_bear" -> 0.78f;case "wild_boar" -> 1f;case "lynx" -> 1.25f;case "red_squirrel" -> 1.55f;default -> 1f;};
         tailSwing=switch(p.path()){case "red_deer" -> 0.1f;case "brown_bear" -> 0.05f;case "wild_boar" -> 0.3f;case "lynx" -> 0.16f;case "red_squirrel" -> 0.35f;default -> .1f;};
@@ -29,7 +31,7 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     @Override public ModelPart root(){return root;}
     @Override public void setupAnim(WildSpeciesEntity animal,float limbSwing,float amount,float age,float yaw,float pitch){
         root.getAllParts().forEach(ModelPart::resetPose);
-        if(deer){head.getChild("antler_l").visible=!animal.isBaby();head.getChild("antler_r").visible=!animal.isBaby();}
+        if(deer){head.getChild("antler_l").visible=animal.hasAntlers();head.getChild("antler_r").visible=animal.hasAntlers();}
         head.yRot+=Mth.clamp(yaw,-65,65)*Mth.DEG_TO_RAD;
         head.xRot+=Mth.clamp(pitch,-35,35)*Mth.DEG_TO_RAD;
         float phase=limbSwing*.6662f*pace;
@@ -38,6 +40,18 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         fr.xRot+=Mth.cos(phase+Mth.PI)*a;rl.xRot+=Mth.cos(phase+Mth.PI)*a;
         tail.yRot+=Mth.sin(age*.12f)*tailSwing;
         head.xRot-=Mth.sin(attackTime*Mth.PI)*.35f;
+        // Core only signals a stationary rest/forage pose. Keep feet grounded and geometry connected.
+        float still=1-Mth.clamp(amount*4,0,1);
+        if(animal.restingPose()){
+            head.xRot+=.20f*still;
+            head.yRot*=1-.65f*still;
+            tail.yRot*=1-.85f*still;
+            fl.xRot*=1-still;fr.xRot*=1-still;rl.xRot*=1-still;rr.xRot*=1-still;
+        }else if(animal.foragingPose()){
+            if(neck!=null)neck.xRot+=.85f*still;
+            head.xRot+=(deer?.35f:.32f)*still+Mth.sin(age*.25f)*.08f*still;
+            tail.yRot*=1-.5f*still;
+        }
     }
     private static LayerDefinition red_deer() {
         MeshDefinition mesh=new MeshDefinition();

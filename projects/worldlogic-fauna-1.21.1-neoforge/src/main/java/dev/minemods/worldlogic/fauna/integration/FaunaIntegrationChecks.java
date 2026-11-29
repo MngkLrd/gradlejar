@@ -23,7 +23,7 @@ public final class FaunaIntegrationChecks {
     }
     static void verify(ServerLevel level){
         var api=CoreFaunaBridge.contract();
-        var content=WorldLogicCapabilities.find(FaunaContent.KEY,2).orElseThrow();
+        var content=WorldLogicCapabilities.find(FaunaContent.KEY,3).orElseThrow();
         require(content.all().equals(FaunaSpecies.all()),"public content capability");
         for(var profile:content.all()){
             var id=ResourceLocation.parse(profile.id());
@@ -33,6 +33,19 @@ public final class FaunaIntegrationChecks {
             require(actual.maturityDays()==expected.maturityDays()&&actual.groupLimit()==expected.groupLimit()&&actual.groupLimit()>=3,"profile and capacity for parents plus one child "+id);
             var adult=FaunaMod.types().get(profile).get().create(level);
             require(adult!=null,"entity factory "+id);
+            var behavior=api.behavior(adult).orElseThrow().profile();
+            var preset=content.behaviorPreset(profile.id()).orElseThrow();
+            require(behavior.activity().name().equals(preset.activity().name())&&behavior.groundForaging()==preset.groundForaging()&&
+                behavior.fearPlayers()==preset.fearPlayers()&&behavior.territoryRadius()==preset.territoryRadius()&&
+                behavior.perceptionRadius()==preset.perceptionRadius(),"Core behavior registration "+id);
+            var individual=api.individual(adult).orElseThrow();
+            CoreFaunaBridge.syncPresentation(adult,true);
+            require(adult.hasAntlers()==(individual.sex()==WorldLogicFauna.Sex.MALE),"synced sex presentation "+id);
+            adult.applyCoreSex(WorldLogicFauna.Sex.FEMALE);
+            require(!adult.hasAntlers(),"female antler suppression "+id);
+            adult.applyCoreSex(WorldLogicFauna.Sex.MALE);
+            require(adult.hasAntlers(),"adult male antlers "+id);
+            adult.applyCoreSex(individual.sex());
             var before=api.snapshot(adult,null).orElseThrow();
             require(before.nativeReproduction()&&before.stage()==WorldLogicFauna.LifeStage.ADULT,"Core lifecycle "+id);
             var child=CoreFaunaBridge.lifecycle().offspring(level,adult,Optional.empty());
@@ -42,6 +55,7 @@ public final class FaunaIntegrationChecks {
             require(juvenile.isBaby()&&juvenile.getAttributeValue(Attributes.SCALE)<.6&&juvenile.getAttributeValue(Attributes.ATTACK_DAMAGE)==0,"juvenile presentation "+id);
             require(juvenile.getBbWidth()<adult.getBbWidth()*.7&&juvenile.getBbWidth()>adult.getBbWidth()*.4,"single juvenile hitbox scale "+id);
             juvenile.setTarget(adult);require(juvenile.getTarget()==null,"juvenile targeting rejected "+id);
+            juvenile.applyCoreSex(WorldLogicFauna.Sex.MALE);require(!juvenile.hasAntlers(),"juvenile antler suppression "+id);
             CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.OLD);
             require(juvenile.isOld()&&!juvenile.isBaby()&&juvenile.getAttributeValue(Attributes.MOVEMENT_SPEED)<profile.speed(),"old presentation "+id);
             CoreFaunaBridge.lifecycle().applyStage(juvenile,WorldLogicFauna.LifeStage.ADULT);

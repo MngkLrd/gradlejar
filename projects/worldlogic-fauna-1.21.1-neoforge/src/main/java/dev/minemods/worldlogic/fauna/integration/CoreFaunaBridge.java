@@ -3,13 +3,13 @@ import dev.minemods.worldlogic.api.WorldLogicCapabilities;
 import dev.minemods.worldlogic.api.WorldLogicFauna;
 import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
 import dev.minemods.worldlogic.fauna.api.FaunaContent;
+import dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets;
 import java.util.List;
 import dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets;
 import dev.minemods.worldlogic.fauna.entity.WildSpeciesEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.player.Player;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -30,8 +30,8 @@ public final class CoreFaunaBridge {
     };
     public static void register(){
         if(contract!=null)throw new IllegalStateException("Fauna registered twice");
-        var api=WorldLogicCapabilities.find(WorldLogicFauna.KEY,0)
-            .orElseThrow(()->new IllegalStateException("Fauna requires Core 1.5.5 fauna_ecology v1 lifecycle adapter"));
+        var api=WorldLogicCapabilities.find(WorldLogicFauna.KEY,2)
+            .orElseThrow(()->new IllegalStateException("Fauna requires Core 1.5.6 fauna_ecology v1 revision 2"));
         for(var p:FaunaSpecies.all()){
             var id=ResourceLocation.parse(p.id());
             var e=FaunaEcologyPresets.find(p.id()).orElseThrow();
@@ -41,11 +41,16 @@ public final class CoreFaunaBridge {
                 e.minThermal(),e.maxThermal(),e.minMoisture(),e.maxMoisture());
             api.registerSpecies(id,profile);
             api.registerLifecycle(id,LIFECYCLE);
+            var b=FaunaBehaviorPresets.find(p.id()).orElseThrow();
+            api.registerBehavior(id,new WorldLogicFauna.BehaviorProfile(
+                WorldLogicFauna.Activity.valueOf(b.activity().name()),b.groundForaging(),
+                b.fearPlayers(),b.territoryRadius(),b.perceptionRadius()));
         }
         WorldLogicCapabilities.register(FaunaContent.KEY,FaunaSpecies.API_REVISION,FaunaSpecies.NAMESPACE,new FaunaContent(){
             public List<FaunaSpecies.Profile> all(){return FaunaSpecies.all();}
             public Optional<FaunaSpecies.Profile> find(String id){return FaunaSpecies.find(id);}
             public Optional<FaunaEcologyPresets.Preset> ecologyPreset(String id){return FaunaEcologyPresets.find(id);}
+            public Optional<FaunaBehaviorPresets.Preset> behaviorPreset(String id){return FaunaBehaviorPresets.find(id);}
         });
         contract=api;
     }
@@ -55,10 +60,13 @@ public final class CoreFaunaBridge {
         if(value==null)throw new IllegalStateException("Fauna ecology not registered");
         return value;
     }
-    public static boolean fearsPlayer(WildSpeciesEntity animal,Player player){
-        if(player.isCreative()||player.isSpectator()||player.isShiftKeyDown())return false;
+    /** Read-only presentation. No goal selection, scans or state writes to Core. */
+    public static void syncPresentation(WildSpeciesEntity animal,boolean syncSex){
         var api=contract;
-        return api==null||api.snapshot(animal,player.getUUID()).map(s->s.trust()<60).orElse(true);
+        if(api==null)return;
+        if(syncSex)api.individual(animal).ifPresent(s->animal.applyCoreSex(s.sex()));
+        var mode=api.behavior(animal).map(WorldLogicFauna.BehaviorSnapshot::mode).orElse(WorldLogicFauna.Mode.IDLE);
+        animal.applyCoreMode(mode);
     }
     static WorldLogicFauna.LifecycleAdapter lifecycle(){return LIFECYCLE;}
     private CoreFaunaBridge(){}

@@ -34,6 +34,21 @@ public final class SpeciesContractTest {
         check(FaunaSpecies.BROWN_BEAR.preyHints().equals(java.util.Set.of("minecraft:rabbit")),"terrestrial-only bear prey");
         try { FaunaEcologyPresets.all().clear(); throw new AssertionError("mutable presets"); }
         catch (UnsupportedOperationException expected) {}
+        check(FaunaBehaviorPresets.all().keySet().equals(ids),"one behavior profile per species");
+        for(var profile:FaunaSpecies.all()){
+            var b=FaunaBehaviorPresets.find(profile.id()).orElseThrow();
+            check(b.territoryRadius()>=16&&b.territoryRadius()<=128,"territory range");
+            check(b.perceptionRadius()>=6&&b.perceptionRadius()<=24,"perception range");
+            check(profile.diet()!=FaunaSpecies.Diet.CARNIVORE||!b.groundForaging(),"carnivore cannot graze");
+        }
+        check(FaunaBehaviorPresets.find(FaunaSpecies.LYNX.id()).orElseThrow().activity()==FaunaBehaviorPresets.Activity.NIGHT,"lynx nocturnal");
+        check(!FaunaBehaviorPresets.find(FaunaSpecies.BROWN_BEAR.id()).orElseThrow().groundForaging(),"bear does not graze grass");
+        check(!FaunaSpecies.BROWN_BEAR.food().contains("minecraft:honey_bottle"),"container food remainder not supported");
+        check(FaunaBehaviorPresets.find(null).isEmpty(),"null behavior lookup");
+        try { new FaunaBehaviorPresets.Preset(FaunaBehaviorPresets.Activity.DAY,true,true,129,12); throw new AssertionError("invalid territory"); }
+        catch (IllegalArgumentException expected) {}
+        try { FaunaBehaviorPresets.all().clear(); throw new AssertionError("mutable behavior"); }
+        catch (UnsupportedOperationException expected) {}
         System.out.println("FAUNA_SPECIES_CONTRACT_PASSED");
     }
 }

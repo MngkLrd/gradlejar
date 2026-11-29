@@ -32,11 +32,14 @@ import net.minecraft.world.damagesource.DamageSource;
 /** Only intrinsic movement and defensive behavior; Core will own ecology and lifecycle. */
 public final class WildSpeciesEntity extends PathfinderMob {
     private static final EntityDataAccessor<Byte> STAGE=SynchedEntityData.defineId(WildSpeciesEntity.class,EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> SEX=SynchedEntityData.defineId(WildSpeciesEntity.class,EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> POSE=SynchedEntityData.defineId(WildSpeciesEntity.class,EntityDataSerializers.BYTE);
     public WildSpeciesEntity(EntityType<? extends WildSpeciesEntity> type, Level level, FaunaSpecies.Profile profile) {
         super(type, level);
         if (profile.response() == FaunaSpecies.Response.AVOID) {
-            goalSelector.addGoal(1,new PanicGoal(this,1.35));
-            goalSelector.addGoal(2,new AvoidEntityGoal<>(this,Player.class,8f,1.0,1.35,other -> other instanceof Player player && CoreFaunaBridge.fearsPlayer(this,player)));
+            // Core EscapeGoal has priority 1 and owns fear, perception and threat memory.
+            // Vanilla panic at lower priority covers direct injury/fire even outside Core ecology worlds.
+            goalSelector.addGoal(2,new PanicGoal(this,1.35));
         } else {
             goalSelector.addGoal(2,new MeleeAttackGoal(this,1.15,false) {
                 @Override public boolean canUse(){return !WildSpeciesEntity.this.isBaby() && super.canUse();}
@@ -63,11 +66,34 @@ public final class WildSpeciesEntity extends PathfinderMob {
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder){
         super.defineSynchedData(builder);builder.define(STAGE,(byte)1);
+        builder.define(SEX,(byte)0);builder.define(POSE,(byte)0);
     }
     /** Presentation only; Core remains the only source of age and lifecycle progression. */
     @Override public boolean isBaby(){return entityData.get(STAGE)==0;}
     // Vanilla SCALE is the single size multiplier; never apply a second baby scale.
     @Override public float getAgeScale(){return 1.0f;}
+    // Sex and pose are derived network presentation bytes, never saved as another authority.
+    public boolean hasAntlers(){return !isBaby()&&entityData.get(SEX)==2;}
+    public boolean restingPose(){return entityData.get(POSE)==1;}
+    public boolean foragingPose(){return entityData.get(POSE)==2;}
+    public void applyCoreSex(WorldLogicFauna.Sex sex){
+        if(level().isClientSide)throw new IllegalStateException("Server presentation only");
+        entityData.set(SEX,(byte)(sex==WorldLogicFauna.Sex.MALE?2:1));
+    }
+    public void applyCoreMode(WorldLogicFauna.Mode mode){
+        if(level().isClientSide)throw new IllegalStateException("Server presentation only");
+        boolean stationary=onGround()&&getNavigation().isDone()&&getTarget()==null&&!isInWater()&&!isOnFire();
+        byte pose=stationary?(byte)(mode==WorldLogicFauna.Mode.REST?1:mode==WorldLogicFauna.Mode.FORAGE?2:0):0;
+        entityData.set(POSE,pose);
+    }
+    @Override public void tick(){
+        super.tick();
+        if(!level().isClientSide&&isAlive()){
+            // Spread snapshot queries over entity IDs; sex is immutable after initial Core migration.
+            if(tickCount==1||Math.floorMod(tickCount+getId(),10)==0)
+                CoreFaunaBridge.syncPresentation(this,entityData.get(SEX)==0||Math.floorMod(tickCount+getId(),200)==0);
+        }
+    }
     public boolean isOld(){return entityData.get(STAGE)==2;}
     public WildSpeciesEntity createOffspring(ServerLevel level){
         return FaunaMod.types().get(profile()).get().create(level);
