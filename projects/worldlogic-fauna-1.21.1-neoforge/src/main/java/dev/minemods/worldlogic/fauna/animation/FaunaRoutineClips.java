@@ -4,9 +4,10 @@ import dev.minemods.worldlogic.api.WorldLogicAnimations.*;
 import dev.minemods.worldlogic.fauna.api.*;
 import java.util.*;
 
-/** Original, species-authored additive motion. Core is the sole routine clock, selector and player. */
+/** Original species-authored additive clips. Core owns playback, blending and network sync; Fauna maps authoritative Core behavior modes to these clips. */
 public final class FaunaRoutineClips {
     private FaunaRoutineClips(){}
+    public enum Routine { IDLE, FORAGE, REST, GUARD, RIVAL }
     private enum Style { BROWSER, GRAZER, ROOTER, RODENT, BEAR, FELINE, CANID, MUSTELID, HYENA }
     // Durations in ticks; rotations in radians. All optional joints match FaunaModel.
     private record Tuning(Style style,boolean neck,boolean jaw,boolean mid,boolean tip,
