@@ -69,6 +69,9 @@ public final class HitLocationChecks {
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
         var source = player.damageSources().arrow(arrow, shooter);
+        player.invulnerableTime = 20;
+        dev.minemods.traumacraft.mixin.TraumaDamageCooldownMixin.clearPhysicalCooldown(player, source);
+        check(player.invulnerableTime == 0, label + ": active physical hurt window was not cleared before vanilla checks");
         var container = new DamageContainer(source, 2.0F);
         NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(player, container));
         // Mirrors hurtServer: install the post-hit window before the Pre damage event.
@@ -145,7 +148,18 @@ public final class HitLocationChecks {
             check(HitLocation.impact(player, player.damageSources().mobAttack(shooter)).region() == BodyPart.RIGHT_ARM,
                     "melee approach from the victim's right");
 
+            for (float yaw : new float[]{0, 90, 180, 270}) {
+                body.reset();
+                player.setYRot(yaw);
+                player.yBodyRot = yaw;
+                player.yHeadRot = yaw;
+                arrowHit(player, level, shooter, sidePoint(player, yaw, .70, .22),
+                        BodyPart.LEFT_ARM, "captured left-arm arrow at body yaw " + yaw);
+            }
             body.reset();
+            player.setYRot(0);
+            player.yBodyRot = 0;
+            player.yHeadRot = 0;
             player.invulnerableTime = 0;
             arrowHit(player, level, shooter, sidePoint(player, 0, .70, .22), BodyPart.LEFT_ARM, "left arm");
             check(body.health(BodyPart.LEFT_ARM) < BodyPart.LEFT_ARM.maximum
@@ -164,6 +178,14 @@ public final class HitLocationChecks {
                     "centerline projectile damages torso, not right leg");
             check(player.getHealth() == player.getMaxHealth() && player.getAbsorptionAmount() == 0,
                     "accepted arrow must not drain vanilla health or absorption");
+            body.reset();
+            TraumaEvents.applyDamage(player, body, player.damageSources().fall(), 5);
+            check(body.health(BodyPart.LEFT_LEG) < BodyPart.LEFT_LEG.maximum
+                    && body.health(BodyPart.RIGHT_LEG) < BodyPart.RIGHT_LEG.maximum,
+                    "fall impact damages both legs symmetrically");
+            check(body.health(BodyPart.LEFT_ARM) == BodyPart.LEFT_ARM.maximum
+                    && body.health(BodyPart.RIGHT_ARM) == BodyPart.RIGHT_ARM.maximum,
+                    "fall impact does not misroute into arms");
         } finally {
             HitLocation.clearContacts();
             shooter.discard();
