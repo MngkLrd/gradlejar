@@ -108,7 +108,7 @@ final class PrimitiveQA {
                     check(api.perform(p)==PrimitiveApi.Outcome.INVALID_PLAYER&&p.getMainHandItem().is(Items.FLINT),"non-sneak mutation");
                 }
                 case "pickaxe" -> {
-                    for(Item binding:List.of(Items.STRING,Primitive.LASH.get())){
+                    for(Item binding:List.of(Primitive.LASH.get())){
                         var input=CraftingInput.of(2,2,List.of(new ItemStack(Primitive.FLAKE.get()),new ItemStack(Items.STICK),new ItemStack(binding),ItemStack.EMPTY));
                         var recipe=l.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,input,l).orElseThrow();
                         var out=recipe.value().assemble(input,l.registryAccess());
@@ -122,6 +122,25 @@ final class PrimitiveQA {
                 case "fracture-geometry" -> FractureVerification.run();
                 case "fracture-directed" -> FractureVerification.directedChecks();
                 case "fracture-tool-profiles" -> FractureVerification.toolChecks();
+                case "fracture-materials" -> {
+                    var tag=net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,Primitive.key("bindings"));
+                    check(!new ItemStack(Items.STRING).is(tag)&&new ItemStack(Primitive.LASH.get()).is(tag),"binding restriction");
+                    for(var source:StoneSource.values()){
+                        var blank=new ItemStack(Primitive.blank(source));FractureApi.initialize(blank,p);
+                        check(StoneSource.of(blank)==source&&FractureData.read(blank).isPresent(),"blank source "+source);
+                        check(PhysicalMaterials.itemResult(blank).massKg()>0,"blank mass "+source);
+                        var input=source.input();check(input!=Items.AIR,"missing material "+source);
+                        check(FractureApi.held(blank,new ItemStack(input)),"hammer source "+source);
+                        var shape=FractureVerification.toolFixture(FractureGeometry.ToolKind.PICKAXE,0);
+                        var tool=FractureData.tool(shape,FractureGeometry.ToolKind.PICKAXE,source,new ItemStack(Primitive.LASH.get()));
+                        var restored=ItemStack.parse(l.registryAccess(),tool.save(l.registryAccess())).orElseThrow();
+                        check(StoneSource.of(restored)==source&&FractureData.read(restored).orElseThrow().equals(shape),"material persistence "+source);
+                        check(PhysicalMaterials.itemResult(restored).massKg()>0,"tool mass "+source);
+                        var slots=source==StoneSource.FLINT?List.of(new ItemStack(input),new ItemStack(input),ItemStack.EMPTY,ItemStack.EMPTY):List.of(new ItemStack(input),ItemStack.EMPTY,ItemStack.EMPTY,ItemStack.EMPTY);
+                        var recipe=l.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,CraftingInput.of(2,2,slots),l).orElseThrow();
+                        check(recipe.value().assemble(CraftingInput.of(2,2,slots),l.registryAccess()).is(Primitive.blank(source)),"blank recipe "+source);
+                    }
+                }
                 case "fracture-tool-assembly" -> {
                     var contract=WorldLogicCapabilities.find(FractureApi.KEY,2).orElseThrow();
                     for(var kind:FractureGeometry.ToolKind.values()){
@@ -129,13 +148,13 @@ final class PrimitiveQA {
                         equip(p,new ItemStack(Primitive.BLANK.get()),new ItemStack(Items.FLINT));
                         p.getCooldowns().removeCooldown(Primitive.BLANK.get());
                         FractureData.write(p.getMainHandItem(),s);
-                        p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Items.STRING,2));
+                        p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Primitive.LASH.get(),2));
                         check(contract.assembleAs(p,s.revision()+1,kind)==FractureApi.Outcome.REJECTED,"stale "+kind);
                         check(contract.assembleAs(p,s.revision(),kind)==FractureApi.Outcome.ASSEMBLED,"assembly "+kind);
                         var out=p.getMainHandItem();
                         check(out.is(Primitive.toolItem(kind))&&out.getMaxDamage()==q.durability(),"native output "+kind);
                         check(FractureData.read(out).orElseThrow().equals(s),"shape lost "+kind);
-                        check(p.getInventory().countItem(Items.STICK)==1&&p.getInventory().countItem(Items.STRING)==1,"cost "+kind);
+                        check(p.getInventory().countItem(Items.STICK)==1&&p.getInventory().countItem(Primitive.LASH.get())==1,"cost "+kind);
                         check(PhysicalMaterials.itemResult(out).massKg()>0,"missing physical "+kind);
                         switch(kind){
                             case SWORD -> check(out.getItem() instanceof SwordItem&&out.is(net.minecraft.tags.ItemTags.SWORDS),"sword native");
@@ -165,11 +184,11 @@ final class PrimitiveQA {
                     p.getCooldowns().removeCooldown(Primitive.BLANK.get());
                     var shape=fixture();FractureData.write(p.getMainHandItem(),shape);
                     check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.REJECTED,"assembled without resources");
-                    p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Items.STRING,2));
+                    p.getInventory().add(new ItemStack(Items.STICK,2));p.getInventory().add(new ItemStack(Primitive.LASH.get(),2));
                     check(FractureApi.assemble(p,shape.revision()+1)==FractureApi.Outcome.REJECTED,"assembled stale data");
                     check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.ASSEMBLED,"valid haft failed");
                     check(p.getMainHandItem().is(Primitive.PICK.get())&&FractureData.read(p.getMainHandItem()).orElseThrow().equals(shape),"head lost");
-                    check(p.getInventory().countItem(Items.STICK)==1&&p.getInventory().countItem(Items.STRING)==1,"incorrect material consumption");
+                    check(p.getInventory().countItem(Items.STICK)==1&&p.getInventory().countItem(Primitive.LASH.get())==1,"incorrect material consumption");
                     check(FractureApi.assemble(p,shape.revision())==FractureApi.Outcome.REJECTED,"double assembly");
                 }
                 case "fracture-item" -> {

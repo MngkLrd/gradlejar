@@ -15,7 +15,7 @@ import java.util.*;
 @EventBusSubscriber(modid=Primitive.ID,value=Dist.CLIENT)
 public final class FractureClient {
     @SubscribeEvent public static void open(PlayerInteractEvent.RightClickItem e){
-        if(!e.getLevel().isClientSide||e.getHand()!=InteractionHand.MAIN_HAND||!e.getEntity().isShiftKeyDown()||!FractureApi.held(e.getEntity().getMainHandItem(),e.getEntity().getOffhandItem()))return;
+        if(!e.getLevel().isClientSide||e.getEntity().isCreative()||e.getEntity().isSpectator()||e.getHand()!=InteractionHand.MAIN_HAND||!e.getEntity().isShiftKeyDown()||!FractureApi.held(e.getEntity().getMainHandItem(),e.getEntity().getOffhandItem()))return;
         var mc=Minecraft.getInstance();if(mc.screen!=null)return;
         mc.setScreen(new WorkScreen());e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
     }
@@ -28,12 +28,26 @@ public final class FractureClient {
     private static final class WorkScreen extends Screen{
         private double yaw=.65,pitch=.36;private int angle=42,azimuth=0,revision=-1;private FractureGeometry.ToolKind kind=FractureGeometry.ToolKind.PICKAXE;
         private long pressed=-1;private boolean rotating=false;private Target locked;private List<FractureGeometry.Segment> crackLines=List.of();
-        private net.minecraft.world.item.ItemStack cachedHammer=net.minecraft.world.item.ItemStack.EMPTY;
-        private double hammerFactor=Double.NaN;
         private long waitingUntil=-1,statusUntil=-1;
         private int expectedRevision=-1;
         private Component status=Component.empty();
-        private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;private FractureGeometry.Quality cachedQuality;
+        private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;
+        private int left,top,panelWidth,panelHeight,workLeft,workTop,workWidth,workHeight;
+        private net.minecraft.client.gui.components.Button roleButton,assembleButton;
+        @Override protected void init(){
+            panelWidth=Math.min(292,width-12);panelHeight=Math.min(218,height-12);
+            left=(width-panelWidth)/2;top=(height-panelHeight)/2;
+            workLeft=left+9;workTop=top+30;workWidth=panelWidth-18;workHeight=Math.max(24,panelHeight-98);
+            int half=(panelWidth-24)/2,by=top+panelHeight-49;
+            roleButton=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(tr("kind."+kind.id()),button->{
+                if(pressed>=0||awaiting())return;
+                var all=FractureGeometry.ToolKind.values();kind=all[(kind.ordinal()+1)%all.length];button.setMessage(tr("kind."+kind.id()));
+            }).bounds(left+9,by,half,20).build());
+            assembleButton=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(tr("assemble"),button->{
+                var s=shape();if(s==null||pressed>=0||awaiting())return;
+                waitingUntil=System.nanoTime()+1_500_000_000L;send(2,s.revision(),kind.ordinal(),new FractureGeometry.V(0,0,0),0);
+            }).bounds(left+15+half,by,panelWidth-24-half,20).build());
+        }
         WorkScreen(){super(Component.translatable("worldlogicprimitive.fracture.title"));}
         public boolean isPauseScreen(){return false;}
         private boolean awaiting(){
@@ -59,14 +73,14 @@ public final class FractureClient {
             if(minecraft==null||minecraft.player==null)return null;
             return FractureData.read(minecraft.player.getMainHandItem()).orElse(null);
         }
-        private void refresh(FractureGeometry.Shape shape){if(!shape.equals(cachedShape)){cachedShape=shape;cachedMesh=FractureGeometry.mesh(shape);cachedQuality=FractureGeometry.quality(shape);crackLines=FractureGeometry.crackSegments(shape);}}
+        private void refresh(FractureGeometry.Shape shape){if(!shape.equals(cachedShape)){cachedShape=shape;cachedMesh=FractureGeometry.mesh(shape);crackLines=FractureGeometry.crackSegments(shape);}}
         @Override public void tick(){
             if(minecraft==null||minecraft.player==null||!FractureApi.held(minecraft.player.getMainHandItem(),minecraft.player.getOffhandItem()))onClose();
         }
         private P project(FractureGeometry.V v){
             double x=Math.cos(yaw)*v.x()+Math.sin(yaw)*v.z(),z=-Math.sin(yaw)*v.x()+Math.cos(yaw)*v.z();
             double y=Math.cos(pitch)*v.y()-Math.sin(pitch)*z;z=Math.sin(pitch)*v.y()+Math.cos(pitch)*z;
-            double scale=Math.min(105,Math.min(width*.26,height*.25));return new P(width*.40+x*scale,height*.47-y*scale,z,v);
+            double scale=Math.min(workWidth*.40,workHeight*.52);return new P(workLeft+workWidth*.5+x*scale,workTop+workHeight*.5-y*scale,z,v);
         }
         private List<Polygon> polygons(FractureGeometry.Shape shape){
             refresh(shape);var out=new ArrayList<Polygon>();
@@ -101,49 +115,65 @@ public final class FractureClient {
                 if(left<right)g.fill(Math.max(0,(int)Math.floor(left)),y,Math.min(width,(int)Math.ceil(right)),y+1,color);
             }
         }
-        @Override public void render(GuiGraphics g,int mx,int my,float dt){
-            g.fill(0,0,width,height,0xda151917);g.fill(9,24,width-9,height-32,0xff262b28);
-            fitted(g,title,13,10,Math.max(30,width-140),0xffe6e1d3);
-            if(System.nanoTime()<statusUntil)fitted(g,status,13,25,width/2-20,0xffe6c591);
-            var s=shape();if(s==null){g.drawCenteredString(font,tr("initializing"),width/2,height/2,0xffdddddd);return;}
-            var polygons=polygons(s);var selected=pressed>=0?locked:target(polygons,mx,my);
-            double strength=pressed<0?.45:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
-            FractureGeometry.Preview plan=null;
-            if(selected!=null&&FractureGeometry.validTarget(s,selected.face,selected.point)){
-                var hammer=minecraft.player.getOffhandItem();
-                if(!net.minecraft.world.item.ItemStack.isSameItemSameComponents(hammer,cachedHammer)){
-                    cachedHammer=hammer.copy();hammerFactor=FractureApi.impactFactor(hammer,.5);
-                }
-                if(Double.isFinite(hammerFactor))plan=FractureGeometry.preview(s,selected.face,selected.point,strength,angle,azimuth,hammerFactor);
+        private void bevel(GuiGraphics g,int x,int y,int w,int h,boolean raised){
+            g.fill(x,y,x+w,y+h,0xff000000);g.fill(x+1,y+1,x+w-1,y+h-1,raised?0xffc6c6c6:0xff8b8b8b);
+            g.fill(x+1,y+1,x+w-2,y+2,raised?0xffffffff:0xff373737);
+            g.fill(x+1,y+2,x+2,y+h-2,raised?0xffffffff:0xff373737);
+            g.fill(x+2,y+h-2,x+w-1,y+h-1,raised?0xff555555:0xffffffff);
+            g.fill(x+w-2,y+2,x+w-1,y+h-2,raised?0xff555555:0xffffffff);
+        }
+        // Render original pixel textures mapped to the actual facets, not a flat tint.
+        private void textured(GuiGraphics g,List<Polygon> polygons,StoneSource source){
+            if(minecraft.getResourceManager().getResource(source.guiTexture()).isEmpty()){
+                for(var p:polygons)fill(g,p,p.color);return;
             }
+            g.flush();
+            com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);
+            com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0,source.guiTexture());
+            com.mojang.blaze3d.systems.RenderSystem.disableCull();
+            var buffer=com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.TRIANGLES,com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
+            int count=0;
             for(var p:polygons){
-                fill(g,p,p.color);
-                if(plan!=null){
-                    var face=cachedMesh.faces().stream().filter(f->f.plane()==p.face).findFirst().orElseThrow();
-                    var removed=FractureGeometry.predictedRemoval(face,plan);
-                    if(removed.size()>=3)fill(g,new Polygon(p.face,removed.stream().map(this::project).toList(),p.depth,p.color),plan.predictedDamage()>=48?0x99bc6047:0x99d1ae65);
-                }
-                for(var line:crackLines)if(line.face()==p.face)line(g,project(line.a()),project(line.b()),line.severity()>=450?0xff392c25:0xff51443b);
-            }
-            if(selected!=null){
-                P at=project(selected.point);g.fill((int)at.x-2,(int)at.y-2,(int)at.x+3,(int)at.y+3,0xffffd990);
-                if(plan!=null){
-                    var n=plan.cut().n().unit();P direction=project(selected.point.add(n.mul(.25)));
-                    line(g,at,direction,0xffe7ce96);
+                var face=cachedMesh.faces().stream().filter(f->f.plane()==p.face).findFirst().orElseThrow();
+                var n=face.normal();var axis=net.minecraft.core.Direction.getNearest(n.x(),n.y(),n.z()).getAxis();
+                int light=(int)(255*(.65+.35*Math.max(0,n.dot(new FractureGeometry.V(-.4,.75,.5).unit()))));
+                for(int i=1;i+1<p.points.size();i++)for(P v:List.of(p.points.getFirst(),p.points.get(i),p.points.get(i+1))){
+                    var q=v.original;float u=(float)(.5+(axis==net.minecraft.core.Direction.Axis.X?q.z():q.x())*.52);
+                    float vv=(float)(.5-(axis==net.minecraft.core.Direction.Axis.Y?q.z():q.y())*.52);
+                    buffer.addVertex(g.pose().last().pose(),(float)v.x,(float)v.y,0).setUv(u,vv).setColor(light,light,light,255);count++;
                 }
             }
-            var q=FractureGeometry.evaluate(s,kind);int x=Math.max(width/2+20,width-116),y=29;
-            y=stat(g,x,y,"sharp",q.edge());y=stat(g,x,y,"thickness",q.section());y=stat(g,x,y,"integrity",q.integrity());y=stat(g,x,y,"balance",q.balance());y=stat(g,x,y,"mount",q.mounting());y=stat(g,x,y,"remaining",q.remaining());
-            fitted(g,kind==FractureGeometry.ToolKind.SWORD?tr("combat_stats",String.format(Locale.ROOT,"%.1f",Math.round(q.attackDamage())+2d),q.durability()):tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,width-x-12,0xffe6e1d3);
-            int kx=width-116;g.fill(kx,8,width-12,21,0xff424a42);
-            g.drawCenteredString(font,tr("kind."+kind.id()),(kx+width-12)/2,10,0xffe8ddc1);
-            fitted(g,tr("direction",angle,azimuth),13,height-72,Math.max(50,width-134),0xffddd4bf);
-            if(plan!=null)fitted(g,tr("risk",Math.min(100,plan.predictedDamage()/2)),13,height-60,Math.max(50,width-134),plan.predictedDamage()>=48?0xffef9270:0xffc7c9bd);
-            g.fill(13,height-45,113,height-40,0xff454b43);g.fill(13,height-45,13+(int)(100*(pressed<0?0:strength)),height-40,0xffc7a364);
-            fitted(g,tr("controls"),13,height-25,width-26,0xffe6e1d3);
-            fitted(g,tr("controls2"),13,height-14,width-26,0xffc7c9bd);
-            int bx=width-110,by=height-56;g.fill(bx,by,width-12,by+19,q.usable()&&!awaiting()?0xff5d7757:0xff414541);
-            g.drawCenteredString(font,tr("assemble"),(bx+width-12)/2,by+5,0xffeeeeee);
+            if(count>0)com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buffer.buildOrThrow());
+            else {var unused=buffer.build();if(unused!=null)unused.close();}
+            com.mojang.blaze3d.systems.RenderSystem.enableCull();
+        }
+        @Override public void render(GuiGraphics g,int mx,int my,float dt){
+            g.fill(0,0,width,height,0x99000000);
+            bevel(g,left,top,panelWidth,panelHeight,true);
+            fitted(g,title,left+9,top+8,panelWidth-18,0xff404040);
+            bevel(g,workLeft-1,workTop-1,workWidth+2,workHeight+2,false);
+            g.fill(workLeft+1,workTop+1,workLeft+workWidth-1,workTop+workHeight-1,0xff555555);
+            var s=shape();
+            if(s==null){g.drawCenteredString(font,tr("initializing"),width/2,height/2,0xffeeeeee);return;}
+            var source=StoneSource.of(minecraft.player.getMainHandItem());
+            fitted(g,Component.translatable("worldlogicprimitive.material."+source.id),left+9,top+20,panelWidth-18,0xff555555);
+            var polygons=polygons(s);var selected=pressed>=0?locked:target(polygons,mx,my);
+            g.enableScissor(workLeft,workTop,workLeft+workWidth,workTop+workHeight);
+            textured(g,polygons,source);
+            for(var p:polygons)for(var crack:crackLines)if(crack.face()==p.face)line(g,project(crack.a()),project(crack.b()),0xff252525);
+            if(selected!=null){P at=project(selected.point);int x=(int)at.x,y=(int)at.y;g.fill(x-4,y,x+5,y+1,0xffeeeeee);g.fill(x,y-4,x+1,y+5,0xffeeeeee);}
+            g.disableScissor();
+            double strength=pressed<0?0:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
+            int row=workTop+workHeight+4;
+            fitted(g,tr("direction",angle,azimuth),left+9,row,panelWidth-18,0xff404040);
+            int barX=left+panelWidth-58;
+            bevel(g,barX,row+11,49,7,false);g.fill(barX+2,row+13,barX+2+(int)(45*strength),row+16,0xffbba36e);
+            if(System.nanoTime()<statusUntil)fitted(g,status,left+9,row+11,panelWidth-73,0xff404040);
+            roleButton.active=pressed<0&&!awaiting();
+            assembleButton.active=pressed<0&&!awaiting();
+            fitted(g,tr("controls"),left+9,top+panelHeight-25,panelWidth-18,0xff404040);
+            fitted(g,tr("controls2"),left+9,top+panelHeight-14,panelWidth-18,0xff404040);
+            super.render(g,mx,my,dt);
         }
         private void fitted(GuiGraphics g,Component text,int x,int y,int available,int color){
             float scale=Math.min(1f,Math.max(1,available)/(float)Math.max(1,font.width(text)));
@@ -154,17 +184,11 @@ public final class FractureClient {
             int steps=Math.max(1,(int)Math.ceil(Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))));
             for(int i=0;i<=steps;i++){double t=i/(double)steps;int x=(int)Math.round(a.x+(b.x-a.x)*t),y=(int)Math.round(a.y+(b.y-a.y)*t);g.fill(x,y,x+1,y+1,color);}
         }
-        private int stat(GuiGraphics g,int x,int y,String key,double amount){fitted(g,tr(key),x,y,width-x-12,0xffc7c9bd);int w=Math.max(20,width-x-14);g.fill(x,y+9,x+w,y+11,0xff424844);g.fill(x,y+9,x+(int)(w*amount),y+11,0xff9aab79);return y+14;}
         @Override public boolean mouseClicked(double x,double y,int button){
-            var s=shape();if(s==null)return false;
+            if(super.mouseClicked(x,y,button))return true;
+            var s=shape();if(s==null||x<workLeft||x>workLeft+workWidth||y<workTop||y>workTop+workHeight)return false;
             if(button==1){rotating=true;return true;}
-            if(button!=0)return false;
-            if(awaiting())return true;
-            if(pressed<0&&x>=width-116&&x<=width-12&&y>=8&&y<=21){
-                var kinds=FractureGeometry.ToolKind.values();kind=kinds[(kind.ordinal()+1)%kinds.length];return true;
-            }
-            if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){refresh(s);if(pressed<0&&FractureGeometry.evaluate(s,kind).usable()){waitingUntil=System.nanoTime()+1_500_000_000L;send(2,s.revision(),kind.ordinal(),new FractureGeometry.V(0,0,0),0);}return true;}
-            if(pressed>=0)return true;
+            if(button!=0||awaiting()||pressed>=0)return false;
             Target hit=target(polygons(s),x,y);if(hit==null)return false;
             revision=s.revision();locked=hit;pressed=System.nanoTime();send(0,revision,hit.face,hit.point,angle);return true;
         }
@@ -173,7 +197,7 @@ public final class FractureClient {
         }
         @Override public boolean mouseReleased(double x,double y,int button){
             if(button==1){rotating=false;return true;}
-            if(button==0&&pressed>=0){waitingUntil=System.nanoTime()+1_500_000_000L;simple(1,revision);pressed=-1;locked=null;return true;}return false;
+            if(button==0&&pressed>=0){waitingUntil=System.nanoTime()+1_500_000_000L;simple(1,revision);pressed=-1;locked=null;return true;}return super.mouseReleased(x,y,button);
         }
         @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
             if(pressed<0){if(hasShiftDown())azimuth=Math.floorMod(azimuth+(int)Math.signum(vertical)*15,360);else angle=Math.max(0,Math.min(85,angle+(int)Math.signum(vertical)*3));}return true;

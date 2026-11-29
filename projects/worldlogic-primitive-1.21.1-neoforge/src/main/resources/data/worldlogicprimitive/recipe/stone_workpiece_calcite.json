@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:calcite"
+    }
+  ],
+  "result": {
+    "id": "worldlogicprimitive:stone_workpiece_calcite",
+    "count": 1
+  }
+}

@@ -28,6 +28,14 @@ public final class Primitive {
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(ID);
     public static final DeferredItem<Item> FLAKE=ITEMS.register("flint_flake",()->new Item(new Item.Properties().durability(16)));
     public static final DeferredItem<Item> BLANK=ITEMS.register("stone_workpiece",()->new Item(new Item.Properties().stacksTo(1)));
+    private static final java.util.EnumMap<StoneSource,DeferredItem<Item>> BLANKS=new java.util.EnumMap<>(StoneSource.class);
+    static{BLANKS.put(StoneSource.FLINT,BLANK);for(var s:StoneSource.values())if(s!=StoneSource.FLINT)BLANKS.put(s,ITEMS.register(s.blankId(),()->new Item(new Item.Properties().stacksTo(1))));}
+    static Item blank(StoneSource s){return BLANKS.get(s).get();}
+    static boolean isBlank(ItemStack stack){return BLANKS.values().stream().anyMatch(i->stack.is(i.get()));}
+    private static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB,ID);
+    private static final net.neoforged.neoforge.registries.DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("primitive",()->CreativeModeTab.builder()
+        .title(Component.translatable("itemGroup.worldlogicprimitive.primitive")).icon(()->new ItemStack(FLAKE.get()))
+        .displayItems((parameters,output)->{for(var s:StoneSource.values())output.accept(blank(s));output.accept(FLAKE.get());output.accept(LASH.get());output.accept(PICK.get());output.accept(SWORD.get());output.accept(AXE.get());output.accept(HOE.get());output.accept(DIG.get());}).build());
     public static final DeferredItem<Item> LASH=ITEMS.register("plant_lashing",()->new Item(new Item.Properties()));
     private static final Tier FLINT_TIER=new SimpleTier(BlockTags.INCORRECT_FOR_STONE_TOOL,48,3.0F,1.0F,5,()->Ingredient.of(FLAKE.get()));
     private static final Tier DIG_TIER=new SimpleTier(BlockTags.INCORRECT_FOR_WOODEN_TOOL,24,1.8F,0.0F,5,()->Ingredient.of(Items.STICK));
@@ -49,19 +57,15 @@ public final class Primitive {
     public static final DeferredItem<ShovelItem> DIG=ITEMS.register("digging_stick",()->new ShovelItem(DIG_TIER,
         new Item.Properties().attributes(ShovelItem.createAttributes(DIG_TIER,1.5F,-3.0F))));
     public Primitive(IEventBus bus){
-        ITEMS.register(bus);
+        ITEMS.register(bus);TABS.register(bus);
         bus.addListener(Primitive::setup);
         bus.addListener(FractureNetwork::register);
-        bus.addListener(Primitive::creative);
         NeoForge.EVENT_BUS.addListener(Primitive::rightClick);
         NeoForge.EVENT_BUS.addListener(PrimitiveQA::register);
         NeoForge.EVENT_BUS.addListener(FractureApi::tick);
         NeoForge.EVENT_BUS.addListener(Primitive::tooltip);
     }
     static ResourceLocation key(String path){return ResourceLocation.fromNamespaceAndPath(ID,path);}
-    private static void creative(BuildCreativeModeTabContentsEvent event){
-        if(event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)){event.accept(BLANK.get());event.accept(FLAKE.get());event.accept(LASH.get());event.accept(PICK.get());event.accept(SWORD.get());event.accept(AXE.get());event.accept(HOE.get());event.accept(DIG.get());}
-    }
     private static void rightClick(PlayerInteractEvent.RightClickItem e){
         if(e.getHand()!=InteractionHand.MAIN_HAND||!e.getEntity().isShiftKeyDown()||e.getEntity().isCreative()||e.getEntity().isSpectator())return;
         if(PrimitiveApi.preview(e.getEntity().getMainHandItem(),e.getEntity().getOffhandItem()).isEmpty())return;
@@ -74,6 +78,7 @@ public final class Primitive {
         e.setCanceled(true);
     }
     private static void tooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e){
+        if(isBlank(e.getItemStack()))return;
         FractureData.read(e.getItemStack()).ifPresent(s->{
             var kind=toolKind(e.getItemStack()).orElse(FractureGeometry.ToolKind.PICKAXE);
             var q=FractureGeometry.evaluate(s,kind);
@@ -90,7 +95,7 @@ public final class Primitive {
         e.enqueueWork(()->{
             PrimitiveApi.register();
             FractureApi.register();
-            register(BLANK.get(),scaled(Items.FLINT,2));
+            for(var s:StoneSource.values())register(blank(s),s.parts(1));
             WorldLogicRecipes.registerProcessingProvider(key("hands"),PrimitiveApi::processing);
             // Reuse actual Core material IDs and source geometry; no local density/hardness table.
             register(FLAKE.get(),scaled(Items.FLINT,.60));

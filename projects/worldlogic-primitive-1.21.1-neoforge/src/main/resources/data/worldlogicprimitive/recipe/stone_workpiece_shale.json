@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "worldlogic:shale"
+    }
+  ],
+  "result": {
+    "id": "worldlogicprimitive:stone_workpiece_shale",
+    "count": 1
+  }
+}

@@ -41,19 +41,19 @@ public final class FractureApi {
     private FractureApi(){}
     static void register(){
         WorldLogicCapabilities.register(KEY,2,Primitive.ID,CONTRACT);
-        var items=new ArrayList<Item>();items.add(Primitive.BLANK.get());
+        var items=new ArrayList<Item>();for(var source:StoneSource.values())items.add(Primitive.blank(source));
         for(var kind:FractureGeometry.ToolKind.values())items.add(Primitive.toolItem(kind));
         for(Item i:items)PhysicalMaterials.registerIndividualItemProvider(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i),FractureData::physical);
     }
     public static Optional<Snapshot> inspect(ItemStack stack){return FractureData.read(stack).map(s->new Snapshot(s,FractureGeometry.mesh(s),FractureGeometry.quality(s)));}
-    public static boolean held(ItemStack main,ItemStack off){return main.is(Primitive.BLANK.get())&&main.getCount()==1&&off.is(HAMMER);}
+    public static boolean held(ItemStack main,ItemStack off){return Primitive.isBlank(main)&&main.getCount()==1&&off.is(HAMMER);}
     private static boolean eligible(ServerPlayer p){return p!=null&&p.serverLevel().getServer().isSameThread()&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.isUsingItem()&&held(p.getMainHandItem(),p.getOffhandItem());}
     private static Optional<FractureGeometry.Shape> current(ServerPlayer p,int rev){
         return FractureData.read(p.getMainHandItem()).filter(s->s.revision()==rev&&s.damage()<1000);
     }
     // Called by normal server inventory tick; only a genuinely new blank has no data. Invalid existing data is not regenerated.
     static void initialize(ItemStack stack,ServerPlayer p){
-        if(!stack.is(Primitive.BLANK.get())||stack.getCount()!=1)return;
+        if(!Primitive.isBlank(stack)||stack.getCount()!=1)return;
         var d=stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         if(d!=null&&d.copyTag().contains(FractureData.KEY))return;
         FractureData.write(stack,FractureGeometry.fresh(p.getRandom().nextInt()));
@@ -84,14 +84,15 @@ public final class FractureApi {
         long elapsed=p.serverLevel().getGameTime()-hit.tick;if(elapsed<1||elapsed>60||p.getCooldowns().isOnCooldown(Primitive.BLANK.get()))return Outcome.REJECTED;
         var shape=current(p,rev);if(shape.isEmpty())return Outcome.REJECTED;
         double force=Math.min(1,elapsed/20d);
-        double factor=impactFactor(p.getOffhandItem(),force);
+        var source=StoneSource.of(p.getMainHandItem());
+        double factor=impactFactor(p.getOffhandItem(),force,source);
         if(!Double.isFinite(factor))return Outcome.REJECTED;
         var result=hit.azimuth<0?FractureGeometry.strike(shape.get(),hit.face,hit.point,force,hit.angle,factor):
             FractureGeometry.strikeDirected(shape.get(),hit.face,hit.point,force,hit.angle,hit.azimuth,factor);
         if(result.result()==FractureGeometry.Result.LIMIT)return Outcome.LIMIT;
         if(result.result()==FractureGeometry.Result.SHATTER)p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         else FractureData.write(p.getMainHandItem(),result.shape());
-        int recovered=FractureGeometry.recoverableFlakes(shape.get(),result);
+        int recovered=source==StoneSource.FLINT?FractureGeometry.recoverableFlakes(shape.get(),result):0;
         for(int i=0;i<recovered;i++){
             var flake=new ItemStack(Primitive.FLAKE.get());p.getInventory().add(flake);if(!flake.isEmpty())p.drop(flake,false);
         }
@@ -99,19 +100,21 @@ public final class FractureApi {
         WorldLogicApi.addExertion(p,.12+.5*force);
         p.swing(InteractionHand.OFF_HAND,true);
         var l=p.serverLevel();var position=p.position().add(0,1,0).add(p.getLookAngle().scale(.45));
-        l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.STONE.defaultBlockState()),position.x,position.y,position.z,result.result()==FractureGeometry.Result.SHATTER?24:result.result()==FractureGeometry.Result.GLANCE?2:10,.13,.12,.13,.08);
+        l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,source.input() instanceof BlockItem b?b.getBlock().defaultBlockState():Blocks.DEEPSLATE.defaultBlockState()),position.x,position.y,position.z,result.result()==FractureGeometry.Result.SHATTER?24:result.result()==FractureGeometry.Result.GLANCE?2:10,.13,.12,.13,.08);
         l.playSound(null,p.blockPosition(),result.result()==FractureGeometry.Result.SHATTER?SoundEvents.STONE_BREAK:result.result()==FractureGeometry.Result.CRACK?SoundEvents.DEEPSLATE_BREAK:SoundEvents.STONE_HIT,SoundSource.PLAYERS,.6F,(float)(1.4-.55*force));
         return Outcome.valueOf(result.result().name());
     }
     /** Shared estimate uses Core mass and contact-material hardness, with neutral unknown hardness. */
-    public static double impactFactor(ItemStack tool,double force){
+    public static double impactFactor(ItemStack tool,double force){return impactFactor(tool,force,StoneSource.FLINT);}
+    static double impactFactor(ItemStack tool,double force,StoneSource source){
         if(!Double.isFinite(force)||force<0||force>1||tool.isEmpty())return Double.NaN;
         var hammer=PhysicalMaterials.itemResult(tool);var flint=PhysicalMaterials.itemResult(new ItemStack(Items.FLINT));
         if(!Double.isFinite(hammer.massKg())||hammer.massKg()<=0||!Double.isFinite(flint.massKg())||flint.massKg()<=0)return Double.NaN;
         // Core owns the SI input values; this is bounded gameplay conversion, not an absolute failure threshold.
         double energy=PhysicalMaterials.impactEnergyJ(Math.min(1.0,hammer.massKg()),4).orElse(0);
         double reference=PhysicalMaterials.impactEnergyJ(Math.min(1.0,flint.massKg()),4).orElse(1);
-        double h=hardness(hammer),f=hardness(flint),hardness=Double.isFinite(h)&&Double.isFinite(f)&&f>0?Math.max(.65,Math.min(1.25,h/f)):1;
+        var target=PhysicalMaterials.evaluate(new PhysicalMaterials.ObjectProfile(source.parts(1),PhysicalMaterials.Evidence.EXPLICIT),PhysicalMaterials.State.reference());
+        double h=hardness(hammer),f=hardness(target),hardness=Double.isFinite(h)&&Double.isFinite(f)&&f>0?Math.max(.65,Math.min(1.25,h/f)):1;
         // Force is applied once in the geometry drive; do not also square the charged speed here.
         return Math.max(.65,Math.min(1.6,Math.sqrt(Math.max(.01,energy/reference))*hardness));
     }
@@ -135,7 +138,7 @@ public final class FractureApi {
             else if(binding<0&&item.is(BINDING))binding=i;
         }
         if(handle<0||binding<0||handle==binding)return Outcome.REJECTED;
-        var tool=FractureData.tool(s.get(),kind);inv.getItem(handle).shrink(1);inv.getItem(binding).shrink(1);
+        var tool=FractureData.tool(s.get(),kind,StoneSource.of(p.getMainHandItem()),inv.getItem(binding));inv.getItem(handle).shrink(1);inv.getItem(binding).shrink(1);
         p.setItemInHand(InteractionHand.MAIN_HAND,tool);inv.setChanged();
         WorldLogicApi.addExertion(p,.3);
         return Outcome.ASSEMBLED;

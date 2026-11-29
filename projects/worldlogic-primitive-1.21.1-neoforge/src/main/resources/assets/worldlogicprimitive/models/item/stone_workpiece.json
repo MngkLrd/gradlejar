@@ -1,11 +1,6 @@
 {
-  "parent": "minecraft:item/handheld",
-  "loader": "worldlogicprimitive:fracture",
-  "hafted": false,
+  "parent": "minecraft:item/generated",
   "textures": {
-    "rock": "minecraft:block/stone",
-    "wood": "minecraft:block/oak_planks",
-    "binding": "minecraft:block/hay_block_side",
-    "particle": "minecraft:block/stone"
+    "layer0": "minecraft:item/flint"
   }
 }

@@ -68,7 +68,7 @@ public final class PrimitiveApi {
     }
     static List<WorldLogicRecipes.ProcessingRecipe> processing(){
         return List.of(
-            descriptor("knap",List.of(new ItemStack(Items.FLINT)),List.of(new ItemStack(Items.FLINT),new ItemStack(Items.COBBLESTONE)),WorldLogicRecipes.Role.SUPPORT,new ItemStack(Primitive.FLAKE.get())),
+            descriptor("knap",List.of(new ItemStack(Items.FLINT)),java.util.Arrays.stream(StoneSource.values()).map(s->new ItemStack(s.input())).filter(s->!s.isEmpty()).toList(),WorldLogicRecipes.Role.SUPPORT,new ItemStack(Primitive.FLAKE.get())),
             descriptor("carve",List.of(new ItemStack(Items.STICK)),List.of(new ItemStack(Primitive.FLAKE.get())),WorldLogicRecipes.Role.TOOL,new ItemStack(Primitive.DIG.get())),
             descriptor("strip",List.of(new ItemStack(Items.SUGAR_CANE),new ItemStack(Items.VINE)),List.of(new ItemStack(Primitive.FLAKE.get())),WorldLogicRecipes.Role.TOOL,new ItemStack(Primitive.LASH.get())));
     }

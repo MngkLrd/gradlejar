@@ -24,26 +24,38 @@ import net.minecraft.client.renderer.RenderType;
 /** Baked facets keyed by the exact immutable shape. No per-frame mesh rebuilding. */
 @EventBusSubscriber(modid=Primitive.ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class FractureModel {
-    @SubscribeEvent public static void register(ModelEvent.RegisterGeometryLoaders e){e.register(Primitive.key("fracture"),new Loader());}
-    private static final class Loader implements IGeometryLoader<Geometry>{
-        public Geometry read(JsonObject json,JsonDeserializationContext c){return new Geometry(json.has("hafted")&&json.get("hafted").getAsBoolean(),json.has("kind")?FractureGeometry.ToolKind.valueOf(json.get("kind").getAsString()):FractureGeometry.ToolKind.PICKAXE);}
+    @SubscribeEvent public static void wrap(ModelEvent.ModifyBakingResult e){
+        var getter=e.getTextureGetter();var rocks=new EnumMap<StoneSource,TextureAtlasSprite>(StoneSource.class);
+        for(var s:StoneSource.values())rocks.put(s,getter.apply(new Material(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS,s.texture)));
+        var wood=getter.apply(new Material(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS,ResourceLocation.withDefaultNamespace("block/oak_planks")));
+        var binding=getter.apply(new Material(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS,ResourceLocation.withDefaultNamespace("block/hay_block_side")));
+        for(var s:StoneSource.values())wrapOne(e,s.blankId(),false,FractureGeometry.ToolKind.PICKAXE,rocks,wood,binding);
+        for(var k:FractureGeometry.ToolKind.values())wrapOne(e,"flint_"+k.id(),true,k,rocks,wood,binding);
     }
-    private record Geometry(boolean hafted,FractureGeometry.ToolKind kind) implements IUnbakedGeometry<Geometry>{
-        public BakedModel bake(IGeometryBakingContext c,ModelBaker baker,Function<Material,TextureAtlasSprite> sprites,ModelState state,ItemOverrides original){
-            var rock=sprites.apply(c.getMaterial("rock"));var wood=sprites.apply(c.getMaterial("wood"));var binding=sprites.apply(c.getMaterial("binding"));
-            var cache=new LinkedHashMap<FractureGeometry.Shape,BakedModel>(16,.75f,true);
-            var overrides=new ItemOverrides(baker,null,List.of()){
-                @Override public BakedModel resolve(BakedModel base,ItemStack stack,ClientLevel level,LivingEntity entity,int seed){
-                    var shape=FractureData.read(stack).orElse(null);if(shape==null)return base;
+    private record ModelKey(FractureGeometry.Shape shape,StoneSource source){}
+    private static void wrapOne(ModelEvent.ModifyBakingResult e,String name,boolean hafted,FractureGeometry.ToolKind kind,Map<StoneSource,TextureAtlasSprite> rocks,TextureAtlasSprite wood,TextureAtlasSprite binding){
+        var location=new ModelResourceLocation(Primitive.key(name),"inventory");
+        e.getModels().computeIfPresent(location,(key,base)->{
+            var cache=new LinkedHashMap<ModelKey,BakedModel>(16,.75f,true);
+            var overrides=new ItemOverrides(){
+                @Override public BakedModel resolve(BakedModel ignored,ItemStack stack,ClientLevel level,LivingEntity entity,int seed){
+                    var shape=FractureData.read(stack).orElse(null);
+                    if(shape==null)return base;
+                    var source=StoneSource.of(stack);var rock=rocks.get(source);
+                    if(rock==null||rock.contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()))return base;
+                    var modelKey=new ModelKey(shape,source);
                     synchronized(cache){
-                        var found=cache.get(shape);if(found!=null)return found;
-                        var model=build(shape,hafted,kind,rock,wood,binding,c.getTransforms(),ItemOverrides.EMPTY);
-                        cache.put(shape,model);if(cache.size()>128)cache.remove(cache.keySet().iterator().next());return model;
+                        var existing=cache.get(modelKey);if(existing!=null)return existing;
+                        var model=build(shape,hafted,kind,rock,wood,binding,base.getTransforms(),ItemOverrides.EMPTY);
+                        cache.put(modelKey,model);if(cache.size()>128)cache.remove(cache.keySet().iterator().next());
+                        return model;
                     }
                 }
             };
-            return build(FractureGeometry.fresh(0),hafted,kind,rock,wood,binding,c.getTransforms(),overrides);
-        }
+            return new net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel>(base){
+                @Override public ItemOverrides getOverrides(){return overrides;}
+            };
+        });
     }
     private static BakedModel build(FractureGeometry.Shape s,boolean hafted,FractureGeometry.ToolKind kind,TextureAtlasSprite rock,TextureAtlasSprite wood,TextureAtlasSprite binding,ItemTransforms transforms,ItemOverrides overrides){
         var quads=new ArrayList<BakedQuad>();double scale=hafted?(kind==FractureGeometry.ToolKind.SWORD?.39:.36):.49;

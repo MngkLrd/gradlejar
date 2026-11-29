@@ -12,7 +12,7 @@ final class FractureData {
     static final String KEY="worldlogicprimitive_fracture";
     private FractureData(){}
     static Optional<FractureGeometry.Shape> read(ItemStack stack){
-        if(stack.isEmpty()||!stack.is(Primitive.BLANK.get())&&Primitive.toolKind(stack).isEmpty())return Optional.empty();
+        if(stack.isEmpty()||!Primitive.isBlank(stack)&&Primitive.toolKind(stack).isEmpty())return Optional.empty();
         var data=stack.get(DataComponents.CUSTOM_DATA);if(data==null)return Optional.empty();
         var root=data.copyTag();if(!root.contains(KEY,Tag.TAG_COMPOUND))return Optional.empty();
         var n=root.getCompound(KEY);int schema=n.getInt("schema");if((schema!=1&&schema!=2)||!n.contains("seed",Tag.TAG_INT)||!n.contains("cuts",Tag.TAG_INT_ARRAY)||!n.contains("damage",Tag.TAG_INT)||!n.contains("revision",Tag.TAG_INT))return Optional.empty();
@@ -41,9 +41,15 @@ final class FractureData {
         n.putIntArray("cracks",cracks);root.put(KEY,n);stack.set(DataComponents.CUSTOM_DATA,CustomData.of(root));
     }
     static ItemStack tool(FractureGeometry.Shape s){return tool(s,FractureGeometry.ToolKind.PICKAXE);}
-    static ItemStack tool(FractureGeometry.Shape s,FractureGeometry.ToolKind kind){
+    static ItemStack tool(FractureGeometry.Shape s,FractureGeometry.ToolKind kind){return tool(s,kind,StoneSource.FLINT,new ItemStack(Primitive.LASH.get()));}
+    static ItemStack tool(FractureGeometry.Shape s,FractureGeometry.ToolKind kind,StoneSource source,ItemStack binding){
         var q=FractureGeometry.evaluate(s,kind);if(!q.usable())throw new IllegalArgumentException("unusable shape");
         var out=new ItemStack(Primitive.toolItem(kind));write(out,s);
+        var root=out.get(DataComponents.CUSTOM_DATA).copyTag();
+        root.putString("worldlogicprimitive_source",source.id);
+        root.putString("worldlogicprimitive_binding",net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(binding.getItem()).toString());
+        out.set(DataComponents.CUSTOM_DATA,CustomData.of(root));
+        if(source!=StoneSource.FLINT)out.set(DataComponents.ITEM_NAME,net.minecraft.network.chat.Component.translatable("worldlogicprimitive.tool."+source.id+"."+kind.id()));
         out.set(DataComponents.MAX_DAMAGE,q.durability());out.set(DataComponents.DAMAGE,0);
         var nativeTool=out.get(DataComponents.TOOL);if(nativeTool==null)throw new IllegalStateException("missing native tool");
         if(kind!=FractureGeometry.ToolKind.SWORD)
@@ -64,10 +70,16 @@ final class FractureData {
             double fraction=FractureGeometry.quality(s).remaining();
             if(fraction<=0)return Optional.empty();
             var parts=new ArrayList<PhysicalMaterials.Component>();
-            var flint=PhysicalMaterials.item(new ItemStack(net.minecraft.world.item.Items.FLINT));
-            for(var c:flint.components())parts.add(new PhysicalMaterials.Component(c.materialId(),c.volumeM3()*2*fraction));
-            if(Primitive.toolKind(stack).isPresent())for(var item:List.of(net.minecraft.world.item.Items.STICK,net.minecraft.world.item.Items.STRING))
-                parts.addAll(PhysicalMaterials.item(new ItemStack(item)).components());
+            parts.addAll(StoneSource.of(stack).parts(fraction));
+            if(parts.isEmpty())return Optional.empty();
+            if(Primitive.toolKind(stack).isPresent()){
+                parts.addAll(PhysicalMaterials.item(new ItemStack(net.minecraft.world.item.Items.STICK)).components());
+                var data=stack.get(DataComponents.CUSTOM_DATA);
+                String binding=data==null?"":data.copyTag().getString("worldlogicprimitive_binding");
+                var key=net.minecraft.resources.ResourceLocation.tryParse(binding);
+                var item=key==null||binding.isEmpty()?Items.STRING:net.minecraft.core.registries.BuiltInRegistries.ITEM.get(key);
+                if(item!=Items.AIR)parts.addAll(PhysicalMaterials.item(new ItemStack(item)).components());
+            }
             if(parts.isEmpty())return Optional.empty();
             double mass=PhysicalMaterials.evaluate(new PhysicalMaterials.ObjectProfile(parts,PhysicalMaterials.Evidence.EXPLICIT),PhysicalMaterials.State.reference()).massKg();
             return Double.isFinite(mass)&&mass>0?Optional.of(new PhysicalMaterials.IndividualItem(mass,parts)):Optional.empty();

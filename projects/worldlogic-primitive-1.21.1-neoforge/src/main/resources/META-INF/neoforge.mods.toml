@@ -3,7 +3,7 @@ loaderVersion="[1,)"
 license="All Rights Reserved"
 [[mods]]
 modId="worldlogicprimitive"
-version="0.4.0"
+version="0.5.0"
 displayName="WorldLogic Primitive"
 description="Hand processing and early field tools without a crafting table."
 [[dependencies.worldlogicprimitive]]

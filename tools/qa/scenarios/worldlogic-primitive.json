@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "WorldLogic Primitive 0.4.0",
+  "name": "WorldLogic Primitive 0.5.0",
   "coverage": [
     {
       "id": "knap",
@@ -177,6 +177,17 @@
           "name": "fracture-tool-assembly"
         }
       ]
+    },
+    {
+      "id": "fracture-materials",
+      "kind": "mechanic",
+      "subject": "Six source blank recipes, Core mass, persisted material identity and plant-only binding",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-materials"
+        }
+      ]
     }
   ],
   "steps": [
@@ -278,6 +289,12 @@
       "expect": "Primitive QA PASS fracture-tool-assembly",
       "assertion": true,
       "name": "fracture-tool-assembly"
+    },
+    {
+      "command": "wlprimitive qa fracture-materials",
+      "expect": "Primitive QA PASS fracture-materials",
+      "assertion": true,
+      "name": "fracture-materials"
     }
   ]
 }
