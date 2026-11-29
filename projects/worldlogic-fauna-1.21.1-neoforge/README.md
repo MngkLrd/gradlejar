@@ -35,3 +35,6 @@ Build against the existing Core 1.5.8 API: fauna ecology v1 rev3 and animations 
 
 ## Visual and habitat correction pass
 The current source branch adds a dedicated eye render pass and applies the size-based front/side eye rule across all 17 rigs. It removes fully hidden duplicate rump cuboids and insets the overlapping chest, head, tail and leg joints called out on blue wildebeest and African wild dog. Species habitat presets and biome tags now include vanilla equivalents; the previous worldlogic-only spawn guard is removed. No JAR build or in-game visual certification has been run for this pass.
+
+
+Current follow-ups: vanilla fauna interaction coverage is tracked in Core issue #268; Fauna does not duplicate Core AI. Sheep breed targets are documented in SHEEP-BREEDS.md but not yet rendered. Species-specific audio candidates and licenses are documented in SOUND-SOURCES.md; the audio files are not yet bundled.
