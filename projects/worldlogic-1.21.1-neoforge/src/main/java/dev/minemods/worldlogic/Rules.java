@@ -39,7 +39,7 @@ public final class Rules {
   try{Path p=path();Files.createDirectories(p.getParent());Path tmp=Files.createTempFile(p.getParent(),"worldlogic",".tmp");try{Properties out=new Properties();out.putAll(m);try(var os=Files.newOutputStream(tmp)){out.store(os,"World Logic Superrealism baseline. Operator diagnostic overrides are temporary.");}try{Files.move(tmp,p,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(AtomicMoveNotSupportedException e){Files.move(tmp,p,StandardCopyOption.REPLACE_EXISTING);}return true;}finally{Files.deleteIfExists(tmp);}}catch(java.io.IOException ex){org.slf4j.LoggerFactory.getLogger("WorldLogic").warn("Cannot save config",ex);return false;}
  }
  public static boolean on(String key){
-  if(Set.of("downhill_falls","unstable_footing","desperate_climb","rolling_descent").contains(key))return false;
+  if(Set.of("downhill_falls","unstable_footing","rolling_descent").contains(key))return false;
   if(!Boolean.parseBoolean(values.getOrDefault(key,"false")))return false;
   var mods=net.neoforged.fml.ModList.get();
   if(mods==null)return true;
