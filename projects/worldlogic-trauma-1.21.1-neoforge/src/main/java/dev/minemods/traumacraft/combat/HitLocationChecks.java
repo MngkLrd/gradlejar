@@ -66,6 +66,8 @@ public final class HitLocationChecks {
         var hit = new EntityHitResult(player, point);
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
         boolean accepted = player.hurt(player.damageSources().arrow(arrow, shooter), 2.0F);
+        // Production performs this flush from EntityTickEvent.Post; here the test advances that boundary.
+        dev.minemods.traumacraft.event.TraumaEvents.flushBackingHealth(player);
         check(accepted, label + ": ServerPlayer.hurt rejected the arrow before Trauma (alive="
                 + player.isAlive() + ", removed=" + player.isRemoved() + ", creative=" + player.isCreative()
                 + ", spectator=" + player.isSpectator() + ", entityInvulnerable=" + player.isInvulnerable()

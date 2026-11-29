@@ -3,6 +3,7 @@ package dev.minemods.traumacraft.qa;
 import dev.minemods.traumacraft.api.TraumaApi;
 import dev.minemods.traumacraft.health.*;
 import dev.minemods.traumacraft.integration.WorldLogicBridge;
+import dev.minemods.traumacraft.event.TraumaEvents;
 import dev.minemods.traumacraft.network.SyncBodyStatePacket;
 import dev.minemods.worldlogic.Rules;
 import dev.minemods.worldlogic.api.WorldLogicApi;
@@ -26,6 +27,7 @@ public final class OwnershipChecks {
         var e=new LivingDamageEvent.Pre(p,container);
         NeoForge.EVENT_BUS.post(e);
         if(e.getNewDamage()>0)NeoForge.EVENT_BUS.post(new LivingDamageEvent.Post(p,container));
+        TraumaEvents.flushBackingHealth(p);
         require(p.getHealth()==oldHealth&&p.getAbsorptionAmount()==oldAbsorption,
                 "vanilla health and absorption restored after accepted damage Post");
         return e.getNewDamage();

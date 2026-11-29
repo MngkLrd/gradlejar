@@ -14,3 +14,6 @@ Hydration #220: optional rev5 exact same-tick 250 mB quote + commit on washed-lo
 
 ## 0.10.1 damage routing fix (no public API revision)
 Projectile anatomy uses the exact server-side `EntityHitResult` captured by NeoForge `ProjectileImpactEvent`; contact is consumed by projectile identity, victim UUID and same-tick validation. Left/right are relative to body yaw, not head/camera yaw. Centerline impacts map to torso rather than an arbitrary right limb. Melee fallback uses the attack ray or nearest approach surface. After Trauma accepts a hit, the supported post-attack invulnerability window is set to zero in LivingIncomingDamageEvent, after native immunity checks and before hurtServer installs the vanilla cooldown while the normal hurt animation, armor, shields and source immunity checks remain intact.
+
+
+The 0.10.1 backing-health epsilon is restored at the end of the player tick, after `LivingEntity.hurt` has returned. This preserves projectile/melee success and hit feedback; the tiny temporary vanilla-health delta is not a second injury and is flushed before the next player tick.

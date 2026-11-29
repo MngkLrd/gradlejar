@@ -36,6 +36,11 @@ public final class TraumaEvents {
         }
         if(pending.isEmpty()) BACKING_HEALTH.remove();
     }
+
+    /** Flush after hurt() has returned, preserving its success result for projectiles and melee. */
+    public static void flushBackingHealth(ServerPlayer player) {
+        restoreBackingHealth(player,true);
+    }
     private TraumaEvents() {}
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if(e.getEntity() instanceof ServerPlayer p){initializeLogin(p);ModNetwork.sync(p);}
@@ -94,11 +99,6 @@ public final class TraumaEvents {
         e.setInvulnerabilityTicks(0);
     }
 
-    /** Restore vanilla backing pools after the accepted epsilon hit; anatomy remains authoritative. */
-    public static void onDamagePost(LivingDamageEvent.Post e) {
-        if(e.getEntity() instanceof ServerPlayer p) restoreBackingHealth(p,false);
-    }
-
     public static void onDamage(LivingDamageEvent.Pre e) {
         if(INTERNAL.get() || !(e.getEntity() instanceof ServerPlayer p) || !WorldLogicBridge.active(p)) return;
         float amount=e.getNewDamage();
@@ -116,8 +116,8 @@ public final class TraumaEvents {
         DeathReports.observe(p,TraumaHistory.Kind.IMPACT,DeathReports.origin(e.getSource()),beforeImpact,b);
         DeathReports.hit(p,b,e.getSource(),alreadyFatal);
         // A literal zero makes LivingEntity.hurt return false, so vanilla projectiles bounce.
-        // Keep a tiny positive accepted hit, then restore hearts/absorption in LivingDamageEvent.Post.
-        // The real injury is applied once to BodyState above; this epsilon never becomes player health.
+        // Keep a tiny positive accepted hit; flush the backing pools at EntityTickEvent.Post,
+        // after hurt() has returned. The real injury is applied once to BodyState above.
         if(!VitalityBridge.engineFatalSource(e.getSource())) {
             if(b.vitalDestroyed()) e.setNewDamage(Math.max(amount,p.getHealth()+p.getAbsorptionAmount()+1));
             else {
@@ -201,8 +201,8 @@ public final class TraumaEvents {
     }
     public static void onPlayerTick(EntityTickEvent.Post e) {
         if(!(e.getEntity() instanceof ServerPlayer p)) return;
-        // Safety net if a third-party event cancels the normal Post callback.
-        restoreBackingHealth(p,true);
+        // Restore only after hurt() has returned; otherwise vanilla projectiles treat the hit as rejected.
+        flushBackingHealth(p);
         FunctionEvents.update(p);
         ClimbManager.tick(p);
         if(!WorldLogicBridge.active(p)){TreatmentManager.tick(p);if(p.tickCount%40==0)ModNetwork.syncGait(p);return;}
