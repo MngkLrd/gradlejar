@@ -96,7 +96,7 @@ public final class FaunaRoutineClips {
     private static Track hold(String bone,int n,Pose pose){return new Track(bone,List.of(new Keyframe(0,pose,Curve.SMOOTH),new Keyframe(n,pose,Curve.SMOOTH)));}
     private static Clip rest(String species,Tuning t){
         int n=t.rest();var out=new ArrayList<Track>();var p=Objects.requireNonNull(REST_POSES.get(species),species);
-        // Entire model moves together (body, chest, rump, head, legs). Root recentering
+        // Entire model moves together (body, chest, head and legs). Root recentering
         // compensates side lean; the authored offset is calibrated against each species' baked cuboid geometry.
         float center=(float)(p.bodyCenterY()*Math.sin(p.roll()));
         out.add(hold("ground_root",n,new Pose(center,p.lower(),0,0,0,p.roll(),0,0,0)));
