@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "Metabolism 0.9.4 peer integration and fish portions",
+  "name": "Metabolism 0.9.5 whole cooked fish regression",
   "coverage": [
     {
       "id": "nutrition-model",
@@ -325,6 +325,17 @@
       "id": "aqua-fish-nutrition",
       "kind": "mechanic",
       "subject": "All 36 Aqua fish species, 17/100 g raw and 80 g cooked scaling, retention, lean/fatty and invalid/whole catches",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Metabolic model and NBT"
+        }
+      ]
+    },
+    {
+      "id": "aqua-whole-cooked-fish",
+      "kind": "mechanic",
+      "subject": "All 36 cooked whole species 1–320g; strict portion bounds and rev0 fallback, mass scaling, optional actual public recipe preview validation",
       "checks": [
         {
           "backend": "server",

@@ -21,6 +21,22 @@ public final class ModelChecks {
   var filled=Metabolism.state(p);filled.stomach=MetabolicModel.STOMACH_MAX;Metabolism.store(p,filled);require(!p.canEat(false),"full stomach does not override vanilla");
   require(FoodProfiles.profile(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MILK_BUCKET)).orElseThrow().meal().kcal()>0,"milk calories");
   var ids=net.minecraft.core.registries.BuiltInRegistries.ITEM;
+  // Actual registered cooking previews are public Recipe outputs; never manufacture private Aqua tags.
+  if(net.neoforged.fml.ModList.get().isLoaded("worldlogic_aqua")){
+   int rawCompatibleCooked=0;
+   for(var holder:server.getRecipeManager().getRecipes()){
+    var result=holder.value().getResultItem(server.registryAccess());
+    if(result.isEmpty())continue;
+    String key=ids.getKey(result.getItem()).toString();
+    if(!key.startsWith("aquaculture:cooked_"))continue;
+    var descriptor=AquaFoodBridge.read(result).orElseThrow(()->new AssertionError("Aqua cooking preview has no valid public descriptor "+key));
+    var expected=FishNutrition.portion(descriptor.species(),descriptor.grams(),descriptor.cooked()).orElseThrow().meal();
+    var actual=FoodProfiles.profile(result,p).orElseThrow().meal();
+    require(Math.abs(actual.kcal()-expected.kcal())<1e-8,"real Aqua cooking preview public profile "+key);
+    rawCompatibleCooked++;
+   }
+   require(rawCompatibleCooked>=36,"registered Aqua cooking previews exercised");
+  }
   int audited=0;
   for(var item:ids){if(!ids.getKey(item).getNamespace().equals("minecraft"))continue;var stack=new net.minecraft.world.item.ItemStack(item);var prof=FoodProfiles.profile(stack,p);if(prof.isEmpty())continue;
    var e=prof.get();require(e.known(),"all vanilla food is explicitly profiled: "+ids.getKey(item));
@@ -77,12 +93,16 @@ public final class ModelChecks {
   for(String id:expectedFish){
    var raw=FishNutrition.portion(id,100,false).orElseThrow().meal();var small=FishNutrition.portion(id,17,false).orElseThrow().meal();
    var cooked=FishNutrition.portion(id,80,true).orElseThrow().meal();
+   var whole=FishNutrition.portion(id,320,true).orElseThrow().meal();
+   require(Math.abs(whole.kcal()-4*cooked.kcal())<1e-8,"whole fish energy "+id);
+   for(int i=0;i<MetabolicModel.N;i++)require(Math.abs(whole.nutrients()[i]-4*cooked.nutrients()[i])<1e-8,"whole fish nutrients "+id);
+   require(AquaFoodBridge.validate("aquaculture:cooked_"+id,id,320,true,1).isPresent()&&AquaFoodBridge.validate("aquaculture:cooked_"+id,id,320,true,0).isEmpty()&&AquaFoodBridge.validate("aquaculture:cooked_"+id+"_portion",id,81,true,1).isEmpty()&&AquaFoodBridge.validate("aquaculture:raw_"+id,id,100,false,1).isEmpty(),"versioned whole fish descriptor "+id);
    for(int i=0;i<MetabolicModel.N;i++)require(Math.abs(small.nutrients()[i]-raw.nutrients()[i]*.17)<1e-8,"mass scaling "+id);
    require(Math.abs(small.kcal()-raw.kcal()*.17)<1e-8&&cooked.kcal()<=raw.kcal()&&cooked.kcal()>raw.kcal()*.89,"cooking yield and retention "+id);
    require(raw.nutrients()[2]==0&&raw.toxin()>cooked.toxin()&&raw.absorption()<cooked.absorption(),"raw cooked differences "+id);
   }
   require(FishNutrition.portion("mackerel",100,false).orElseThrow().meal().nutrients()[1]>10*FishNutrition.portion("atlantic_cod",100,false).orElseThrow().meal().nutrients()[1],"lean vs fatty fish");
-  require(FishNutrition.portion("halibut",17,false).orElseThrow().meal().kcal()>0&&FishNutrition.portion("halibut",100,true).isEmpty()&&FishNutrition.portion("halibut",0,false).isEmpty()&&FishNutrition.portion("unknown",100,false).isEmpty(),"fish invalid and halibut");
+  require(FishNutrition.portion("halibut",17,false).orElseThrow().meal().kcal()>0&&FishNutrition.portion("halibut",321,true).isEmpty()&&AquaFoodBridge.validate("aquaculture:cooked_halibut","perch",80,true,1).isEmpty()&&AquaFoodBridge.validate("aquaculture:raw_halibut_portion","halibut",101,false,1).isEmpty()&&FishNutrition.portion("halibut",0,false).isEmpty()&&FishNutrition.portion("unknown",100,false).isEmpty(),"fish invalid and halibut");
   var rest=new MetabolicModel.State();var active=new MetabolicModel.State();
   int[] seconds={3,5,7,10,12};int[] hunger={20,16,12,6,0};
   for(int i=0;i<seconds.length;i++){

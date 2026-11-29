@@ -13,7 +13,7 @@
     {
       "id": "worldlogic:metabolism_physiology",
       "version": 1,
-      "revision": 8,
+      "revision": 9,
       "domains": [
         "nutrition",
         "digestion",
@@ -153,7 +153,7 @@
         "worldlogic:trauma_status",
         "worldlogic_aqua:food_portion"
       ],
-      "integration_review": "Inspected Core RC54 public fatigue API and Survival natural rest; published RC22 same signatures. Hydration v1 rev2 liquidWater and physiology, Thermal public status and Trauma API rev3. No foreign state mutation or second stamina pool. Missing source sip callback tracked in issue #257. Core RC56 natural recovery remains 4/s and no policy hook; #265 requests Core ownership, interim observed net-credit supplemental rest through public API only. Trauma disorder UI/reset #266, Hydration and Thermal reset #267. Core 1.5.1 API21 native rest handshake and heal coordinator inspected in #270; no extra exertion debit. Hydration 0.6.0 API5 actual batch callback #271 owns water item completion. Trauma API6 organ inputs now applied once to digestive throughput/immediate uptake and hepatic toxin clearance. No foreign state writes. Exact peer runtime pending. Aqua 0.4.6 actual public AquaApi.foodPortion in f9a745d1c236a952b63b8be554f61e488e221286, all 36 species; actual grams, no NBT, no duplicate ingestion. Joint exact peer runtime pending."
+      "integration_review": "Inspected Core RC54 public fatigue API and Survival natural rest; published RC22 same signatures. Hydration v1 rev2 liquidWater and physiology, Thermal public status and Trauma API rev3. No foreign state mutation or second stamina pool. Missing source sip callback tracked in issue #257. Core RC56 natural recovery remains 4/s and no policy hook; #265 requests Core ownership, interim observed net-credit supplemental rest through public API only. Trauma disorder UI/reset #266, Hydration and Thermal reset #267. Core 1.5.1 API21 native rest handshake and heal coordinator inspected in #270; no extra exertion debit. Hydration 0.6.0 API5 actual batch callback #271 owns water item completion. Trauma API6 organ inputs now applied once to digestive throughput/immediate uptake and hepatic toxin clearance. No foreign state writes. Exact peer runtime pending. Aqua 0.4.6 actual public AquaApi.foodPortion in f9a745d1c236a952b63b8be554f61e488e221286, all 36 species; actual grams, no NBT, no duplicate ingestion. Joint exact peer runtime pending. Aqua 0.5.2 API v1 rev1 actual head 713ad47a188fe34cf9529b2d56f181607d0e4d20 expands cooked whole catches to 320 g. Versioned item identity bounds preserve 80g cooked portion and 100g raw portion limits; old provider rev0 supported. Optional real registered cooking-preview QA when Aqua installed."
     },
     {
       "id": "dashboard",

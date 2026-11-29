@@ -45,7 +45,7 @@ final class FishNutrition {
  );
  static Set<String> species(){return RAW.keySet();}
  static Optional<FoodProfiles.Entry> portion(String id,int grams,boolean cooked){
-  if(id==null||grams<1||grams>(cooked?80:100))return Optional.empty();
+  if(id==null||grams<1||grams>(cooked?320:100))return Optional.empty();
   Raw r=RAW.get(id);if(r==null)return Optional.empty();
   // Aqua cooks 100 g raw to 80 g cooked; concentration accounts for water loss, with retention losses.
   double scale=grams/100.0*(cooked?1.25:1);
