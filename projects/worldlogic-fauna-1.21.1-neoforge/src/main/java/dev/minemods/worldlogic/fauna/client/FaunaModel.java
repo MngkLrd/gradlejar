@@ -74,10 +74,14 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     public Map<String,ModelPart> animationRig(){return rig;}
     public void renderEyes(PoseStack pose,VertexConsumer consumer,int light,int overlay){
         boolean left=eyeL.visible,right=eyeR.visible;
-        eyeL.visible=true;eyeR.visible=true;
-        pose.pushPose();root.translateAndRotate(pose);if(neck!=null)neck.translateAndRotate(pose);head.translateAndRotate(pose);
-        eyeL.render(pose,consumer,light,overlay);eyeR.render(pose,consumer,light,overlay);
-        pose.popPose();eyeL.visible=left;eyeR.visible=right;
+        pose.pushPose();
+        try {
+            root.translateAndRotate(pose);if(neck!=null)neck.translateAndRotate(pose);head.translateAndRotate(pose);
+            eyeL.visible=true;eyeR.visible=true;
+            eyeL.render(pose,consumer,light,overlay);eyeR.render(pose,consumer,light,overlay);
+        } finally {
+            pose.popPose();eyeL.visible=left;eyeR.visible=right;
+        }
     }
     @Override public ModelPart root(){return root;}
     @Override public void setupAnim(WildSpeciesEntity animal,float limbSwing,float amount,float age,float yaw,float pitch){
