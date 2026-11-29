@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "ecosystem": "worldlogic",
+  "module": "worldlogic_fauna",
+  "role": "addon",
+  "core_module": "worldlogic",
+  "parent_module": "worldlogic",
+  "target": {
+    "minecraft": "1.21.1",
+    "loader": "neoforge"
+  },
+  "provides": [
+    {
+      "id": "worldlogic_fauna:species_content",
+      "version": 1,
+      "revision": 0,
+      "domains": [
+        "species_content"
+      ],
+      "entrypoints": [
+        "dev.minemods.worldlogic.fauna.api.FaunaSpecies"
+      ],
+      "documentation": "projects/worldlogic-fauna-1.21.1-neoforge/API.md",
+      "source_paths": [
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java"
+      ],
+      "operations": [
+        {
+          "id": "find",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
+          "semantics": "Return immutable species profile or empty."
+        },
+        {
+          "id": "all",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
+          "semantics": "Return immutable catalog."
+        }
+      ]
+    }
+  ],
+  "consumes": [],
+  "features": [
+    {
+      "id": "species_content",
+      "source_paths": [
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/FaunaMod.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/entity/WildSpeciesEntity.java"
+      ],
+      "provides": [
+        "worldlogic_fauna:species_content"
+      ],
+      "consumes": [],
+      "integration_review": "Core issue #268 owns ecology, needs and lifecycle. No Core runtime registration or duplicate state in this draft; Aqua owns aquatic species, Terrarian vegetation."
+    }
+  ],
+  "tests": [
+    {
+      "id": "fauna.species.contract",
+      "capabilities": [
+        "worldlogic_fauna:species_content"
+      ],
+      "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/test/java/dev/minemods/worldlogic/fauna/api/SpeciesContractTest.java",
+      "status": "implemented"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "entity.worldlogic_fauna.red_deer": "Red Deer",
+  "item.worldlogic_fauna.red_deer_spawn_egg": "Red Deer Spawn Egg",
+  "entity.worldlogic_fauna.brown_bear": "Brown Bear",
+  "item.worldlogic_fauna.brown_bear_spawn_egg": "Brown Bear Spawn Egg",
+  "entity.worldlogic_fauna.wild_boar": "Wild Boar",
+  "item.worldlogic_fauna.wild_boar_spawn_egg": "Wild Boar Spawn Egg",
+  "entity.worldlogic_fauna.lynx": "Lynx",
+  "item.worldlogic_fauna.lynx_spawn_egg": "Lynx Spawn Egg",
+  "entity.worldlogic_fauna.red_squirrel": "Red Squirrel",
+  "item.worldlogic_fauna.red_squirrel_spawn_egg": "Red Squirrel Spawn Egg"
+}

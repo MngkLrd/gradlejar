@@ -1,0 +1,12 @@
+{
+  "entity.worldlogic_fauna.red_deer": "Благородный олень",
+  "item.worldlogic_fauna.red_deer_spawn_egg": "Яйцо призыва: Благородный олень",
+  "entity.worldlogic_fauna.brown_bear": "Бурый медведь",
+  "item.worldlogic_fauna.brown_bear_spawn_egg": "Яйцо призыва: Бурый медведь",
+  "entity.worldlogic_fauna.wild_boar": "Дикий кабан",
+  "item.worldlogic_fauna.wild_boar_spawn_egg": "Яйцо призыва: Дикий кабан",
+  "entity.worldlogic_fauna.lynx": "Рысь",
+  "item.worldlogic_fauna.lynx_spawn_egg": "Яйцо призыва: Рысь",
+  "entity.worldlogic_fauna.red_squirrel": "Рыжая белка",
+  "item.worldlogic_fauna.red_squirrel_spawn_egg": "Яйцо призыва: Рыжая белка"
+}

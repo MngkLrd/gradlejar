@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "name": "Fauna draft entity registration smoke (not full product QA)",
+  "steps": [
+    {
+      "command": "forceload add 0 0",
+      "expect": "force loaded"
+    },
+    {
+      "wait": 3
+    },
+    {
+      "name": "Summon red_deer",
+      "command": "summon worldlogic_fauna:red_deer 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify red_deer exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:red_deer,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon brown_bear",
+      "command": "summon worldlogic_fauna:brown_bear 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify brown_bear exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:brown_bear,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon wild_boar",
+      "command": "summon worldlogic_fauna:wild_boar 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify wild_boar exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:wild_boar,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon lynx",
+      "command": "summon worldlogic_fauna:lynx 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify lynx exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:lynx,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon red_squirrel",
+      "command": "summon worldlogic_fauna:red_squirrel 0 100 0",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify red_squirrel exists",
+      "command": "execute if entity @e[type=worldlogic_fauna:red_squirrel,distance=..256]",
+      "expect": "Test passed",
+      "assertion": true
+    }
+  ],
+  "coverage": [
+    {
+      "id": "entity-red_deer",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:red_deer",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon red_deer"
+        },
+        {
+          "backend": "server",
+          "name": "Verify red_deer exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-brown_bear",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:brown_bear",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon brown_bear"
+        },
+        {
+          "backend": "server",
+          "name": "Verify brown_bear exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-wild_boar",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:wild_boar",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon wild_boar"
+        },
+        {
+          "backend": "server",
+          "name": "Verify wild_boar exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-lynx",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:lynx",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon lynx"
+        },
+        {
+          "backend": "server",
+          "name": "Verify lynx exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-red_squirrel",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:red_squirrel",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon red_squirrel"
+        },
+        {
+          "backend": "server",
+          "name": "Verify red_squirrel exists"
+        }
+      ]
+    }
+  ]
+}
