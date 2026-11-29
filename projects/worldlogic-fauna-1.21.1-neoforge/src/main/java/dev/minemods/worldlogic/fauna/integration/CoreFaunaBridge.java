@@ -20,8 +20,8 @@ public final class CoreFaunaBridge {
     private static volatile WorldLogicFauna.Contract contract;
     private static final WorldLogicFauna.LifecycleAdapter LIFECYCLE=new WorldLogicFauna.LifecycleAdapter(){
         @Override public PathfinderMob offspring(ServerLevel level,PathfinderMob parent,Optional<PathfinderMob> mate){
-            if(!(parent instanceof WildSpeciesEntity animal)||parent.level()!=level||
-                mate.filter(m->m.getType()!=parent.getType()||m.level()!=level).isPresent())return null;
+            if(!(parent instanceof WildSpeciesEntity animal)||parent.level()!=level||!parent.isAlive()||animal.isBaby()||
+                mate.filter(m->m==parent||m.getType()!=parent.getType()||m.level()!=level||!m.isAlive()||m.isBaby()).isPresent())return null;
             return animal.createOffspring(level);
         }
         @Override public void applyStage(PathfinderMob animal,WorldLogicFauna.LifeStage stage){
