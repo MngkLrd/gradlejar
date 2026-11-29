@@ -343,3 +343,5 @@ Visual client verification remains required: first/third-person walk and sprint,
 
 ## Gameplay baseline: Superrealism
 There is one player-facing profile, `superrealism`; all Core rules and modeled weather default to enabled. `realistic` remains a compatibility alias to the exact same profile, not a second mode. Downhill-slope knockdowns are retired and cannot be re-enabled by config or `/worldlogic rule`; `failed_jump_falls` remains enabled by default. Collision, ice/slippery-surface, rough-ground, unstable-edge, heavy-landing and other independent fall/impact mechanics retain their own behavior. Addon-owned mechanics continue to follow their provider's ownership rules.
+
+The disabled cliff-fall group also excludes narrow-edge stumble knockdowns (`unstable_footing` / `edge`). It does not disable a blocked-jump stumble, collisions, slippery ice/rain, rough-ground events or ordinary landing impacts. The shallow-step nudge used only while already down is separate and never adds impulse over an open ravine.

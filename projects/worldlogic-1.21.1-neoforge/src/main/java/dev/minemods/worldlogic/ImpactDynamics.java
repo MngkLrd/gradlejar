@@ -45,14 +45,6 @@ public final class ImpactDynamics {
   AABB b=p.getBoundingBox();double x=p.getX()+offset.x,z=p.getZ()+offset.z,y=b.minY;
   return solid(l,p,new AABB(x-.13,y-depth,z-.13,x+.13,y-.015,z+.13));
  }
- static boolean edgeRisk(ServerLevel l,Player p,Vec3 previous,Vec3 delta,double risk){
-  if(risk<.45||delta.horizontalDistance()<.08)return false;
-  Vec3 forward=previous.multiply(1,0,1).normalize(),current=delta.multiply(1,0,1).normalize();
-  if(forward.dot(current)>.78)return false;
-  Vec3 side=new Vec3(-forward.z,0,forward.x).scale(.40);
-  // Require actual narrow support, not a random stumble on a flat floor.
-  return footing(l,p,Vec3.ZERO,.18)&&(!footing(l,p,side,.7)||!footing(l,p,side.scale(-1),.7));
- }
  static void rollDown(ServerLevel l,Player p){
   if(!Rules.on("rolling_descent")||!p.onGround()||p.isShiftKeyDown()||Balance.canCrawl(p))return;
   long now=l.getGameTime();if(ROLLS.getOrDefault(p,0L)>now)return;

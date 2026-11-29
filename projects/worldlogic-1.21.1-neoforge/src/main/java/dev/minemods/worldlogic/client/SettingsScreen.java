@@ -28,7 +28,7 @@ public final class SettingsScreen extends Screen{
   y=line(g,"One profile: SUPERREALISM",y,0xc0e0c0);
   y=line(g,"All implemented Core mechanics are enabled by default.",y,0xbfbfbf);
   y=line(g,"Modeled weather and movement inertia are enabled.",y,0xbfbfbf);
-  y=line(g,"Downhill-slope knockdowns are disabled.",y,0xbfbfbf);
+  y=line(g,"Downhill-slope and narrow-edge knockdowns are disabled.",y,0xbfbfbf);
   y=line(g,"Failed-jump stumbling, collisions and landing physics remain enabled.",y,0xbfbfbf);
   line(g,"Addon-owned mechanics remain controlled by their providers.",y,0xbfbfbf);
  }

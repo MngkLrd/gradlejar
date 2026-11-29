@@ -46,7 +46,7 @@ public final class Balance {
   BlockPos pos=p.getOnPos();var b=l.getBlockState(pos);
   return b.is(Blocks.ICE)||b.is(Blocks.PACKED_ICE)||b.is(Blocks.BLUE_ICE)||b.is(Blocks.FROSTED_ICE)||Rules.on("slippery_rain")&&Material.block(b,"slippery")&&l.isRainingAt(pos.above());
  }
- static boolean fallReasonEnabled(String reason){return switch(reason){case "slope"->false;case "jump"->Rules.on("failed_jump_falls");default->true;};}
+ static boolean fallReasonEnabled(String reason){return switch(reason){case "slope","edge"->false;case "jump"->Rules.on("failed_jump_falls");default->true;};}
  static boolean jumpCollisionEligible(boolean airborneJump,double speed,double current,double peak){return airborneJump&&(speed>=.04||current>=.04||peak>=.08);}
  static boolean failedJumpLanding(boolean enabled,boolean owned,boolean grounded,boolean wasGrounded,long failedUntil,long now,long cooldown,double y,double jumpY,boolean sneaking){
   return enabled&&!owned&&grounded&&!wasGrounded&&failedUntil>0&&failedUntil>=now&&now>=cooldown&&y<jumpY+.50&&!sneaking;
@@ -111,7 +111,6 @@ public final class Balance {
     if(angle<.65&&risk>=.45&&speed>=min*.95)fall(l,p,s,forward,"slip",risk,injured);
    }
   }
-  if(!s.owned&&now>=s.cooldown&&p.onGround()&&s.ground&&s.sprint&&!p.isShiftKeyDown()&&Rules.on("unstable_footing")&&speed>=min*.95&&ImpactDynamics.edgeRisk(l,p,previous,delta,slipRisk(injured,fatigue,burden,weak)))fall(l,p,s,previous,"edge",.65,injured);
   if(!s.owned&&now>=s.cooldown&&p.onGround()&&s.ground&&s.sprint&&!p.isShiftKeyDown()&&Rules.on("rough_terrain")&&speed>=min*.9){
    var floor=l.getBlockState(p.getOnPos());
    double rise=Math.abs(delta.y);boolean rough=Material.block(floor,"rough_terrain");

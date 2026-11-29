@@ -44,7 +44,7 @@ public final class ReleaseChecks {
   var baseline=Rules.preset("superrealism");
   check("superrealism".equals(baseline.get("preset"))&&Rules.preset("realistic").equals(baseline),"single Superrealism profile and legacy alias");
   for(String key:Rules.keys())check(Boolean.parseBoolean(baseline.get(key)),"Superrealism default "+key);
-  check(Rules.on("modeled_weather")&&!Rules.on("downhill_falls")&&!Rules.keys().contains("downhill_falls"),"modeled weather on; downhill fall rule retired");
+  check(Rules.on("modeled_weather")&&!Rules.on("downhill_falls")&&!Rules.keys().contains("downhill_falls")&&!Rules.on("unstable_footing")&&!Rules.keys().contains("unstable_footing"),"modeled weather on; slope and narrow-edge knockdowns retired");
   check(Boolean.parseBoolean(baseline.get("failed_jump_falls")),"failed jump stumble enabled by default");
   check(Balance.jumpCollisionEligible(true,.06,0,.06)&&!Balance.jumpCollisionEligible(false,.06,0,.06)&&!Balance.jumpCollisionEligible(true,0,0,0),"slow blocked jump detection without stationary jump false positives");
   check(Balance.failedJumpLanding(true,false,true,false,110,100,0,64,64,false),"failed jump stumble on blocked landing");
@@ -56,10 +56,10 @@ public final class ReleaseChecks {
   var savedRules=Rules.snapshot();
   try{
    Rules.apply(baseline);
-   check(!Balance.fallReasonEnabled("slope")&&Balance.fallReasonEnabled("jump"),"downhill fall permanently disabled; failed jump stumbling enabled");
+   check(!Balance.fallReasonEnabled("slope")&&!Balance.fallReasonEnabled("edge")&&Balance.fallReasonEnabled("jump"),"slope/edge knockdowns disabled; failed jump stumbling enabled");
    check(Rules.on("physical_falls")&&Rules.on("heavy_landing")&&Balance.fallReasonEnabled("landing")&&Balance.fallReasonEnabled("collision"),"unrelated fall and impact mechanics retained");
-   var diagnostic=new java.util.LinkedHashMap<>(baseline);diagnostic.put("downhill_falls","true");diagnostic.put("failed_jump_falls","false");Rules.apply(diagnostic);
-   check(!Balance.fallReasonEnabled("slope")&&!Rules.on("downhill_falls")&&!Balance.fallReasonEnabled("jump"),"downhill remains hard-disabled; jump diagnostic override is isolated");
+   var diagnostic=new java.util.LinkedHashMap<>(baseline);diagnostic.put("downhill_falls","true");diagnostic.put("unstable_footing","true");diagnostic.put("failed_jump_falls","false");Rules.apply(diagnostic);
+   check(!Balance.fallReasonEnabled("slope")&&!Balance.fallReasonEnabled("edge")&&!Rules.on("downhill_falls")&&!Rules.on("unstable_footing")&&!Balance.fallReasonEnabled("jump"),"cliff knockdowns remain hard-disabled; jump diagnostic override is isolated");
   }finally{Rules.apply(savedRules);}
   for(String family:Rules.tuningKeys())check(Double.parseDouble(baseline.get("strength."+family))==1,"realism intensity "+family);
   for(String retired:new String[]{"light","normal","hardcore","custom"}){
