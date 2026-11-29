@@ -6,4 +6,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(value=Mob.class,remap=false)
 public interface MobGoalsAccess {
  @Accessor("goalSelector") GoalSelector worldlogic$goals();
+ @Accessor("targetSelector") GoalSelector worldlogic$targets();
 }

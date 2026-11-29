@@ -25,7 +25,8 @@
     "SoilFarmlandMixin",
     "RockHardnessMixin",
     "CompletedMiningMixin",
-    "MobGoalsAccess"
+    "MobGoalsAccess",
+    "FaunaTargetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

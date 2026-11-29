@@ -27,6 +27,7 @@ final class HerdChecks {
    require(biome!=null&&biome.getMobSettings().getCreatureProbability()>=.15f,"actual creature probability "+id);
    require(biome.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.CREATURE).unwrap().stream().anyMatch(s->s.type==EntityType.COW&&s.maxCount>=6&&s.minCount>=3),"actual cattle group configuration "+id);
   }
+  FaunaChecks.verify(l,a,b);
   org.slf4j.LoggerFactory.getLogger("WorldLogic").info("WORLDLOGIC_HERD_CHECKS_PASSED");
  }
 }

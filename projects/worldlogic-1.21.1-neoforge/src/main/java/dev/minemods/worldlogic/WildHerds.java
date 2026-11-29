@@ -4,6 +4,8 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -18,36 +20,39 @@ import dev.minemods.worldlogic.mixin.MobGoalsAccess;
 public final class WildHerds {
  private WildHerds(){}
  private static final String MANAGED="worldlogic_herd_managed";
- private static final Set<Animal> INSTALLED=Collections.newSetFromMap(new WeakHashMap<>());
+ private static final Set<PathfinderMob> INSTALLED=Collections.newSetFromMap(new WeakHashMap<>());
  record Profile(double radius,double spacing,double speed,int interval){}
  static Profile profile(EntityType<?> t){
   if(t==EntityType.COW)return new Profile(22,6,1.05,65);
   if(t==EntityType.SHEEP)return new Profile(20,5,1.08,60);
   if(t==EntityType.PIG)return new Profile(16,5,1.02,80);
   if(t==EntityType.CHICKEN)return new Profile(12,4,1.0,75);
+  var custom=FaunaRuntime.profile(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t)).orElse(null);
+  if(custom!=null&&!custom.biomes().isEmpty()&&custom.social()!=dev.minemods.worldlogic.api.WorldLogicFauna.Social.SOLITARY)return new Profile(20,5,1.05,70);
   return null;
  }
  static void markManaged(Animal a){if(profile(a.getType())!=null&&!a.level().isClientSide)a.getPersistentData().putBoolean(MANAGED,true);}
- static boolean managed(Animal a){return a.getPersistentData().getBoolean(MANAGED)||a.hasCustomName()||a.isLeashed()||a.isPersistenceRequired()||a.isVehicle()||a.isPassenger()||a.isInLove();}
- static boolean eligible(Animal a){
+ static boolean managed(PathfinderMob a){return FaunaRuntime.managed(a);}
+ static boolean eligible(PathfinderMob a){
   return Rules.on("wild_herds")&&a.level() instanceof ServerLevel l&&l.dimension().equals(Level.OVERWORLD)
-   &&profile(a.getType())!=null&&a.isAlive()&&!a.isBaby()
+   &&profile(a.getType())!=null&&a.isAlive()&&!(a instanceof AgeableMob age&&age.isBaby())
    &&!managed(a)&&!a.isInWater()&&!a.isInLava()&&!a.isOnFire()&&a.getTarget()==null&&!Ecology.panicked(a,l.getGameTime());
  }
  public static void join(EntityJoinLevelEvent e){
-  if(!(e.getLevel() instanceof ServerLevel l)||!l.dimension().equals(Level.OVERWORLD)||!NaturalWaterGeneration.enabled(l.getChunkSource().getGenerator())||!(e.getEntity() instanceof Animal a)||profile(a.getType())==null||!INSTALLED.add(a))return;
+  if(!(e.getLevel() instanceof ServerLevel l)||!l.dimension().equals(Level.OVERWORLD)||!NaturalWaterGeneration.enabled(l.getChunkSource().getGenerator())||!(e.getEntity() instanceof PathfinderMob a)||FaunaRuntime.profile(a)==null||!INSTALLED.add(a))return;
   // Priority 4: vanilla panic/breed/tempt precede this; baby follow is unaffected.
-  ((MobGoalsAccess)a).worldlogic$goals().addGoal(4,new HerdGoal(a));
+  if(profile(a.getType())!=null)((MobGoalsAccess)a).worldlogic$goals().addGoal(4,new HerdGoal(a));
+  FaunaRuntime.installGoals(a);
  }
- static Animal leader(Animal a,List<Animal> nearby){
-  Animal best=a;double radius=profile(a.getType()).radius();
-  for(Animal other:nearby){
+ static PathfinderMob leader(PathfinderMob a,List<? extends PathfinderMob> nearby){
+  PathfinderMob best=a;double radius=profile(a.getType()).radius();
+  for(PathfinderMob other:nearby){
    if(other==a||other.getType()!=a.getType()||other.level()!=a.level()||!eligible(other)||other.distanceToSqr(a)>radius*radius)continue;
    if(other.getUUID().compareTo(best.getUUID())<0)best=other;
   }
   return best;
  }
- static boolean follow(Animal a,Animal leader){
+ static boolean follow(PathfinderMob a,PathfinderMob leader){
   var p=profile(a.getType());
   if(a==leader||p==null||!eligible(a)||!eligible(leader)||a.getType()!=leader.getType()||a.level()!=leader.level())return false;
   double d=a.distanceToSqr(leader);
@@ -57,15 +62,15 @@ public final class WildHerds {
   return l.hasChunkAt(BlockPos.containing(v));
  }
  static final class HerdGoal extends Goal{
-  final Animal a;final Profile p;long next=-1,until;Animal following;Vec3 destination;
-  HerdGoal(Animal a){this.a=a;p=profile(a.getType());setFlags(EnumSet.of(Flag.MOVE));}
+  final PathfinderMob a;final Profile p;long next=-1,until;PathfinderMob following;Vec3 destination;
+  HerdGoal(PathfinderMob a){this.a=a;p=profile(a.getType());setFlags(EnumSet.of(Flag.MOVE));}
   @Override public boolean canUse(){
    if(!(a.level() instanceof ServerLevel l))return false;
-   if(a.isLeashed()||a.hasCustomName()||a.isPersistenceRequired())markManaged(a);
+   if(a instanceof Animal animal&&(a.isLeashed()||a.hasCustomName()||a.isPersistenceRequired()))markManaged(animal);
    if(!eligible(a))return false;
    long now=l.getGameTime();if(next<0){next=now+a.getRandom().nextInt(40);return false;}if(now<next)return false;next=now+p.interval()+a.getRandom().nextInt(30);
    // Limit to a local, already loaded, same-species neighbourhood.
-   var nearby=l.getEntitiesOfClass(Animal.class,a.getBoundingBox().inflate(p.radius(),5,p.radius()),b->b!=a&&b.getType()==a.getType()&&eligible(b));
+   var nearby=l.getEntitiesOfClass(PathfinderMob.class,a.getBoundingBox().inflate(p.radius(),5,p.radius()),b->b!=a&&b.getType()==a.getType()&&eligible(b));
    if(nearby.isEmpty())return false;
    following=leader(a,nearby);
    if(following!=a){
@@ -79,11 +84,15 @@ public final class WildHerds {
     for(int i=0;i<3;i++){
      Vec3 v=LandRandomPos.getPos(a,10,4);
      if(v==null||!loaded(l,v))continue;
-     if(FaunaRuntime.home(a).distSqr(BlockPos.containing(v))>48*48)continue;
+     if(FaunaRuntime.home(a).distSqr(BlockPos.containing(v))>48*48){
+      // Relocate a home range only after sustained hunger, not every random walk.
+      if(FaunaRuntime.hunger(a)<65)continue;
+      FaunaRuntime.moveHome(a,a.blockPosition());
+     }
      BlockPos q=BlockPos.containing(v);
      if(!l.getFluidState(q).isEmpty())continue;
      if(best==null)best=v;
-     if(AnimalCare.hunger(a)<40||l.getBlockState(q.below()).is(Blocks.GRASS_BLOCK)){best=v;break;}
+     if(FaunaRuntime.hunger(a)<40||l.getBlockState(q.below()).is(Blocks.GRASS_BLOCK)){best=v;break;}
     }
     destination=best;following=null;
    }
@@ -97,6 +106,7 @@ public final class WildHerds {
    return eligible(a)&&a.level().getGameTime()<until&&!a.getNavigation().isDone()
      &&(following==null||follow(a,following));
   }
+  @Override public void tick(){if(following!=null&&a.tickCount%20==0&&eligible(following)&&a.level() instanceof ServerLevel l&&loaded(l,following.position()))a.getNavigation().moveTo(following,p.speed());}
   @Override public void stop(){a.getNavigation().stop();following=null;destination=null;}
  }
 }
