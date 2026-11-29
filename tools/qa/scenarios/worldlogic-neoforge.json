@@ -132,11 +132,11 @@
       "assertion": true
     },
     {
-      "wait": 220
-    },
-    {
       "command": "worldlogic rule regional_weather false",
       "expect": "World Logic settings saved"
+    },
+    {
+      "wait": 220
     },
     {
       "name": "Default-on modeled weather tick and vanilla rain/thunder transitions",
