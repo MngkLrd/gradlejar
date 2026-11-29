@@ -1064,11 +1064,11 @@
     {
       "id": "live-weather-controller",
       "kind": "mechanic",
-      "subject": "Opt-in automatic weather tick and vanilla rain/thunder transitions",
+      "subject": "Default-on modeled weather tick and vanilla rain/thunder transitions",
       "checks": [
         {
           "backend": "server",
-          "name": "Opt-in automatic weather tick and vanilla rain/thunder transitions"
+          "name": "Default-on modeled weather tick and vanilla rain/thunder transitions"
         }
       ]
     },
