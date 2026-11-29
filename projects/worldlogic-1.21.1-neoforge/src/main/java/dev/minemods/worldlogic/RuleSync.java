@@ -24,12 +24,13 @@ public final class RuleSync {
  static final StreamCodec<RegistryFriendlyByteBuf,State> CODEC=StreamCodec.of((b,m)->{b.writeBoolean(m.friction);b.writeBoolean(m.momentum);b.writeDouble(m.weather);b.writeVarInt(m.streak);b.writeUtf(m.family,256);b.writeUtf(m.tool,256);b.writeDouble(m.boatLimit);b.writeBoolean(m.down);b.writeFloat(m.roll);b.writeBoolean(m.crawl);b.writeBoolean(m.hanging);b.writeFloat(m.armFactor);b.writeBoolean(m.cramped);b.writeVarInt(m.fatiguePercent);b.writeBoolean(m.inertia);b.writeBoolean(m.darkness);b.writeDouble(m.movement);},
   b->new State(b.readBoolean(),b.readBoolean(),b.readDouble(),b.readVarInt(),b.readUtf(256),b.readUtf(256),b.readDouble(),b.readBoolean(),b.readFloat(),b.readBoolean(),b.readBoolean(),b.readFloat(),b.readBoolean(),b.readVarInt(),b.readBoolean(),b.readBoolean(),b.readDouble()));
  public static void init(RegisterPayloadHandlersEvent e){
-  var registrar=e.registrar("13");
+  var registrar=e.registrar("14");
   registrar.playToClient(State.TYPE,CODEC,(m,c)->{client=m;received=System.nanoTime();});
   registrar.playToClient(LocalWeatherSync.State.TYPE,LocalWeatherSync.CODEC,(m,c)->LocalWeatherSync.receive(m));
   registrar.playToClient(AnalyticsSync.State.TYPE,AnalyticsSync.CODEC,(m,c)->AnalyticsSync.receive(m));
   registrar.playToClient(DashboardSync.State.TYPE,DashboardSync.CODEC,(m,c)->DashboardSync.receive(m));
   registrar.playToClient(TreeDescentSync.State.TYPE,TreeDescentSync.CODEC,(m,c)->TreeDescentSync.receive(m));
+  registrar.playToClient(AnimationSync.State.TYPE,AnimationSync.CODEC,(m,c)->AnimationSync.receive(m,c.player().level().getGameTime()));
  }
  private static State get(ServerPlayer p){
   var b=Body.state(p);int streak=p.level().getGameTime()-b.lastBreak<=40?b.streak:0;
@@ -41,7 +42,7 @@ public final class RuleSync {
  public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p){SENT.remove(p);send(p);}}
  public static void tick(PlayerTickEvent.Post e){if(e.getEntity() instanceof ServerPlayer p&&p.tickCount%10==0)send(p);}
  public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)SENT.remove(p);}
- public static void clearClient(){client=null;received=0;LocalWeatherSync.clear();AnalyticsSync.clear();DashboardSync.clear();TreeDescentSync.clear();}
+ public static void clearClient(){client=null;received=0;LocalWeatherSync.clear();AnalyticsSync.clear();DashboardSync.clear();TreeDescentSync.clear();AnimationSync.clear();}
  public static boolean inertia(boolean clientSide){State s=client;return clientSide&&s!=null?s.inertia:Rules.on("ground_inertia");}
  public static boolean clientDarkness(){State s=client;return s!=null?s.darkness:Rules.on("dangerous_darkness");}
  public static double movement(boolean clientSide){State s=client;return clientSide&&s!=null?s.movement:Rules.strength("movement");}

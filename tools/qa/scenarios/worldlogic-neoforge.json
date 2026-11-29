@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "World Logic NeoForge 1.5.7 / fauna social interactions",
+  "name": "World Logic NeoForge 1.5.8 / shared animation engine",
   "steps": [
     {
       "command": "worldlogic preset realistic",
@@ -2180,6 +2180,17 @@
         {
           "backend": "server",
           "name": "Live support and falling debris, material tags and saved data"
+        }
+      ]
+    },
+    {
+      "id": "animation-engine",
+      "kind": "mechanic",
+      "subject": "Actual registered capability, clip looping/fades, interpolation, invalid time and duplicate keyframe rejection",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Core calculations and furnace mixin"
         }
       ]
     }

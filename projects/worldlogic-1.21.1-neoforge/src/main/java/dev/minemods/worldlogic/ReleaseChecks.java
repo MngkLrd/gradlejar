@@ -9,6 +9,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public final class ReleaseChecks {
  private static void check(boolean ok,String detail){if(!ok)throw new IllegalStateException("World Logic test failed: "+detail);}
  public static void run(){
+  AnimationChecks.verify();
   PhysicalMaterialChecks.verify();
   TreeDescent.verify();
   RiverCurrent.verify();GroundMotion.verify();NaturalDarkness.verify();
