@@ -62,6 +62,17 @@ final class MvpSurvivalChecks {
    require(!hearth.ignitePrimitive(l,at,l.getBlockState(at),p,new ItemStack(raw,2),sticks)&&sticks.getCount()==1,"active hearth cannot consume another batch");
    require(FixtureBlock.PRIMITIVE_TICKS<hearth.duration(),"primitive fuel expires sooner than coal");
    l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
+   // Tool-free thick snow returns the exact number of layer snowballs, not a duplicated block.
+   BlockPos snow=origin.south(2);
+   l.setBlock(snow.below(),Blocks.STONE.defaultBlockState(),2);
+   l.setBlock(snow,Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS,4),2);
+   var box=new net.minecraft.world.phys.AABB(snow).inflate(1);
+   var before=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box);
+   require(SnowGathering.gather(l,snow,p)&&l.getBlockState(snow).isAir(),"four snow layers harvested with empty hand");
+   var dropped=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box).stream().filter(e->!before.contains(e)&&e.getItem().is(Items.SNOWBALL)).toList();
+   require(dropped.stream().mapToInt(e->e.getItem().getCount()).sum()==4,"four layers produce four snowballs");
+   dropped.forEach(e->e.discard());
+   require(!SnowGathering.gather(l,snow,p),"snow cannot be harvested twice");
    // Smallest practical four-cell cavity: 1x2x2; sixteen face blocks.
    for(BlockPos b:BlockPos.betweenClosed(origin.offset(-1,-1,-1),origin.offset(1,2,2))){
     BlockPos q=b.immutable();int x=q.getX()-origin.getX(),y=q.getY()-origin.getY(),z=q.getZ()-origin.getZ();

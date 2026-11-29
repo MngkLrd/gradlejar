@@ -90,7 +90,8 @@ final class ThermalChecks {
                     var w=s.weather();
                     require(w.atmosphere()&&Math.abs(w.humidity()-a.relativeHumidityPercent())<1e-8,"authoritative relative humidity");
                     require(Math.abs(w.windSpeed()-a.outdoorWindSpeedMps())<1e-8&&w.precipitation()==a.precipitation().ordinal(),"authoritative wind and precipitation");
-                    require(Math.abs(e.wind()-dev.minemods.thermal.WeatherReading.normalizedWind(w.windSpeed(),s.sheltered()))<1e-8,"wind used in exposure");
+                    require(!s.room().indoor()&&EnvironmentSampler.windbreakFactor(l,p.blockPosition())==.9,"single fixture wall gives modest open-air windbreak");
+                    require(Math.abs(e.wind()-dev.minemods.thermal.WeatherReading.normalizedWind(w.windSpeed(),s.sheltered())*.9)<1e-8,"authoritative wind used with actual wall attenuation");
                 }
                 case "history" -> {
                     var before=n.getList(HistoryStore.KEY,net.minecraft.nbt.Tag.TAG_COMPOUND).copy();
