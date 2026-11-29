@@ -54,7 +54,8 @@ final class PrimitiveQA {
             var s=FractureData.read(p.getMainHandItem()).orElseThrow();var f=FractureGeometry.mesh(s).faces().getFirst();
             check(FractureApi.start(p,s.revision(),999,f.center(),42)==FractureApi.Outcome.REJECTED,"invalid face");
             check(FractureApi.start(p,s.revision()+1,f.plane(),f.center(),42)==FractureApi.Outcome.REJECTED,"stale revision");
-            check(FractureApi.start(p,s.revision(),f.plane(),f.center(),42)==FractureApi.Outcome.STARTED,"valid start");
+            check(FractureApi.startDirected(p,s.revision(),f.plane(),f.center(),42,360)==FractureApi.Outcome.REJECTED,"invalid direction");
+            check(FractureApi.startDirected(p,s.revision(),f.plane(),f.center(),42,90)==FractureApi.Outcome.STARTED,"valid directed start");
             check(FractureApi.start(p,s.revision(),f.plane(),f.center(),42)==FractureApi.Outcome.REJECTED,"duplicate start");
             return;
         }
@@ -119,6 +120,21 @@ final class PrimitiveQA {
                     check(l.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,wrong,l).isEmpty(),"wrong binding accepted");
                 }
                 case "fracture-geometry" -> FractureVerification.run();
+                case "fracture-directed" -> FractureVerification.directedChecks();
+                case "fracture-cracks-save" -> {
+                    var s=FractureGeometry.fresh(19);var face=FractureGeometry.mesh(s).faces().getFirst();
+                    var crack=FractureGeometry.Crack.of(FractureGeometry.Plane.of(face.normal(),face.normal().dot(face.center())-.05),face.center(),500);
+                    var damaged=new FractureGeometry.Shape(s.seed(),s.cuts(),150,1,java.util.List.of(crack));
+                    var blank=new ItemStack(Primitive.BLANK.get());FractureData.write(blank,damaged);
+                    var restored=ItemStack.parse(l.registryAccess(),blank.save(l.registryAccess())).orElseThrow();
+                    check(FractureData.read(restored).orElseThrow().equals(damaged),"crack persistence");
+                    var legacy=new net.minecraft.nbt.CompoundTag();legacy.putInt("schema",1);legacy.putInt("seed",19);legacy.putIntArray("cuts",new int[0]);legacy.putInt("damage",150);legacy.putInt("revision",1);
+                    var root=new net.minecraft.nbt.CompoundTag();root.put(FractureData.KEY,legacy);
+                    blank.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(root));
+                    var oldShape=FractureData.read(blank).orElseThrow();check(oldShape.damage()==150&&oldShape.cracks().isEmpty(),"old state migration");
+                    FractureData.write(blank,oldShape);check(FractureData.read(blank).orElseThrow().equals(oldShape),"migration round trip");
+                    check(WorldLogicCapabilities.find(FractureApi.KEY,1).isPresent(),"directed contract missing");
+                }
                 case "fracture-assembly" -> {
                     equip(p,new ItemStack(Primitive.BLANK.get()),new ItemStack(Items.FLINT));
                     p.getCooldowns().removeCooldown(Primitive.BLANK.get());

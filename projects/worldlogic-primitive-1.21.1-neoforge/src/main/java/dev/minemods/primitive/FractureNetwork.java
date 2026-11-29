@@ -6,21 +6,26 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 final class FractureNetwork {
-    record Action(int op,int revision,int face,int x,int y,int z,int angle) implements CustomPacketPayload{
+    record Action(int op,int revision,int face,int x,int y,int z,int angle,int azimuth) implements CustomPacketPayload{
         static final Type<Action> TYPE=new Type<>(Primitive.key("fracture_action"));
         static final StreamCodec<ByteBuf,Action> CODEC=StreamCodec.of((buf,a)->{
-            buf.writeInt(a.op);buf.writeInt(a.revision);buf.writeInt(a.face);buf.writeInt(a.x);buf.writeInt(a.y);buf.writeInt(a.z);buf.writeInt(a.angle);
-        },buf->new Action(buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt()));
+            buf.writeInt(a.op);buf.writeInt(a.revision);buf.writeInt(a.face);buf.writeInt(a.x);buf.writeInt(a.y);buf.writeInt(a.z);buf.writeInt(a.angle);buf.writeInt(a.azimuth);
+        },buf->new Action(buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt(),buf.readInt()));
         public Type<Action> type(){return TYPE;}
     }
+    private record Rate(long tick,int count){}
+    private static final java.util.WeakHashMap<ServerPlayer,Rate> RATE=new java.util.WeakHashMap<>();
     static void register(RegisterPayloadHandlersEvent event){
-        event.registrar("1").playToServer(Action.TYPE,Action.CODEC,(a,context)->{
+        event.registrar("2").playToServer(Action.TYPE,Action.CODEC,(a,context)->{
             context.enqueueWork(()->{
                 if(!(context.player() instanceof ServerPlayer p))return;
+                long tick=p.serverLevel().getGameTime();var prior=RATE.get(p);
+                int count=prior!=null&&prior.tick==tick?prior.count+1:1;
+                if(count>4)return;RATE.put(p,new Rate(tick,count));
                 if(a.op==3){FractureApi.cancel(p);return;}
                 if(a.revision<0||a.revision>128||Math.abs((long)a.x)>4096||Math.abs((long)a.y)>4096||Math.abs((long)a.z)>4096)return;
                 var outcome=switch(a.op){
-                    case 0->FractureApi.start(p,a.revision,a.face,new FractureGeometry.V(a.x/4096d,a.y/4096d,a.z/4096d),a.angle);
+                    case 0->FractureApi.startDirected(p,a.revision,a.face,new FractureGeometry.V(a.x/4096d,a.y/4096d,a.z/4096d),a.angle,a.azimuth);
                     case 1->FractureApi.release(p,a.revision);
                     case 2->FractureApi.assemble(p,a.revision);
                     default->FractureApi.Outcome.REJECTED;

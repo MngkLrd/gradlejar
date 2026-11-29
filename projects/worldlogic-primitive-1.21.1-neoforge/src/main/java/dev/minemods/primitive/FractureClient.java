@@ -23,21 +23,21 @@ public final class FractureClient {
     private record Polygon(int face,List<P> points,double depth,int color){}
     private record Target(int face,FractureGeometry.V point){}
     private static final class WorkScreen extends Screen{
-        private double yaw=.65,pitch=.36;private int angle=42,revision=-1;
-        private long pressed=-1;private boolean rotating=false;
+        private double yaw=.65,pitch=.36;private int angle=42,azimuth=0,revision=-1;
+        private long pressed=-1;private boolean rotating=false;private Target locked;private List<FractureGeometry.Segment> crackLines=List.of();
         private FractureGeometry.Shape cachedShape;private FractureGeometry.Mesh cachedMesh;private FractureGeometry.Quality cachedQuality;
         WorkScreen(){super(Component.translatable("worldlogicprimitive.fracture.title"));}
         public boolean isPauseScreen(){return false;}
         private static Component tr(String key,Object... values){return Component.translatable("worldlogicprimitive.fracture."+key,values);}
         private void send(int op,int rev,int face,FractureGeometry.V v,int a){
-            PacketDistributor.sendToServer(new FractureNetwork.Action(op,rev,face,(int)Math.round(v.x()*4096),(int)Math.round(v.y()*4096),(int)Math.round(v.z()*4096),a));
+            PacketDistributor.sendToServer(new FractureNetwork.Action(op,rev,face,(int)Math.round(v.x()*4096),(int)Math.round(v.y()*4096),(int)Math.round(v.z()*4096),a,azimuth));
         }
         private void simple(int op,int rev){send(op,rev,0,new FractureGeometry.V(0,0,0),0);}
         private FractureGeometry.Shape shape(){
             if(minecraft==null||minecraft.player==null)return null;
             return FractureData.read(minecraft.player.getMainHandItem()).orElse(null);
         }
-        private void refresh(FractureGeometry.Shape shape){if(!shape.equals(cachedShape)){cachedShape=shape;cachedMesh=FractureGeometry.mesh(shape);cachedQuality=FractureGeometry.quality(shape);}}
+        private void refresh(FractureGeometry.Shape shape){if(!shape.equals(cachedShape)){cachedShape=shape;cachedMesh=FractureGeometry.mesh(shape);cachedQuality=FractureGeometry.quality(shape);crackLines=FractureGeometry.crackSegments(shape);}}
         @Override public void tick(){
             if(minecraft==null||minecraft.player==null||!FractureApi.held(minecraft.player.getMainHandItem(),minecraft.player.getOffhandItem()))onClose();
         }
@@ -83,18 +83,37 @@ public final class FractureClient {
             g.fill(0,0,width,height,0xda151917);g.fill(9,24,width-9,height-32,0xff262b28);
             g.drawString(font,title,13,10,0xffe6e1d3,false);
             var s=shape();if(s==null){g.drawCenteredString(font,tr("initializing"),width/2,height/2,0xffdddddd);return;}
-            var polygons=polygons(s);var selected=target(polygons,mx,my);
-            for(var p:polygons)fill(g,p,selected!=null&&p.face==selected.face?0xffa79876:p.color);
+            var polygons=polygons(s);var selected=pressed>=0?locked:target(polygons,mx,my);
+            double strength=pressed<0?.45:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
+            FractureGeometry.Preview plan=null;
+            if(selected!=null&&FractureGeometry.validTarget(s,selected.face,selected.point)){
+                double factor=FractureApi.impactFactor(minecraft.player.getOffhandItem(),strength);
+                if(Double.isFinite(factor))plan=FractureGeometry.preview(s,selected.face,selected.point,strength,angle,azimuth,factor);
+            }
+            for(var p:polygons){
+                fill(g,p,p.color);
+                if(plan!=null){
+                    var face=cachedMesh.faces().stream().filter(f->f.plane()==p.face).findFirst().orElseThrow();
+                    var removed=FractureGeometry.predictedRemoval(face,plan);
+                    if(removed.size()>=3)fill(g,new Polygon(p.face,removed.stream().map(this::project).toList(),p.depth,p.color),plan.predictedDamage()>=48?0x99bc6047:0x99d1ae65);
+                }
+                for(var line:crackLines)if(line.face()==p.face)line(g,project(line.a()),project(line.b()),line.severity()>=450?0xff392c25:0xff51443b);
+            }
             if(selected!=null){P at=project(selected.point);g.fill((int)at.x-2,(int)at.y-2,(int)at.x+3,(int)at.y+3,0xffffd990);}
             var q=cachedQuality;int x=Math.max(width/2+20,width-116),y=29;
             y=stat(g,x,y,"sharp",q.sharpness());y=stat(g,x,y,"thickness",q.thickness());y=stat(g,x,y,"integrity",q.integrity());y=stat(g,x,y,"balance",q.balance());y=stat(g,x,y,"mount",q.mounting());y=stat(g,x,y,"remaining",q.remaining());
             g.drawString(font,tr("stats",String.format(Locale.ROOT,"%.2f",q.speed()),q.durability()),x,y+3,0xffe6e1d3,false);
-            g.drawString(font,tr("angle",angle),13,height-59,0xffddd4bf,false);
-            double strength=pressed<0?0:Math.min(1,(System.nanoTime()-pressed)/1_000_000_000d);
-            g.fill(13,height-45,113,height-40,0xff454b43);g.fill(13,height-45,13+(int)(100*strength),height-40,0xffc7a364);
-            g.drawString(font,tr("controls"),13,height-22,0xffe6e1d3,false);
+            g.drawString(font,tr("direction",angle,azimuth),13,height-72,0xffddd4bf,false);
+            if(plan!=null)g.drawString(font,tr("risk",Math.min(100,plan.predictedDamage()/2)),13,height-60,plan.predictedDamage()>=48?0xffef9270:0xffc7c9bd,false);
+            g.fill(13,height-45,113,height-40,0xff454b43);g.fill(13,height-45,13+(int)(100*(pressed<0?0:strength)),height-40,0xffc7a364);
+            g.drawString(font,tr("controls"),13,height-25,0xffe6e1d3,false);
+            g.drawString(font,tr("controls2"),13,height-14,0xffc7c9bd,false);
             int bx=width-110,by=height-56;g.fill(bx,by,width-12,by+19,q.usable()?0xff5d7757:0xff414541);
             g.drawCenteredString(font,tr("haft"),(bx+width-12)/2,by+5,0xffeeeeee);
+        }
+        private void line(GuiGraphics g,P a,P b,int color){
+            int steps=Math.max(1,(int)Math.ceil(Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))));
+            for(int i=0;i<=steps;i++){double t=i/(double)steps;int x=(int)Math.round(a.x+(b.x-a.x)*t),y=(int)Math.round(a.y+(b.y-a.y)*t);g.fill(x,y,x+1,y+1,color);}
         }
         private int stat(GuiGraphics g,int x,int y,String key,double amount){g.drawString(font,tr(key),x,y,0xffc7c9bd,false);int w=Math.max(20,width-x-14);g.fill(x,y+9,x+w,y+11,0xff424844);g.fill(x,y+9,x+(int)(w*amount),y+11,0xff9aab79);return y+14;}
         @Override public boolean mouseClicked(double x,double y,int button){
@@ -104,17 +123,17 @@ public final class FractureClient {
             if(x>=width-110&&x<=width-12&&y>=height-56&&y<=height-37){if(cachedQuality!=null&&cachedQuality.usable())simple(2,s.revision());return true;}
             if(pressed>=0)return true;
             Target hit=target(polygons(s),x,y);if(hit==null)return false;
-            revision=s.revision();pressed=System.nanoTime();send(0,revision,hit.face,hit.point,angle);return true;
+            revision=s.revision();locked=hit;pressed=System.nanoTime();send(0,revision,hit.face,hit.point,angle);return true;
         }
         @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){
             if(button==1&&rotating&&pressed<0){yaw+=dx*.012;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*.012));return true;}return false;
         }
         @Override public boolean mouseReleased(double x,double y,int button){
             if(button==1){rotating=false;return true;}
-            if(button==0&&pressed>=0){simple(1,revision);pressed=-1;return true;}return false;
+            if(button==0&&pressed>=0){simple(1,revision);pressed=-1;locked=null;return true;}return false;
         }
         @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
-            if(pressed<0)angle=Math.max(0,Math.min(85,angle+(int)Math.signum(vertical)*3));return true;
+            if(pressed<0){if(hasShiftDown())azimuth=Math.floorMod(azimuth+(int)Math.signum(vertical)*15,360);else angle=Math.max(0,Math.min(85,angle+(int)Math.signum(vertical)*3));}return true;
         }
         @Override public void removed(){if(minecraft!=null&&minecraft.getConnection()!=null)simple(3,0);pressed=-1;super.removed();}
     }

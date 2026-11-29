@@ -44,7 +44,7 @@
     {
       "id": "worldlogic:tool_morphology",
       "version": 1,
-      "revision": 0,
+      "revision": 1,
       "domains": [
         "tool_morphology"
       ],
@@ -82,6 +82,12 @@
           "kind": "command",
           "entrypoint": "dev.minemods.primitive.FractureApi",
           "semantics": "Validate usable morphology and inventory materials; consume binding/handle and output native individual pickaxe."
+        },
+        {
+          "id": "start_directed",
+          "kind": "command",
+          "entrypoint": "dev.minemods.primitive.FractureApi",
+          "semantics": "Server-timed impact, explicit azimuth degrees [0,360), inclination and current face."
         }
       ],
       "runtime_id": "worldlogicprimitive:tool_morphology"
@@ -170,7 +176,7 @@
         "worldlogic:survival_physics",
         "worldlogic:capability_discovery"
       ],
-      "integration_review": "Core 1.5.5 PhysicalMaterials impact energy and individual item composition; one Core exertion debit for accepted strikes. Native Tool component drives existing Excavation timing and correct-tool checks. No change to world rock fracture or other addons."
+      "integration_review": "Core 1.5.5 PhysicalMaterials impact energy and individual item composition; one Core exertion debit for accepted strikes. Native Tool component drives existing Excavation timing and correct-tool checks. No change to world rock fracture or other addons. Revision 1: Core source hardness and effective hammer mass, local crack stress, saved bounded crack planes, preview and mass-bounded existing flake salvage; native tool harvest rules retained."
     }
   ],
   "tests": [

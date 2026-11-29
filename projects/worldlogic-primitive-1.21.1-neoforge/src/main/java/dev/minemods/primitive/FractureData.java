@@ -15,20 +15,30 @@ final class FractureData {
         if(stack.isEmpty()||!stack.is(Primitive.BLANK.get())&&!stack.is(Primitive.PICK.get()))return Optional.empty();
         var data=stack.get(DataComponents.CUSTOM_DATA);if(data==null)return Optional.empty();
         var root=data.copyTag();if(!root.contains(KEY,Tag.TAG_COMPOUND))return Optional.empty();
-        var n=root.getCompound(KEY);if(n.getInt("schema")!=1||!n.contains("seed",Tag.TAG_INT)||!n.contains("cuts",Tag.TAG_INT_ARRAY)||!n.contains("damage",Tag.TAG_INT)||!n.contains("revision",Tag.TAG_INT))return Optional.empty();
+        var n=root.getCompound(KEY);int schema=n.getInt("schema");if((schema!=1&&schema!=2)||!n.contains("seed",Tag.TAG_INT)||!n.contains("cuts",Tag.TAG_INT_ARRAY)||!n.contains("damage",Tag.TAG_INT)||!n.contains("revision",Tag.TAG_INT))return Optional.empty();
         int[] values=n.getIntArray("cuts");if(values.length%4!=0||values.length>FractureGeometry.MAX_CUTS*4)return Optional.empty();
         try{
             var cuts=new ArrayList<FractureGeometry.Plane>();
             for(int i=0;i<values.length;i+=4)cuts.add(new FractureGeometry.Plane(values[i],values[i+1],values[i+2],values[i+3]));
-            return Optional.of(new FractureGeometry.Shape(n.getInt("seed"),cuts,n.getInt("damage"),n.getInt("revision")));
+            var cracks=new ArrayList<FractureGeometry.Crack>();
+            if(schema==2){
+                if(!n.contains("cracks",Tag.TAG_INT_ARRAY))return Optional.empty();
+                int[] raw=n.getIntArray("cracks");
+                if(raw.length%8!=0||raw.length>8*FractureGeometry.MAX_CRACKS)return Optional.empty();
+                for(int i=0;i<raw.length;i+=8)cracks.add(new FractureGeometry.Crack(new FractureGeometry.Plane(raw[i],raw[i+1],raw[i+2],raw[i+3]),raw[i+4],raw[i+5],raw[i+6],raw[i+7]));
+            }
+            return Optional.of(new FractureGeometry.Shape(n.getInt("seed"),cuts,n.getInt("damage"),n.getInt("revision"),cracks));
         }catch(IllegalArgumentException ex){return Optional.empty();}
     }
     static void write(ItemStack stack,FractureGeometry.Shape shape){
         var data=stack.get(DataComponents.CUSTOM_DATA);var root=data==null?new CompoundTag():data.copyTag();
-        var n=new CompoundTag();n.putInt("schema",1);n.putInt("seed",shape.seed());n.putInt("damage",shape.damage());n.putInt("revision",shape.revision());
+        var n=new CompoundTag();n.putInt("schema",2);n.putInt("seed",shape.seed());n.putInt("damage",shape.damage());n.putInt("revision",shape.revision());
         int[] values=new int[shape.cuts().size()*4];int i=0;
         for(var p:shape.cuts()){values[i++]=p.x();values[i++]=p.y();values[i++]=p.z();values[i++]=p.d();}
-        n.putIntArray("cuts",values);root.put(KEY,n);stack.set(DataComponents.CUSTOM_DATA,CustomData.of(root));
+        n.putIntArray("cuts",values);
+        int[] cracks=new int[shape.cracks().size()*8];i=0;
+        for(var c:shape.cracks()){var p=c.plane();cracks[i++]=p.x();cracks[i++]=p.y();cracks[i++]=p.z();cracks[i++]=p.d();cracks[i++]=c.x();cracks[i++]=c.y();cracks[i++]=c.z();cracks[i++]=c.severity();}
+        n.putIntArray("cracks",cracks);root.put(KEY,n);stack.set(DataComponents.CUSTOM_DATA,CustomData.of(root));
     }
     static ItemStack tool(FractureGeometry.Shape s){
         var q=FractureGeometry.quality(s);if(!q.usable())throw new IllegalArgumentException("unusable shape");

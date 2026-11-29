@@ -1,4 +1,2 @@
-# WorldLogic Primitive
-Initial development slice: hand knapping, carving, plant lashing, flint pickaxe. See [API.md](API.md).
-No vanilla recipe removals; no duplicate fire, textile, axe, mining, water or medical subsystem.
-Run via existing GradleJAR Build Hub on this branch. Candidate only, no verified JAR or art claim. Next: verify current peer loose-find resource IDs and tool behavior, distinct sprites, exact client interaction, guidebook chapter and remaining primitive content (stone shaping, hafting variants, general cutting, tying and basic non-thermal utility objects).
+# WorldLogic Primitive 0.3.0
+Dynamic Fracture: directed volumetric cuts, localized crack propagation, geometry-derived native pickaxe properties, persistent shape and crack data, partial material recovery. See [API.md](API.md) for mechanics, compatibility and known limitations. Shift+right click while holding a workpiece and offhand hammer; LMB charges strike, RMB rotates, wheel inclination, Shift+wheel azimuth. Candidate only, no graphical or release certification.

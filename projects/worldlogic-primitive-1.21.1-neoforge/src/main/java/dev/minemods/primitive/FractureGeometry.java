@@ -5,7 +5,7 @@ import java.util.*;
 /** Deterministic bounded convex solid. Coordinates are normalized game geometry, not SI fracture mechanics. */
 public final class FractureGeometry {
     private FractureGeometry(){}
-    public static final int Q=4096, MAX_CUTS=20;
+    public static final int Q=4096, MAX_CUTS=20, MAX_CRACKS=8;
     public record V(double x,double y,double z){
         public V add(V b){return new V(x+b.x,y+b.y,z+b.z);}
         public V sub(V b){return new V(x-b.x,y-b.y,z-b.z);}
@@ -28,9 +28,18 @@ public final class FractureGeometry {
         public Face{vertices=List.copyOf(vertices);}
         public V center(){V p=new V(0,0,0);for(V v:vertices)p=p.add(v);return p.mul(1d/vertices.size());}
     }
-    public record Shape(int seed,List<Plane> cuts,int damage,int revision){
-        public Shape{cuts=List.copyOf(cuts);if(cuts.size()>MAX_CUTS||damage<0||damage>1000||revision<0||revision>128||revision<cuts.size())throw new IllegalArgumentException("shape bounds");}
+    public record Crack(Plane plane,int x,int y,int z,int severity){
+        public Crack{Objects.requireNonNull(plane);if(Math.abs((long)x)>Q||Math.abs((long)y)>Q||Math.abs((long)z)>Q||severity<1||severity>1000)throw new IllegalArgumentException("crack bounds");}
+        public V anchor(){return new V(x/(double)Q,y/(double)Q,z/(double)Q);}
+        public double radius(){return .16+.56*Math.sqrt(severity/1000d);}
+        static Crack of(Plane plane,V p,int severity){return new Crack(plane,(int)Math.round(p.x*Q),(int)Math.round(p.y*Q),(int)Math.round(p.z*Q),severity);}
     }
+    public record Shape(int seed,List<Plane> cuts,int damage,int revision,List<Crack> cracks){
+        public Shape(int seed,List<Plane> cuts,int damage,int revision){this(seed,cuts,damage,revision,List.of());}
+        public Shape{cuts=List.copyOf(cuts);cracks=List.copyOf(cracks);if(cuts.size()>MAX_CUTS||cracks.size()>MAX_CRACKS||damage<0||damage>1000||revision<0||revision>128||revision<cuts.size()||revision<cracks.size())throw new IllegalArgumentException("shape bounds");}
+    }
+    public record Segment(int face,V a,V b,int severity){}
+    public record Preview(Plane cut,double edgeSupport,double localDamage,int predictedDamage,boolean glance){}
     public record Mesh(List<Face> faces,double volume,V centroid,V min,V max){
         public Mesh{faces=List.copyOf(faces);}
         public List<V> vertices(){return faces.stream().flatMap(f->f.vertices.stream()).toList();}
@@ -103,27 +112,112 @@ public final class FractureGeometry {
         return Math.abs(p.get(face).n().dot(point)-p.get(face).offset())<.025&&p.stream().allMatch(f->f.n().dot(point)<=f.offset()+.025);
     }
     private static double clamp(double d){return Math.max(0,Math.min(1,d));}
-    /** Angle is measured relative to surface normal; energy is normalized from Core material mass/hardness. */
+    private static V tangent(V n){
+        V a=new V(1,0,0).sub(n.mul(n.x));return (a.len()<.1?new V(0,1,0).sub(n.mul(n.y)):a).unit();
+    }
+    private static int legacyDirection(Shape s,int face,V point){
+        if(!validTarget(s,face,point))throw new IllegalArgumentException("invalid strike");
+        return point.sub(mesh(s).centroid).dot(tangent(planes(s).get(face).n().unit()))<0?180:0;
+    }
+    public static double edgeSupport(Shape s,int face,V point){
+        Face f=mesh(s).faces.stream().filter(a->a.plane==face).findFirst().orElseThrow();
+        double edge=Double.POSITIVE_INFINITY;
+        for(int i=0;i<f.vertices.size();i++){
+            V a=f.vertices.get(i),b=f.vertices.get((i+1)%f.vertices.size()),d=b.sub(a);
+            double t=clamp(point.sub(a).dot(d)/Math.max(1e-12,d.dot(d)));
+            edge=Math.min(edge,point.sub(a.add(d.mul(t))).len());
+        }
+        // An edge offers a free surface; striking deep in the face stores more damaging stress.
+        return clamp(edge/.30);
+    }
+    public static double localDamage(Shape s,V point){
+        double worst=0;
+        for(Crack c:s.cracks){
+            double distance=point.sub(c.anchor()).len();
+            double influence=clamp(1-distance/(c.radius()+.10));
+            worst=Math.max(worst,influence*c.severity/1000d);
+        }
+        return worst;
+    }
+    /** Pure impact plan shared by rendering and server; normalized game coefficients, not a fracture-toughness law. */
+    public static Preview preview(Shape s,int face,V point,double force,double angle,int azimuth,double energyFactor){
+        if(!Double.isFinite(force)||!Double.isFinite(angle)||!Double.isFinite(energyFactor)||force<0||force>1||angle<0||angle>85||azimuth<0||azimuth>=360||energyFactor<=0||!validTarget(s,face,point))throw new IllegalArgumentException("invalid strike");
+        var n=planes(s).get(face).n().unit();V u=tangent(n),v=n.cross(u).unit();
+        double rad=Math.toRadians(azimuth),incl=Math.toRadians(angle);
+        V along=u.mul(Math.cos(rad)).add(v.mul(Math.sin(rad)));
+        V cutNormal=n.mul(Math.cos(incl)).add(along.mul(Math.sin(incl))).unit();
+        double drive=force*Math.min(2,energyFactor),efficiency=clamp(1-Math.abs(angle-42)/55),support=edgeSupport(s,face,point),local=localDamage(s,point);
+        double depth=.025+Math.min(.62,drive*drive*(.11+.30*efficiency)*(1-.20*support+.30*local));
+        int extra=(int)Math.round(6+160*Math.pow(Math.max(0,drive-.55),2)+90*drive*(1-efficiency)+65*drive*support+95*drive*local);
+        boolean glance=drive<.13||efficiency<.12&&drive<.55;
+        return new Preview(Plane.of(cutNormal,cutNormal.dot(point)-depth),support,local,glance?0:extra,glance);
+    }
     public static Hit strike(Shape s,int face,V point,double force,double angle,double energyFactor){
-        if(!Double.isFinite(force)||!Double.isFinite(angle)||!Double.isFinite(energyFactor)||force<0||force>1||angle<0||angle>85||energyFactor<=0||!validTarget(s,face,point))throw new IllegalArgumentException("invalid strike");
+        return strikeDirected(s,face,point,force,angle,legacyDirection(s,face,point),energyFactor);
+    }
+    public static Hit strikeDirected(Shape s,int face,V point,double force,double angle,int azimuth,double energyFactor){
+        Preview plan=preview(s,face,point,force,angle,azimuth,energyFactor);
         if(s.damage>=1000)return new Hit(s,Result.SHATTER,0);
         if(s.revision>=128||s.cuts.size()>=MAX_CUTS)return new Hit(s,Result.LIMIT,0);
-        Mesh before=mesh(s);Plane facePlane=planes(s).get(face);V n=facePlane.n().unit();
-        double drive=force*Math.min(2,energyFactor),efficiency=clamp(1-Math.abs(angle-42)/55);
-        if(drive<.13||efficiency<.12&&drive<.55)return new Hit(new Shape(s.seed,s.cuts,s.damage,s.revision+1),Result.GLANCE,0);
-        V along=new V(1,0,0).sub(n.mul(n.x));if(along.len()<.1)along=new V(0,1,0).sub(n.mul(n.y));along=along.unit();
-        if(point.sub(before.centroid).dot(along)<0)along=along.mul(-1);
-        double radians=Math.toRadians(angle);V cutNormal=n.mul(Math.cos(radians)).add(along.mul(Math.sin(radians))).unit();
-        double depth=.025+Math.min(.62,drive*drive*(.11+.30*efficiency));
-        double offset=cutNormal.dot(point)-depth;
-        var cuts=new ArrayList<>(s.cuts);cuts.add(Plane.of(cutNormal,offset));
-        int extra=(int)Math.round(8+160*Math.pow(Math.max(0,drive-.55),2)+90*drive*(1-efficiency));
-        Shape provisional=new Shape(s.seed,cuts,Math.min(1000,s.damage+extra),s.revision+1);
+        if(plan.glance)return new Hit(new Shape(s.seed,s.cuts,s.damage,s.revision+1,s.cracks),Result.GLANCE,0);
+        Mesh before=mesh(s);var cuts=new ArrayList<>(s.cuts);cuts.add(plan.cut);
+        Shape provisional=new Shape(s.seed,cuts,Math.min(1000,s.damage+plan.predictedDamage),s.revision+1,s.cracks);
         double after=mesh(provisional).volume,loss=Math.max(0,before.volume-after),relative=loss/Math.max(1e-8,before.volume);
-        int damage=Math.min(1000,provisional.damage+(int)Math.round(Math.max(0,relative-.22)*470));
-        if(relative>.72||after<mesh(fresh(s.seed)).volume*.17||damage>=1000)return new Hit(new Shape(s.seed,cuts,1000,s.revision+1),Result.SHATTER,before.volume);
-        if(loss<1e-5)return new Hit(new Shape(s.seed,s.cuts,damage,s.revision+1),Result.GLANCE,0);
-        return new Hit(new Shape(s.seed,cuts,damage,s.revision+1),extra>48||relative>.33?Result.CRACK:Result.CHIP,loss);
+        int extra=plan.predictedDamage+(int)Math.round(Math.max(0,relative-.22)*470);
+        int damage=Math.min(1000,s.damage+extra);
+        List<Crack> cracks=extra>=48?addCrack(s,point,plan.cut,extra):s.cracks;
+        if(relative>.72||after<mesh(fresh(s.seed)).volume*.17||damage>=1000)return new Hit(new Shape(s.seed,cuts,1000,s.revision+1,cracks),Result.SHATTER,before.volume);
+        if(loss<1e-5)return new Hit(new Shape(s.seed,s.cuts,damage,s.revision+1,cracks),extra>=48?Result.CRACK:Result.GLANCE,0);
+        return new Hit(new Shape(s.seed,cuts,damage,s.revision+1,cracks),extra>=48||relative>.33?Result.CRACK:Result.CHIP,loss);
+    }
+    private static List<Crack> addCrack(Shape s,V point,Plane cut,int extra){
+        var cracks=new ArrayList<>(s.cracks);
+        // Crack plane meets the contact area; retain its position independently of the removed facet.
+        V n=cut.n().unit();V inside=point.sub(n.mul(.07));
+        Plane crackPlane=Plane.of(n,n.dot(inside));
+        int nearest=-1;double dist=.28;
+        for(int i=0;i<cracks.size();i++){double d=cracks.get(i).anchor().sub(point).len();if(d<dist){dist=d;nearest=i;}}
+        if(nearest>=0){var c=cracks.get(nearest);cracks.set(nearest,new Crack(c.plane,c.x,c.y,c.z,Math.min(1000,c.severity+extra*3)));}
+        else{
+            var c=Crack.of(crackPlane,point,Math.min(1000,extra*4));
+            if(cracks.size()<MAX_CRACKS)cracks.add(c);
+            else{int weakest=0;for(int i=1;i<cracks.size();i++)if(cracks.get(i).severity<cracks.get(weakest).severity)weakest=i;if(c.severity>cracks.get(weakest).severity)cracks.set(weakest,c);}
+        }
+        return List.copyOf(cracks);
+    }
+    /** Visible portion of an infinite clipping plane intersected with each exposed polygon and localized crack radius. */
+    public static List<Segment> crackSegments(Shape s){
+        var lines=new ArrayList<Segment>();
+        for(var f:mesh(s).faces)for(var crack:s.cracks){
+            var points=new ArrayList<V>();Plane p=crack.plane;
+            for(int i=0;i<f.vertices.size();i++){
+                V a=f.vertices.get(i),b=f.vertices.get((i+1)%f.vertices.size());
+                double da=p.n().dot(a)-p.offset(),db=p.n().dot(b)-p.offset();
+                if(Math.abs(da)<1e-7)points.add(a);
+                if(da*db< -1e-12)points.add(a.add(b.sub(a).mul(da/(da-db))));
+            }
+            if(points.size()<2)continue;
+            V a=points.getFirst(),b=a;double best=0;
+            for(V x:points)for(V y:points){double d=x.sub(y).len();if(d>best){best=d;a=x;b=y;}}
+            if(best<1e-5)continue;
+            V d=b.sub(a),from=a.sub(crack.anchor());double A=d.dot(d),B=2*from.dot(d),C=from.dot(from)-crack.radius()*crack.radius(),disc=B*B-4*A*C;
+            if(disc<=0)continue;
+            double lo=Math.max(0,(-B-Math.sqrt(disc))/(2*A)),hi=Math.min(1,(-B+Math.sqrt(disc))/(2*A));
+            if(hi-lo>.001)lines.add(new Segment(f.plane,a.add(d.mul(lo)),a.add(d.mul(hi)),crack.severity));
+        }
+        return List.copyOf(lines);
+    }
+    /** Surface section removed by the predicted cut, useful for previews without recomputing a full mesh. */
+    public static List<V> predictedRemoval(Face face,Preview plan){
+        if(plan.glance)return List.of();
+        Plane p=plan.cut;return List.copyOf(clip(face.vertices,new Plane(-p.x,-p.y,-p.z,-p.d)));
+    }
+    /** Number of standard usable flakes recovered from removed mass; each costs 0.6 flint equivalents. Dust is discarded. */
+    public static int recoverableFlakes(Shape before,Hit hit){
+        if(hit.result==Result.GLANCE||hit.result==Result.LIMIT)return 0;
+        double fraction=hit.lostVolume/Math.max(1e-8,mesh(fresh(before.seed)).volume);
+        int count=Math.max(0,Math.min(3,(int)Math.floor(2*fraction/.60+1e-9)));
+        return hit.result==Result.SHATTER?Math.min(1,count):count;
     }
     private static double widthAt(Mesh m,double x,boolean zAxis){
         var values=new ArrayList<Double>();
@@ -144,11 +238,15 @@ public final class FractureGeometry {
     private static Quality computeQuality(Shape s){
         Mesh m=mesh(s);double remaining=clamp(m.volume/mesh(fresh(s.seed)).volume),integrity=1-s.damage/1000d;
         double length=m.max.x-m.min.x;double mid=(m.min.x+m.max.x)/2;
-        double thick=clamp(Math.min(widthAt(m,mid,true)/.86,widthAt(m,mid,false)/1.02));
+        double thick=1;
+        for(double sample:new double[]{.36,.44,.5,.56,.64}){
+            double x=m.min.x+length*sample;
+            thick=Math.min(thick,clamp(Math.min(widthAt(m,x,true)/.86,widthAt(m,x,false)/1.02)));
+        }
         double tip=Math.min(Math.min(widthAt(m,m.min.x+length*.12,true),widthAt(m,m.min.x+length*.12,false)),Math.min(widthAt(m,m.max.x-length*.12,true),widthAt(m,m.max.x-length*.12,false)));
         double sharp=clamp(1-tip/Math.max(.15,length*.55));
-        double balance=clamp(1-Math.abs(m.centroid.x-mid)/Math.max(.1,length*.45));
-        double mount=clamp(Math.min(widthAt(m,mid,true),widthAt(m,mid,false))/.43)*clamp(length/1.1);
+        double balance=clamp(1-Math.abs(m.centroid.x)/Math.max(.1,length*.45)-.35*Math.abs(m.centroid.z)/.43);
+        double mount=clamp(Math.min(widthAt(m,0,true),widthAt(m,0,false))/.43)*clamp(length/1.1);
         double suitability=clamp(.36*sharp+.25*mount+.18*balance+.21*integrity);
         boolean usable=s.cuts.size()>=2&&remaining>=.23&&integrity>=.30&&mount>=.37&&sharp>=.27&&length>=.75;
         double speed=.7+3.1*sharp*(.55+.45*balance)*(.5+.5*integrity)*(.7+.3*mount);

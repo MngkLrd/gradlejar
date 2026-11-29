@@ -20,7 +20,7 @@
   "worldlogicprimitive.fracture.remaining": "Remaining mass",
   "worldlogicprimitive.fracture.stats": "Speed %s / wear %s",
   "worldlogicprimitive.fracture.angle": "Strike angle: %s°",
-  "worldlogicprimitive.fracture.controls": "LMB hold/release • RMB drag • Wheel angle",
+  "worldlogicprimitive.fracture.controls": "LMB: strike • RMB: rotate",
   "worldlogicprimitive.fracture.haft": "Haft pickaxe",
   "worldlogicprimitive.fracture.chip": "Flake removed",
   "worldlogicprimitive.fracture.crack": "A crack propagates",
@@ -28,5 +28,8 @@
   "worldlogicprimitive.fracture.shatter": "Workpiece shattered",
   "worldlogicprimitive.fracture.assembled": "Pickaxe assembled",
   "worldlogicprimitive.fracture.rejected": "Action rejected",
-  "worldlogicprimitive.fracture.limit": "Workpiece limit reached"
+  "worldlogicprimitive.fracture.limit": "Workpiece limit reached",
+  "worldlogicprimitive.fracture.direction": "Angle %s° / direction %s°",
+  "worldlogicprimitive.fracture.risk": "Estimated risk: %s%%",
+  "worldlogicprimitive.fracture.controls2": "Wheel: angle • Shift+wheel: direction"
 }

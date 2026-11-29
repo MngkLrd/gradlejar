@@ -51,6 +51,13 @@ public final class FractureModel {
         for(var f:FractureGeometry.mesh(s).faces()){
             var v=f.vertices();for(int i=1;i+1<v.size();i++)triangle(quads,v.getFirst().mul(scale).add(offset),v.get(i).mul(scale).add(offset),v.get(i+1).mul(scale).add(offset),f.normal(),rock);
         }
+        var faces=FractureGeometry.mesh(s).faces();
+        for(var crack:FractureGeometry.crackSegments(s)){
+            var face=faces.stream().filter(f->f.plane()==crack.face()).findFirst().orElseThrow();
+            var n=face.normal();var a=crack.a().mul(scale).add(offset).add(n.mul(.0008));var b=crack.b().mul(scale).add(offset).add(n.mul(.0008));
+            var width=n.cross(b.sub(a)).unit().mul(.0015+.0015*crack.severity()/1000d);
+            quad(quads,List.of(a.sub(width),b.sub(width),b.add(width),a.add(width)),n,rock,0xff554940);
+        }
         if(hafted){box(quads,.45,.07,.45,.55,.72,.55,wood);box(quads,.422,.66,.42,.578,.78,.58,binding);}
         return new Baked(List.copyOf(quads),rock,transforms,overrides);
     }
@@ -62,11 +69,14 @@ public final class FractureModel {
     }
     private static void triangle(List<BakedQuad> out,FractureGeometry.V a,FractureGeometry.V b,FractureGeometry.V c,FractureGeometry.V n,TextureAtlasSprite sprite){quad(out,List.of(a,b,c,c),n,sprite);}
     private static void quad(List<BakedQuad> out,List<FractureGeometry.V> points,FractureGeometry.V n,TextureAtlasSprite sprite){
+        quad(out,points,n,sprite,0xffffffff);
+    }
+    private static void quad(List<BakedQuad> out,List<FractureGeometry.V> points,FractureGeometry.V n,TextureAtlasSprite sprite,int color){
         int[] data=new int[32];int normal=((int)(n.x()*127)&255)|(((int)(n.y()*127)&255)<<8)|(((int)(n.z()*127)&255)<<16);
         Direction dir=Direction.getNearest(n.x(),n.y(),n.z());int j=0;
         for(var v:points){
             double u=dir.getAxis()==Direction.Axis.X?v.z():v.x(),vv=dir.getAxis()==Direction.Axis.Y?v.z():1-v.y();
-            data[j++]=Float.floatToRawIntBits((float)v.x());data[j++]=Float.floatToRawIntBits((float)v.y());data[j++]=Float.floatToRawIntBits((float)v.z());data[j++]=0xffffffff;
+            data[j++]=Float.floatToRawIntBits((float)v.x());data[j++]=Float.floatToRawIntBits((float)v.y());data[j++]=Float.floatToRawIntBits((float)v.z());data[j++]=color;
             data[j++]=Float.floatToRawIntBits(sprite.getU((float)u));data[j++]=Float.floatToRawIntBits(sprite.getV((float)vv));data[j++]=0;data[j++]=normal;
         }
         out.add(new BakedQuad(data,-1,dir,sprite,true));

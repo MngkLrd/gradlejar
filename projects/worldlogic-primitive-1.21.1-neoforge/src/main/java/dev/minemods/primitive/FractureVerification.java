@@ -28,7 +28,37 @@ public final class FractureVerification {
         check(chips>0&&usable>0&&broken>0&&glances==24&&durability.size()>1&&speeds.size()>1,"missing meaningful outcomes "+chips+"/"+usable+"/"+broken);
         boolean invalid=false;try{FractureGeometry.strike(FractureGeometry.fresh(0),999,new FractureGeometry.V(0,0,0),.5,45,1);}catch(IllegalArgumentException expected){invalid=true;}
         check(invalid,"invalid target accepted");
+        directedChecks();
         System.out.println("Primitive geometry verification PASS chips="+chips+" usable="+usable+" broken="+broken+" durabilityVariants="+durability.size());
+    }
+    public static void directedChecks(){
+        var s=FractureGeometry.fresh(17);var f=FractureGeometry.mesh(s).faces().getFirst();var point=f.center();
+        var a=FractureGeometry.preview(s,f.plane(),point,.65,42,0,1);
+        var b=FractureGeometry.preview(s,f.plane(),point,.65,42,90,1);
+        check(!a.cut().equals(b.cut()),"azimuth did not alter plane");
+        var x=FractureGeometry.strikeDirected(s,f.plane(),point,.65,42,0,1);
+        var y=FractureGeometry.strikeDirected(s,f.plane(),point,.65,42,90,1);
+        check(!x.shape().cuts().equals(y.shape().cuts()),"azimuth did not alter solid");
+        check(x.shape().cuts().contains(a.cut()),"preview differs from actual");
+        var low=FractureGeometry.preview(s,f.plane(),point,.3,42,0,1);
+        var high=FractureGeometry.preview(s,f.plane(),point,.95,42,0,1);
+        check(high.predictedDamage()>low.predictedDamage(),"force damage relation");
+        check(FractureGeometry.edgeSupport(s,f.plane(),f.vertices().getFirst())<FractureGeometry.edgeSupport(s,f.plane(),point),"edge support");
+        var damaged=new FractureGeometry.Shape(s.seed(),s.cuts(),180,1,List.of(FractureGeometry.Crack.of(a.cut(),point,600)));
+        check(FractureGeometry.localDamage(damaged,point)>.5,"local crack stress missing");
+        check(FractureGeometry.preview(damaged,f.plane(),point,.65,42,0,1).predictedDamage()>a.predictedDamage(),"crack does not amplify later stress");
+        check(FractureGeometry.quality(damaged).durability()<FractureGeometry.quality(s).durability(),"damage did not reduce durability");
+        var original=FractureGeometry.mesh(s).volume();
+        for(var h:List.of(x,y,FractureGeometry.strikeDirected(s,f.plane(),point,1,75,0,1.6))){
+            check(FractureGeometry.recoverableFlakes(s,h)*.60<=2*h.lostVolume()/original+1e-8,"salvage creates mass");
+            for(var segment:FractureGeometry.crackSegments(h.shape())){
+                check(segment.a().finite()&&segment.b().finite()&&segment.a().sub(segment.b()).len()>0,"invalid crack line");
+                check(FractureGeometry.validTarget(h.shape(),segment.face(),segment.a()),"crack not on surface");
+            }
+        }
+        var invalid=false;try{FractureGeometry.preview(s,f.plane(),point,.6,42,360,1);}catch(IllegalArgumentException ex){invalid=true;}
+        check(invalid,"invalid direction accepted");
+        System.out.println("Primitive directed fracture verification PASS");
     }
     public static void main(String[] args){run();}
 }

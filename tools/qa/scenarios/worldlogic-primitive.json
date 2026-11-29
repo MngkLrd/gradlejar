@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "WorldLogic Primitive 0.2.0",
+  "name": "WorldLogic Primitive 0.3.0",
   "coverage": [
     {
       "id": "knap",
@@ -133,6 +133,28 @@
           "name": "fracture-assembly"
         }
       ]
+    },
+    {
+      "id": "fracture-directed",
+      "kind": "mechanic",
+      "subject": "Azimuth, deterministic preview, edge stress, local crack amplification, mass-bounded salvage",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-directed"
+        }
+      ]
+    },
+    {
+      "id": "fracture-cracks-save",
+      "kind": "mechanic",
+      "subject": "Schema 1 migration and localized crack state save round trip",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "fracture-cracks-save"
+        }
+      ]
     }
   ],
   "steps": [
@@ -210,6 +232,18 @@
       "expect": "Primitive QA PASS fracture-assembly",
       "assertion": true,
       "name": "fracture-assembly"
+    },
+    {
+      "command": "wlprimitive qa fracture-directed",
+      "expect": "Primitive QA PASS fracture-directed",
+      "assertion": true,
+      "name": "fracture-directed"
+    },
+    {
+      "command": "wlprimitive qa fracture-cracks-save",
+      "expect": "Primitive QA PASS fracture-cracks-save",
+      "assertion": true,
+      "name": "fracture-cracks-save"
     }
   ]
 }
