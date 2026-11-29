@@ -23,7 +23,7 @@ public final class RegressionChecks {
     private static void require(boolean ok,String message){if(!ok)throw new IllegalStateException(message);}
     public static void register(RegisterCommandsEvent e){
         var root=Commands.literal("traumaqa").requires(s->s.hasPermission(4)&&s.getEntity()==null);
-        for(String name:new String[]{"state","treatment","bridge","damage","api","procedure","persistence","targeting","identity","thermal","respawn","bloodloss","physiology","wounds","primitive","publicapi","climb","ownership","frostcompat","waterillness","organs","deathreport","hydrationpack","adminrestore","barehand","pharmacy"})
+        for(String name:new String[]{"state","treatment","bridge","damage","api","procedure","persistence","targeting","identity","thermal","respawn","bloodloss","physiology","wounds","primitive","publicapi","climb","ownership","frostcompat","waterillness","organs","deathreport","hydrationpack","adminrestore","barehand","pharmacy","hitlocation"})
             root.then(Commands.literal(name).executes(c->run(c.getSource(),name)));
         e.getDispatcher().register(root);
     }
@@ -38,6 +38,7 @@ public final class RegressionChecks {
             switch(name){
                 case "barehand" -> BareHandMiningChecks.verify(p);
                 case "pharmacy" -> PharmacyChecks.verify(p);
+                case "hitlocation" -> dev.minemods.traumacraft.combat.HitLocationChecks.verify(p);
                 case "adminrestore" -> {
                     b.impact(BodyPart.STOMACH,20,WoundKind.PUNCTURE);
                     b.setBleeding(BodyPart.LEFT_ARM,2);
@@ -432,7 +433,7 @@ public final class RegressionChecks {
                 case "deathreport" -> DeathReportChecks.verify(p,b);
                 case "damage" -> {
                     TraumaEvents.applyDamage(p,b,p.damageSources().fall(),5);
-                    require(b.health(BodyPart.LEFT_LEG)==45&&b.health(BodyPart.RIGHT_LEG)==45&&b.fractured(BodyPart.LEFT_LEG),"single fall damage");
+                    require(b.health(BodyPart.LEFT_LEG)==45&&b.health(BodyPart.RIGHT_LEG)==45&&b.fractured(BodyPart.LEFT_LEG)&&b.fractured(BodyPart.RIGHT_LEG),"single fall damages and fractures both legs");
                     require(b.health(BodyPart.HEAD)==35&&!b.hasBleeding(),"fall negative control");
                     b.reset();b.damage(BodyPart.LEFT_LEG,65);
                     TraumaEvents.applyDamage(p,b,p.damageSources().fall(),5);

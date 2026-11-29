@@ -151,6 +151,12 @@
       "expect": "TRAUMAQA pharmacy PASS",
       "assertion": true,
       "name": "TR-PHARMACY: wooden vessels, recipes, localized treatment, timed heat and water transaction"
+    },
+    {
+      "command": "traumaqa hitlocation",
+      "expect": "TRAUMAQA hitlocation PASS",
+      "assertion": true,
+      "name": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, real skeleton arrows, melee approach and centerline; fall remains bilateral"
     }
   ],
   "coverage": [
@@ -1089,6 +1095,20 @@
         {
           "backend": "server",
           "name": "TR-PHARMACY: wooden vessels, recipes, localized treatment, timed heat and water transaction"
+        }
+      ]
+    },
+    {
+      "id": "tr-hit-location",
+      "kind": "mechanic",
+      "subject": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, real skeleton arrows, melee approach and centerline; fall remains bilateral",
+      "targets": [
+        "neoforge-mc1.21.1"
+      ],
+      "checks": [
+        {
+          "backend": "server",
+          "name": "TR-HIT-LOCATION: bilateral limb routing at four body yaws, real skeleton arrows, melee approach and centerline; fall remains bilateral"
         }
       ]
     }

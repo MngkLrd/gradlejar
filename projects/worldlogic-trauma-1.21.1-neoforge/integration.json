@@ -181,7 +181,9 @@
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/integration/OrganSupport.java",
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/disease/WaterIllness.java",
         "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/health/BareHandMining.java",
-        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/mixin/BareHandMiningMixin.java"
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/mixin/BareHandMiningMixin.java",
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/combat/HitLocation.java",
+        "projects/worldlogic-trauma-1.21.1-neoforge/src/main/java/dev/minemods/traumacraft/combat/HitLocationChecks.java"
       ],
       "provides": [
         "worldlogic:trauma_status"
@@ -193,7 +195,7 @@
         "worldlogic:metabolism_physiology",
         "worldlogic:thermal_status"
       ],
-      "integration_review": "Core #270 and #244; Hydration #271; Trauma #239 and #266. Existing clinical ownership and optional legacy APIs preserved. Core #270 material registry, TreeChopper #203 axe-only guards; observe actual destroyBlock completion, never BreakEvent probes."
+      "integration_review": "Core #270 and #244; Hydration #271; Trauma #239 and #266. Existing clinical ownership and optional legacy APIs preserved. Core #270 material registry, TreeChopper #203 axe-only guards; observe actual destroyBlock completion, never BreakEvent probes. Hit zones use actual NeoForge ProjectileImpactEvent EntityHitResult coordinates, body yaw, neutral centerline trunk fallback and short post-accepted-hit cooldown; no Core damage hook or foreign state writes."
     },
     {
       "id": "medicine_processing",

@@ -1,0 +1,145 @@
+package dev.minemods.traumacraft.combat;
+
+import dev.minemods.traumacraft.health.BodyPart;
+import dev.minemods.traumacraft.health.BodyState;
+import dev.minemods.traumacraft.health.BodyStates;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+
+/** Dedicated-server regression for left/right routing and real arrow acceptance. */
+public final class HitLocationChecks {
+    private HitLocationChecks() {}
+
+    private static void check(boolean ok, String detail) {
+        if (!ok) throw new IllegalStateException("Hit location QA: " + detail);
+    }
+
+    private static Vec3 sidePoint(ServerPlayer player, float yaw, double height, double lateral) {
+        double radians = Math.toRadians(yaw);
+        double forwardX = -Math.sin(radians);
+        double forwardZ = Math.cos(radians);
+        double leftX = forwardZ;
+        double leftZ = -forwardX;
+        AABB box = player.getBoundingBox();
+        return new Vec3(player.getX() + leftX * lateral,
+                box.minY + box.getYsize() * height,
+                player.getZ() + leftZ * lateral);
+    }
+
+    private static final class TestArrow extends Arrow {
+        TestArrow(ServerLevel level) { super(EntityType.ARROW, level); }
+        void collide(EntityHitResult hit) { super.onHitEntity(hit); }
+        boolean stuck() { return inGround; }
+    }
+
+    private static void arrowHit(ServerPlayer player, ServerLevel level, Skeleton shooter,
+                                 Vec3 point, String label) {
+        TestArrow arrow = new TestArrow(level);
+        arrow.setOwner(shooter);
+        arrow.setBaseDamage(2.0);
+        arrow.setDeltaMovement(new Vec3(0, 0, 1));
+        // Deliberately keep the entity itself on the centerline. The captured hit vector must win.
+        arrow.setPos(player.getX(), player.getY() + .9, player.getZ());
+        var hit = new EntityHitResult(player, point);
+        NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, hit));
+        arrow.collide(hit);
+        check(arrow.stuck(), label + ": arrow bounced instead of being accepted");
+        check(player.invulnerableTime <= 10, label + ": vanilla long damage gate was not shortened");
+        arrow.discard();
+    }
+
+    public static void verify(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        BodyState body = BodyStates.get(player);
+        float oldHealth = player.getHealth();
+        float oldAbsorption = player.getAbsorptionAmount();
+        float oldYaw = player.getYRot();
+        float oldPitch = player.getXRot();
+        float oldBodyYaw = player.yBodyRot;
+        float oldHeadYaw = player.yHeadRot;
+        int oldInvulnerability = player.invulnerableTime;
+        Skeleton shooter = EntityType.SKELETON.create(level);
+        check(shooter != null, "skeleton fixture creation");
+        try {
+            body.reset();
+            player.setXRot(0);
+            for (float yaw : new float[]{0, 90, 180, 270}) {
+                player.setYRot(yaw);
+                player.yBodyRot = yaw;
+                player.yHeadRot = yaw;
+                check(HitLocation.classify(player, sidePoint(player, yaw, .70, .22)) == BodyPart.LEFT_ARM,
+                        "left arm at body yaw " + yaw);
+                check(HitLocation.classify(player, sidePoint(player, yaw, .70, -.22)) == BodyPart.RIGHT_ARM,
+                        "right arm at body yaw " + yaw);
+                check(HitLocation.classify(player, sidePoint(player, yaw, .22, .22)) == BodyPart.LEFT_LEG,
+                        "left leg at body yaw " + yaw);
+                check(HitLocation.classify(player, sidePoint(player, yaw, .22, -.22)) == BodyPart.RIGHT_LEG,
+                        "right leg at body yaw " + yaw);
+                check(HitLocation.classify(player, sidePoint(player, yaw, .22, 0)) == BodyPart.STOMACH,
+                        "lower centerline must not default to right leg at yaw " + yaw);
+                check(HitLocation.classify(player, sidePoint(player, yaw, .70, 0)) == BodyPart.CHEST,
+                        "upper centerline must not default to right arm at yaw " + yaw);
+            }
+
+            player.setYRot(0);
+            player.yBodyRot = 0;
+            player.yHeadRot = 0;
+            shooter.setPos(player.getX() + 2, player.getY(), player.getZ());
+            shooter.setYRot(90);
+            shooter.yBodyRot = 90;
+            shooter.yHeadRot = 90;
+            shooter.setXRot(10);
+            check(HitLocation.impact(player, player.damageSources().mobAttack(shooter)).region() == BodyPart.LEFT_ARM,
+                    "melee approach from the victim's left");
+            shooter.setPos(player.getX() - 2, player.getY(), player.getZ());
+            shooter.setYRot(270);
+            shooter.yBodyRot = 270;
+            shooter.yHeadRot = 270;
+            check(HitLocation.impact(player, player.damageSources().mobAttack(shooter)).region() == BodyPart.RIGHT_ARM,
+                    "melee approach from the victim's right");
+
+            body.reset();
+            player.setYRot(0);
+            player.yBodyRot = 0;
+            player.yHeadRot = 0;
+            player.invulnerableTime = 0;
+            arrowHit(player, level, shooter, sidePoint(player, 0, .70, .22), "left arm");
+            check(body.health(BodyPart.LEFT_ARM) < BodyPart.LEFT_ARM.maximum
+                    && body.health(BodyPart.RIGHT_ARM) == BodyPart.RIGHT_ARM.maximum, "actual left-arm arrow damage");
+            arrowHit(player, level, shooter, sidePoint(player, 0, .70, -.22), "right arm");
+            check(body.health(BodyPart.RIGHT_ARM) < BodyPart.RIGHT_ARM.maximum, "actual right-arm arrow damage");
+            arrowHit(player, level, shooter, sidePoint(player, 0, .22, .22), "left leg");
+            check(body.health(BodyPart.LEFT_LEG) < BodyPart.LEFT_LEG.maximum, "actual left-leg arrow damage");
+            arrowHit(player, level, shooter, sidePoint(player, 0, .22, -.22), "right leg");
+            check(body.health(BodyPart.RIGHT_LEG) < BodyPart.RIGHT_LEG.maximum, "actual right-leg arrow damage");
+
+            float rightLegAfterSideHit = body.health(BodyPart.RIGHT_LEG);
+            arrowHit(player, level, shooter, sidePoint(player, 0, .22, 0), "centerline");
+            check(body.health(BodyPart.STOMACH) < BodyPart.STOMACH.maximum
+                    && body.health(BodyPart.RIGHT_LEG) == rightLegAfterSideHit,
+                    "centerline projectile damages torso, not right leg");
+            check(player.getHealth() == oldHealth && player.getAbsorptionAmount() == oldAbsorption,
+                    "accepted arrow must not drain vanilla health or absorption");
+        } finally {
+            HitLocation.clearContacts();
+            shooter.discard();
+            body.reset();
+            BodyStates.flush(player);
+            player.setHealth(oldHealth);
+            player.setAbsorptionAmount(oldAbsorption);
+            player.setYRot(oldYaw);
+            player.setXRot(oldPitch);
+            player.yBodyRot = oldBodyYaw;
+            player.yHeadRot = oldHeadYaw;
+            player.invulnerableTime = oldInvulnerability;
+        }
+    }
+}

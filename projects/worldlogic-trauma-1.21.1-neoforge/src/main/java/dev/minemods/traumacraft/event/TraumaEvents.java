@@ -85,6 +85,12 @@ public final class TraumaEvents {
         DeathReports.hit(p,b,e.getSource(),alreadyFatal);
         // Anatomical damage is the only normal survival damage. Preserve engine-level kill/void.
         if(!VitalityBridge.engineFatalSource(e.getSource())) e.setNewDamage(b.vitalDestroyed()?Math.max(amount,p.getHealth()+p.getAbsorptionAmount()+1):0f);
+        if(!b.vitalDestroyed()) {
+            // Trauma has already accepted and recorded this impact. Keep the visual hurt timer,
+            // but remove vanilla's long damage-difference window so later arrows/attacks are not
+            // rejected before LivingDamageEvent.Pre can route them to the correct body zone.
+            p.invulnerableTime=Math.min(p.invulnerableTime,10);
+        }
         ModNetwork.sync(p);
     }
     public static void applyDamage(ServerPlayer p,BodyState b,DamageSource source,float amount) {

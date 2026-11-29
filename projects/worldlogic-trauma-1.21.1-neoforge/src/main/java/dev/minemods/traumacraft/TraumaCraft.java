@@ -3,6 +3,7 @@ import dev.minemods.traumacraft.client.ClientEvents;
 import dev.minemods.traumacraft.command.TraumaCommands;
 import dev.minemods.traumacraft.event.TraumaEvents;
 import dev.minemods.traumacraft.event.FunctionEvents;
+import dev.minemods.traumacraft.combat.HitLocation;
 import dev.minemods.traumacraft.health.VitalityBridge;
 import dev.minemods.traumacraft.network.ModNetwork;
 import dev.minemods.traumacraft.registry.*;
@@ -25,6 +26,7 @@ public final class TraumaCraft {
         modBus.addListener(ModNetwork::register);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e)->e.enqueueWork(dev.minemods.traumacraft.integration.CorePresentation::register));
         var bus=NeoForge.EVENT_BUS;
+        bus.addListener(EventPriority.HIGHEST,HitLocation::capture);
         bus.addListener(EventPriority.LOWEST,TraumaEvents::onDamage);
         bus.addListener(EventPriority.LOWEST,dev.minemods.traumacraft.event.DeathReports::onDeath);
         bus.addListener(EventPriority.LOWEST,VitalityBridge::onHeal);

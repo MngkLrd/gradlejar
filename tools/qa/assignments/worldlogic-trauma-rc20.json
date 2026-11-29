@@ -701,6 +701,17 @@
       "state": "NOT_RUN",
       "expected": "All retired IDs hidden from JEI, remaining recipes display correctly",
       "reason": "JEI client unavailable"
+    },
+    {
+      "id": "tr-hit-location",
+      "assertions": [
+        "TR-HIT-LOCATION"
+      ],
+      "state": "NOT_RUN",
+      "reason": "0.10.1 exact build requires fresh evidence",
+      "targets": [
+        "neoforge-mc1.21.1"
+      ]
     }
   ],
   "prior_forge_assignment": "Archived on branch traumatic-worldlogic-rc16, commit 35619e0767f324e284015ef25a82b6ff40fcc446",

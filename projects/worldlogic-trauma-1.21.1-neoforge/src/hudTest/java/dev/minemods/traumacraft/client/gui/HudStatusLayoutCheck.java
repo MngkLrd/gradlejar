@@ -35,6 +35,10 @@ public final class HudStatusLayoutCheck {
             require(AnatomyLayout.hit(100+z.x()+z.width()/2,200+z.y()+z.height()/2,100,200)==z.part(),"zone hit mapping");
             for(var other:zones)if(z!=other)require(z.x()+z.width()<=other.x()||other.x()+other.width()<=z.x()||z.y()+z.height()<=other.y()||other.y()+other.height()<=z.y(),"overlapping zones");
         }
+        require(AnatomyLayout.hit(5,30,0,0)==dev.minemods.traumacraft.health.BodyPart.RIGHT_ARM,"front-view right arm remains on viewer left");
+        require(AnatomyLayout.hit(41,30,0,0)==dev.minemods.traumacraft.health.BodyPart.LEFT_ARM,"front-view left arm remains on viewer right");
+        require(AnatomyLayout.hit(18,65,0,0)==dev.minemods.traumacraft.health.BodyPart.RIGHT_LEG,"front-view right leg remains on viewer left");
+        require(AnatomyLayout.hit(30,65,0,0)==dev.minemods.traumacraft.health.BodyPart.LEFT_LEG,"front-view left leg remains on viewer right");
         require(AnatomyLayout.hit(24,51,0,0)==null,"hip gap");
         require(AnatomyLayout.hit(23,65,0,0)==null,"leg gap");
         require(AnatomyLayout.inventoryBodyX(0)*2+AnatomyLayout.WIDTH==AnatomyLayout.COLUMN_WIDTH,"inventory centered");
