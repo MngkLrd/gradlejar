@@ -24,6 +24,7 @@ public final class SpeciesContractTest {
         for(var profile:FaunaSpecies.all()){
             var p=FaunaEcologyPresets.find(profile.id()).orElseThrow();
             check(p.biomes().stream().anyMatch(b->b.startsWith("worldlogic:")),"Core biome identifiers");
+            check(p.biomes().stream().anyMatch(b->b.startsWith("minecraft:")),"vanilla biome habitat support");
             check(p.lifespanDays()>p.maturityDays()+4,"age range");
             check(p.groupLimit()>=3,"parents and one offspring fit local cap");
             check(p.minThermal()<=p.maxThermal(),"thermal range");
