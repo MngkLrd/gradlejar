@@ -54,6 +54,13 @@ public final class FaunaIntegrationChecks {
             require(adult.isMale()&&adult.hasAntlers()==((profile==FaunaSpecies.RED_DEER||profile==FaunaSpecies.MOOSE||profile==FaunaSpecies.SAIGA||profile==FaunaSpecies.REINDEER)),"adult male antler visibility "+id);
             adult.applyCoreSex(individual.sex());
             var animation=FaunaAnimationBridge.contract();
+            var routines=dev.minemods.worldlogic.fauna.animation.FaunaRoutineClips.forSpecies(profile.path());
+            for(var entry:routines.entrySet()){
+                var clipId=FaunaAnimationBridge.routineId(profile.path(),entry.getKey());
+                require(animation.routineClip(id,entry.getKey()).orElseThrow().equals(clipId),"Core species routine routing "+id+"/"+entry.getKey());
+                require(animation.clip(clipId).orElseThrow().equals(entry.getValue()),"Core species routine clip "+clipId);
+                require(animation.play(adult,clipId,1,entry.getValue().lengthTicks()).isEmpty(),"unspawned routine action rejected "+clipId);
+            }
             var expectedClip=FaunaMotionClips.attack(profile.path());
             require(animation.clip(FaunaAnimationBridge.id(profile.path())).equals(expectedClip),"Core action clip registration "+id);
             require(animation.playback(adult).isEmpty(),"unspawned entity has no animation "+id);
