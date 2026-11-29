@@ -10,7 +10,7 @@ import dev.minemods.worldlogic.FaunaRuntime;
 /** Core-owned land ecology. Addons provide immutable species declarations, not duplicate physiology. */
 public final class WorldLogicFauna {
  private WorldLogicFauna(){}
- public static final int API_VERSION=1,API_REVISION=4;
+ public static final int API_VERSION=1,API_REVISION=5;
  public enum Diet{HERBIVORE,OMNIVORE,CARNIVORE}
  public enum Social{HERD,FAMILY,SOLITARY}
  public enum LifeStage{JUVENILE,ADULT,OLD}
@@ -24,6 +24,10 @@ public final class WorldLogicFauna {
  /** Actual registered block IDs. Optional cover is required if supplied; snow cover otherwise only by explicit opt-in. */
  public record ForageSource(ResourceLocation substrate,Optional<ResourceLocation> cover,boolean allowSnow){public ForageSource{Objects.requireNonNull(substrate);Objects.requireNonNull(cover);}}
  public record ForageProfile(Set<ForageSource> sources){public ForageProfile{sources=Set.copyOf(sources);if(sources.isEmpty()||sources.size()>32)throw new IllegalArgumentException("Forage sources");}}
+ /** Actual dropped items; opt-in species use actual food instead of abstract kill satiation. */
+ public record ScavengingProfile(Set<ResourceLocation> items){public ScavengingProfile{items=Set.copyOf(items);if(items.isEmpty()||items.size()>64)throw new IllegalArgumentException("Scavenging items");}}
+ public record FoodSource(ResourceLocation item,int count,boolean reservedByObserver){}
+ public record ShelterProfile(int searchRadius){public ShelterProfile{if(searchRadius<4||searchRadius>12)throw new IllegalArgumentException("Shelter radius");}}
  public record BehaviorProfile(Activity activity,boolean groundForaging,boolean fearPlayers,int territoryRadius,int perceptionRadius){
   public BehaviorProfile{Objects.requireNonNull(activity);if(territoryRadius<16||territoryRadius>128||perceptionRadius<6||perceptionRadius>24)throw new IllegalArgumentException("Behavior range");}
  }
@@ -61,6 +65,10 @@ public final class WorldLogicFauna {
   void registerForage(ResourceLocation species,ForageProfile profile);
   OptionalInt forageReserve(ServerLevel level,BlockPos ground,ResourceLocation species);
   void registerInteractions(ResourceLocation species,InteractionProfile profile);
+  void registerScavenging(ResourceLocation species,ScavengingProfile profile);
+  Optional<FoodSource> scavengeSource(PathfinderMob animal,net.minecraft.world.entity.item.ItemEntity source);
+  void registerShelter(ResourceLocation species,ShelterProfile profile);
+  boolean shelterSite(PathfinderMob animal,BlockPos pos);
   Optional<InteractionSnapshot> interactions(PathfinderMob animal);
   Optional<Profile> profile(ResourceLocation species);
   Optional<Snapshot> snapshot(PathfinderMob animal,UUID observer);
@@ -77,6 +85,10 @@ public final class WorldLogicFauna {
   public OptionalInt forageReserve(ServerLevel level,BlockPos ground){return FaunaRuntime.forageReserve(level,ground);}
   public void registerForage(ResourceLocation species,ForageProfile profile){FaunaRuntime.registerForage(species,profile);}
   public OptionalInt forageReserve(ServerLevel level,BlockPos ground,ResourceLocation species){return FaunaRuntime.forageReserve(level,ground,species);}
+  public void registerScavenging(ResourceLocation species,ScavengingProfile profile){dev.minemods.worldlogic.FaunaResources.registerScavenging(species,profile);}
+  public Optional<FoodSource> scavengeSource(PathfinderMob animal,net.minecraft.world.entity.item.ItemEntity source){return dev.minemods.worldlogic.FaunaResources.source(animal,source);}
+  public void registerShelter(ResourceLocation species,ShelterProfile profile){dev.minemods.worldlogic.FaunaResources.registerShelter(species,profile);}
+  public boolean shelterSite(PathfinderMob animal,BlockPos pos){return dev.minemods.worldlogic.FaunaResources.shelterSite(animal,pos);}
   public void registerInteractions(ResourceLocation species,InteractionProfile profile){dev.minemods.worldlogic.FaunaInteractions.register(species,profile);}
   public Optional<InteractionSnapshot> interactions(PathfinderMob animal){return dev.minemods.worldlogic.FaunaInteractions.snapshot(animal);}
   public Optional<Population> population(ServerLevel level,BlockPos pos,ResourceLocation species){return FaunaRuntime.population(level,pos,species);}

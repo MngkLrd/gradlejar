@@ -29,7 +29,7 @@ final class FaunaChecks{
   }finally{a.discard();b.discard();created.forEach(net.minecraft.world.entity.Entity::discard);saved.forEach((pos,state)->l.setBlock(pos,state,2|16));}
  }
  static void verify(ServerLevel l,Animal a,Animal b){
-  FaunaPopulation.verify(l);FaunaForage.verify(l);
+  FaunaPopulation.verify(l);FaunaForage.verify(l);FaunaResources.verify(l);
   require(FaunaDecision.evaluate(90,10,false,.5,0,0,false,false).best(true,true,false,false)==FaunaDecision.Need.FOOD,"urgent hunger beats rest");
   require(FaunaDecision.evaluate(10,95,true,.5,0,0,false,false).best(true,true,false,false)==FaunaDecision.Need.REST,"rest debt beats food");
   require(FaunaDecision.evaluate(95,95,true,.5,0,0,false,false).best(false,true,false,false)==FaunaDecision.Need.REST,"unavailable food excluded");
