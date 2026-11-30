@@ -65,44 +65,97 @@ class Showcase:
         return int(vals.get("WIDTH", self.width)), int(vals.get("HEIGHT", self.height))
 
     def find_window(self):
-        # Prefer the actual game title, but do not assume GLFW exposes a stable window name.
-        p = run(["xdotool", "search", "--onlyvisible", "--name", "Minecraft"], check=False)
-        ids = [x for x in p.stdout.split() if x.isdigit()]
-        if not ids:
-            p = run(["xdotool", "search", "--onlyvisible", "--name", ".*"], check=False)
-            ids = [x for x in p.stdout.split() if x.isdigit()]
+        display = run(["xdotool", "getdisplaygeometry"], check=False)
+        dm = re.search(r"(\d+)\s+(\d+)", display.stdout)
+        display_size = (int(dm[1]), int(dm[2])) if dm else (0, 0)
+        diagnostics = []
+
+        # Prefer a window owned by the actual NeoForge client process.
+        proc_list = run(["pgrep", "-af", "net.neoforged.devlaunch.Main"], check=False)
+        pids = []
+        for line in proc_list.stdout.splitlines():
+            match = re.match(r"\s*(\d+)\s+", line)
+            if match:
+                pids.append(match[1])
+
+        ids = []
+        for pid in pids:
+            found = run(["xdotool", "search", "--onlyvisible", "--pid", pid], check=False)
+            ids.extend(x for x in found.stdout.splitlines() if x.isdigit())
+
+        # GLFW may expose an empty title, so also inspect visible windows and
+        # the X11 tree. The Xvfb root surface itself is never a game window.
+        for pattern in ("Minecraft", ".*"):
+            found = run(["xdotool", "search", "--onlyvisible", "--name", pattern], check=False)
+            ids.extend(x for x in found.stdout.splitlines() if x.isdigit())
+
+        tree = run(["xwininfo", "-root", "-tree"], check=False).stdout
+        for line in tree.splitlines():
+            match = re.search(r"\b(0x[0-9a-fA-F]+)\b.*?(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", line)
+            if match:
+                ids.append(str(int(match[1], 16)))
+
         candidates = []
-        for wid in ids:
-            q = run(["xdotool", "getwindowgeometry", "--shell", wid], check=False)
-            d = dict(re.findall(r"^(WIDTH|HEIGHT)=(\d+)$", q.stdout, re.M))
-            if not d:
+        for wid in dict.fromkeys(ids):
+            geo = run(["xdotool", "getwindowgeometry", "--shell", wid], check=False)
+            vals = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(\d+)$", geo.stdout, re.M))
+            if not vals:
                 continue
-            w, h = int(d["WIDTH"]), int(d["HEIGHT"])
-            if w < 900 or h < 500:
+            w, h = int(vals["WIDTH"]), int(vals["HEIGHT"])
+            if w < 640 or h < 360:
                 continue
-            title = run(["xdotool", "getwindowname", wid], check=False).stdout.lower()
-            title_score = 1 if "minecraft" in title else 0
-            candidates.append((title_score, w*h, wid, w, h, title))
-        if not candidates:
-            tree = run(["xwininfo", "-root", "-tree"], check=False).stdout
-            for line in tree.splitlines():
-                m = re.search(r"\b(0x[0-9a-fA-F]+)\b.*?(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", line)
-                if not m:
-                    continue
-                wid, w, h = m.group(1), int(m.group(2)), int(m.group(3))
-                if w >= 900 and h >= 500:
-                    title = line.lower()
-                    candidates.append((1 if "minecraft" in title or "java" in title else 0,
-                                       w*h, wid, w, h, title))
+
+            title = run(["xdotool", "getwindowname", wid], check=False).stdout.strip()
+            prop = run(["xprop", "-id", wid, "WM_CLASS", "_NET_WM_PID"], check=False).stdout
+            cls = prop.lower()
+            pid_match = re.search(r"_NET_WM_PID\(CARDINAL\) = (\d+)", prop)
+            pid = pid_match[1] if pid_match else ""
+            score = 0
+            if "minecraft" in title.lower():
+                score += 8
+            if "minecraft" in cls or "java" in cls or "glfw" in cls:
+                score += 5
+            if pid and pid in pids:
+                score += 10
+            if wid in ids[:len(pids)]:
+                score += 3
+            # A full-display window without game identity is almost always
+            # the Xvfb root. Do not select it over a real child window.
+            if display_size != (0, 0) and (w, h) == display_size and score < 5:
+                diagnostics.append(f"rejected display/root window {wid} {w}x{h} title={title!r} {prop.strip()}")
+                continue
+            candidates.append((score, w*h, wid, w, h, title, prop.strip()))
+            diagnostics.append(f"candidate {wid} {w}x{h} score={score} title={title!r} {prop.strip()}")
+
+        (self.out / "x11-windows.txt").write_text(
+            f"display={display_size[0]}x{display_size[1]}\n"
+            + "\n".join(diagnostics) + "\n"
+            + "TREE:\n" + tree,
+            encoding="utf-8",
+        )
         if candidates:
-            _, _, self.wid, self.width, self.height, title = max(candidates)
+            _, _, self.wid, self.width, self.height, title, cls = max(candidates)
             self.gui_w = round(self.width / self.scale)
             self.gui_h = round(self.height / self.scale)
-            self.say(f"Selected X11 game window {self.wid}: {self.width}x{self.height} ({title[:90]})")
+            self.say(f"Selected Minecraft X11 window {self.wid}: {self.width}x{self.height} ({title or cls[:90]})")
             run(["xdotool", "windowfocus", "--sync", self.wid], check=False)
             return True
+        self.say("No separate Minecraft X11 window found; see x11-windows.txt")
         return False
 
+    def resize_window(self):
+        display = run(["xdotool", "getdisplaygeometry"], check=False)
+        match = re.search(r"(\d+)\s+(\d+)", display.stdout)
+        if not match or not self.wid:
+            return
+        target_w, target_h = int(match[1]), int(match[2])
+        run(["xdotool", "windowmove", self.wid, "0", "0"], check=False)
+        run(["xdotool", "windowsize", self.wid, str(target_w), str(target_h)], check=False)
+        time.sleep(2)
+        self.width, self.height = self.geometry()
+        self.gui_w = round(self.width / self.scale)
+        self.gui_h = round(self.height / self.scale)
+        self.say(f"Game window after resize: {self.width}x{self.height}; logical GUI {self.gui_w}x{self.gui_h}")
     def wait_window(self, timeout=420):
         end = time.time() + timeout
         while time.time() < end:
@@ -253,6 +306,7 @@ class Showcase:
                 start_new_session=True,
             )
         self.wait_window()
+        self.resize_window()
         if not self.wait_text("Singleplayer", 240):
             self.capture("startup_screen", "First visible Minecraft client screen")
             raise RuntimeError("Minecraft title screen did not become ready")
