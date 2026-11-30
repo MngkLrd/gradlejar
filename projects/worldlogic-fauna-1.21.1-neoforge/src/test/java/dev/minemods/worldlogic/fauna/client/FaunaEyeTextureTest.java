@@ -23,6 +23,12 @@ public final class FaunaEyeTextureTest {
             if(stream==null)throw new AssertionError("missing atlas: "+name);
             var image=ImageIO.read(stream);
             if(image==null||image.getWidth()!=128||image.getHeight()!=128)throw new AssertionError("atlas dimensions: "+name);
+            if(name.equals("saiga")){
+                var pixels=new java.util.ArrayList<String>();
+                for(int y=v;y<v+h;y++)for(int x=u+d;x<u+d+w;x++)
+                    if(image.getRGB(x,y)==(0xff000000|rgb))pixels.add(x+","+y);
+                System.out.println("SAIGA_EYE_PIXELS="+pixels);
+            }
             if(count(image,u,v+d,d,h,rgb)!=a||count(image,u+d,v+d,w,h,rgb)!=front||count(image,u+d+w,v+d,d,h,rgb)!=b)
                 throw new AssertionError("duplicate or missing pupil: "+name);
         }
