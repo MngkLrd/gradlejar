@@ -326,7 +326,7 @@
       }
     },
     "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/vegetable_soup.png": {
-      "sha256": "7078c6b73098bff7c5fb09035ab5c01c207de867a2f9a8faae615eb89c5c556f",
+      "sha256": "6cfa2358e9f8357709302c5fa2bb55db8d0d04cb5bcc3aa1457761bf9af84701",
       "verdict": "PASS",
       "material_profile": "consumable",
       "references": [
