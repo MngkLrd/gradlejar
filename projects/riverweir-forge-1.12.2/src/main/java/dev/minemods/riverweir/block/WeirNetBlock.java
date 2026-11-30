@@ -72,7 +72,7 @@ public final class WeirNetBlock extends Block {
     }
 
     @Override public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
-        return state.getValue(STAGE) >= 2 ? NULL_AABB : getBoundingBox(state, world, pos);
+        return state.getValue(STAGE) >= 2 ? null : getBoundingBox(state, world, pos);
     }
 
     @Override public boolean isOpaqueCube(IBlockState state) { return false; }
