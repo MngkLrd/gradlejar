@@ -223,7 +223,7 @@ public final class FaunaGeometryContractTest {
             if(attack.isPresent())sampleClip(root,tree,model,rig,attack.get(),false,profile.path()+"/attack");
         }
         if(checkedPoses<1000)throw new AssertionError("animation sample coverage: "+checkedPoses);
-        if(!VISIBLE_OVERLAYS.isEmpty()||!JOINT_GAPS.isEmpty())throw new AssertionError("geometry defects: visibleCoplanar="+VISIBLE_OVERLAYS.size()+" "+VISIBLE_OVERLAYS.entrySet().stream().map(e->e.getKey()+" axis="+e.getValue()).limit(120).toList()+"; jointGaps="+JOINT_GAPS.size()+" "+JOINT_GAPS.stream().limit(40).toList());
+        if(!VISIBLE_OVERLAYS.isEmpty()||!JOINT_GAPS.isEmpty())throw new AssertionError("geometry defects: visibleCoplanar="+VISIBLE_OVERLAYS.size()+" "+VISIBLE_OVERLAYS.entrySet().stream().map(e->e.getKey()+" axis="+e.getValue()).limit(120).toList()+"; jointGaps="+JOINT_GAPS.size()+" "+JOINT_GAPS.stream().limit(100).toList());
         System.out.println("FAUNA_GEOMETRY_CONTRACT_PASSED species=17 poses="+checkedPoses);
     }
 }
