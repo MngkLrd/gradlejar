@@ -114,7 +114,9 @@ class ArtifactDependencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(
             os.environ,{"GITHUB_TOKEN":"test-token","GITHUB_REPOSITORY":"MngkLrd/gradlejar"},clear=True
         ), patch("tools.qa.server.urllib.request.build_opener",return_value=fake):
-            installed=install_dependency(dep,Path(tmp)/"mods")
+            mods=Path(tmp)/"mods"
+            mods.mkdir()
+            installed=install_dependency(dep,mods)
             self.assertEqual(installed.read_bytes(),jar_bytes)
         self.assertEqual(len(fake.requests),2)
         self.assertTrue(fake.requests[0].full_url.endswith("/actions/artifacts/123"))
