@@ -876,7 +876,15 @@ class Showcase:
         self.move(self.width//2,self.height//2)
         run(["xdotool","click","3"])
         time.sleep(2)
-        self.assert_overlay("camp bedroll rest interaction", baseline=baseline)
+        after_rest_click = self.capture_temp()
+        self.assert_gameplay_frame(after_rest_click, "camp bedroll rest interaction")
+        # Camp rest is a server-side stillness session, not a GUI. Its
+        # action-bar confirmation appears above the hotbar.
+        actionbar_diff = self.image_diff(baseline, after_rest_click, (500,700,1100,800))
+        if actionbar_diff < .0008:
+            raise RuntimeError(
+                f"Camp bedroll did not show its rest confirmation (action-bar diff={actionbar_diff:.6f})"
+            )
         self.capture("camp_bedroll_rest_interaction",
                      "Right-click interaction with the two-part camp bedroll at night",
                      ["Camp","Bedroll","Rest"])
