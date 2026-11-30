@@ -62,14 +62,22 @@ public final class GeologyChecks {
   verifyVolcanicRaise(l,bounds);
  }
  private static void verifyVolcanicRaise(ServerLevel l,LevelHeightAccessor bounds){
-  var chunk=fixture(l,bounds,0,0);var pos=new BlockPos.MutableBlockPos();
-  for(int y=81;y<=100;y++)chunk.setBlockState(pos.set(0,y,0),Blocks.AIR.defaultBlockState(),false);
-  Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG));
-  require(chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,0,0)==81,"volcano fixture uses first free heightmap coordinate");
-  require(!VolcanicTerrain.raise(chunk,0,0,81,4,63),"volcano rejects first free heightmap coordinate");
-  require(VolcanicTerrain.raise(chunk,0,0,80,4,63),"volcano raises from last solid surface block");
+  var chunk=surfaceFixture(l,bounds);
+  int firstFree=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,0,0),floor=VolcanicTerrain.surfaceFloor(chunk,0,0);
+  require(firstFree==81&&floor==80,"volcano fixture heightmap first-free="+firstFree+" solid-floor="+floor);
+  require(!VolcanicTerrain.raise(chunk,0,0,firstFree,4,63),"volcano rejects first free heightmap coordinate");
+  require(VolcanicTerrain.raise(chunk,0,0,floor,4,63),"volcano raises from last solid surface block");
   require(chunk.getBlockState(new BlockPos(0,81,0)).is(GroundMaterials.block("volcanic_tuff")),"volcano places tuff above surface");
   require(chunk.getBlockState(new BlockPos(0,82,0)).is(Blocks.BASALT),"volcano places basalt above tuff");
+ }
+ private static ProtoChunk surfaceFixture(ServerLevel l,LevelHeightAccessor bounds){
+  var chunk=new ProtoChunk(new ChunkPos(0,0),UpgradeData.EMPTY,bounds,l.registryAccess().registryOrThrow(Registries.BIOME),null);
+  var pos=new BlockPos.MutableBlockPos();
+  for(int x=0;x<16;x++)for(int z=0;z<16;z++)for(int y=-256;y<=80;y++){
+   pos.set(x,y,z);chunk.setBlockState(pos,(y==-256?Blocks.BEDROCK:y<0?Blocks.DEEPSLATE:Blocks.STONE).defaultBlockState(),false);
+  }
+  Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG));
+  return chunk;
  }
  public static void verifyOres(ServerLevel l){
   var bounds=LevelHeightAccessor.create(-256,768);
