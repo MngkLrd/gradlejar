@@ -38,6 +38,11 @@ public final class SpeciesContractTest {
             check(p.minMoisture()<=p.maxMoisture(),"moisture range");
         }
         check(FaunaEcologyPresets.find("minecraft:wolf").isEmpty(),"no Core-owned species");
+        check(FaunaEcologyPresets.all().values().stream().allMatch(p->p.biomes().stream().anyMatch(b->b.startsWith("minecraft:"))),"every wildlife species has vanilla habitat");
+        check(FaunaEcologyPresets.allowsBiome(FaunaSpecies.RED_DEER.id(),"minecraft:forest"),"red deer natural vanilla forest habitat");
+        check(FaunaEcologyPresets.allowsBiome(FaunaSpecies.AFRICAN_WILD_DOG.id(),"minecraft:savanna"),"wild dog natural vanilla savanna habitat");
+        check(FaunaEcologyPresets.allowsBiome(FaunaSpecies.MUSK_OX.id(),"minecraft:snowy_plains"),"musk ox natural vanilla tundra habitat");
+        check(!FaunaEcologyPresets.allowsBiome(FaunaSpecies.SAIGA.id(),"minecraft:desert"),"saiga rejects unsuitable vanilla desert");
         check(!FaunaEcologyPresets.find(FaunaSpecies.BROWN_BEAR.id()).orElseThrow().taming(),"bear not tameable");
         check(FaunaSpecies.BROWN_BEAR.preyHints().equals(java.util.Set.of("minecraft:rabbit")),"terrestrial-only bear prey");
         try { FaunaEcologyPresets.all().clear(); throw new AssertionError("mutable presets"); }
