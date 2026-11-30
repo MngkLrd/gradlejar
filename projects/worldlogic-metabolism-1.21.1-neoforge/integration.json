@@ -1,0 +1,201 @@
+{
+  "schema": 2,
+  "ecosystem": "worldlogic",
+  "module": "metabolism",
+  "role": "addon",
+  "core_module": "worldlogic",
+  "parent_module": "worldlogic",
+  "target": {
+    "minecraft": "1.21.1",
+    "loader": "neoforge"
+  },
+  "provides": [
+    {
+      "id": "worldlogic:metabolism_physiology",
+      "version": 1,
+      "revision": 9,
+      "domains": [
+        "nutrition",
+        "digestion",
+        "metabolic_energy",
+        "nutrient_deficiencies"
+      ],
+      "entrypoints": [
+        "dev.minemods.metabolism.api.MetabolismApi"
+      ],
+      "documentation": "projects/worldlogic-metabolism-1.21.1-neoforge/README.md",
+      "source_paths": [
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/api/MetabolismApi.java"
+      ],
+      "operations": [
+        {
+          "id": "physiology",
+          "kind": "query",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Immutable diet/energy/recovery/resistance/absorption snapshot."
+        },
+        {
+          "id": "clinical",
+          "kind": "query",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Clinical nutritional factors; Trauma owns medical consequences."
+        },
+        {
+          "id": "energy",
+          "kind": "query",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Current Core stamina, metabolic reserves, fullness, overload and actual recovery."
+        },
+        {
+          "id": "report_food_intake",
+          "kind": "command",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Actual completed non-item meal, validated kcal and nutrients; automatic FOOD/cake excluded."
+        },
+        {
+          "id": "report_water_intake",
+          "kind": "command",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Successful water-only consumption, mB, risk and salinity, bounded deduplicated stamina response."
+        },
+        {
+          "id": "food_profile",
+          "kind": "query",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Edible item serving nutrition and calorie estimate, nullable unknown macros, immutable micronutrients in domain units."
+        },
+        {
+          "id": "resting_recovery",
+          "kind": "query",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Authoritative nutrition-conditioned stationary recovery rate for Core, points per second at 20 TPS."
+        },
+        {
+          "id": "restore_nutrition",
+          "kind": "command",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Trusted admin operation restores nutrition; optionally clears metabolic toxin, never other addon state."
+        },
+        {
+          "id": "organ_inputs",
+          "kind": "query",
+          "entrypoint": "dev.minemods.metabolism.api.MetabolismApi",
+          "semantics": "Actual public Trauma digestive/hepatic inputs, neutral if absent; read-only transient snapshot."
+        }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "id": "worldlogic:survival_physics",
+      "version": 1,
+      "min_revision": 19,
+      "required": false,
+      "status": "implemented",
+      "fallback": "Use the compatible Core 1.5.8 native rest-policy handshake; retain legacy fatigue fallback on older pinned Core."
+    },
+    {
+      "id": "worldlogic:fatigue",
+      "version": 1,
+      "min_revision": 0,
+      "required": false,
+      "status": "implemented",
+      "fallback": "Legacy Core fatigue capability retained for RC22 compatibility; Core 1.5.8 uses worldlogic:survival_physics."
+    },
+    {
+      "id": "worldlogic:hydration_physiology",
+      "version": 1,
+      "min_revision": 0,
+      "required": false,
+      "status": "implemented",
+      "fallback": "Neutral physiology when Hydration unavailable; use vanilla water completion."
+    },
+    {
+      "id": "worldlogic:thermal_status",
+      "version": 1,
+      "min_revision": 0,
+      "required": false,
+      "status": "implemented",
+      "fallback": "Neutral thermal cost without snapshot."
+    },
+    {
+      "id": "worldlogic:trauma_status",
+      "version": 1,
+      "min_revision": 0,
+      "required": false,
+      "status": "implemented",
+      "fallback": "Vanilla health display or unknown measured anatomical HP/min."
+    },
+    {
+      "id": "worldlogic_aqua:food_portion",
+      "version": 1,
+      "min_revision": 0,
+      "required": false,
+      "status": "implemented",
+      "fallback": "Whole catch, invalid or unavailable descriptor never grants invented nutrition. Vanilla and other FOOD unaffected."
+    }
+  ],
+  "features": [
+    {
+      "id": "metabolic_energy",
+      "source_paths": [
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/MetabolicModel.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/Metabolism.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/FoodProfiles.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/api/MetabolismApi.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/WaterIntakeBridge.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/mixin/PlayerFoodMixin.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/mixin/CakeFoodMixin.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/RestRecovery.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/EnvironmentBridge.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/AquaFoodBridge.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/FishNutrition.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/ModelChecks.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/MetabolismSync.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/client/MetabolismScreen.java"
+      ],
+      "provides": [
+        "worldlogic:metabolism_physiology"
+      ],
+      "consumes": [
+        "worldlogic:survival_physics",
+        "worldlogic:fatigue",
+        "worldlogic:hydration_physiology",
+        "worldlogic:thermal_status",
+        "worldlogic:trauma_status",
+        "worldlogic_aqua:food_portion"
+      ],
+      "integration_review": "Core 1.5.8 publishes worldlogic:survival_physics v1 rev19. RestRecovery checks the public usesMetabolicRestRecovery(ServerPlayer) handshake and yields supplemental recovery when Core owns the native policy; legacy fatigue fallback remains for older providers. Core remains the sole stamina-state owner: no second pool and no additional exertion debit. Metabolism 0.9.6 separates digestive throughput from absorption penalties and applies hydration/toxin penalties once. Emergency recovery only processes calories already queued in the stomach; it creates no calories, does not heal Trauma organs or HP, and fades continuously as reserves recover. Model regression covers severe organ dysfunction, dehydration, toxins, cold-body thermal cost, recovery from queued food and the no-food negative. Joint Core 1.5.8 + Metabolism 0.9.6 server pack is declared in tools/qa/packs/worldlogic-metabolism.json; execution and graphical client QA remain pending."
+    },
+    {
+      "id": "dashboard",
+      "source_paths": [
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/client/MetabolismScreen.java",
+        "projects/worldlogic-metabolism-1.21.1-neoforge/src/main/java/dev/minemods/metabolism/MetabolismSync.java"
+      ],
+      "provides": [],
+      "consumes": [
+        "worldlogic:fatigue",
+        "worldlogic:trauma_status"
+      ],
+      "integration_review": "Native WorldLogic style retained. Uses actual Core stamina and medical snapshots, no private peer rendering dependency.",
+      "no_public_surface_reason": "Client presentation of public domain snapshots only."
+    }
+  ],
+  "tests": [
+    {
+      "id": "metabolism.server.contract",
+      "capabilities": [
+        "worldlogic:metabolism_physiology",
+        "worldlogic:fatigue",
+        "worldlogic:hydration_physiology",
+        "worldlogic:thermal_status",
+        "worldlogic:trauma_status",
+        "worldlogic_aqua:food_portion"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-metabolism.json",
+      "status": "implemented"
+    }
+  ],
+  "integration_review": " Energy resilience 0.9.6 separates digestion throughput from absorption penalties so hydration, toxin and meal comfort are not multiplied twice. Critical-energy buffer only processes queued food and preserves the food's intrinsic absorption; severe organ dysfunction no longer creates a permanent no-digestion softlock. Thermal body-temperature cost remains capped and visible. Legacy Core fatigue capability is optional; current Core 1.5.8 survival_physics v1 rev19 is recognized as the preferred native rest policy. The build profile's exact RC22 runtime pin is retained for legacy QA; Core 1.5.8 joint runtime remains separately verified."
+}
