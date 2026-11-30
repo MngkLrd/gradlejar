@@ -16,6 +16,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.client.util.ITooltipFlag;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraft.util.text.translation.I18n;
 import java.util.List;
 
@@ -75,6 +77,7 @@ public final class NetRollItem extends Item {
         return EnumActionResult.SUCCESS;
     }
 
+    @SideOnly(Side.CLIENT)
     @Override
     public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag flag) {
         tooltip.add(I18n.format("tooltip.riverweir.dimensions_tier", 4, tier.panelHeight));
