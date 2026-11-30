@@ -380,7 +380,7 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition chest = root.addOrReplaceChild("chest",CubeListBuilder.create().texOffs(43,0).addBox(-3,-4,-3,6,7,5,new CubeDeformation(-0.02f,0,0)),PartPose.offset(0,13,-4));
         PartDefinition neck = root.addOrReplaceChild("neck",CubeListBuilder.create().texOffs(66,0).addBox(-2,-4,-2,4,7,4),PartPose.offsetAndRotation(0,12,-6,0.2f,0,0));
         PartDefinition head = neck.addOrReplaceChild("head",CubeListBuilder.create().texOffs(83,0).addBox(-2,-2,-3,4,5,5,new CubeDeformation(-0.05f,0,0)),PartPose.offsetAndRotation(0,-3,-2,-0.2f,0,0));
-        PartDefinition nose = head.addOrReplaceChild("nose",CubeListBuilder.create().texOffs(102,0).addBox(-2,-1,-3,4,4,4,new CubeDeformation(-0.1f,0,0)),PartPose.offsetAndRotation(0,1,-3,0.25f,0,0));
+        PartDefinition nose = head.addOrReplaceChild("nose",CubeListBuilder.create().texOffs(102,0).addBox(-2,-1,-3,4,4,4,new CubeDeformation(-0.1f,-0.5f,0)),PartPose.offsetAndRotation(0,2.1f,-3,0.18f,0,0));
         PartDefinition ear_l = head.addOrReplaceChild("ear_l",CubeListBuilder.create().texOffs(119,0).addBox(0,-3,-1,2,3,1,new CubeDeformation(0.16f,0,0)),PartPose.offsetAndRotation(2,-1,0,0,0,0.75f));
         PartDefinition ear_r = head.addOrReplaceChild("ear_r",CubeListBuilder.create().texOffs(0,21).addBox(-2,-3,-1,2,3,1,new CubeDeformation(0.16f,0,0)),PartPose.offsetAndRotation(-2,-1,0,0,0,-0.75f));
         PartDefinition antler_l = head.addOrReplaceChild("antler_l",CubeListBuilder.create().texOffs(7,21).addBox(0,-4,0,1,4,1),PartPose.offsetAndRotation(1,-2,1,0.08f,0,0.15f));
