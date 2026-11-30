@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
     name = RiverWeirMod.NAME,
     version = RiverWeirMod.VERSION,
     acceptedMinecraftVersions = "[1.12.2]",
-    dependencies = "required-after:forge@[14.23.5.2838,);required-after:tfc@[1.7.23.181,)"
+    dependencies = "required-after:forge@[14.23.5.2859,);required-after:tfc@[1.7.23.181,)"
 )
 public final class RiverWeirMod {
     public static final String ID = "riverweir";
