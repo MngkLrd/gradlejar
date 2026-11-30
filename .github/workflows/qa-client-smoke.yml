@@ -19,7 +19,7 @@ permissions:
   contents: read
 concurrency:
   group: sleepdebt-visual-capture-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   dev-client:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
