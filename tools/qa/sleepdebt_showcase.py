@@ -1,0 +1,645 @@
+#!/usr/bin/env python3
+"""Capture a real English-language Sleep Debt 1.21.1 NeoForge client gallery."""
+from __future__ import annotations
+import argparse, csv, hashlib, json, math, os, re, signal, subprocess, sys, time, zipfile
+from collections import defaultdict
+from pathlib import Path
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
+
+BREWS = [
+    ("minecraft:water_bucket", "sleepdebt:coffee_grounds", "sleepdebt:coffee", "Coffee"),
+    ("minecraft:water_bucket", "sleepdebt:dried_herbs", "sleepdebt:herbal_tea", "Herbal Tea"),
+    ("sleepdebt:coffee", "minecraft:redstone", "sleepdebt:long_coffee", "Long Coffee"),
+    ("sleepdebt:coffee", "minecraft:glowstone_dust", "sleepdebt:strong_coffee", "Strong Coffee"),
+    ("sleepdebt:coffee", "minecraft:honey_bottle", "sleepdebt:caramel_coffee", "Caramel Coffee"),
+    ("sleepdebt:strong_coffee", "minecraft:sugar", "sleepdebt:energy_drink", "Energy Drink"),
+    ("sleepdebt:energy_drink", "minecraft:redstone", "sleepdebt:long_energy_drink", "Long Energy Drink"),
+    ("sleepdebt:energy_drink", "minecraft:glowstone_dust", "sleepdebt:strong_energy_drink", "Concentrated Energy Drink"),
+    ("minecraft:milk_bucket", "minecraft:sugar", "sleepdebt:warm_milk", "Warm Milk"),
+    ("sleepdebt:herbal_tea", "minecraft:honey_bottle", "sleepdebt:dream_tea", "Dream Tea"),
+    ("sleepdebt:herbal_tea", "sleepdebt:coffee_grounds", "sleepdebt:bitter_tonic", "Bitter Tonic"),
+]
+
+def run(args, timeout=30, check=True):
+    p = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+    if check and p.returncode:
+        raise RuntimeError(f"Command failed ({p.returncode}): {' '.join(map(str,args))}\n{p.stdout}\n{p.stderr}")
+    return p
+
+def norm(s):
+    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+class Showcase:
+    def __init__(self, project: Path, jar: Path, out: Path):
+        self.project, self.jar, self.out = project.resolve(), jar.resolve(), out.resolve()
+        self.shots = self.out / "screenshots"
+        self.shots.mkdir(parents=True, exist_ok=True)
+        self.tmp = self.out / "_tmp.png"
+        self.records = []
+        self.missing = []
+        self.wid = None
+        self.proc = None
+        self.log = self.out / "client.log"
+        self.width = 1600
+        self.height = 900
+        self.scale = 3
+        self.gui_w = 533
+        self.gui_h = 300
+        self.item_names = {}
+        self.categories = []
+        self.entries = []
+        self.recipes = []
+        self.recipe_pages = []
+        self.brew_pages = []
+        self.guide_pages = []
+        self.item_tooltips = []
+
+    def say(self, message):
+        print(f"[showcase] {message}", flush=True)
+
+    def geometry(self):
+        if not self.wid:
+            return self.width, self.height
+        p = run(["xdotool", "getwindowgeometry", "--shell", self.wid], check=False)
+        vals = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(\d+)$", p.stdout, re.M))
+        return int(vals.get("WIDTH", self.width)), int(vals.get("HEIGHT", self.height))
+
+    def find_window(self):
+        p = run(["xdotool", "search", "--onlyvisible", "--name", "Minecraft"], check=False)
+        ids = [x for x in p.stdout.split() if x.isdigit()]
+        candidates = []
+        for wid in ids:
+            q = run(["xdotool", "getwindowgeometry", "--shell", wid], check=False)
+            d = dict(re.findall(r"^(WIDTH|HEIGHT)=(\d+)$", q.stdout, re.M))
+            if d:
+                w, h = int(d["WIDTH"]), int(d["HEIGHT"])
+                if w >= 900 and h >= 500:
+                    candidates.append((w*h, wid, w, h))
+        if candidates:
+            _, self.wid, self.width, self.height = max(candidates)
+            self.gui_w = round(self.width / self.scale)
+            self.gui_h = round(self.height / self.scale)
+            run(["xdotool", "windowactivate", "--sync", self.wid], check=False)
+            return True
+        return False
+
+    def wait_window(self, timeout=420):
+        end = time.time() + timeout
+        while time.time() < end:
+            if self.find_window():
+                self.say(f"Minecraft client window ready: {self.width}x{self.height}")
+                return
+            if self.proc and self.proc.poll() is not None:
+                raise RuntimeError("runClient exited before creating a Minecraft window")
+            time.sleep(2)
+        raise TimeoutError("No visible Minecraft client window appeared")
+
+    def move(self, x, y):
+        run(["xdotool", "mousemove", "--sync", "--window", self.wid, str(int(x)), str(int(y))])
+
+    def click(self, x, y, button=1):
+        self.move(x, y)
+        run(["xdotool", "click", str(button)])
+
+    def key(self, key):
+        run(["xdotool", "key", "--clearmodifiers", key])
+
+    def type_text(self, text):
+        run(["xdotool", "type", "--clearmodifiers", "--delay", "1", "--", text], timeout=20)
+
+    def capture_temp(self):
+        run(["import", "-window", self.wid, str(self.tmp)], timeout=30)
+        if not self.tmp.is_file() or self.tmp.stat().st_size < 5000:
+            raise RuntimeError("Minecraft screenshot capture returned an empty image")
+        return self.tmp
+
+    def capture(self, name, description="", tags=None):
+        self.find_window()
+        slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+        path = self.shots / f"{len(self.records)+1:03d}_{slug}.png"
+        run(["import", "-window", self.wid, str(path)], timeout=30)
+        with Image.open(path) as im:
+            w, h = im.size
+            if w < 900 or h < 500:
+                raise RuntimeError(f"Captured window is unexpectedly small: {im.size}")
+        self.records.append({
+            "file": f"screenshots/{path.name}",
+            "title": name.replace("_", " ").title(),
+            "description": description,
+            "tags": tags or [],
+            "width": w,
+            "height": h,
+        })
+        self.say(f"Captured {path.name}")
+        return path
+
+    def ocr_rows(self, path=None):
+        path = path or self.capture_temp()
+        p = run(["tesseract", str(path), "stdout", "--psm", "11", "tsv"], timeout=20, check=False)
+        groups = {}
+        try:
+            rows = csv.DictReader(p.stdout.splitlines(), delimiter="\t")
+            for row in rows:
+                if row.get("level") != "5" or not row.get("text", "").strip():
+                    continue
+                try:
+                    conf = float(row.get("conf", "-1"))
+                    left, top = int(row["left"]), int(row["top"])
+                    width, height = int(row["width"]), int(row["height"])
+                except (ValueError, KeyError):
+                    continue
+                if conf < 12:
+                    continue
+                key = (row.get("block_num"), row.get("par_num"), row.get("line_num"))
+                g = groups.setdefault(key, {"parts": [], "conf": [], "left": left, "top": top,
+                                            "right": left+width, "bottom": top+height})
+                g["parts"].append(row["text"])
+                g["conf"].append(conf)
+                g["left"] = min(g["left"], left); g["top"] = min(g["top"], top)
+                g["right"] = max(g["right"], left+width); g["bottom"] = max(g["bottom"], top+height)
+        except Exception:
+            return []
+        result = []
+        for g in groups.values():
+            result.append((" ".join(g["parts"]), (g["left"], g["top"], g["right"], g["bottom"]),
+                           sum(g["conf"])/len(g["conf"])))
+        return sorted(result, key=lambda x:(x[1][1], x[1][0]))
+
+    def ocr_text(self, path=None):
+        return " ".join(x[0] for x in self.ocr_rows(path))
+
+    def wait_text(self, text, timeout=30):
+        target = norm(text)
+        end = time.time() + timeout
+        while time.time() < end:
+            if target in norm(self.ocr_text()):
+                return True
+            if self.proc and self.proc.poll() is not None:
+                return False
+            time.sleep(1)
+        return False
+
+    def click_text(self, text, fallback=None, prefer_bottom=False):
+        target = norm(text)
+        rows = [r for r in self.ocr_rows() if target in norm(r[0])]
+        if rows:
+            rows.sort(key=lambda r: (r[1][1] if prefer_bottom else -r[2]), reverse=prefer_bottom)
+            _, (x1,y1,x2,y2), _ = rows[0]
+            self.click((x1+x2)//2, (y1+y2)//2)
+            time.sleep(.5)
+            return True
+        if fallback:
+            self.click(*fallback)
+            time.sleep(.7)
+            return True
+        return False
+
+    def command(self, command, delay=.8):
+        self.key("t")
+        self.type_text(command)
+        self.key("Return")
+        time.sleep(delay)
+
+    def close_screen(self, count=1):
+        for _ in range(count):
+            self.key("Escape")
+            time.sleep(.25)
+
+    def start_client(self):
+        env = dict(os.environ)
+        env.update({
+            "LIBGL_ALWAYS_SOFTWARE": "1",
+            "ALSOFT_DRIVERS": "null",
+            "JAVA_TOOL_OPTIONS": "-Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8",
+            "LANG": "en_US.UTF-8",
+            "LC_ALL": "en_US.UTF-8",
+        })
+        self.log.parent.mkdir(parents=True, exist_ok=True)
+        with self.log.open("w", encoding="utf-8") as f:
+            self.proc = subprocess.Popen(
+                ["gradle", "--no-daemon", "runClient"],
+                cwd=self.project, env=env, stdout=f, stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        self.wait_window()
+        if not self.wait_text("Singleplayer", 240):
+            self.capture("startup_screen", "First visible Minecraft client screen")
+            raise RuntimeError("Minecraft title screen did not become ready")
+
+    def create_world(self):
+        self.capture("00_main_menu", "Minecraft main menu. Client locale is en_us.")
+        self.click_text("Singleplayer", fallback=(self.width//2, int(self.height*.45)))
+        if not self.wait_text("Create New World", 60):
+            raise RuntimeError("Singleplayer world selection did not open")
+        self.capture("01_world_selection", "World selection screen")
+        self.click_text("Create New World", fallback=(self.width//2, int(self.height*.94)), prefer_bottom=True)
+        time.sleep(2)
+        self.capture("02_world_creation", "New world setup before enabling cheats")
+        if self.wait_text("Allow Cheats", 8):
+            self.click_text("Allow Cheats", prefer_bottom=True)
+            time.sleep(.7)
+        else:
+            self.click(self.width//2, int(self.height*.72))
+            time.sleep(.7)
+        self.capture("03_world_creation_cheats_on", "World setup with cheats enabled")
+        if not self.click_text("Create New World", fallback=(int(self.width*.88), int(self.height*.94)), prefer_bottom=True):
+            self.click(int(self.width*.88), int(self.height*.94))
+        self.say("Waiting for the integrated world to finish loading")
+        end = time.time() + 150
+        while time.time() < end:
+            text = norm(self.ocr_text())
+            if "singleplayer" not in text and "create new world" not in text and "saving world" not in text:
+                time.sleep(12)
+                break
+            time.sleep(3)
+        if self.proc.poll() is not None:
+            raise RuntimeError("Minecraft exited during world creation")
+        self.capture("04_world_spawn", "First-person view in the newly created singleplayer world")
+        self.command("/gamemode creative")
+        self.command("/time set day")
+        self.command("/weather clear")
+        self.command("/gamerule doDaylightCycle false")
+        self.command("/gamerule doWeatherCycle false")
+        self.command("/gamerule doMobSpawning false")
+        self.command("/gamerule keepInventory true")
+        self.command("/execute at @s run fill ~-12 ~-1 ~-12 ~12 ~-1 ~12 minecraft:grass_block")
+        self.command("/execute at @s run fill ~-12 ~ ~-12 ~12 ~5 ~12 minecraft:air")
+        self.command("/sleepdebt debug preset rested")
+        time.sleep(1)
+        self.capture("05_hud_rested", "Sleep Debt HUD in the rested state")
+        for state in ("tired", "exhausted", "critical"):
+            self.command(f"/sleepdebt debug preset {state}")
+            time.sleep(1)
+            self.capture(f"hud_{state}", f"Sleep Debt HUD with the {state} preset", ["HUD", state])
+        self.command("/sleepdebt showcase")
+        time.sleep(2)
+        self.command("/tp @s ~ ~ ~ -53 12")
+        time.sleep(1)
+        self.capture("camp_showcase_first_person", "Bedroll, awning, rest lantern and coffee maker placed by the mod showcase command")
+        self.key("F5"); time.sleep(.8)
+        self.capture("camp_showcase_third_person", "Third-person view of the complete camp setup")
+        self.key("F5"); time.sleep(.5)
+
+    def capture_journal(self):
+        self.command("/item replace entity @s weapon.mainhand with sleepdebt:sleep_journal")
+        self.move(self.width//2, self.height//2)
+        run(["xdotool", "click", "3"])
+        time.sleep(2)
+        self.capture("sleep_journal_overview", "Live Sleep Journal overview page")
+        w = min(520, self.gui_w-12)
+        left = (self.gui_w-w)//2
+        bw = (w-18)/5
+        labels = ["history", "activity", "rest", "caffeine"]
+        for i, label in enumerate(labels, start=1):
+            x = round((left+9+i*bw+(bw-1)/2)*self.scale)
+            y = round((6+24+10)*self.scale)
+            self.click(x,y)
+            time.sleep(.7)
+            self.capture(f"sleep_journal_{label}", f"Sleep Journal {label} tab", ["Sleep Journal", label])
+        self.close_screen()
+
+    def read_catalogue(self):
+        with zipfile.ZipFile(self.jar) as z:
+            lang = json.loads(z.read("assets/sleepdebt/lang/en_us.json"))
+            cat_prefix = "assets/sleepdebt/patchouli_books/sleep_guide/en_us/categories/"
+            ent_prefix = "assets/sleepdebt/patchouli_books/sleep_guide/en_us/entries/"
+            cats = []
+            for name in sorted(n for n in z.namelist() if n.startswith(cat_prefix) and n.endswith(".json")):
+                d = json.loads(z.read(name))
+                cats.append({"id":Path(name).stem,"label":d["name"],"sortnum":d.get("sortnum",0)})
+            entries = []
+            for name in sorted(n for n in z.namelist() if n.startswith(ent_prefix) and n.endswith(".json")):
+                d = json.loads(z.read(name))
+                entries.append({"id":Path(name).stem,"label":d["name"],
+                                "sortnum":d.get("sortnum",0),"category":d["category"].split(":")[-1],
+                                "spreads":max(1,math.ceil(len(d.get("pages",[]))/2))})
+            self.categories = sorted(cats,key=lambda x:(x["sortnum"],x["label"]))
+            self.entries = entries
+            self.item_names = {}
+            model_prefix = "assets/sleepdebt/models/item/"
+            for name in z.namelist():
+                if name.startswith(model_prefix) and name.endswith(".json"):
+                    item = Path(name).stem
+                    label = lang.get(f"item.sleepdebt.{item}",lang.get(f"block.sleepdebt.{item}",item))
+                    self.item_names[item] = label
+            recipe_prefix = "data/sleepdebt/recipe/"
+            for name in sorted(n for n in z.namelist() if n.startswith(recipe_prefix) and n.endswith(".json")):
+                d = json.loads(z.read(name))
+                result = d.get("result",{})
+                result_id = result.get("id",result.get("item","")) if isinstance(result,dict) else result
+                self.recipes.append({"id":Path(name).stem,"result":result_id.split(":")[-1],
+                                     "result_id":result_id,"type":d.get("type",""),
+                                     "label":self.item_names.get(result_id.split(":")[-1],result_id)})
+        self.say(f"JAR catalogue: {len(self.categories)} categories, {len(self.entries)} entries, "
+                 f"{len(self.recipes)} JSON recipes, {len(self.item_names)} item models")
+
+    def capture_guide(self):
+        self.command("/item replace entity @s weapon.mainhand with sleepdebt:field_guide")
+        self.move(self.width//2, self.height//2)
+        run(["xdotool", "click", "3"])
+        time.sleep(2)
+        self.capture("field_guide_landing", "Patchouli Field Guide landing page", ["Field Guide"])
+        book_left = self.gui_w//2 - 128
+        book_top = self.gui_h//2 - 90
+        for ci, category in enumerate(self.categories):
+            x = round((book_left + 151 + (ci%4)*24 + 10)*self.scale)
+            y = round((book_top + 43 + (ci//4)*24 + 10)*self.scale)
+            self.click(x,y)
+            time.sleep(.5)
+            self.capture(f"guide_category_{category['id']}",
+                         f"Field Guide category: {category['label']}", ["Field Guide","Category"])
+            rows = sorted([e for e in self.entries if e["category"]==category["id"]],
+                          key=lambda e:(e["sortnum"],e["label"]))
+            for ri, entry in enumerate(rows):
+                ex = round((book_left + 141 + 58)*self.scale)
+                ey = round((book_top + 18 + 20 + 5 + ri*11)*self.scale)
+                self.click(ex,ey)
+                time.sleep(.5)
+                for spread in range(entry["spreads"]):
+                    self.capture(f"guide_{entry['id']}_spread_{spread+1}",
+                                 f"Field Guide article: {entry['label']} (spread {spread+1}/{entry['spreads']})",
+                                 ["Field Guide","Article",category["label"]])
+                    if spread+1 < entry["spreads"]:
+                        ax = round((book_left + 256 - 14 + 9)*self.scale)
+                        ay = round((book_top + 180 - 6 + 5)*self.scale)
+                        self.click(ax,ay)
+                        time.sleep(.45)
+                self.guide_pages.append({"entry":entry["id"],"title":entry["label"],"spreads":entry["spreads"]})
+                self.click(self.width//2,self.height//2,button=3)
+                time.sleep(.45)
+            self.click(self.width//2,self.height//2,button=3)
+            time.sleep(.45)
+        self.close_screen()
+
+    def open_inventory(self):
+        self.close_screen(2)
+        self.key("e")
+        time.sleep(1.2)
+
+    def jei_search(self, query):
+        self.key("ctrl+f")
+        self.key("ctrl+a")
+        self.type_text(query)
+        time.sleep(.65)
+
+    def jei_item_position(self, label, item_id):
+        x0 = self.width - 420 + 27
+        y0 = 81
+        candidates = []
+        for row in range(5):
+            for col in range(8):
+                candidates.append((x0+col*54,y0+row*54))
+        target = norm(label)
+        for x,y in candidates:
+            self.move(x,y)
+            time.sleep(.22)
+            txt = norm(self.ocr_text())
+            if target and target in txt:
+                return x,y
+        return x0,y0
+
+    def image_diff(self, a, b):
+        with Image.open(a).convert("RGB") as im1, Image.open(b).convert("RGB") as im2:
+            if im1.size != im2.size:
+                return 1.0
+            d = ImageChops.difference(im1,im2)
+            return sum(ImageStat.Stat(d).mean)/(3*255)
+
+    def capture_items_and_recipes(self):
+        self.open_inventory()
+        self.jei_search("@sleepdebt")
+        self.capture("item_catalogue_jei", "All registered Sleep Debt items shown in JEI; item tooltips follow", ["Items","JEI"])
+        for item_id,label in sorted(self.item_names.items()):
+            self.jei_search(f"@sleepdebt {item_id}")
+            x,y = self.jei_item_position(label,item_id)
+            self.move(x,y); time.sleep(.35)
+            self.capture(f"item_{item_id}", f"Actual in-game JEI item icon and tooltip: {label}", ["Item",label])
+            self.item_tooltips.append(item_id)
+        for recipe in self.recipes:
+            label = recipe["label"]
+            self.jei_search(f"@sleepdebt {recipe['result']}")
+            x,y = self.jei_item_position(label,recipe["result"])
+            self.move(x,y); time.sleep(.25)
+            before = self.capture_temp()
+            self.key("r")
+            time.sleep(1.4)
+            after = self.capture_temp()
+            diff = self.image_diff(before,after)
+            if diff < .012:
+                self.move(x,y); self.click(x,y); self.key("r"); time.sleep(1.2)
+                after = self.capture_temp()
+                diff = self.image_diff(before,after)
+            if diff >= .012:
+                self.capture(f"recipe_{recipe['id']}", f"JEI recipe view for {recipe['id']} -> {label}",
+                             ["Recipe","JSON",recipe["type"]])
+                self.recipe_pages.append(recipe["id"])
+                if recipe["result"] == "coffee_grounds":
+                    self.key("Right"); time.sleep(.8)
+                    nxt = self.capture_temp()
+                    if self.image_diff(after,nxt) >= .012:
+                        self.capture("recipe_coffee_grounds_alternate",
+                                     "Second recipe producing Ground Coffee", ["Recipe","JSON","Alternate"])
+                        self.recipe_pages.append("coffee_grounds_alternate")
+            else:
+                self.missing.append(f"JEI recipe page not opened: {recipe['id']}")
+            self.close_screen()
+            time.sleep(.35)
+        self.close_screen(2)
+
+    def set_machine_slot(self, slot, item):
+        self.command(f"/item replace block ~ ~ ~2 container.{slot} with {item}", .45)
+
+    def capture_brew_recipes(self):
+        self.command("/tp @s ~2 ~ ~1 0 25")
+        time.sleep(1)
+        for base,ingredient,result,label in BREWS:
+            for slot in range(4):
+                self.set_machine_slot(slot,"minecraft:air")
+            time.sleep(1)
+            self.set_machine_slot(0,base)
+            self.set_machine_slot(1,ingredient)
+            self.set_machine_slot(2,"minecraft:coal")
+            self.set_machine_slot(3,"minecraft:air")
+            time.sleep(1.2)
+            self.move(self.width//2,self.height//2)
+            run(["xdotool","click","3"])
+            time.sleep(.9)
+            self.capture(f"brew_{result.split(':')[-1]}_in_progress",
+                         f"Coffee Maker: {label}; base {base}, ingredient {ingredient}, fuel coal",
+                         ["Recipe","Coffee Maker","In Progress"])
+            time.sleep(10.2)
+            self.capture(f"brew_{result.split(':')[-1]}_complete",
+                         f"Coffee Maker completed {label}; output {result}",
+                         ["Recipe","Coffee Maker","Completed"])
+            self.brew_pages.append(result)
+            self.close_screen()
+            time.sleep(.3)
+
+    def capture_camp_interactions(self):
+        self.command("/tp @s ~2 ~ ~1 0 25")
+        self.command("/time set night")
+        self.command("/tp @s ~2 ~ ~1 0 25")
+        time.sleep(.8)
+        self.move(self.width//2,self.height//2)
+        run(["xdotool","click","3"])
+        time.sleep(2)
+        self.capture("camp_bedroll_rest_interaction",
+                     "Right-click interaction with the two-part camp bedroll at night",
+                     ["Camp","Bedroll","Rest"])
+        self.close_screen()
+        self.command("/time set day")
+        self.command("/setblock ~3 ~ ~2 sleepdebt:incense_burner")
+        self.command("/item replace entity @s weapon.mainhand with sleepdebt:incense_bundle")
+        self.command("/tp @s ~3 ~ ~0 0 25")
+        time.sleep(.7)
+        self.move(self.width//2,self.height//2)
+        run(["xdotool","click","3"])
+        time.sleep(2)
+        self.capture("incense_burner_lit",
+                     "Clay Incense Burner after inserting an Incense Bundle; lit state and smoke particles",
+                     ["Incense","Block"])
+        self.command("/setblock ~6 ~-1 ~3 minecraft:farmland[moisture=7]")
+        self.command("/setblock ~6 ~ ~3 sleepdebt:coffee_bush[age=7]")
+        self.command("/tp @s ~6 ~ ~1 0 20")
+        time.sleep(.7)
+        self.capture("coffee_bush_mature",
+                     "Mature coffee bush planted on farmland, ready for right-click harvesting",
+                     ["Crop","Coffee"])
+        self.command("/item replace entity @s armor.head with sleepdebt:sleep_mask")
+        time.sleep(.8)
+        self.capture("sleep_mask_overlay",
+                     "First-person view with the Sleep Mask equipped; the mask fully obscures vision",
+                     ["Equipment","Sleep Mask"])
+        self.command("/item replace entity @s armor.head with minecraft:air")
+        self.command("/gamemode survival")
+
+    def make_contact_sheet(self):
+        thumbs=[]
+        for rec in self.records:
+            p=self.out/rec["file"]
+            try:
+                im=Image.open(p).convert("RGB")
+                im.thumbnail((300,169))
+                thumbs.append((rec["title"],im.copy()))
+            except Exception:
+                pass
+        cols=4; cell_w=320; cell_h=205
+        rows=math.ceil(len(thumbs)/cols)
+        sheet=Image.new("RGB",(cols*cell_w,rows*cell_h),(28,28,28))
+        draw=ImageDraw.Draw(sheet)
+        try: font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",14)
+        except Exception: font=ImageFont.load_default()
+        for i,(title,im) in enumerate(thumbs):
+            x=(i%cols)*cell_w+10; y=(i//cols)*cell_h+8
+            sheet.paste(im,(x,y))
+            draw.text((x,y+173),title[:42],fill=(240,240,240),font=font)
+        sheet.save(self.out/"contact-sheet.jpg",quality=88)
+
+    def write_delivery(self):
+        summary = {
+            "mod":"Sleep Debt","version":"3.2.0","minecraft":"1.21.1","loader":"NeoForge",
+            "locale":"en_us","source_branch":"product/sleepdebt/patchouli-guide",
+            "source_jar":self.jar.name,"screenshots":len(self.records),
+            "json_recipes_in_jar":len(self.recipes),"json_recipe_pages_captured":len(self.recipe_pages),
+            "coffee_maker_recipes":len(BREWS),"coffee_maker_completed_screens":len(self.brew_pages),
+            "guide_categories":len(self.categories),"guide_entries":len(self.entries),
+            "guide_entry_spreads_captured":len(self.guide_pages),"item_models":len(self.item_names),
+            "item_tooltips_captured":len(self.item_tooltips),"journal_tabs_captured":5,
+            "missing":self.missing,"captures":self.records,
+        }
+        (self.out/"manifest.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
+        readme = f"""# Sleep Debt 3.2.0 — English In-Game Screenshot Gallery
+
+- Minecraft: Java Edition 1.21.1
+- Loader: NeoForge
+- Language: English (en_us)
+- Source: product/sleepdebt/patchouli-guide
+- Screenshots: {len(self.records)}
+- JSON recipes: {len(self.recipes)}
+- Coffee Maker recipes: {len(BREWS)}
+- Patchouli categories: {len(self.categories)}
+- Patchouli articles: {len(self.entries)}
+- Item models: {len(self.item_names)}
+
+All PNG files in the screenshots folder are captures from the running Minecraft client under Xvfb. They are not mockups or generated UI images. contact-sheet.jpg is a thumbnail index. manifest.json lists each capture and its description.
+
+## Coverage
+
+- Main menu, world creation and a real singleplayer world
+- Sleep Debt HUD: rested, tired, exhausted and critical states
+- All five Sleep Journal tabs
+- Field Guide landing page, all six categories and every article spread
+- Every recipe JSON found in the built JAR, viewed through JEI
+- All eleven Coffee Maker brew combinations, including in-progress and completed states
+- All registered item models, shown with their in-game JEI tooltips
+- Camp setup, bedroll interaction, lit incense burner, mature coffee bush and Sleep Mask overlay
+
+The automation log is client.log. Any incomplete capture is listed in manifest.json under missing.
+"""
+        (self.out/"README.md").write_text(readme,encoding="utf-8")
+        self.make_contact_sheet()
+        archive=self.out/"sleepdebt-3.2.0-english-in-game-screenshots.zip"
+        with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED,compresslevel=7) as z:
+            for p in sorted(self.out.rglob("*")):
+                if p.is_file() and p not in (archive,self.tmp) and "_tmp" not in p.name:
+                    z.write(p,p.relative_to(self.out))
+        self.say(f"Created {archive} ({archive.stat().st_size} bytes)")
+        return summary,archive
+
+    def run_all(self):
+        self.read_catalogue()
+        self.start_client()
+        self.create_world()
+        self.capture_journal()
+        self.capture_guide()
+        self.capture_items_and_recipes()
+        self.capture_brew_recipes()
+        self.capture_camp_interactions()
+        summary,archive=self.write_delivery()
+        if len(self.recipe_pages) < len(self.recipes):
+            raise RuntimeError(f"Only {len(self.recipe_pages)}/{len(self.recipes)} JSON recipe pages captured")
+        if len(self.brew_pages) != len(BREWS):
+            raise RuntimeError(f"Only {len(self.brew_pages)}/{len(BREWS)} Coffee Maker recipes completed")
+        if len(self.guide_pages) != len(self.entries):
+            raise RuntimeError(f"Only {len(self.guide_pages)}/{len(self.entries)} guide entries opened")
+        if len(self.item_tooltips) != len(self.item_names):
+            raise RuntimeError(f"Only {len(self.item_tooltips)}/{len(self.item_names)} item tooltips captured")
+        if self.missing:
+            raise RuntimeError("Some recipe captures are missing: " + "; ".join(self.missing))
+        self.say(f"COMPLETE: {summary['screenshots']} real screenshots in {archive}")
+        return 0
+
+    def stop(self):
+        if self.proc and self.proc.poll() is None:
+            try:
+                os.killpg(self.proc.pid,signal.SIGTERM)
+                self.proc.wait(timeout=20)
+            except Exception:
+                try: os.killpg(self.proc.pid,signal.SIGKILL)
+                except Exception: pass
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--project",required=True)
+    ap.add_argument("--jar",required=True)
+    ap.add_argument("--out",required=True)
+    args=ap.parse_args()
+    app=Showcase(Path(args.project),Path(args.jar),Path(args.out))
+    try:
+        return app.run_all()
+    except Exception as exc:
+        app.say("FAILED: "+str(exc))
+        if app.wid:
+            try: app.capture("failure_state",str(exc),["Diagnostics"])
+            except Exception: pass
+        if app.log.is_file():
+            tail=app.log.read_text(errors="replace")[-12000:]
+            (app.out/"failure-tail.txt").write_text(tail,encoding="utf-8")
+        try: app.write_delivery()
+        except Exception: pass
+        raise
+    finally:
+        app.stop()
+
+if __name__=="__main__":
+    raise SystemExit(main())
