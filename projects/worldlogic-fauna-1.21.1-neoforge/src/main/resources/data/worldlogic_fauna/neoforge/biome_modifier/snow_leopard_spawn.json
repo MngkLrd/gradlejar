@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "worldlogic_fauna:snow_leopard",
-      "weight": 1,
+      "weight": 3,
       "minCount": 1,
       "maxCount": 1
     }
