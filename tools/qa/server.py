@@ -53,6 +53,9 @@ def download(url,path,expected=None,headers=None):
             return path
     request_headers={"User-Agent":"MineMods-QA/2.0"}
     if headers:
+        parsed_url=urllib.parse.urlsplit(url)
+        require(parsed_url.scheme=="https" and parsed_url.netloc.lower()=="api.github.com",
+                "Authenticated downloads are restricted to the GitHub API")
         request_headers.update(headers)
     request=urllib.request.Request(url,headers=request_headers)
     opener=(urllib.request.build_opener(_StripAuthorizationOnCrossHostRedirect())
