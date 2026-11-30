@@ -2,6 +2,10 @@
 
 Port of River Weir 0.4.4 for Minecraft 1.12.2 Forge.
 
+## Project scope
+
+This module is the Forge 1.12.2 target; the companion NeoForge 1.21.1 target lives in `projects/riverweir-neoforge-1.21.1`.
+
 ## Required environment
 
 - Minecraft 1.12.2
