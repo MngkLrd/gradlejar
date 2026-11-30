@@ -43,14 +43,14 @@ public final class ReefTerrain{
   if(!eligible)return;
   var f=CoastalTerrain.field(GeoDensity.riverModel(state,access),seed);
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
-   int wx=x0+x,wz=z0+z,h=c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
+   int wx=x0+x,wz=z0+z,firstFree=WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR_WG,x,z),floor=firstFree-1;
    String biome=c.getNoiseBiome(wx>>2,(sea-1)>>2,wz>>2).unwrapKey().orElseThrow().location().getPath();
    if(!warm(biome))continue;
-   var zone=CoastalTerrain.zone(f.apply(wx,wz),sea-h);
+   var zone=CoastalTerrain.zone(f.apply(wx,wz),sea-firstFree);
    int n=colonyHeight(zone,CoastalTerrain.noise(seed^0x698aeL,wx,wz,9),CoastalTerrain.noise(seed^0x28c1L,wx,wz,3));
    if(n==0)continue;
    int species=Math.min(4,(int)(CoastalTerrain.noise(seed^0x97f6L,wx,wz,13)*5));
-   place(c,wx,wz,h,sea,n,species);
+   place(c,wx,wz,floor,sea,n,species);
   }
  }
  static String probe(ServerLevel l,BlockPos origin){return probe(l,origin,false);}

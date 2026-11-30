@@ -73,7 +73,7 @@ public final class SurfaceErosion{
   var field=field(GeoDensity.riverModel(state,access));var net=RiverTerrain.regionalNetwork(gen,state,access,x0,z0);
   var lake=BasinTerrain.at(gen,state,access,x0,z0).orElse(null);
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
-   int wx=x0+x,wz=z0+z,h=c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
+   int wx=x0+x,wz=z0+z,h=WorldgenHeight.surfaceY(c,x,z);
    if(h<sea+5||h>210||(lake!=null&&lake.protects(wx,wz))||net.nearest(wx,wz)!=null||c.getFluidState(new BlockPos(wx,h+1,wz)).is(FluidTags.WATER))continue;
    deposit(c,wx,h,wz,field.apply(wx,wz));
   }

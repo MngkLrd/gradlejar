@@ -138,7 +138,7 @@ public final class VolcanicTerrain{
   var v=at(gen,random,access,seed,x0,z0).orElse(null);
   if(v==null||v.distance(x0+8,z0+8)>v.radius*1.2+16)return;
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
-   int wx=x0+x,wz=z0+z,floor=c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
+   int wx=x0+x,wz=z0+z,floor=WorldgenHeight.surfaceY(c,x,z);
    int amount=(int)Math.round(v.relief(wx,wz));
    raise(c,wx,wz,floor,amount,sea);
   }

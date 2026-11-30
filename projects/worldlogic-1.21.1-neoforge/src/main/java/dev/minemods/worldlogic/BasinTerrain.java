@@ -23,8 +23,9 @@ public final class BasinTerrain{
   boolean protects(int px,int pz){return Math.abs(px-x)<=radius+2&&Math.abs(pz-z)<=radius+2;}
  }
  private record Candidate(int x,int z,int radius,double depression){}
- private static final Map<RandomState,Cache<Long,Optional<Pool>>> PLANS=new WeakHashMap<>();
- private static synchronized Cache<Long,Optional<Pool>> cache(RandomState s){return PLANS.computeIfAbsent(s,k->CacheBuilder.newBuilder().maximumSize(512).build());}
+ private record Plan(Optional<Pool> pool,int coarseCandidates,int attempts,int rejected){}
+ private static final Map<RandomState,Cache<Long,Plan>> PLANS=new WeakHashMap<>();
+ private static synchronized Cache<Long,Plan> cache(RandomState s){return PLANS.computeIfAbsent(s,k->CacheBuilder.newBuilder().maximumSize(512).build());}
  static Optional<Pool> validate(int x,int z,int r,double moisture,DoubleBinaryOperator floor){
   int center=(int)Math.floor(floor.applyAsDouble(x,z));
   if(center<66||center>148)return Optional.empty();
@@ -51,30 +52,42 @@ public final class BasinTerrain{
   if(wet<3)return Optional.empty();
   return Optional.of(new Pool(x,z,r,stage,kind));
  }
- static Optional<Pool> plan(int gx,int gz,DoubleBinaryOperator macro,DoubleBinaryOperator actual,DoubleBinaryOperator humidity){
+ private static Plan plan(int gx,int gz,DoubleBinaryOperator actual,DoubleBinaryOperator humidity){
   int x0=gx*CELL,z0=gz*CELL;
   var candidates=new ArrayList<Candidate>();
+  // Rank against the actual generated surface, not the macro proxy. A macro
+  // depression can disappear after the active density router and erosion.
   for(int x=x0+64;x<x0+CELL-64;x+=32)for(int z=z0+64;z<z0+CELL-64;z+=32){
-   double center=macro.applyAsDouble(x,z);if(center<66||center>145)continue;
+   double center=actual.applyAsDouble(x,z);if(center<66||center>145)continue;
    for(int radius:new int[]{16,24}){
     double rim=Double.POSITIVE_INFINITY;
     for(int dx:new int[]{-radius,0,radius})for(int dz:new int[]{-radius,0,radius}){
-     if(dx==0&&dz==0)continue;rim=Math.min(rim,macro.applyAsDouble(x+dx,z+dz));
+     if(dx==0&&dz==0)continue;rim=Math.min(rim,actual.applyAsDouble(x+dx,z+dz));
     }
-    if(rim-center>=1.6)candidates.add(new Candidate(x,z,radius,rim-center));
+    if(rim-center>=3.0)candidates.add(new Candidate(x,z,radius,rim-center));
    }
   }
   candidates.sort(Comparator.comparingDouble(Candidate::depression).reversed().thenComparingInt(Candidate::x).thenComparingInt(Candidate::z).thenComparingInt(Candidate::radius));
-  int attempts=0;
-  for(var c:candidates){if(attempts++>=3)break;var pool=validate(c.x,c.z,c.radius,humidity.applyAsDouble(c.x,c.z),actual);if(pool.isPresent())return pool;}
-  return Optional.empty();
+  int attempts=0,rejected=0;
+  for(var c:candidates){
+   if(attempts>=8)break;
+   attempts++;
+   var pool=validate(c.x,c.z,c.radius,humidity.applyAsDouble(c.x,c.z),actual);
+   if(pool.isPresent())return new Plan(pool,candidates.size(),attempts,rejected);
+   rejected++;
+  }
+  return new Plan(Optional.empty(),candidates.size(),attempts,rejected);
  }
- static Optional<Pool> at(NoiseBasedChunkGenerator gen,RandomState state,RegistryAccess access,int x,int z){
+ private static Plan planAt(NoiseBasedChunkGenerator gen,RandomState state,RegistryAccess access,int x,int z){
   int gx=Math.floorDiv(x,CELL),gz=Math.floorDiv(z,CELL);long key=((long)gx<<32)^(gz&0xffffffffL);
   var model=GeoDensity.riverModel(state,access);var bounds=LevelHeightAccessor.create(gen.getMinY(),gen.getGenDepth());
-  try{return cache(state).get(key,()->plan(gx,gz,model::raw,(a,b)->gen.getBaseHeight((int)a,(int)b,Heightmap.Types.OCEAN_FLOOR_WG,bounds,state)-1,
+  try{return cache(state).get(key,()->plan(gx,gz,
+   (a,b)->gen.getBaseHeight((int)a,(int)b,Heightmap.Types.OCEAN_FLOOR_WG,bounds,state)-1,
    (a,b)->model.regional((int)a,(int)b).moistureIndex()));}
   catch(ExecutionException e){throw new IllegalStateException("basin plan",e.getCause());}
+ }
+ static Optional<Pool> at(NoiseBasedChunkGenerator gen,RandomState state,RegistryAccess access,int x,int z){
+  return planAt(gen,state,access,x,z).pool();
  }
  public static void prepare(NoiseBasedChunkGenerator gen,RandomState state,RegistryAccess access,ChunkAccess c){
   if(!NaturalWaterGeneration.enabled(gen))return;
@@ -91,22 +104,23 @@ public final class BasinTerrain{
   var p=new BlockPos.MutableBlockPos();var water=NaturalFluids.get(pool.kind).block.get().defaultBlockState();
   for(int x=x0;x<x0+16;x++)for(int z=z0;z<z0+16;z++){
    if(!pool.contains(x,z))continue;
-   int h=c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x&15,z&15);
-   if(h>=pool.stage||pool.stage-h>16||!RiverTerrain.natural(c.getBlockState(p.set(x,h,z))))continue;
-   boolean valid=true;for(int y=h+1;y<=pool.stage;y++)if(!c.getBlockState(p.set(x,y,z)).isAir()){valid=false;break;}
+   int firstFree=WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR_WG,x&15,z&15);
+   int floor=firstFree-1;
+   if(firstFree>=pool.stage||pool.stage-firstFree>16||!RiverTerrain.natural(c.getBlockState(p.set(x,floor,z))))continue;
+   boolean valid=true;for(int y=firstFree;y<=pool.stage;y++)if(!c.getBlockState(p.set(x,y,z)).isAir()){valid=false;break;}
    if(!valid)continue;
-   for(int y=h+1;y<=pool.stage;y++){c.setBlockState(p.set(x,y,z),water,false);if(y==pool.stage)c.markPosForPostprocessing(p);}
+   for(int y=firstFree;y<=pool.stage;y++){c.setBlockState(p.set(x,y,z),water,false);if(y==pool.stage)c.markPosForPostprocessing(p);}
    filled++;
   }
   return filled;
  }
  static String probe(ServerLevel l,BlockPos origin){
   if(!(l.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator g)||!NaturalWaterGeneration.enabled(g))return "BASIN_PROBE unavailable";
-  var s=l.getChunkSource().randomState();var pool=at(g,s,l.registryAccess(),origin.getX(),origin.getZ()).orElse(null);
-  if(pool==null)return "BASIN_PROBE no_candidate";
+  var s=l.getChunkSource().randomState();var plan=planAt(g,s,l.registryAccess(),origin.getX(),origin.getZ());var pool=plan.pool().orElse(null);
+  if(pool==null)return "BASIN_PROBE no_candidate coarse="+plan.coarseCandidates()+" attempts="+plan.attempts()+" rejected="+plan.rejected();
   var net=RiverTerrain.regionalNetwork(g,s,l.registryAccess(),pool.x,pool.z);
-  if(net.edges().stream().anyMatch(e->e.near(pool.x,pool.z,pool.radius+3)))return "BASIN_PROBE river_conflict";
-  return "BASIN_PROBE x="+pool.x+" z="+pool.z+" radius="+pool.radius+" stage="+pool.stage+" kind="+pool.kind;
+  if(net.edges().stream().anyMatch(e->e.near(pool.x,pool.z,pool.radius+3)))return "BASIN_PROBE river_conflict x="+pool.x+" z="+pool.z+" coarse="+plan.coarseCandidates()+" attempts="+plan.attempts();
+  return "BASIN_PROBE x="+pool.x+" z="+pool.z+" radius="+pool.radius+" stage="+pool.stage+" kind="+pool.kind+" coarse="+plan.coarseCandidates()+" attempts="+plan.attempts();
  }
  static String audit(ServerLevel l,BlockPos origin){
   if(!(l.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator g)||!NaturalWaterGeneration.enabled(g))return "BASIN_AUDIT unavailable";
@@ -139,6 +153,10 @@ public final class BasinTerrain{
   if(validate(8,8,16,.8,(x,z)->80).isPresent())throw new IllegalStateException("flat land is not a basin");
   var marsh=validate(8,8,16,.85,(x,z)->80+Math.min(4,Math.max(0,Math.hypot(x-8,z-8)-6)*.5)).orElseThrow();
   if(marsh.kind!=WaterKind.WETLAND||marsh.stage!=82)throw new IllegalStateException("shallow wetland");
+  var planned=plan(0,0,(x,z)->80+Math.min(12,Math.hypot(x-256,z-256)*.5),(x,z)->.5);
+  if(planned.pool().isEmpty()||planned.coarseCandidates()==0||planned.attempts()==0)throw new IllegalStateException("actual-height basin search");
+  var rejectedMacro=plan(0,0,(x,z)->100,(x,z)->.5);
+  if(rejectedMacro.pool().isPresent()||rejectedMacro.coarseCandidates()!=0)throw new IllegalStateException("macro-only depression cannot create a basin");
   var c=new net.minecraft.world.level.chunk.ProtoChunk(new net.minecraft.world.level.ChunkPos(0,0),net.minecraft.world.level.chunk.UpgradeData.EMPTY,LevelHeightAccessor.create(-256,768),l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME),null);
   var pos=new BlockPos.MutableBlockPos();
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){int h=(int)bowl.applyAsDouble(x,z);for(int y=h-5;y<=h;y++)c.setBlockState(pos.set(x,y,z),Blocks.STONE.defaultBlockState(),false);}

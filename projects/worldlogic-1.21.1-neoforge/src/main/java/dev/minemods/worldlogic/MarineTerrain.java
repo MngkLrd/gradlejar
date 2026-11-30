@@ -37,18 +37,18 @@ public final class MarineTerrain {
   int x0=chunk.getPos().getMinBlockX(),z0=chunk.getPos().getMinBlockZ();
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
    int wx=x0+x,wz=z0+z;
-   int h=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
-   if(h<=chunk.getMinBuildHeight()+5||h>sea+3)continue;
-   var biome=chunk.getNoiseBiome(wx>>2,Math.max(sea-1,h)>>2,wz>>2).unwrapKey().orElseThrow().location();
+   int firstFree=WorldgenHeight.firstFreeY(chunk,Heightmap.Types.OCEAN_FLOOR_WG,x,z),floor=firstFree-1;
+   if(firstFree<=chunk.getMinBuildHeight()+5||firstFree>sea+3)continue;
+   var biome=chunk.getNoiseBiome(wx>>2,Math.max(sea-1,firstFree)>>2,wz>>2).unwrapKey().orElseThrow().location();
    if(!biome.getNamespace().equals("worldlogic"))continue;
    String id=biome.getPath();boolean beach=id.endsWith("sandy_coast");
    if(!beach&&!id.endsWith("ocean"))continue;
    if(!beach&&!chunk.getFluidState(p.set(wx,sea-1,wz)).is(FluidTags.WATER))continue;
-   if(!natural(chunk.getBlockState(p.set(wx,h,wz)))||!natural(chunk.getBlockState(p.set(wx,h-1,wz))))continue;
+   if(!natural(chunk.getBlockState(p.set(wx,floor,wz)))||!natural(chunk.getBlockState(p.set(wx,floor-1,wz))))continue;
    var top=material(id,patch(seed,wx,wz),patch(seed^0x6295L,wx,wz));
-   chunk.setBlockState(p.set(wx,h,wz),top,false);
+   chunk.setBlockState(p.set(wx,floor,wz),top,false);
    if(top.is(Blocks.SAND)||top.is(Blocks.GRAVEL)||top.is(Blocks.CLAY)){
-    var below=chunk.getBlockState(p.set(wx,h-1,wz));
+    var below=chunk.getBlockState(p.set(wx,floor-1,wz));
     if(natural(below))chunk.setBlockState(p,top.is(Blocks.SAND)&&beach?Blocks.SANDSTONE.defaultBlockState():top,false);
    }
   }

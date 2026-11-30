@@ -79,14 +79,14 @@ public final class CoastalTerrain{
   if(!NaturalWaterGeneration.enabled(gen))return;
   int sea=gen.getSeaLevel(),x0=c.getPos().getMinBlockX(),z0=c.getPos().getMinBlockZ();
   var p=new BlockPos.MutableBlockPos();boolean active=false;
-  for(int x=0;x<16&&!active;x++)for(int z=0;z<16;z++)if(c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z)<=sea-3&&c.getFluidState(p.set(x0+x,sea-1,z0+z)).is(FluidTags.WATER)){active=true;break;}
+  for(int x=0;x<16&&!active;x++)for(int z=0;z<16;z++)if(WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR_WG,x,z)<=sea-3&&c.getFluidState(p.set(x0+x,sea-1,z0+z)).is(FluidTags.WATER)){active=true;break;}
   if(!active)return;
   var f=field(GeoDensity.riverModel(state,access),seed);
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
-   int wx=x0+x,wz=z0+z,h=c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
-   if(h>sea-3||h<sea-32||!c.getFluidState(p.set(wx,sea-1,wz)).is(FluidTags.WATER))continue;
-   int delta=adjustment(f.apply(wx,wz),h,sea);if(delta==0)continue;
-   reshape(c,wx,wz,h,delta,sea);
+   int wx=x0+x,wz=z0+z,firstFree=WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR_WG,x,z),floor=firstFree-1;
+   if(firstFree>sea-3||firstFree<sea-32||!c.getFluidState(p.set(wx,sea-1,wz)).is(FluidTags.WATER))continue;
+   int delta=adjustment(f.apply(wx,wz),firstFree,sea);if(delta==0)continue;
+   reshape(c,wx,wz,floor,delta,sea);
   }
  }
  static boolean reshape(ChunkAccess c,int x,int z,int h,int delta,int sea){

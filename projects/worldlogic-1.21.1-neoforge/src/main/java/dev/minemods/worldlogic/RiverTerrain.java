@@ -49,7 +49,7 @@ public final class RiverTerrain {
    if(!incoming.contains(e.from())&&e.start()>sea+5&&e.near(x0+7.5,z0+7.5,12)&&model.regional(e.from().x(),e.from().z()).moistureIndex()>.62)springs.add(e.from());
    if(!outgoing.contains(e.to())&&e.to().height()<=sea-1&&e.near(x0+7.5,z0+7.5,12))mouths.add(e.to());
   }
-  int[] floors=new int[256];for(int x=0;x<16;x++)for(int z=0;z<16;z++)floors[x*16+z]=c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
+  int[] floors=new int[256];for(int x=0;x<16;x++)for(int z=0;z<16;z++)floors[x*16+z]=WorldgenHeight.surfaceY(c,x,z);
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
    int wx=x0+x,wz=z0+z,h=floors[x*16+z];
    if(h<sea-1||!natural(c.getBlockState(p.set(wx,h,wz))))continue;

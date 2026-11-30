@@ -16,7 +16,7 @@ public final class LandscapeBlend{
  private static final Map<GeoModel,com.google.common.cache.Cache<Long,Profile>> FIELDS=new WeakHashMap<>();
  private static synchronized com.google.common.cache.Cache<Long,Profile> cache(GeoModel m){return FIELDS.computeIfAbsent(m,k->com.google.common.cache.CacheBuilder.newBuilder().maximumSize(8192).build());}
  static boolean hasDryLand(ChunkAccess c,int min){
-  for(int x=0;x<16;x++)for(int z=0;z<16;z++)if(c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z)>=min)return true;return false;
+  for(int x=0;x<16;x++)for(int z=0;z<16;z++)if(WorldgenHeight.surfaceY(c,x,z)>=min)return true;return false;
  }
  private static double smooth(double a,double b,double x){return GeoModel.smooth(a,b,x);}
  private static double clamp(double x,double a,double b){return GeoModel.clamp(x,a,b);}
@@ -84,7 +84,7 @@ public final class LandscapeBlend{
   var rivers=RiverTerrain.regionalNetwork(gen,random,access,x0,z0);
   var lake=BasinTerrain.at(gen,random,access,x0,z0).orElse(null);
   int[] floors=new int[256];
-  for(int x=0;x<16;x++)for(int z=0;z<16;z++)floors[x*16+z]=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
+  for(int x=0;x<16;x++)for(int z=0;z<16;z++)floors[x*16+z]=WorldgenHeight.surfaceY(chunk,x,z);
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
    int wx=x0+x,wz=z0+z,floor=floors[x*16+z];
    if(floor<sea+5)continue;

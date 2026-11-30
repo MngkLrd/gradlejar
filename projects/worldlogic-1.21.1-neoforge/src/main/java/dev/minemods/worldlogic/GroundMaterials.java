@@ -79,21 +79,21 @@ public final class GroundMaterials{
   var model=GeoDensity.riverModel(random,access);var coast=CoastalTerrain.field(model,seed);var erosion=SurfaceErosion.field(model);
   var volcano=VolcanicTerrain.at(gen,random,access,seed,x0,z0).orElse(null);var p=new BlockPos.MutableBlockPos();
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
-   int wx=x0+x,wz=z0+z,h=c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
-   if(h<=c.getMinBuildHeight()+6||h>=c.getMaxBuildHeight()-2)continue;
+   int wx=x0+x,wz=z0+z,firstFree=WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR_WG,x,z),h=firstFree-1;
+   if(firstFree<=c.getMinBuildHeight()+6||firstFree>=c.getMaxBuildHeight()-2)continue;
    var top=c.getBlockState(p.set(wx,h,wz));
-   var key=c.getNoiseBiome(wx>>2,Math.max(h,sea-1)>>2,wz>>2).unwrapKey().orElseThrow().location();if(!key.getNamespace().equals("worldlogic"))continue;
+   var key=c.getNoiseBiome(wx>>2,Math.max(firstFree,sea-1)>>2,wz>>2).unwrapKey().orElseThrow().location();if(!key.getNamespace().equals("worldlogic"))continue;
    String biome=key.getPath();double patch=CoastalTerrain.noise(seed^0x73a121L,wx,wz,56);
    boolean beach=biome.endsWith("_coast"),marine=biome.endsWith("ocean");
    if(beach||marine){
-    if(h>sea+3||h<sea-20)continue;
+    if(firstFree>sea+3||firstFree<sea-20)continue;
     if(marine&&!c.getFluidState(p.set(wx,sea-1,wz)).is(FluidTags.WATER))continue;
     if(volcano!=null&&volcanicSand(volcano.distance(wx,wz),volcano.radius(),patch)){sand(c,wx,wz,h,"volcanic_sand",2+(patch>.7?1:0));continue;}
     var cf=coast.apply(wx,wz);boolean carbonate=GeologyModel.province(seed,wx,wz)==GeologyModel.Province.CARBONATE||cf.variation()>.47;
     if(whiteSand(biome,cf.thermal(),cf.shore(),carbonate,patch))sand(c,wx,wz,h,"white_sand",2+(patch>.76?1:0));
     continue;
    }
-   if(h<sea+4||!c.getBlockState(p.set(wx,h+1,wz)).isAir())continue;
+   if(firstFree<sea+4||!c.getBlockState(p.set(wx,firstFree,wz)).isAir()||!c.getBlockState(p.set(wx,firstFree+1,wz)).isAir())continue;
    if(volcano!=null){
     double r=volcano.distance(wx,wz)/volcano.radius();
     if(r<.70&&RiverTerrain.natural(top)){c.setBlockState(p.set(wx,h,wz),(r<.31||patch>.47?Blocks.BASALT.defaultBlockState():state("volcanic_tuff")),false);continue;}
@@ -147,7 +147,7 @@ public final class GroundMaterials{
   var counts=new LinkedHashMap<String,Integer>();for(String id:List.of("white_sand","volcanic_sand","chernozem","sandy_loam","laterite","volcanic_ash","volcanic_tuff","basalt"))counts.put(id,0);
   int x0=c.getPos().getMinBlockX(),z0=c.getPos().getMinBlockZ();var p=new BlockPos.MutableBlockPos();
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
-   int h=c.getHeight(Heightmap.Types.OCEAN_FLOOR,x,z);
+   int h=WorldgenHeight.highestTakenY(c,Heightmap.Types.OCEAN_FLOOR,x,z);
    for(int y=h;y>=Math.max(c.getMinBuildHeight(),h-5);y--){
     var b=c.getBlockState(p.set(x0+x,y,z0+z));
     for(String id:counts.keySet())if(id.equals("basalt")?b.is(Blocks.BASALT):is(b,id))counts.put(id,counts.get(id)+1);

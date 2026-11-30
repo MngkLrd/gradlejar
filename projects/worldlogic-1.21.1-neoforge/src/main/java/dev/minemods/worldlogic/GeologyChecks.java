@@ -63,11 +63,13 @@ public final class GeologyChecks {
  }
  private static void verifyVolcanicRaise(ServerLevel l,LevelHeightAccessor bounds){
   var chunk=surfaceFixture(l,bounds);
-  int surfaceY=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,0,0);
-  var surface=chunk.getBlockState(new BlockPos(0,surfaceY,0));var above=chunk.getBlockState(new BlockPos(0,surfaceY+1,0));
-  require(GeologyGeneration.rock(surface)&&above.isAir(),"volcano heightmap surface y="+surfaceY+" surface="+surface+" above="+above);
-  require(!VolcanicTerrain.raise(chunk,0,0,surfaceY+1,4,63),"volcano rejects first air coordinate");
-  require(VolcanicTerrain.raise(chunk,0,0,surfaceY,4,63),"volcano raises from heightmap solid coordinate");
+  int firstFree=WorldgenHeight.firstFreeY(chunk,Heightmap.Types.OCEAN_FLOOR_WG,0,0);
+  int surfaceY=WorldgenHeight.surfaceY(chunk,0,0);
+  var surface=chunk.getBlockState(new BlockPos(0,surfaceY,0));var above=chunk.getBlockState(new BlockPos(0,firstFree,0));
+  require(firstFree==surfaceY+1&&GeologyGeneration.rock(surface)&&above.isAir(),
+   "heightmap first-free/surface-solid contract firstFree="+firstFree+" surfaceY="+surfaceY+" surface="+surface+" above="+above);
+  require(!VolcanicTerrain.raise(chunk,0,0,firstFree,4,63),"volcano rejects first-free coordinate");
+  require(VolcanicTerrain.raise(chunk,0,0,surfaceY,4,63),"volcano raises from highest-taken coordinate");
   require(chunk.getBlockState(new BlockPos(0,surfaceY+1,0)).is(GroundMaterials.block("volcanic_tuff")),"volcano places tuff above surface");
   require(chunk.getBlockState(new BlockPos(0,surfaceY+2,0)).is(Blocks.BASALT),"volcano places basalt above tuff");
  }
