@@ -468,6 +468,292 @@
         "context_view": "In the inventory icon family, Skillet remains distinct from adjacent Culinary foods and station items.",
         "context_type": "icon_family"
       }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/cutting_board_side.png": {
+      "sha256": "cec8652de77a5bfb483be98f77cbf0c6f371bb97d44e5a37164d334243915bb2",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/oak_planks",
+          "minecraft": "1.21.1",
+          "sha256": "3a33db67a3ba30537d0890a5cb37c8087ca336be89cbb1393a71c23224e361a8"
+        }
+      ],
+      "comparison": "Compared with vanilla oak_planks, Cutting Board Side keeps Minecraft-scale warm cut wood grain shading while supporting the long board grain of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cutting Board Side surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the long board grain and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the warm cut wood grain without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cutting Board Side surface.",
+        "material_continuity": "The warm cut wood grain palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cutting Board Side texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla oak_planks, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The warm cut wood grain reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "wood_planks",
+        "reference": "minecraft:block/oak_planks",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied wood_planks using restrained warm cut wood grain clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The oak_planks comparator guides material cues and pixel density, not the complete Cutting Board Side model design.",
+        "native_view": "At native 16x16, Cutting Board Side retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the side and edge UV faces model UV, Cutting Board Side joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/cutting_board_top.png": {
+      "sha256": "868dc1bbb7437528da41522f7050acf3db77422c5f806e368fa9e628754d8e63",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/oak_planks",
+          "minecraft": "1.21.1",
+          "sha256": "3a33db67a3ba30537d0890a5cb37c8087ca336be89cbb1393a71c23224e361a8"
+        }
+      ],
+      "comparison": "Compared with vanilla oak_planks, Cutting Board Top keeps Minecraft-scale warm cut wood grain shading while supporting the parallel board grain and knots of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cutting Board Top surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the parallel board grain and knots and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the warm cut wood grain without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cutting Board Top surface.",
+        "material_continuity": "The warm cut wood grain palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cutting Board Top texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla oak_planks, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The warm cut wood grain reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "wood_planks",
+        "reference": "minecraft:block/oak_planks",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied wood_planks using restrained warm cut wood grain clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The oak_planks comparator guides material cues and pixel density, not the complete Cutting Board Top model design.",
+        "native_view": "At native 16x16, Cutting Board Top retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the upper board face model UV, Cutting Board Top joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/pot_bottom.png": {
+      "sha256": "3e99a966da4ff25b6ca04b1eacfc1eaec6abf2e22e06a66e8ba378a025dac562",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/bucket",
+          "minecraft": "1.21.1",
+          "sha256": "3f14980d6d2dea8d547e44104a55a51d62bee71bd45f16068113b279b3d2d042"
+        }
+      ],
+      "comparison": "Compared with vanilla bucket, Cooking Pot Bottom keeps Minecraft-scale dark iron cookware shading while supporting the dark circular base of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cooking Pot Bottom surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the dark circular base and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the dark iron cookware without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cooking Pot Bottom surface.",
+        "material_continuity": "The dark iron cookware palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cooking Pot Bottom texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla bucket, the candidate retains comparable material contrast at native texture scale.",
+        "construction": "The rim, body and attached handles form one coherent vessel construction in the assembled model.",
+        "surface_turn": "Top and side shading describe a continuous turn from the dark circular base into the pot body.",
+        "material_specific_shading": "Cool metal highlights stay narrow while darker pixels anchor the curved vessel walls."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_vessel",
+        "reference": "minecraft:item/bucket",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_vessel using restrained dark iron cookware clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The bucket comparator guides material cues and pixel density, not the complete Cooking Pot Bottom model design.",
+        "native_view": "At native 16x16, Cooking Pot Bottom retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the underside UV face model UV, Cooking Pot Bottom joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/pot_side.png": {
+      "sha256": "7a6ee1e749e3c07922803ba0f80eba0954e34d006918a6c4b60e4e6a614137c6",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/bucket",
+          "minecraft": "1.21.1",
+          "sha256": "3f14980d6d2dea8d547e44104a55a51d62bee71bd45f16068113b279b3d2d042"
+        }
+      ],
+      "comparison": "Compared with vanilla bucket, Cooking Pot Side keeps Minecraft-scale brushed iron cookware shading while supporting the rounded body and metal handles of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cooking Pot Side surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the rounded body and metal handles and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the brushed iron cookware without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cooking Pot Side surface.",
+        "material_continuity": "The brushed iron cookware palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cooking Pot Side texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla bucket, the candidate retains comparable material contrast at native texture scale.",
+        "construction": "The rim, body and attached handles form one coherent vessel construction in the assembled model.",
+        "surface_turn": "Top and side shading describe a continuous turn from the rounded body and metal handles into the pot body.",
+        "material_specific_shading": "Cool metal highlights stay narrow while darker pixels anchor the curved vessel walls."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_vessel",
+        "reference": "minecraft:item/bucket",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_vessel using restrained brushed iron cookware clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The bucket comparator guides material cues and pixel density, not the complete Cooking Pot Side model design.",
+        "native_view": "At native 16x16, Cooking Pot Side retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the side wall and handle UV faces model UV, Cooking Pot Side joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/pot_top.png": {
+      "sha256": "f1e67c88eb0d1427b34ecf866d511ad3a05d5188b9608caf0eedd4e16708044a",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/bucket",
+          "minecraft": "1.21.1",
+          "sha256": "3f14980d6d2dea8d547e44104a55a51d62bee71bd45f16068113b279b3d2d042"
+        }
+      ],
+      "comparison": "Compared with vanilla bucket, Cooking Pot Interior keeps Minecraft-scale dark metal rim with broth shading while supporting the open rim and liquid surface of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cooking Pot Interior surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the open rim and liquid surface and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the dark metal rim with broth without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cooking Pot Interior surface.",
+        "material_continuity": "The dark metal rim with broth palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cooking Pot Interior texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla bucket, the candidate retains comparable material contrast at native texture scale.",
+        "construction": "The rim, body and attached handles form one coherent vessel construction in the assembled model.",
+        "surface_turn": "Top and side shading describe a continuous turn from the open rim and liquid surface into the pot body.",
+        "material_specific_shading": "Cool metal highlights stay narrow while darker pixels anchor the curved vessel walls."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_vessel",
+        "reference": "minecraft:item/bucket",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_vessel using restrained dark metal rim with broth clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The bucket comparator guides material cues and pixel density, not the complete Cooking Pot Interior model design.",
+        "native_view": "At native 16x16, Cooking Pot Interior retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the open top and rim UV faces model UV, Cooking Pot Interior joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/stove_side.png": {
+      "sha256": "6bfbdf40d2b5af325ae240f1669096d6ca39ddba8067ac1110747aa9a1a01c33",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/iron_block",
+          "minecraft": "1.21.1",
+          "sha256": "910646c90f391ec42cfebdd356ed1e1be36ad513a684a930e38c36ab610a7a24"
+        }
+      ],
+      "comparison": "Compared with vanilla iron_block, Stove Side keeps Minecraft-scale dark stove metal shading while supporting the solid stove body and inset panel of the Culinary model.",
+      "findings": {
+        "silhouette": "The Stove Side surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the solid stove body and inset panel and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the dark stove metal without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Stove Side surface.",
+        "material_continuity": "The dark stove metal palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Stove Side texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla iron_block, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The dark stove metal reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_surface",
+        "reference": "minecraft:block/iron_block",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_surface using restrained dark stove metal clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The iron_block comparator guides material cues and pixel density, not the complete Stove Side model design.",
+        "native_view": "At native 16x16, Stove Side retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the vertical stove faces model UV, Stove Side joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/stove_top.png": {
+      "sha256": "f2b4952b8fe0c38b9405f34c23217c51143a3b0281a17c1b94759cc8627ccbd3",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/iron_block",
+          "minecraft": "1.21.1",
+          "sha256": "910646c90f391ec42cfebdd356ed1e1be36ad513a684a930e38c36ab610a7a24"
+        }
+      ],
+      "comparison": "Compared with vanilla iron_block, Stove Top keeps Minecraft-scale brushed stove metal shading while supporting the unlit burner grate of the Culinary model.",
+      "findings": {
+        "silhouette": "The Stove Top surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the unlit burner grate and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the brushed stove metal without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Stove Top surface.",
+        "material_continuity": "The brushed stove metal palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Stove Top texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla iron_block, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The brushed stove metal reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_surface",
+        "reference": "minecraft:block/iron_block",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_surface using restrained brushed stove metal clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The iron_block comparator guides material cues and pixel density, not the complete Stove Top model design.",
+        "native_view": "At native 16x16, Stove Top retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the upper burner face model UV, Stove Top joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/stove_top_lit.png": {
+      "sha256": "0a37e1bcab42e758a4a38025e73c13d85b48a24950cb455d7f13fc209e4b0122",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/iron_block",
+          "minecraft": "1.21.1",
+          "sha256": "910646c90f391ec42cfebdd356ed1e1be36ad513a684a930e38c36ab610a7a24"
+        }
+      ],
+      "comparison": "Compared with vanilla iron_block, Lit Stove Top keeps Minecraft-scale heated metal with orange flame shading while supporting the burner grate and central flame of the Culinary model.",
+      "findings": {
+        "silhouette": "The Lit Stove Top surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the burner grate and central flame and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the heated metal with orange flame without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Lit Stove Top surface.",
+        "material_continuity": "The heated metal with orange flame palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Lit Stove Top texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla iron_block, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The heated metal with orange flame reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_surface",
+        "reference": "minecraft:block/iron_block",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_surface using restrained heated metal with orange flame clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The iron_block comparator guides material cues and pixel density, not the complete Lit Stove Top model design.",
+        "native_view": "At native 16x16, Lit Stove Top retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the lit upper burner face model UV, Lit Stove Top joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
     }
   }
 }
