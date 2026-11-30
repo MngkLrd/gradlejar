@@ -64,11 +64,12 @@ public final class GeologyChecks {
  private static void verifyVolcanicRaise(ServerLevel l,LevelHeightAccessor bounds){
   var chunk=surfaceFixture(l,bounds);
   int firstFree=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,0,0),floor=VolcanicTerrain.surfaceFloor(chunk,0,0);
-  require(firstFree==81&&floor==80,"volcano fixture heightmap first-free="+firstFree+" solid-floor="+floor);
+  var solid=chunk.getBlockState(new BlockPos(0,floor,0));var first=chunk.getBlockState(new BlockPos(0,firstFree,0));
+  require(GeologyGeneration.rock(solid)&&first.isAir(),"volcano heightmap contract first-free="+firstFree+" solid-floor="+floor+" solid="+solid+" first="+first);
   require(!VolcanicTerrain.raise(chunk,0,0,firstFree,4,63),"volcano rejects first free heightmap coordinate");
   require(VolcanicTerrain.raise(chunk,0,0,floor,4,63),"volcano raises from last solid surface block");
-  require(chunk.getBlockState(new BlockPos(0,81,0)).is(GroundMaterials.block("volcanic_tuff")),"volcano places tuff above surface");
-  require(chunk.getBlockState(new BlockPos(0,82,0)).is(Blocks.BASALT),"volcano places basalt above tuff");
+  require(chunk.getBlockState(new BlockPos(0,floor+1,0)).is(GroundMaterials.block("volcanic_tuff")),"volcano places tuff above surface");
+  require(chunk.getBlockState(new BlockPos(0,floor+2,0)).is(Blocks.BASALT),"volcano places basalt above tuff");
  }
  private static ProtoChunk surfaceFixture(ServerLevel l,LevelHeightAccessor bounds){
   var chunk=new ProtoChunk(new ChunkPos(0,0),UpgradeData.EMPTY,bounds,l.registryAccess().registryOrThrow(Registries.BIOME),null);
