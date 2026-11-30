@@ -412,12 +412,74 @@ class Showcase:
         self.key("F5"); time.sleep(.8)
         self.capture("camp_showcase_third_person", "Third-person view of the complete camp setup")
         self.key("F5"); time.sleep(.5)
+    def prepare_journal_data(self):
+        """Generate real survival activity, a sleep record and caffeine data."""
+        self.say("Preparing representative Sleep Journal data in survival mode")
+        self.command("/gamemode survival")
+        self.command('/summon minecraft:marker ~ ~ ~ {Tags:["sleepdebt_showcase_anchor"]}')
+        self.command("/tp @s ~ ~ ~ 0 0")
+
+        # Walking, sprinting and jumping populate the activity counters.
+        run(["xdotool", "keydown", "w"]); time.sleep(2); run(["xdotool", "keyup", "w"])
+        run(["xdotool", "keydown", "w"]); run(["xdotool", "keydown", "shift"])
+        time.sleep(2)
+        run(["xdotool", "keyup", "shift"]); run(["xdotool", "keyup", "w"])
+        for _ in range(5):
+            self.key("space")
+            time.sleep(.35)
+
+        # Return to a known position, then mine real blocks.
+        self.command("/tp @s @e[type=minecraft:marker,tag=sleepdebt_showcase_anchor,limit=1]")
+        self.command("/tp @s ~ ~ ~ 0 12")
+        self.command("/item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe")
+        for _ in range(4):
+            self.command("/setblock ~ ~1 ~3 minecraft:stone", .2)
+            self.move(self.width//2, self.height//2)
+            run(["xdotool", "mousedown", "1"]); time.sleep(.7); run(["xdotool", "mouseup", "1"])
+            time.sleep(.2)
+
+        # Attack a stationary passive mob to create a combat activity sample.
+        self.command('/summon minecraft:pig ~ ~ ~3 {NoAI:1b,Silent:1b}')
+        self.command("/item replace entity @s weapon.mainhand with minecraft:iron_sword")
+        self.command("/tp @s ~ ~ ~ 0 20")
+        self.move(self.width//2, self.height//2)
+        for _ in range(2):
+            run(["xdotool", "click", "1"])
+            time.sleep(.8)
+        self.command("/kill @e[type=minecraft:pig,distance=..8]")
+
+        # A real vanilla sleep creates a recovery-history entry for the journal.
+        self.command("/setblock ~2 ~ ~2 minecraft:white_bed[facing=south,part=foot,occupied=false]")
+        self.command("/setblock ~2 ~ ~3 minecraft:white_bed[facing=south,part=head,occupied=false]")
+        self.command("/gamerule doDaylightCycle true")
+        self.command("/time set night")
+        self.command("/tp @s ~2 ~ ~1 0 0")
+        self.move(self.width//2, self.height//2)
+        run(["xdotool", "click", "3"])
+        time.sleep(3)
+        self.key("space")
+        time.sleep(1)
+        self.command("/time set day")
+        self.command("/gamerule doDaylightCycle false")
+
+        # Drink a real stimulant, then allow two history samples to be recorded.
+        self.command("/item replace entity @s weapon.mainhand with sleepdebt:energy_drink")
+        self.move(self.width//2, self.height//2)
+        run(["xdotool", "mousedown", "3"]); time.sleep(2); run(["xdotool", "mouseup", "3"])
+        self.command("/sleepdebt debug preset exhausted")
+        time.sleep(75)
+
+        self.command("/tp @s @e[type=minecraft:marker,tag=sleepdebt_showcase_anchor,limit=1]")
+        self.command("/kill @e[type=minecraft:marker,tag=sleepdebt_showcase_anchor]")
+        self.command("/tp @s ~ ~ ~ 0 0")
+        self.say("Sleep Journal data preparation complete")
+
     def capture_journal(self):
         self.command("/item replace entity @s weapon.mainhand with sleepdebt:sleep_journal")
         self.move(self.width//2, self.height//2)
         run(["xdotool", "click", "3"])
         time.sleep(2)
-        self.capture("sleep_journal_overview", "Live Sleep Journal overview page")
+        self.capture("sleep_journal_overview", "Live Sleep Journal overview page", ["Sleep Journal","Overview"])
         w = min(520, self.gui_w-12)
         left = (self.gui_w-w)//2
         bw = (w-18)/5
@@ -521,6 +583,8 @@ class Showcase:
         return self.width - 378 + 27, 81
 
     def capture_items_and_recipes(self):
+        self.key("e")
+        time.sleep(1)
         self.jei_search("@sleepdebt")
         self.capture("item_catalogue_jei", "All registered Sleep Debt items shown in JEI; item tooltips follow", ["Items","JEI"])
         for item_id,label in sorted(self.item_names.items()):
@@ -663,8 +727,10 @@ class Showcase:
             "json_recipes_in_jar":len(self.recipes),"json_recipe_pages_captured":len(self.recipe_pages),
             "coffee_maker_recipes":len(BREWS),"coffee_maker_completed_screens":len(self.brew_pages),
             "guide_categories":len(self.categories),"guide_entries":len(self.entries),
-            "guide_entry_spreads_captured":len(self.guide_pages),"item_models":len(self.item_names),
-            "item_tooltips_captured":len(self.item_tooltips),"journal_tabs_captured":5,
+            "guide_entry_spreads_captured":sum(1 for r in self.records if "Article" in r["tags"]),
+            "guide_entry_spreads_expected":sum(e["spreads"] for e in self.entries),"item_models":len(self.item_names),
+            "item_tooltips_captured":len(self.item_tooltips),
+            "journal_tabs_captured":sum(1 for r in self.records if "Sleep Journal" in r["tags"]),
             "missing":self.missing,"captures":self.records,
         }
         (self.out/"manifest.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
@@ -710,6 +776,7 @@ The automation log is client.log. Any incomplete capture is listed in manifest.j
         self.read_catalogue()
         self.start_client()
         self.create_world()
+        self.prepare_journal_data()
         self.capture_journal()
         self.capture_guide()
         self.capture_items_and_recipes()
