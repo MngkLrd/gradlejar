@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "WorldLogic Culinary Core API and preparation regression",
+  "name": "WorldLogic Culinary preparation stations, cooking and provenance regression",
   "steps": [
     {
       "name": "Culinary Core capability, FoodProduct immutability and processing provider",
@@ -9,7 +9,7 @@
       "assertion": true
     },
     {
-      "name": "Cutting-provider isolation, detached output stacks and duplicate registration rejection",
+      "name": "Cutting-provider isolation, detached output stacks and vanilla cutting fallback",
       "command": "worldlogic_culinary qa cutting",
       "expect": "WORLDLOGIC_CULINARY_CUTTING_PASSED",
       "assertion": true
@@ -24,6 +24,30 @@
       "name": "Preparation recipe descriptor and knife-tag contract",
       "command": "worldlogic_culinary qa recipes",
       "expect": "WORLDLOGIC_CULINARY_RECIPES_PASSED",
+      "assertion": true
+    },
+    {
+      "name": "Cutting board, stove, cooking pot and menu registration",
+      "command": "worldlogic_culinary qa stations",
+      "expect": "WORLDLOGIC_CULINARY_STATIONS_PASSED",
+      "assertion": true
+    },
+    {
+      "name": "Cooking-pot recipe matching, ingredient consumption and meal provenance",
+      "command": "worldlogic_culinary qa cooking",
+      "expect": "WORLDLOGIC_CULINARY_COOKING_PASSED",
+      "assertion": true
+    },
+    {
+      "name": "Vanilla and Culinary heat-source state detection",
+      "command": "worldlogic_culinary qa heat",
+      "expect": "WORLDLOGIC_CULINARY_HEAT_PASSED",
+      "assertion": true
+    },
+    {
+      "name": "Portable skillet transformation coverage",
+      "command": "worldlogic_culinary qa skillet",
+      "expect": "WORLDLOGIC_CULINARY_SKILLET_PASSED",
       "assertion": true
     }
   ],
@@ -46,7 +70,7 @@
       "checks": [
         {
           "backend": "server",
-          "name": "Cutting-provider isolation, detached output stacks and duplicate registration rejection"
+          "name": "Cutting-provider isolation, detached output stacks and vanilla cutting fallback"
         }
       ]
     },
@@ -69,6 +93,50 @@
         {
           "backend": "server",
           "name": "Preparation recipe descriptor and knife-tag contract"
+        }
+      ]
+    },
+    {
+      "id": "stations",
+      "kind": "mechanic",
+      "subject": "Preparation station registration and menu wiring",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Cutting board, stove, cooking pot and menu registration"
+        }
+      ]
+    },
+    {
+      "id": "cooking",
+      "kind": "mechanic",
+      "subject": "Cooking-pot recipe matching and provenance",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Cooking-pot recipe matching, ingredient consumption and meal provenance"
+        }
+      ]
+    },
+    {
+      "id": "heat-sources",
+      "kind": "mechanic",
+      "subject": "Heat-source recognition",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Vanilla and Culinary heat-source state detection"
+        }
+      ]
+    },
+    {
+      "id": "skillet",
+      "kind": "mechanic",
+      "subject": "Portable skillet cooking transformations",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Portable skillet transformation coverage"
         }
       ]
     }
