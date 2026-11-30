@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "name": "Pharmacy optional provider recipe and active processing diagnostic",
+  "steps": [
+    {
+      "command": "traumaqa pharmacy",
+      "expect": "TRAUMAQA pharmacy PASS",
+      "assertion": true,
+      "name": "PHARMACY-PEERS: actual optional ingredients and timed preparation"
+    }
+  ]
+}
