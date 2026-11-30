@@ -366,25 +366,20 @@ class Showcase:
 
     def create_world(self):
         self.capture("00_main_menu", "Minecraft main menu. Client locale is en_us.")
-        # The menu uses Minecraft's bitmap font; fixed vanilla button
-        # coordinates are more reliable than OCR for these navigation steps.
-        self.click(self.width//2, int(self.height*.46))
+        # Minecraft's bitmap font is not reliably OCR-readable. Use the
+        # measured vanilla button centres at 1600x900 instead.
+        self.click(self.width//2, int(self.height*.39))
         time.sleep(2)
         self.capture("01_world_selection", "World selection screen after selecting Singleplayer")
-        self.click_text("Create New World", fallback=(self.width//2, int(self.height*.94)), prefer_bottom=True)
+        self.click(self.width//2, int(self.height*.94))
         time.sleep(2)
         self.capture("02_world_creation", "New world setup before enabling cheats")
-        setup_text = norm(self.ocr_text())
-        toggle = "Allow Commands" if "allow commands" in setup_text else ("Allow Cheats" if "allow cheats" in setup_text else None)
-        if toggle:
-            self.click_text(toggle, prefer_bottom=True)
-            time.sleep(.7)
-        else:
-            self.click(self.width//2, int(self.height*.72))
-            time.sleep(.7)
-        self.capture("03_world_creation_cheats_on", "World setup with cheats enabled")
-        if not self.click_text("Create New World", fallback=(int(self.width*.88), int(self.height*.94)), prefer_bottom=True):
-            self.click(int(self.width*.88), int(self.height*.94))
+        # In the Game tab, Allow Commands is the lower toggle in the left
+        # settings column. Keep this click independent from font OCR.
+        self.click(self.width//2, int(self.height*.72))
+        time.sleep(.7)
+        self.capture("03_world_creation_cheats_on", "World setup after enabling commands")
+        self.click(int(self.width*.88), int(self.height*.94))
         self.say("Waiting 60 seconds for the integrated world to finish loading")
         for _ in range(60):
             if self.proc.poll() is not None:
@@ -417,7 +412,6 @@ class Showcase:
         self.key("F5"); time.sleep(.8)
         self.capture("camp_showcase_third_person", "Third-person view of the complete camp setup")
         self.key("F5"); time.sleep(.5)
-
     def capture_journal(self):
         self.command("/item replace entity @s weapon.mainhand with sleepdebt:sleep_journal")
         self.move(self.width//2, self.height//2)
@@ -427,7 +421,7 @@ class Showcase:
         w = min(520, self.gui_w-12)
         left = (self.gui_w-w)//2
         bw = (w-18)/5
-        labels = ["history", "activity", "rest", "caffeine"]
+        labels = ["history", "activity", "recovery", "caffeine"]
         for i, label in enumerate(labels, start=1):
             x = round((left+9+i*bw+(bw-1)/2)*self.scale)
             y = round((6+24+10)*self.scale)
@@ -530,21 +524,11 @@ class Showcase:
         target = norm(label)
         for x,y in candidates:
             self.move(x,y)
-            time.sleep(.22)
-            txt = norm(self.ocr_text())
-            if target and target in txt:
-                return x,y
-        return x0,y0
-
-    def image_diff(self, a, b):
-        with Image.open(a).convert("RGB") as im1, Image.open(b).convert("RGB") as im2:
-            if im1.size != im2.size:
-                return 1.0
-            d = ImageChops.difference(im1,im2)
-            return sum(ImageStat.Stat(d).mean)/(3*255)
-
-    def capture_items_and_recipes(self):
-        self.open_inventory()
+            time.sle    def jei_item_position(self, label, item_id):
+        # The JEI search is already narrowed to this exact mod item. The first
+        # result slot is deterministic; Minecraft's bitmap tooltip font is
+        # not suitable for OCR-based item discovery.
+        return self.width - 378 + 27, 81ntory()
         self.jei_search("@sleepdebt")
         self.capture("item_catalogue_jei", "All registered Sleep Debt items shown in JEI; item tooltips follow", ["Items","JEI"])
         for item_id,label in sorted(self.item_names.items()):
