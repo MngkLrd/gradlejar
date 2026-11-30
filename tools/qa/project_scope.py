@@ -104,6 +104,17 @@ def git(root, *args):
     return subprocess.check_output(["git", *args], cwd=root, text=True, timeout=30)
 
 
+def _merge_base(root, base, head):
+    try:
+        return git(root, "merge-base", base, head).strip()
+    except subprocess.CalledProcessError:
+        # actions/checkout commonly fetches only the synthetic merge commit.
+        # Fetch the exact event base before calculating the range; never
+        # substitute the newer target branch tip or silently weaken the diff.
+        git(root, "fetch", "--no-tags", "--depth=1", "origin", base)
+        return git(root, "merge-base", base, head).strip()
+
+
 def pr_range(root, payload):
     """Default Actions checkout is the test merge; compare its actual first parent."""
     pr = payload.get("pull_request", {})
@@ -117,11 +128,11 @@ def pr_range(root, payload):
         # The PR merge ref may have been refreshed after the event payload's
         # base SHA. Compare the event's exact base/head range, not the newer
         # synthetic merge tree.
-        return git(root, "merge-base", base, head).strip(), head
+        return _merge_base(root, base, head), head
     if parents and parents[0] == head:
         # Non-default full checkout: use merge-base, never compare unrelated
-        # changes on the target branch. A shallow checkout can fail explicitly.
-        return git(root, "merge-base", base, head).strip(), head
+        # changes on the target branch. Fetch the exact event base if shallow.
+        return _merge_base(root, base, head), head
     raise ValueError("Checkout does not match PR event; cannot verify exact PR diff")
 
 
