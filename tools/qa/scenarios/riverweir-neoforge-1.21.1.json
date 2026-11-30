@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "name": "River Weir 1.21.1 NeoForge / TFC integration smoke test",
+  "steps": [
+    {
+      "command": "riverweir qa registry",
+      "expect": "RIVERWEIR_QA_REGISTRY_PASS",
+      "assertion": true,
+      "name": "TFC and River Weir registrations"
+    },
+    {
+      "command": "riverweir qa recipes",
+      "expect": "RIVERWEIR_QA_RECIPES_PASS",
+      "assertion": true,
+      "name": "Crafting and loom recipes"
+    },
+    {
+      "command": "riverweir qa geometry",
+      "expect": "RIVERWEIR_QA_GEOMETRY_PASS",
+      "assertion": true,
+      "name": "Net geometry and tier limits"
+    },
+    {
+      "command": "riverweir qa storage",
+      "expect": "RIVERWEIR_QA_STORAGE_PASS",
+      "assertion": true,
+      "name": "Catch storage and maintenance limits"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "registry",
+      "kind": "item",
+      "subject": "All River Weir items, blocks, menu and TFC river/fish registries load",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "TFC and River Weir registrations"
+        }
+      ]
+    },
+    {
+      "id": "recipes",
+      "kind": "recipe",
+      "subject": "The four crafting recipes and the TFC loom recipe are registered",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Crafting and loom recipes"
+        }
+      ]
+    },
+    {
+      "id": "geometry",
+      "kind": "mechanic",
+      "subject": "Jute, bronze and iron tiers preserve their span/depth limits and panel arithmetic",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Net geometry and tier limits"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "kind": "mechanic",
+      "subject": "Tier storage, endurance and dismantling salvage calculations remain valid",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Catch storage and maintenance limits"
+        }
+      ]
+    }
+  ]
+}

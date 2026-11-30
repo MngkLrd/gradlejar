@@ -1,0 +1,30 @@
+{
+  "slug": "riverweir",
+  "version": "0.4.4",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "java": 21,
+  "gradle": "9.2.1",
+  "jar_glob": "riverweir-neoforge-mc1.21.1-0.4.4.jar",
+  "minimum_loader_version": "21.1.234",
+  "compile_loader_version": "21.1.262",
+  "required_mod_dependencies": [
+    "tfc"
+  ],
+  "qa": {
+    "mode": "server",
+    "loader_version": "21.1.262",
+    "release_targets": [
+      "forge-mc1.12.2",
+      "neoforge-mc1.21.1"
+    ],
+    "scenario": "tools/qa/scenarios/riverweir-neoforge-1.21.1.json",
+    "dependencies": [
+      {
+        "name": "TerraFirmaCraft-NeoForge-1.21.1-4.2.16.jar",
+        "url": "https://cdn.modrinth.com/data/JaCEZUhg/versions/zM6ZmilV/TerraFirmaCraft-NeoForge-1.21.1-4.2.16.jar",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  }
+}
