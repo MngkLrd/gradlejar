@@ -5,6 +5,10 @@
     "worldlogic:moist_tundra",
     "worldlogic:shrub_tundra",
     "worldlogic:dry_tundra",
-    "worldlogic:forest_tundra"
+    "worldlogic:forest_tundra",
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_taiga",
+    "minecraft:grove"
   ]
 }
