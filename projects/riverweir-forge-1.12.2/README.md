@@ -9,10 +9,10 @@ This module is the Forge 1.12.2 target; the companion NeoForge 1.21.1 target liv
 ## Required environment
 
 - Minecraft 1.12.2
-- Forge 14.23.5.2847 (build toolchain); minimum supported runtime 14.23.5.2838
+- Forge 14.23.5.2838 (build and QA baseline)
 - TerraFirmaCraft 1.7.23.181 or newer 1.12.2 release
-- Java 17 for building (Java 8 bytecode output); Java 8 recommended for running Minecraft 1.12.2
-- Gradle 9.7.0
+- Java 8 for building and running Minecraft 1.12.2
+- Gradle 4.10.3
 
 TFC is a hard runtime dependency. The mod will not load without it.
 
