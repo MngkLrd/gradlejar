@@ -25,6 +25,7 @@ DOCS = (
     "docs/development/MOD-ADAPTATION.md",
     "docs/development/ECOSYSTEM-INTEGRATION.md",
     "docs/development/AGENT-ISSUE-INBOX.md",
+    "docs/development/PROJECT-ISOLATION.md",
     "docs/README.md",
     "docs/art/BLOCK-ART.md",
     "docs/art/STRUCTURE-QA.md",

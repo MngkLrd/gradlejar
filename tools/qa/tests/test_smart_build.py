@@ -14,3 +14,23 @@ class SmartBuildTests(unittest.TestCase):
         path="projects/fragileglass-fabric-1.21.1"
         with patch("tools.plan_builds.diff",return_value=[path+"/src/main/java/example.java"]):
             self.assertEqual(select_projects("@changed:"+"b"*40),[path])
+
+    def test_unrelated_product_changes_do_not_select_worldlogic(self):
+        import tempfile
+        from pathlib import Path
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            profiles={
+                "projects/standalone-test":{"slug":"standalone","qa":{"scenario":"tools/qa/scenarios/standalone.json"}},
+                "projects/worldlogic-test":{"slug":"worldlogic","qa":{"scenario":"tools/qa/scenarios/worldlogic.json"}},
+            }
+            for path,profile in profiles.items():
+                directory=root/path
+                directory.mkdir(parents=True)
+                (directory/"build-profile.json").write_text(json.dumps(profile))
+            with patch("tools.plan_builds.ROOT",root):
+                self.assertEqual(select_projects("",["projects/standalone-test/src/A.java"]),["projects/standalone-test"])
+                self.assertEqual(select_projects("",["tools/qa/scenarios/standalone.json"]),["projects/standalone-test"])
+                self.assertEqual(select_projects("",["projects/worldlogic-test/src/A.java"]),["projects/worldlogic-test"])
+                self.assertEqual(select_projects("",["tools/qa/gate.py"]),sorted(profiles))
