@@ -99,7 +99,8 @@ class ArtifactDependencyTests(unittest.TestCase):
             "id":123,
             "name":dep["actions_artifact"]["name"],
             "expired":False,
-            "workflow_run":{"id":456,"head_sha":"a"*40}
+            "archive_download_url":dep["url"],
+            "workflow_run":{"id":456,"head_sha":"a"*40,"repository_id":1425630756,"head_repository_id":1425630756}
         }
 
         class FakeOpener:
@@ -131,7 +132,8 @@ class ArtifactDependencyTests(unittest.TestCase):
             "id":123,
             "name":dep["actions_artifact"]["name"],
             "expired":False,
-            "workflow_run":{"id":999,"head_sha":"a"*40}
+            "archive_download_url":dep["url"],
+            "workflow_run":{"id":999,"head_sha":"a"*40,"repository_id":1425630756,"head_repository_id":1425630756}
         }
         class FakeOpener:
             def __init__(self):
@@ -153,7 +155,8 @@ class ArtifactDependencyTests(unittest.TestCase):
             "id":123,
             "name":dep["actions_artifact"]["name"],
             "expired":False,
-            "workflow_run":{"id":456,"head_sha":"b"*40}
+            "archive_download_url":dep["url"],
+            "workflow_run":{"id":456,"head_sha":"b"*40,"repository_id":1425630756,"head_repository_id":1425630756}
         }
         class FakeOpener:
             def __init__(self):
@@ -166,6 +169,29 @@ class ArtifactDependencyTests(unittest.TestCase):
             os.environ,{"GITHUB_TOKEN":"test-token"},clear=True
         ), patch("tools.qa.server.urllib.request.build_opener",return_value=fake):
             with self.assertRaisesRegex(ValueError,"source commit mismatch"):
+                install_dependency(dep,Path(tmp)/"mods")
+        self.assertEqual(len(fake.requests),1)
+
+    def test_install_dependency_rejects_fork_artifact(self):
+        dep=self.dependency()
+        metadata={
+            "id":123,
+            "name":dep["actions_artifact"]["name"],
+            "expired":False,
+            "archive_download_url":dep["url"],
+            "workflow_run":{"id":456,"head_sha":"a"*40,"repository_id":1425630756,"head_repository_id":999}
+        }
+        class FakeOpener:
+            def __init__(self):
+                self.requests=[]
+            def open(self,request,timeout=30):
+                self.requests.append(request)
+                return io.BytesIO(json.dumps(metadata).encode())
+        fake=FakeOpener()
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            os.environ,{"GITHUB_TOKEN":"test-token"},clear=True
+        ), patch("tools.qa.server.urllib.request.build_opener",return_value=fake):
+            with self.assertRaisesRegex(ValueError,"not a fork"):
                 install_dependency(dep,Path(tmp)/"mods")
         self.assertEqual(len(fake.requests),1)
 
