@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "worldlogic_fauna:moose",
-      "weight": 3,
+      "weight": 6,
       "minCount": 1,
       "maxCount": 1
     }
