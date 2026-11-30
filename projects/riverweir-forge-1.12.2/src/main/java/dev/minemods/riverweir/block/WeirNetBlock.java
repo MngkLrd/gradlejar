@@ -107,7 +107,7 @@ public final class WeirNetBlock extends Block {
 
     @Override public void breakBlock(World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote && world instanceof WorldServer && !WeirLogic.isDismantling())
-            WeirLogic.tear((WorldServer)world, pos, state.getValue(AXIS));
+            WeirLogic.onPanelBroken((WorldServer)world, pos, state.getValue(AXIS));
         super.breakBlock(world, pos, state);
     }
 
