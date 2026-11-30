@@ -494,3 +494,28 @@ class LegacyJavaProfileTests(unittest.TestCase):
                 "loader": "forge",
                 "gradle": "9.7.0"
             })
+
+
+class ProjectScopeTests(unittest.TestCase):
+    def test_pr_merge_ref_with_advanced_base_uses_exact_event_range(self):
+        from tools.qa import project_scope
+        base = "a" * 40
+        advanced_base = "b" * 40
+        head = "c" * 40
+        payload = {"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}
+        with patch("tools.qa.project_scope.git", side_effect=[
+            f"mergecommit {advanced_base} {head}",
+            "d" * 40
+        ]):
+            self.assertEqual(
+                project_scope.pr_range(Path("."), payload),
+                ("d" * 40, head)
+            )
+
+    def test_pr_merge_ref_exact_parents_keeps_fast_path(self):
+        from tools.qa import project_scope
+        base = "a" * 40
+        head = "c" * 40
+        payload = {"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}
+        with patch("tools.qa.project_scope.git", return_value=f"mergecommit {base} {head}"):
+            self.assertEqual(project_scope.pr_range(Path("."), payload), (base, "HEAD"))
