@@ -15,7 +15,7 @@ FaunaEyePolicy now codifies the agreed threshold:
 - FRONT for normal-sized animals and smaller, including wildebeest and African wild dog.
 - LATERAL for very broad or exceptionally tall species (current examples: brown bear, European bison, moose and musk ox).
 
-Every baked species model now receives two small eye meshes attached to its head. Normal-sized species use front-facing eye planes; broad/tall exceptions use rotated lateral planes according to FaunaEyePolicy. The planes reuse each species' existing 128x128 atlas eye pixels, sit above the muzzle line, inherit head/neck transforms, and require no extra texture assets. The parts are exposed as left_eye/right_eye rig anchors, and a model-construction contract test verifies both exist for all 17 profiles. Live in-game visual review is still pending.
+Follow-up audit: the old atlases already painted pupils on both front and lateral faces. Extra eye cuboids reused those pixels and could create duplicate eyes or floating surfaces. Removed those overlays and corrected all 17 actual 128x128 PNG atlases in place. Front-policy animals retain their two front pupil texels only; the four lateral-policy animals retain both side pupils and no front pupils. Fur markings, UV layout, head pivots and geometry are preserved. Added an ImageIO-based resource test that checks the real pupil palette on each head face against FaunaEyePolicy. PNG round-trip checked; Minecraft visual validation and Gradle execution are still pending.
 
 ## Sound research and licensing
 
@@ -32,7 +32,7 @@ Fauna only supplies species content and interaction hints. Vanilla prey percepti
 ## Remaining client QA
 
 - Inspect all 17 baked rigs at front, side, rear and oblique angles.
-- Verify the new eye meshes visually for all 17 species under front, three-quarter and lateral camera angles; confirm that muzzle geometry does not occlude the eyes.
+- Verify the corrected eye textures visually for all 17 species under front, three-quarter and lateral camera angles; confirm that muzzle geometry does not occlude the eyes.
 - Check every torso/shoulder/rump/neck and leg/shin/foot seam while rotating and walking, not just at rest.
 - Recheck blue wildebeest and African wild dog under movement, shader lighting and close camera distances.
 - Add and listen to licensed OGG assets before restoring species calls.

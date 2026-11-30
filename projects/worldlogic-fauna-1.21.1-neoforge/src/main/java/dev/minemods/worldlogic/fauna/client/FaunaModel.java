@@ -1,6 +1,5 @@
 package dev.minemods.worldlogic.fauna.client;
 import dev.minemods.worldlogic.fauna.api.FaunaSpecies;
-import dev.minemods.worldlogic.fauna.api.FaunaEyePolicy;
 import dev.minemods.worldlogic.fauna.entity.WildSpeciesEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.*;
@@ -19,7 +18,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
     private final ModelPart earL,earR;
     private final ModelPart tailMid,tailTip;
     private final ModelPart jaw;
-    private final ModelPart eyeLeft,eyeRight;
     private final ModelPart neck;
     private final float pace,stepAmplitude,tailSwing;
     private final boolean squirrel;
@@ -36,7 +34,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         horned=p==FaunaSpecies.MUSK_OX||p==FaunaSpecies.WILDEBEEST;
         neck=(deer||p==FaunaSpecies.BROWN_BEAR||p==FaunaSpecies.EUROPEAN_BISON||p==FaunaSpecies.AFRICAN_WILD_DOG||horned)?root.getChild("neck"):null;
         head=neck!=null?neck.getChild("head"):root.getChild("head");
-        eyeLeft=head.getChild("eye_l");eyeRight=head.getChild("eye_r");
         tail=root.getChild("tail");fl=root.getChild("fl");fr=root.getChild("fr");rl=root.getChild("rl");rr=root.getChild("rr");
         shins=new ModelPart[]{fl.getChild("fl_shin"),fr.getChild("fr_shin"),rl.getChild("rl_shin"),rr.getChild("rr_shin")};
         legs=new ModelPart[]{fl,fr,rl,rr};
@@ -54,7 +51,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         bones.put("ground_root",root);
         bones.put("body",root.getChild("body"));bones.put("tail",tail);
         bones.put("left_ear",earL);bones.put("right_ear",earR);
-        bones.put("left_eye",eyeLeft);bones.put("right_eye",eyeRight);
         bones.put("left_front_leg",fl);bones.put("right_front_leg",fr);
         bones.put("left_hind_leg",rl);bones.put("right_hind_leg",rr);
         bones.put("left_front_shin",shins[0]);bones.put("right_front_shin",shins[1]);
@@ -102,25 +98,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         if(tailMid!=null)tailMid.yRot+=Mth.sin(phase*.5f-.6f)*tailSwing*a*.35f;
         if(tailTip!=null)tailTip.yRot+=Mth.sin(phase*.5f-1.1f)*tailSwing*a*.25f;
     }
-    private static void addEyes(PartDefinition head,FaunaSpecies.Profile profile,int u,int v,int width,int height,int depth,int eyeRow,int inset) {
-        int frontU=u+depth;
-        int eyeV=v+depth+eyeRow;
-        int leftU=frontU+inset;
-        int rightU=frontU+width-1-inset;
-        float eyeY=-height/2.0f+0.5f;
-        if(FaunaEyePolicy.placement(profile)==FaunaEyePolicy.Placement.LATERAL) {
-            head.addOrReplaceChild("eye_l",CubeListBuilder.create().texOffs(leftU,eyeV).addBox(0,0,0,1,1,0.02f),
-                PartPose.offsetAndRotation(-width/2.0f-0.02f,eyeY,-depth/2.0f+1.0f,0,Mth.HALF_PI,0));
-            head.addOrReplaceChild("eye_r",CubeListBuilder.create().texOffs(rightU,eyeV).addBox(0,0,0,1,1,0.02f),
-                PartPose.offsetAndRotation(width/2.0f+0.02f,eyeY,-depth/2.0f,0,-Mth.HALF_PI,0));
-            return;
-        }
-        float eyeZ=-depth/2.0f-0.02f;
-        float leftX=-width/2.0f+0.5f;
-        float rightX=width/2.0f-1.5f;
-        head.addOrReplaceChild("eye_l",CubeListBuilder.create().texOffs(leftU,eyeV).addBox(leftX,eyeY,eyeZ,1,1,0.02f),PartPose.offset(0,0,0));
-        head.addOrReplaceChild("eye_r",CubeListBuilder.create().texOffs(rightU,eyeV).addBox(rightX,eyeY,eyeZ,1,1,0.02f),PartPose.offset(0,0,0));
-    }
     private static LayerDefinition red_deer() {
         MeshDefinition mesh=new MeshDefinition();
         PartDefinition root=mesh.getRoot();
@@ -152,7 +129,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(11,54).addBox(-2,0,-2,4,6,4),PartPose.offset(-3,13,7));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(28,54).addBox(-1,-1,-1,2,6,2),PartPose.offset(0,6,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(37,54).addBox(-1,-1,-2,2,1,3),PartPose.offset(0,5,0));
-        addEyes(head,FaunaSpecies.RED_DEER,40,27,6,6,7,2,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition brown_bear() {
@@ -180,7 +156,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(23,105).addBox(-3,0,-4,7,5,8),PartPose.offset(-6,14,9));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(54,105).addBox(-2,-1,-2,5,6,5),PartPose.offset(0,5,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(75,105).addBox(-2,-1,-3,5,1,6),PartPose.offset(0,5,0));
-        addEyes(head,FaunaSpecies.BROWN_BEAR,39,59,10,9,8,3,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition wild_boar() {
@@ -211,7 +186,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(0,69).addBox(-2,0,-2,4,4,4),PartPose.offset(-4,17,7));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(17,69).addBox(-1,-1,-1,3,4,3),PartPose.offset(0,4,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(30,69).addBox(-1,-1,-2,3,1,4),PartPose.offset(0,3,0));
-        addEyes(head,FaunaSpecies.WILD_BOAR,70,29,10,9,8,3,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition lynx() {
@@ -243,7 +217,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(28,49).addBox(-2,0,-2,4,5,4),PartPose.offset(-3,15,6));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(45,49).addBox(-1,-1,-1,3,5,3),PartPose.offset(0,5,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(58,49).addBox(-1,-1,-2,3,1,4),PartPose.offset(0,4,0));
-        addEyes(head,FaunaSpecies.LYNX,0,24,8,7,7,2,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition red_squirrel() {
@@ -270,7 +243,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(106,13).addBox(-1,0,-1,3,2,3),PartPose.offset(-1,20,3));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(119,13).addBox(-1,-1,-1,2,3,2),PartPose.offset(0,2,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(0,22).addBox(-1,-1,-2,2,1,3),PartPose.offset(0,2,0));
-        addEyes(head,FaunaSpecies.RED_SQUIRREL,40,0,4,4,4,1,0);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition moose() {
@@ -306,7 +278,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(45,82).addBox(-2,0,-2,4,7,4),PartPose.offset(-4,10,9));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(62,82).addBox(-1,-1,-1,3,8,3),PartPose.offset(0,6,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(75,82).addBox(-1,0,-2,3,1,4),PartPose.offset(0,7,0));
-        addEyes(head,FaunaSpecies.MOOSE,75,35,8,8,7,3,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition european_bison() {
@@ -339,7 +310,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(19,110).addBox(-3,0,-3,6,6,6),PartPose.offset(-6,14,10));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(44,110).addBox(-2,-1,-2,4,5,4),PartPose.offset(0,5,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(61,110).addBox(-2,0,-3,4,1,5),PartPose.offset(0,4,0));
-        addEyes(head,FaunaSpecies.EUROPEAN_BISON,39,65,10,9,8,3,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition african_wild_dog() {
@@ -369,7 +339,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(86,37).addBox(-1,0,-1,3,5,3),PartPose.offset(-3,15.92f,7));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(99,37).addBox(-1,-1,-1,2,4,2),PartPose.offset(0,4,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(108,37).addBox(-1,0,-2,2,1,3),PartPose.offset(0,3,0));
-        addEyes(head,FaunaSpecies.AFRICAN_WILD_DOG,0,24,6,6,6,2,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition reindeer() {
@@ -402,7 +371,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(114,45).addBox(-1,0,-1,3,8,3),PartPose.offset(-3,12,7));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(0,57).addBox(-1,-1,-1,2,5,2),PartPose.offset(0,7,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(9,57).addBox(-1,0,-2,2,1,3),PartPose.offset(0,4,0));
-        addEyes(head,FaunaSpecies.REINDEER,25,29,6,6,7,2,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition saiga() {
@@ -432,7 +400,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(99,21).addBox(-1,0,-1,2,5,2),PartPose.offset(-2,16,5));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(108,21).addBox(0,-1,0,1,4,1),PartPose.offset(0,4,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(113,21).addBox(0,0,-1,1,1,2),PartPose.offset(0,3,0));
-        addEyes(head,FaunaSpecies.SAIGA,83,0,4,5,5,2,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition snow_leopard() {
@@ -461,7 +428,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(41,53).addBox(-1,0,-1,3,5,3),PartPose.offset(-3,16,6));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(54,53).addBox(-1,-1,-1,3,4,3),PartPose.offset(0,4,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(67,53).addBox(-1,0,-2,3,1,4),PartPose.offset(0,3,0));
-        addEyes(head,FaunaSpecies.SNOW_LEOPARD,0,26,8,7,7,2,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition badger() {
@@ -487,7 +453,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(0,28).addBox(-1,0,-1,3,3,3),PartPose.offset(-3,20,5));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(13,28).addBox(-1,-1,-1,2,3,2),PartPose.offset(0,2,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(22,28).addBox(-1,0,-2,2,1,3),PartPose.offset(0,1,0));
-        addEyes(head,FaunaSpecies.BADGER,72,0,6,5,6,1,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition wolverine() {
@@ -515,7 +480,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(0,47).addBox(-1,0,-1,3,4,3),PartPose.offset(-3,18,7));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(13,47).addBox(-1,-1,-1,3,4,3),PartPose.offset(0,3,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(26,47).addBox(-1,0,-2,3,1,4),PartPose.offset(0,2,0));
-        addEyes(head,FaunaSpecies.WOLVERINE,0,25,8,6,7,1,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition musk_ox() {
@@ -549,7 +513,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(64,89).addBox(-2,0,-2,5,5,5),PartPose.offset(-5,16,9));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(85,89).addBox(-1,-1,-1,3,5,3),PartPose.offset(0,4,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(98,89).addBox(-1,0,-2,3,1,4),PartPose.offset(0,3,0));
-        addEyes(head,FaunaSpecies.MUSK_OX,0,62,10,8,7,1,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition lemming() {
@@ -573,7 +536,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(113,0).addBox(0,0,0,1,2,1),PartPose.offset(-1,22,2));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(118,0).addBox(0,-1,0,1,2,1),PartPose.offset(0,1,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(0,11).addBox(0,0,-1,1,1,2),PartPose.offset(0,0,0));
-        addEyes(head,FaunaSpecies.LEMMING,21,0,4,4,3,1,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition wildebeest() {
@@ -607,7 +569,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(33,56).addBox(-1,0,-1,3,7,3),PartPose.offset(-3,13,8));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(46,56).addBox(-1,-1,-1,2,6,2),PartPose.offset(0,6,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(55,56).addBox(-1,0,-2,2,1,3),PartPose.offset(0,4,0));
-        addEyes(head,FaunaSpecies.WILDEBEEST,40,28,6,6,7,1,1);
         return LayerDefinition.create(mesh,128,128);
     }
     private static LayerDefinition spotted_hyena() {
@@ -636,7 +597,6 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition rr = root.addOrReplaceChild("rr",CubeListBuilder.create().texOffs(112,38).addBox(-1,0,-1,3,5,3),PartPose.offset(-3,15,7));
         PartDefinition rr_shin = rr.addOrReplaceChild("rr_shin",CubeListBuilder.create().texOffs(0,48).addBox(-1,-1,-1,2,6,2),PartPose.offset(0,4,1));
         PartDefinition rr_paw = rr_shin.addOrReplaceChild("rr_paw",CubeListBuilder.create().texOffs(9,48).addBox(-1,0,-2,2,1,3),PartPose.offset(0,4,0));
-        addEyes(head,FaunaSpecies.SPOTTED_HYENA,25,23,6,7,7,1,1);
         return LayerDefinition.create(mesh,128,128);
     }
 }

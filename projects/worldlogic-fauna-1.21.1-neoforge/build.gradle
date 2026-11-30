@@ -50,9 +50,9 @@ tasks.register('motionContractTest', JavaExec) {
 }
 tasks.named('check') { dependsOn 'motionContractTest' }
 
-tasks.register('eyeGeometryTest', JavaExec) {
+tasks.register('eyeTextureTest', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'dev.minemods.worldlogic.fauna.client.FaunaEyeGeometryTest'
+    mainClass = 'dev.minemods.worldlogic.fauna.client.FaunaEyeTextureTest'
 }
-tasks.named('check') { dependsOn 'eyeGeometryTest' }
+tasks.named('check') { dependsOn 'eyeTextureTest' }
