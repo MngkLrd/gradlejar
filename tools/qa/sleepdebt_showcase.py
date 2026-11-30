@@ -875,7 +875,9 @@ class Showcase:
 
     def capture_camp_interactions(self):
         # Stand one block south of the two-part bedroll and face north.
-        self.command("/tp @s ~2 ~ ~3 180 0")
+        # The bedroll collision shape is only 4/16 block high; aim down
+        # so the ray trace hits the cloth instead of passing over it.
+        self.command("/tp @s ~2 ~ ~3 180 55")
         self.command("/time set night")
         time.sleep(.8)
         baseline = self.out / "_tmp_bedroll_baseline.png"
