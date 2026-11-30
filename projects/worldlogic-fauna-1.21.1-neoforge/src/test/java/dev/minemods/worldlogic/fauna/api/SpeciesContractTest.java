@@ -9,7 +9,7 @@ public final class SpeciesContractTest {
         if (!value) throw new AssertionError(name);
     }
     private static void verifyHabitatTags() throws IOException {
-        Pattern biomeId=Pattern.compile("\\\"([a-z0-9_]+:[a-z0-9_]+)\\\"");
+        Pattern biomeId=Pattern.compile("\"([a-z0-9_]+:[a-z0-9_]+)\"");
         for(var profile:FaunaSpecies.all()){
             String path="/data/worldlogic_fauna/tags/worldgen/biome/"+profile.path()+"_habitat.json";
             try(var stream=SpeciesContractTest.class.getResourceAsStream(path)){
