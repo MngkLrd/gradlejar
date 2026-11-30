@@ -129,8 +129,19 @@ class Showcase:
 
     def capture_temp(self):
         run(["import", "-window", self.wid, str(self.tmp)], timeout=30)
-        if not self.tmp.is_file() or self.tmp.stat().st_size < 5000:
-            raise RuntimeError("Minecraft screenshot capture returned an empty image")
+        if not self.tmp.is_file():
+            raise RuntimeError("Minecraft screenshot capture did not create a file")
+        # A valid all-black startup frame can compress to only a few hundred
+        # bytes. File size is not evidence that the X11 capture is empty.
+        try:
+            with Image.open(self.tmp) as frame:
+                frame.verify()
+            with Image.open(self.tmp) as frame:
+                width, height = frame.size
+        except Exception as exc:
+            raise RuntimeError(f"Minecraft screenshot capture produced an invalid image: {exc}") from exc
+        if width < 900 or height < 500:
+            raise RuntimeError(f"Minecraft screenshot capture is too small: {width}x{height}")
         return self.tmp
 
     def capture(self, name, description="", tags=None):
