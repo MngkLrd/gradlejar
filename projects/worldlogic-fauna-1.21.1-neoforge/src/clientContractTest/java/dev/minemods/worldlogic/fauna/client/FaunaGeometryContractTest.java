@@ -13,8 +13,8 @@ import java.util.*;
 public final class FaunaGeometryContractTest {
     private static final Field CUBES=field(ModelPart.class,"cubes"),CHILDREN=field(ModelPart.class,"children");
     private static final Field POLYGONS=field(ModelPart.Cube.class,"polygons");
-    private static final Field VERTICES=field(ModelPart.Polygon.class,"vertices");
-    private static final Field POSITION=field(ModelPart.Vertex.class,"pos");
+    private static final Field VERTICES=field(POLYGONS.getType().getComponentType(),"vertices");
+    private static final Field POSITION=field(VERTICES.getType().getComponentType(),"pos");
     private static final Field VX=field(Vector3f.class,"x"),VY=field(Vector3f.class,"y"),VZ=field(Vector3f.class,"z");
     private static final Field GAIT_OFFSETS=field(FaunaModel.class,"gaitOffsets"),STEP_AMPLITUDE=field(FaunaModel.class,"stepAmplitude"),TAIL_SWING=field(FaunaModel.class,"tailSwing");
     private static final double PLANE_EPS=.0001,AREA_EPS=.001,PROBE=.002,JOINT_EPS=.005;
