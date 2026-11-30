@@ -32,7 +32,7 @@ jobs:
         with:
           gradle-version: '9.2.1'
 
-      - name: Download existing Core 1.5.8 API v1 rev0 build
+      - name: Download verified Core 1.5.8 build (fauna_ecology v1 rev3, animations v1 rev0)
         uses: actions/download-artifact@v4
         with:
           name: jar-worldlogic-1.21.1-neoforge-1.5.8-0
@@ -48,6 +48,9 @@ jobs:
           sha256sum --check worldlogic-neoforge-mc1.21.1-1.5.8.jar.sha256
           test -s worldlogic-neoforge-mc1.21.1-1.5.8.jar
 
+      - name: Validate WorldLogic ecosystem contract
+        run: python3 -m tools.qa.ecosystem --check-project projects/worldlogic-fauna-1.21.1-neoforge
+
       - name: Compile Fauna and run contract tests
         env:
           CORE_JAR: ${{ runner.temp }}/worldlogic-core/worldlogic-neoforge-mc1.21.1-1.5.8.jar
@@ -59,7 +62,7 @@ jobs:
       - name: Verify candidate contents
         run: |
           set -euo pipefail
-          jarfile=projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.1.jar
+          jarfile=projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.2.jar
           test -s "$jarfile"
           jar tf "$jarfile" | grep -q 'META-INF/neoforge.mods.toml'
           unzip -p "$jarfile" META-INF/neoforge.mods.toml | grep -q 'modId="worldlogic_fauna"'
@@ -88,7 +91,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fauna-0.1.1-NOT-RELEASE
+          name: fauna-0.1.2-NOT-RELEASE
           path: |
             projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.1.jar
             fauna-build.log
