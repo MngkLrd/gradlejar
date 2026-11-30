@@ -10,6 +10,11 @@ For enrolled ecosystems, use the [integration standard](../development/ECOSYSTEM
 
 **Reference-driven changes:** follow [MOD-ADAPTATION.md](../development/MOD-ADAPTATION.md). Tests assert our intended behavior and regression boundaries, not merely resemblance to upstream. Research, implementation, licensed reuse and actual interoperability are distinct claims.
 
+## CI run deduplication
+- Shared Build Hub, infrastructure QA and visual QA use scoped GitHub Actions concurrency. A newer commit for the same pull request/ref cancels the superseded run; independent pull requests and branches remain isolated.
+- Manual Build Hub runs are grouped by branch/ref and selected project target, so dispatching a different target does not cancel unrelated work.
+- Cancellation is only for obsolete CI evidence. It does not cancel an agent/chat task, alter source changes, or mark a cancelled QA run as passed. Always use the newest completed run for the exact commit.
+
 ## P0 — compatibility and release policy
 - `tools/qa/compatibility.json` centralizes the eleven standard targets, runtime Java, pinned baseline loaders, Gradle and separate resource/data pack formats. For newer releases verify Mojang/loader metadata and update the registry intentionally. It is a reference, not an automatic dependency updater. Each project's real Gradle build still controls compile dependencies.
 - `AGENTS.md` is the standard for all contributors. A new profile in the common Build Hub must define QA; missing QA is a failure. The explicit legacy snapshot prevents suddenly blocking existing work. Existing independent workflows are not yet migrated; their releases are not QA-v2 certified.
@@ -102,3 +107,12 @@ Bot control and production Fragile Glass network checks passed on Fabric 1.20.1,
 
 ## Historical package retirement
 The six project-specific static-only package jobs were removed from the common Build Hub by owner request. Existing published releases, source projects, and historical workflow definitions in Git history are preserved. No special legacy packaging matrix runs or appears during development of other mods. A single-target legacy build can still produce its usual individual JAR under its existing policy. If an old mod needs an updated complete release, use the normal current QA workflow when applicable or explicitly scoped packaging work; do not restore global per-mod package jobs. The generic `package-qa-v2` remains unchanged, including incomplete-cohort reports after failures and the exact production evidence requirements.
+
+
+## Pinned GitHub Actions artifact dependencies
+
+A server QA profile may pin a dependency produced by another branch's verified Build Hub run with \`qa.dependencies[].actions_artifact\`. The profile must record the artifact ID, workflow run ID, source head SHA, artifact name and repository. Its URL must be the matching GitHub Actions artifact ZIP endpoint.
+
+The server QA runner extracts only the single root-level JAR whose filename matches \`dependencies[].name\`. It verifies the JAR SHA-256 against the profile and, when present, the artifact's \`.sha256\` sidecar. Unexpected files, nested paths, multiple JARs, mismatched artifact IDs or checksum failures reject the dependency. Dependencies without \`actions_artifact\` continue to use the existing direct HTTPS JAR download path.
+
+The profile SHA is the extracted JAR hash, not the outer artifact ZIP hash. This keeps cross-branch Core/addon runtime tests pinned to the exact compiled dependency rather than to a mutable branch or tag.
