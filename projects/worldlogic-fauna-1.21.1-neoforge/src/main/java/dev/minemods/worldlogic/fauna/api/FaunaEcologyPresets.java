@@ -45,7 +45,6 @@ public final class FaunaEcologyPresets {
         Map.entry(FaunaSpecies.WILDEBEEST.id(),new Preset(ids("dry_savanna","humid_savanna","subtropical_grassland","thorn_scrub","minecraft:savanna","minecraft:savanna_plateau","minecraft:windswept_savanna"),8,85,4,13,14,false,0.22,1,0.08,0.78)),
         Map.entry(FaunaSpecies.SPOTTED_HYENA.id(),new Preset(ids("dry_savanna","humid_savanna","thorn_scrub","subtropical_grassland","minecraft:savanna","minecraft:savanna_plateau","minecraft:windswept_savanna","minecraft:badlands"),8,90,4,14,9,false,0.2,1,0.08,0.78)),
     );
-    public static boolean allowsBiome(String speciesId,String biomeId){return speciesId!=null&&biomeId!=null&&Optional.ofNullable(PRESETS.get(speciesId)).map(p->p.biomes().contains(biomeId)).orElse(false);}
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}
     private FaunaEcologyPresets(){}
