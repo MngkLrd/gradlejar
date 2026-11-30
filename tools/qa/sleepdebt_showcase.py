@@ -90,17 +90,23 @@ class Showcase:
                 pids.append(match[1])
 
         ids = []
+        process_owned_ids = set()
         for pid in pids:
             found = run(["xdotool", "search", "--onlyvisible", "--pid", pid], check=False)
-            ids.extend(x for x in found.stdout.splitlines() if x.isdigit())
+            process_owned_ids.update(x for x in found.stdout.splitlines() if x.isdigit())
+        ids.extend(process_owned_ids)
 
         # GLFW may expose an empty title, so also inspect visible windows and
-        # the X11 tree. The Xvfb root surface itself is never a game window.
+        # the X11 tree. Explicitly identify and reject the Xvfb root window;
+        # its 1600x900 surface otherwise wins over the smaller game child.
         for pattern in ("Minecraft", ".*"):
             found = run(["xdotool", "search", "--onlyvisible", "--name", pattern], check=False)
             ids.extend(x for x in found.stdout.splitlines() if x.isdigit())
 
         tree = run(["xwininfo", "-root", "-tree"], check=False).stdout
+        first_line = tree.splitlines()[0] if tree.splitlines() else ""
+        root_match = re.search(r"Window id:\\s*(0x[0-9a-fA-F]+)", first_line)
+        root_id = root_match[1].lower() if root_match else None
         for line in tree.splitlines():
             match = re.search(r"\b(0x[0-9a-fA-F]+)\b.*?(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", line)
             if match:
@@ -108,6 +114,10 @@ class Showcase:
 
         candidates = []
         for wid in dict.fromkeys(ids):
+            wid_hex = hex(int(wid)).lower()
+            if root_id and wid_hex == root_id:
+                diagnostics.append(f"rejected Xvfb root window {wid_hex}")
+                continue
             geo = run(["xdotool", "getwindowgeometry", "--shell", wid], check=False)
             vals = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(\d+)$", geo.stdout, re.M))
             if not vals:
@@ -128,8 +138,8 @@ class Showcase:
                 score += 5
             if pid and pid in pids:
                 score += 10
-            if wid in ids[:len(pids)]:
-                score += 3
+            if wid in process_owned_ids:
+                score += 12
             # A full-display window without game identity is almost always
             # the Xvfb root. Do not select it over a real child window.
             if display_size != (0, 0) and (w, h) == display_size and score < 5:
@@ -161,12 +171,17 @@ class Showcase:
             return
         target_w, target_h = int(match[1]), int(match[2])
         run(["xdotool", "windowmove", self.wid, "0", "0"], check=False)
-        run(["xdotool", "windowsize", self.wid, str(target_w), str(target_h)], check=False)
+        run(["xdotool", "windowsize", "--sync", self.wid, str(target_w), str(target_h)], check=False)
         time.sleep(2)
         self.width, self.height = self.geometry()
         self.gui_w = round(self.width / self.scale)
         self.gui_h = round(self.height / self.scale)
         self.say(f"Game window after resize: {self.width}x{self.height}; logical GUI {self.gui_w}x{self.gui_h}")
+        if self.width < target_w * .9 or self.height < target_h * .9:
+            raise RuntimeError(
+                f"Selected Minecraft window did not resize to the Xvfb display: "
+                f"{self.width}x{self.height}, expected {target_w}x{target_h}"
+            )
     def wait_window(self, timeout=420):
         end = time.time() + timeout
         while time.time() < end:
@@ -300,6 +315,32 @@ class Showcase:
             self.key("Escape")
             time.sleep(.25)
 
+    def wait_client_ready(self, timeout=240):
+        """Wait for the actual title screen without OCR-ing Minecraft's pixel font."""
+        end = time.time() + timeout
+        ready_markers = (
+            "Setting user: Dev",
+            "Sound engine started",
+            "Reloading ResourceManager:",
+            "Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas",
+        )
+        while time.time() < end:
+            if self.proc and self.proc.poll() is not None:
+                return False
+            text = self.log.read_text(errors="replace") if self.log.is_file() else ""
+            if all(marker in text for marker in ready_markers):
+                # Resource loading completes just before the title screen's
+                # first stable frame. Capture it directly; OCR is unreliable
+                # on Minecraft's custom bitmap font at CI resolutions.
+                time.sleep(5)
+                try:
+                    self.capture_temp()
+                    return True
+                except Exception:
+                    pass
+            time.sleep(2)
+        return False
+
     def start_client(self):
         env = dict(os.environ)
         env.update({
@@ -318,16 +359,18 @@ class Showcase:
             )
         self.wait_window()
         self.resize_window()
-        if not self.wait_text("Singleplayer", 240):
-            self.capture("startup_screen", "First visible Minecraft client screen")
-            raise RuntimeError("Minecraft title screen did not become ready")
+        if not self.wait_client_ready(240):
+            self.capture("startup_screen", "Last visible Minecraft client screen before readiness timeout")
+            raise RuntimeError("Minecraft did not finish loading its title screen")
+        self.capture("startup_screen", "Stable Minecraft title screen; ready for singleplayer navigation")
 
     def create_world(self):
         self.capture("00_main_menu", "Minecraft main menu. Client locale is en_us.")
-        self.click_text("Singleplayer", fallback=(self.width//2, int(self.height*.45)))
-        if not self.wait_text("Create New World", 60):
-            raise RuntimeError("Singleplayer world selection did not open")
-        self.capture("01_world_selection", "World selection screen")
+        # The menu uses Minecraft's bitmap font; fixed vanilla button
+        # coordinates are more reliable than OCR for these navigation steps.
+        self.click(self.width//2, int(self.height*.46))
+        time.sleep(2)
+        self.capture("01_world_selection", "World selection screen after selecting Singleplayer")
         self.click_text("Create New World", fallback=(self.width//2, int(self.height*.94)), prefer_bottom=True)
         time.sleep(2)
         self.capture("02_world_creation", "New world setup before enabling cheats")
