@@ -6,7 +6,7 @@
   "model": "sleepdebt:field_guide",
   "creative_tab": "sleepdebt:main",
   "use_resource_pack": true,
-  "version": "3",
+  "version": "0",
   "dont_generate_book": true,
   "custom_book_item": "sleepdebt:field_guide",
   "text_color": "3A302B",
