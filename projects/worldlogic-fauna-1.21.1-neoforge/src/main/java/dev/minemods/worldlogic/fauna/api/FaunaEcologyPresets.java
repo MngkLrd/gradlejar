@@ -43,7 +43,7 @@ public final class FaunaEcologyPresets {
         Map.entry(FaunaSpecies.MUSK_OX.id(),new Preset(ids("lichen_tundra","moist_tundra","shrub_tundra","dry_tundra","forest_tundra","minecraft:snowy_plains","minecraft:ice_spikes","minecraft:snowy_taiga","minecraft:grove"),11,120,5,18,10,false,-1,0.15,0.08,0.8)),
         Map.entry(FaunaSpecies.LEMMING.id(),new Preset(ids("lichen_tundra","moist_tundra","shrub_tundra","forest_tundra","continental_taiga","minecraft:snowy_plains","minecraft:ice_spikes","minecraft:snowy_taiga","minecraft:grove"),2,25,1,4,8,false,-1,0.32,0.12,0.9)),
         Map.entry(FaunaSpecies.WILDEBEEST.id(),new Preset(ids("dry_savanna","humid_savanna","subtropical_grassland","thorn_scrub","minecraft:savanna","minecraft:savanna_plateau","minecraft:windswept_savanna"),8,85,4,13,14,false,0.22,1,0.08,0.78)),
-        Map.entry(FaunaSpecies.SPOTTED_HYENA.id(),new Preset(ids("dry_savanna","humid_savanna","thorn_scrub","subtropical_grassland","minecraft:savanna","minecraft:savanna_plateau","minecraft:windswept_savanna","minecraft:badlands"),8,90,4,14,9,false,0.2,1,0.08,0.78)),
+        Map.entry(FaunaSpecies.SPOTTED_HYENA.id(),new Preset(ids("dry_savanna","humid_savanna","thorn_scrub","subtropical_grassland","minecraft:savanna","minecraft:savanna_plateau","minecraft:windswept_savanna","minecraft:badlands"),8,90,4,14,9,false,0.2,1,0.08,0.78))
     );
     public static Optional<Preset> find(String id){return Optional.ofNullable(id==null?null:PRESETS.get(id));}
     public static Map<String,Preset> all(){return PRESETS;}
