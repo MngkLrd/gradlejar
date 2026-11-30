@@ -1,0 +1,26 @@
+{
+  "slug": "fieldkit",
+  "version": "1.2.2",
+  "minecraft": "1.20.1",
+  "loader": "neoforge",
+  "java": "17",
+  "gradle": "9.2.1",
+  "jar_glob": "fieldkit-neoforge-mc1.20.1-1.2.2.jar",
+  "qa": {
+    "mode": "client",
+    "loader_version": "47.1.106",
+    "release_targets": [
+      "forge-mc1.20.1",
+      "neoforge-mc1.20.1",
+      "fabric-mc1.20.1",
+      "neoforge-mc1.21.1",
+      "fabric-mc1.21.1",
+      "neoforge-mc26.1.2",
+      "fabric-mc26.1.2",
+      "neoforge-mc26.2",
+      "fabric-mc26.2",
+      "neoforge-mc26.3",
+      "fabric-mc26.3"
+    ]
+  }
+}

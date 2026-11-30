@@ -1,1 +1,13 @@
-{"pack":{"description":"FieldKit 26.3 client resources","min_format":[97,1],"max_format":97}}
+{
+  "pack": {
+    "description": "FieldKit client resources",
+    "min_format": [
+      97,
+      1
+    ],
+    "max_format": [
+      97,
+      1
+    ]
+  }
+}

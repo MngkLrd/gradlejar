@@ -1,0 +1,21 @@
+license="MIT"
+[[mods]]
+modId="fieldkit"
+version="1.2.2"
+displayName="FieldKit"
+authors="FieldKit"
+description="Client-side compact coordinate HUD, facing, target information, world time and waypoints."
+
+[[dependencies.fieldkit]]
+modId="neoforge"
+type="required"
+versionRange="[26.2.0.90,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.fieldkit]]
+modId="minecraft"
+type="required"
+versionRange="[26.2]"
+ordering="NONE"
+side="CLIENT"

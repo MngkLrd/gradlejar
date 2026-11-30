@@ -6,26 +6,20 @@ plugins {
 
 group = mod_group_id
 version = mod_version
-base.archivesName = mod_id
+base.archivesName = 'fieldkit-neoforge-mc1.21.1'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     version = project.neo_version
-    runs {
-        client { client() }
-    }
-    mods {
-        "${mod_id}" { sourceSet(sourceSets.main) }
-    }
+    runs { client { client() } }
+    mods { "${mod_id}" { sourceSet(sourceSets.main) } }
 }
 
 tasks.named('processResources', ProcessResources).configure {
     def props = [mod_id: mod_id, mod_version: mod_version]
     inputs.properties props
-    filesMatching('META-INF/neoforge.mods.toml') {
-        expand props
-    }
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }
 
 tasks.withType(JavaCompile).configureEach {
