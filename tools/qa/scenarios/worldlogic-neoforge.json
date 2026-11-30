@@ -26,7 +26,7 @@
       "assertion": true
     },
     {
-      "name": "Stamina active recovery, sprint, hunger and airborne controls",
+      "name": "Stamina active recovery, continuous metabolic walking recovery, sprint, hunger and airborne controls",
       "command": "worldlogic qa recovery",
       "expect": "WORLDLOGIC_RECOVERY_PASSED",
       "assertion": true
@@ -1077,11 +1077,11 @@
     {
       "id": "active-recovery",
       "kind": "mechanic",
-      "subject": "Stamina active recovery, sprint, hunger and airborne controls",
+      "subject": "Stationary and walking stamina recovery, continuous Metabolism scaling under movement, sprint, hunger and airborne controls",
       "checks": [
         {
           "backend": "server",
-          "name": "Stamina active recovery, sprint, hunger and airborne controls"
+          "name": "Stamina active recovery, continuous metabolic walking recovery, sprint, hunger and airborne controls"
         }
       ]
     },
