@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "worldlogic_fauna:african_wild_dog",
-      "weight": 5,
+      "weight": 10,
       "minCount": 3,
       "maxCount": 4
     }
