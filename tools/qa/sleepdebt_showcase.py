@@ -478,7 +478,7 @@ class Showcase:
             if self.proc and self.proc.poll() is not None:
                 raise RuntimeError("Minecraft exited while creating the singleplayer world")
             text = self.log.read_text(errors="replace") if self.log.is_file() else ""
-            joined = re.search(r"\\bDev joined the game\\b", text, re.I)
+            joined = re.search(r"\bDev joined the game\b", text, re.I)
             integrated = re.search(r"Starting integrated minecraft server|IntegratedServer", text, re.I)
             if joined and integrated:
                 self.world_entered = True
@@ -509,7 +509,7 @@ class Showcase:
                 "Singleplayer navigation opened the multiplayer warning. "
                 f"Refusing subsequent gameplay labels. OCR={probe_text[:500]}"
             )
-        if "copyright mojang" in probe_text or "do not distribute" in probe_text:
+        if "copyright" in probe_text or "do not distribute" in probe_text:
             self.capture("navigation_error_title_menu",
                          "Navigation diagnostic: title menu remained open after the Singleplayer click",
                          ["Diagnostics"])
