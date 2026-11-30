@@ -2136,11 +2136,11 @@
     {
       "id": "core6-rest-policy",
       "kind": "mechanic",
-      "subject": "Fractional 3/5/7/10/12 second rest rate math and standalone legacy rest controls",
+      "subject": "Fractional 3/5/7/10/12 second rest-rate math, continuous metabolic movement recovery and standalone legacy rest controls",
       "checks": [
         {
           "backend": "server",
-          "name": "Stamina active recovery, sprint, hunger and airborne controls"
+          "name": "Stamina active recovery, continuous metabolic walking recovery, sprint, hunger and airborne controls"
         }
       ]
     },
