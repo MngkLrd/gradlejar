@@ -82,7 +82,7 @@ jobs:
       - name: Install graphical client, OCR and image tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick tesseract-ocr libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libopenal1 mesa-utils mesa-vulkan-drivers vulkan-tools
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool x11-utils libflite1 imagemagick tesseract-ocr libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libopenal1 mesa-utils mesa-vulkan-drivers vulkan-tools
           python3 -m pip install --disable-pip-version-check Pillow==12.0.0
       - name: Build exact Sleep Debt source
         working-directory: sleepdebt-source/projects/sleepdebt

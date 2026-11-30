@@ -65,21 +65,41 @@ class Showcase:
         return int(vals.get("WIDTH", self.width)), int(vals.get("HEIGHT", self.height))
 
     def find_window(self):
+        # Prefer the actual game title, but do not assume GLFW exposes a stable window name.
         p = run(["xdotool", "search", "--onlyvisible", "--name", "Minecraft"], check=False)
         ids = [x for x in p.stdout.split() if x.isdigit()]
+        if not ids:
+            p = run(["xdotool", "search", "--onlyvisible", "--name", ".*"], check=False)
+            ids = [x for x in p.stdout.split() if x.isdigit()]
         candidates = []
         for wid in ids:
             q = run(["xdotool", "getwindowgeometry", "--shell", wid], check=False)
             d = dict(re.findall(r"^(WIDTH|HEIGHT)=(\d+)$", q.stdout, re.M))
-            if d:
-                w, h = int(d["WIDTH"]), int(d["HEIGHT"])
+            if not d:
+                continue
+            w, h = int(d["WIDTH"]), int(d["HEIGHT"])
+            if w < 900 or h < 500:
+                continue
+            title = run(["xdotool", "getwindowname", wid], check=False).stdout.lower()
+            title_score = 1 if "minecraft" in title else 0
+            candidates.append((title_score, w*h, wid, w, h, title))
+        if not candidates:
+            tree = run(["xwininfo", "-root", "-tree"], check=False).stdout
+            for line in tree.splitlines():
+                m = re.search(r"\b(0x[0-9a-fA-F]+)\b.*?(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", line)
+                if not m:
+                    continue
+                wid, w, h = m.group(1), int(m.group(2)), int(m.group(3))
                 if w >= 900 and h >= 500:
-                    candidates.append((w*h, wid, w, h))
+                    title = line.lower()
+                    candidates.append((1 if "minecraft" in title or "java" in title else 0,
+                                       w*h, wid, w, h, title))
         if candidates:
-            _, self.wid, self.width, self.height = max(candidates)
+            _, _, self.wid, self.width, self.height, title = max(candidates)
             self.gui_w = round(self.width / self.scale)
             self.gui_h = round(self.height / self.scale)
-            run(["xdotool", "windowactivate", "--sync", self.wid], check=False)
+            self.say(f"Selected X11 game window {self.wid}: {self.width}x{self.height} ({title[:90]})")
+            run(["xdotool", "windowfocus", "--sync", self.wid], check=False)
             return True
         return False
 
