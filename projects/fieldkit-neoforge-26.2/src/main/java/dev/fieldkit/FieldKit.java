@@ -7,6 +7,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 
+/** Registers the client HUD and input handlers on their respective NeoForge event buses. */
 @Mod(value = FieldKit.MOD_ID, dist = Dist.CLIENT)
 public final class FieldKit {
     public static final String MOD_ID = "fieldkit";
