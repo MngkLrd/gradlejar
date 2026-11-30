@@ -85,7 +85,7 @@
         "register_interactions",
         "interactions"
       ],
-      "notes": "Verified Core 1.5.8 build from workflow run 46257772120 exposes fauna_ecology v1 rev3; the previous Fauna 0.1.1 candidate compiled and passed dedicated-server QA-4 in run 46365478838. Fauna 0.1.2 revalidation is pending.",
+      "notes": "Verified Core 1.5.8 build from workflow run 46257772120 exposes fauna_ecology v1 rev3; Fauna 0.1.2 compiled and passed dedicated-server QA-4 in run 46376229228.",
       "fallback": "Required revision 3; fail clearly instead of duplicate AI.",
       "status": "implemented"
     },
@@ -140,7 +140,7 @@
         "worldlogic:capability_discovery",
         "worldlogic:animations"
       ],
-      "integration_review": "Core v1 rev3 owns ecology, social/sex state, perception, fear, behavior modes, lifecycle and interactions. Fauna registers all 17 species profiles and lifecycle adapters; no duplicate ecology, pack-hunting, parental or rivalry simulation. Animations use only the existing Core 1.5.8 API v1 rev0: register 67 species-specific idle/rest/eligible forage/guard/rival clips plus 12 accepted-hit clips. FaunaRoutineController maps authoritative Core BehaviorSnapshot.mode to a species clip and uses Core play/stop/playback; it has no animation clock or playback engine. Core owns playback, priorities, blend and network sync. Recumbent REST has 17 per-species root/leg/shin poses with static offsets calibrated against baked model cuboids; native gait is attenuated from Core playback. No Core source/API change, separate sleep mechanic, hitbox change or damage timing change. Previous 0.1.1 candidate compiled and passed dedicated-server QA-4 with the verified Core artifact; 0.1.2 spawn and saiga geometry changes require a fresh build/server QA. Client visual QA remains pending."
+      "integration_review": "Core v1 rev3 owns ecology, social/sex state, perception, fear, behavior modes, lifecycle and interactions. Fauna registers all 17 species profiles and lifecycle adapters; no duplicate ecology, pack-hunting, parental or rivalry simulation. Animations use only the existing Core 1.5.8 API v1 rev0: register 67 species-specific idle/rest/eligible forage/guard/rival clips plus 12 accepted-hit clips. FaunaRoutineController maps authoritative Core BehaviorSnapshot.mode to a species clip and uses Core play/stop/playback; it has no animation clock or playback engine. Core owns playback, priorities, blend and network sync. Recumbent REST has 17 per-species root/leg/shin poses with static offsets calibrated against baked model cuboids; native gait is attenuated from Core playback. No Core source/API change, separate sleep mechanic, hitbox change or damage timing change. Fauna 0.1.2 compiled and passed dedicated-server QA-4 with the verified Core artifact in run 46376229228. Vanilla habitat/tag parity, eye texture, baked geometry and motion contracts passed. Real client visual QA remains pending."
     }
   ],
   "tests": [
