@@ -1,8 +1,26 @@
 package dev.minemods.worldlogic.fauna.api;
-import java.util.HashSet;
+import java.util.*;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 public final class SpeciesContractTest {
     private static void check(boolean value, String name) {
         if (!value) throw new AssertionError(name);
+    }
+    private static void verifyHabitatTags() throws IOException {
+        Pattern biomeId=Pattern.compile("\\\"([a-z0-9_]+:[a-z0-9_]+)\\\"");
+        for(var profile:FaunaSpecies.all()){
+            String path="/data/worldlogic_fauna/tags/worldgen/biome/"+profile.path()+"_habitat.json";
+            try(var stream=SpeciesContractTest.class.getResourceAsStream(path)){
+                check(stream!=null,"habitat tag exists: "+profile.path());
+                String json=new String(stream.readAllBytes(),StandardCharsets.UTF_8);
+                Matcher matcher=biomeId.matcher(json);Set<String> values=new HashSet<>();
+                while(matcher.find())values.add(matcher.group(1));
+                check(values.equals(FaunaEcologyPresets.find(profile.id()).orElseThrow().biomes()),
+                    "spawn tag/Core habitat parity: "+profile.path());
+            }
+        }
     }
     public static void main(String[] args) {
         var ids = new HashSet<String>();
@@ -78,6 +96,7 @@ public final class SpeciesContractTest {
         for(var predator:FaunaSpecies.all())for(var prey:predator.preyHints())if(prey.startsWith(FaunaSpecies.NAMESPACE+":"))check(FaunaSpecies.find(prey).isPresent()&&!prey.equals(predator.id()),"valid addon prey");
         check(FaunaSpecies.WOLVERINE.preyHints().contains(FaunaSpecies.LEMMING.id()),"tundra food chain");
         check(FaunaSpecies.SPOTTED_HYENA.preyHints().contains(FaunaSpecies.WILDEBEEST.id()),"savanna food chain");
+        try { verifyHabitatTags(); } catch(IOException e) { throw new AssertionError("habitat tag read",e); }
         System.out.println("FAUNA_SPECIES_CONTRACT_PASSED");
     }
 }
