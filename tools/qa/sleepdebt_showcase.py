@@ -417,9 +417,9 @@ class Showcase:
         self.key("Return")
         time.sleep(delay)
         if self.log.is_file():
-            with self.log.open("r", encoding="utf-8", errors="replace") as stream:
+            with self.log.open("rb") as stream:
                 stream.seek(log_offset)
-                recent = stream.read()
+                recent = stream.read().decode("utf-8", errors="replace")
             rejected = [
                 line.strip() for line in recent.splitlines()
                 if "Unknown or incomplete command" in line
