@@ -10,6 +10,12 @@ For enrolled ecosystems, use the [integration standard](../development/ECOSYSTEM
 
 **Reference-driven changes:** follow [MOD-ADAPTATION.md](../development/MOD-ADAPTATION.md). Tests assert our intended behavior and regression boundaries, not merely resemblance to upstream. Research, implementation, licensed reuse and actual interoperability are distinct claims.
 
+## CI run deduplication
+- Shared Build Hub, infrastructure QA and visual QA use scoped GitHub Actions concurrency. A newer commit for the same pull request/ref cancels the superseded run; independent pull requests and branches remain isolated.
+- Manual Build Hub runs are grouped by branch/ref and selected project target, so dispatching a different target does not cancel unrelated work.
+- Cancellation is only for obsolete CI evidence. It does not cancel an agent/chat task, alter source changes, or mark a cancelled QA run as passed. Always use the newest completed run for the exact commit.
+
+
 ## P0 — compatibility and release policy
 - `tools/qa/compatibility.json` centralizes the eleven standard targets, runtime Java, pinned baseline loaders, Gradle and separate resource/data pack formats. For newer releases verify Mojang/loader metadata and update the registry intentionally. It is a reference, not an automatic dependency updater. Each project's real Gradle build still controls compile dependencies.
 - `AGENTS.md` is the standard for all contributors. A new profile in the common Build Hub must define QA; missing QA is a failure. The explicit legacy snapshot prevents suddenly blocking existing work. Existing independent workflows are not yet migrated; their releases are not QA-v2 certified.
