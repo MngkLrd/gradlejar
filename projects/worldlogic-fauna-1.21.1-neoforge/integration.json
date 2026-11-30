@@ -168,6 +168,23 @@
       ],
       "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/test/java/dev/minemods/worldlogic/fauna/animation/FaunaMotionContractTest.java",
       "status": "implemented"
+    },
+    {
+      "id": "fauna.eye.texture",
+      "capabilities": [
+        "worldlogic_fauna:species_content"
+      ],
+      "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/test/java/dev/minemods/worldlogic/fauna/client/FaunaEyeTextureTest.java",
+      "status": "implemented"
+    },
+    {
+      "id": "fauna.model.geometry",
+      "capabilities": [
+        "worldlogic_fauna:species_content",
+        "worldlogic:animations"
+      ],
+      "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/clientContractTest/java/dev/minemods/worldlogic/fauna/client/FaunaGeometryContractTest.java",
+      "status": "implemented"
     }
   ]
 }
