@@ -125,10 +125,11 @@ def pr_range(root, payload):
     if len(parents) == 3 and parents[1:] == [base, head]:
         return base, "HEAD"
     if len(parents) == 3 and parents[2] == head:
-        # The PR merge ref may have been refreshed after the event payload's
-        # base SHA. Compare the event's exact base/head range, not the newer
-        # synthetic merge tree.
-        return _merge_base(root, base, head), head
+        # The merge ref is the actual test merge: its first parent is the
+        # current target tip and its tree contains the exact PR result.
+        # Diffing first-parent..merge avoids shallow-history assumptions and
+        # excludes unrelated target-branch changes.
+        return parents[1], "HEAD"
     if parents and parents[0] == head:
         # Non-default full checkout: use merge-base, never compare unrelated
         # changes on the target branch. Fetch the exact event base if shallow.
