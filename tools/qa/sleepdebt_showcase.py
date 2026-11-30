@@ -256,17 +256,18 @@ class Showcase:
             stats = ImageStat.Stat(ImageChops.difference(a, b))
             return sum(stats.mean) / (3.0 * 255.0)
 
-    def assert_overlay(self, label, threshold=.02):
+    def assert_overlay(self, label, threshold=.02, baseline=None):
         if not self.world_entered:
             raise RuntimeError("Cannot validate " + label + ": singleplayer world was not verified")
-        if not self.world_reference or not self.world_reference.is_file():
+        reference = baseline or self.world_reference
+        if not reference or not reference.is_file():
             raise RuntimeError("Cannot validate the " + label + ": no verified in-world reference screenshot")
         current = self.capture_temp()
         self.assert_gameplay_frame(current, label)
-        difference = self.image_diff(self.world_reference, current)
+        difference = self.image_diff(reference, current)
         if difference < threshold:
             raise RuntimeError(
-                f"{label} did not open: current frame differs from the plain world by only {difference:.4f}"
+                f"{label} did not open: current frame differs from its baseline by only {difference:.4f}"
             )
         self.say(f"Verified {label} is open (frame difference {difference:.3f})")
 
@@ -342,27 +343,40 @@ class Showcase:
         p = run(["tesseract", str(path), "stdout", "--psm", "6"], timeout=25, check=False)
         return norm(p.stdout)
 
+    def is_world_creation_screen(self, path=None):
+        path = path or self.capture_temp()
+        with Image.open(path) as source:
+            image = source.convert("RGB")
+            # Vanilla 1.21.1 Create World screen: a white name-field border
+            # spanning the centre of the 1600x900 framebuffer.
+            top = sum(1 for x in range(500,1100,20) if min(image.getpixel((x,175))) > 220)
+            bottom = sum(1 for x in range(500,1100,20) if min(image.getpixel((x,232))) > 220)
+            return top >= 24 and bottom >= 24
+
+    def is_pause_menu_screen(self, path=None):
+        path = path or self.capture_temp()
+        with Image.open(path) as source:
+            image = source.convert("L")
+            # The pause menu has six wide horizontal buttons separated by
+            # dark gaps. Other Sleep Debt screens do not share this pattern.
+            rows = [
+                ImageStat.Stat(image.crop((495,y,1106,y+58))).mean[0]
+                for y in (232,302,372,442,512,582)
+            ]
+            gaps = [
+                ImageStat.Stat(image.crop((495,y+60,1106,y+70))).mean[0]
+                for y in (232,302,372,442,512,582)
+            ]
+            return sum(value > 95 for value in rows) >= 5 and sum(value < 65 for value in gaps) >= 5
+
     def assert_gameplay_frame(self, path, label):
         if not self.world_entered:
             raise RuntimeError(f"Refusing gameplay capture {label!r}: integrated world was never verified")
-        text = self.screen_text(path)
-        forbidden = (
-            "caution third party online play",
-            "caution online play is offered",
-            "world name",
-            "allow commands off",
-            "create new world",
-            "preparing for world creation",
-            "copyright mojang",
-            "do not distribute",
-        )
-        found = [marker for marker in forbidden if marker in text]
-        if found:
-            raise RuntimeError(
-                f"Refusing mislabeled gameplay capture {label!r}; screen still looks like a menu: "
-                f"{found}; OCR={text[:500]}"
-            )
-        return text
+        if self.is_world_creation_screen(path):
+            raise RuntimeError(f"Refusing gameplay capture {label!r}: Create World menu is still open")
+        if self.is_pause_menu_screen(path):
+            raise RuntimeError(f"Refusing gameplay capture {label!r}: Minecraft pause menu is still open")
+        return True
 
     def wait_text(self, text, timeout=30):
         target = norm(text)
@@ -503,20 +517,14 @@ class Showcase:
         self.click(self.width//2, int(self.height*.39))
         time.sleep(2)
         probe = self.capture_temp()
-        probe_text = self.screen_text(probe)
-        if "caution third party online play" in probe_text:
-            self.capture("navigation_error_multiplayer_warning",
-                         "Navigation diagnostic: multiplayer warning appeared instead of Singleplayer",
+        if not self.is_world_creation_screen(probe):
+            self.capture("navigation_error_singleplayer",
+                         "Navigation diagnostic: expected the Create World form after selecting Singleplayer",
                          ["Diagnostics"])
             raise RuntimeError(
-                "Singleplayer navigation opened the multiplayer warning. "
-                f"Refusing subsequent gameplay labels. OCR={probe_text[:500]}"
+                "Singleplayer did not open the expected Create World form; "
+                "pixel signature check failed. Refusing to send menu clicks or commands."
             )
-        if "copyright" in probe_text or "do not distribute" in probe_text:
-            self.capture("navigation_error_title_menu",
-                         "Navigation diagnostic: title menu remained open after the Singleplayer click",
-                         ["Diagnostics"])
-            raise RuntimeError("Singleplayer click did not leave the title menu")
 
         # The captured screen must now be the New World form. Move away from
         # the Difficulty button so its tooltip cannot obscure Allow Commands.
@@ -559,13 +567,19 @@ class Showcase:
         self.command("/gamerule keepInventory true")
         self.command("/execute at @s run fill ~-12 ~-1 ~-12 ~12 ~-1 ~12 minecraft:grass_block")
         self.command("/execute at @s run fill ~-12 ~ ~-12 ~12 ~5 ~12 minecraft:air")
-        self.command("/sleepdebt debug preset rested")
+        self.command("/sleepdebt debug set 0 0 0")
         time.sleep(1)
         self.capture("05_hud_rested", "Sleep Debt HUD in the rested state", ["Gameplay","HUD","Rested"])
-        for state in ("tired", "exhausted", "critical"):
-            self.command(f"/sleepdebt debug preset {state}")
+        presets = {
+            "tired": (450,350,200),
+            "exhausted": (780,700,650),
+            "critical": (960,900,950),
+        }
+        for state, values in presets.items():
+            debt,fatigue,stress = values
+            self.command(f"/sleepdebt debug set {debt} {fatigue} {stress}")
             time.sleep(1)
-            self.capture(f"hud_{state}", f"Sleep Debt HUD with the {state} preset", ["HUD", state])
+            self.capture(f"hud_{state}", f"Sleep Debt HUD with the {state} preset", ["Gameplay","HUD",state])
         self.command("/sleepdebt showcase")
         time.sleep(2)
         self.command("/tp @s ~ ~ ~ -53 12")
@@ -628,7 +642,7 @@ class Showcase:
         self.command("/item replace entity @s weapon.mainhand with sleepdebt:energy_drink")
         self.move(self.width//2, self.height//2)
         run(["xdotool", "mousedown", "3"]); time.sleep(2); run(["xdotool", "mouseup", "3"])
-        self.command("/sleepdebt debug preset exhausted")
+        self.command("/sleepdebt debug set 780 700 650")
         time.sleep(75)
 
         self.command("/tp @s @e[type=minecraft:marker,tag=sleepdebt_showcase_anchor,limit=1]")
@@ -638,10 +652,12 @@ class Showcase:
 
     def capture_journal(self):
         self.command("/item replace entity @s weapon.mainhand with sleepdebt:sleep_journal")
+        baseline = self.out / "_tmp_journal_baseline.png"
+        shutil.copyfile(self.capture_temp(), baseline)
         self.move(self.width//2, self.height//2)
         run(["xdotool", "click", "3"])
         time.sleep(2)
-        self.assert_overlay("Sleep Journal")
+        self.assert_overlay("Sleep Journal", baseline=baseline)
         self.capture("sleep_journal_overview", "Live Sleep Journal overview page", ["Sleep Journal","Overview"])
         w = min(520, self.gui_w-12)
         left = (self.gui_w-w)//2
@@ -692,10 +708,12 @@ class Showcase:
 
     def capture_guide(self):
         self.command("/item replace entity @s weapon.mainhand with sleepdebt:field_guide")
+        baseline = self.out / "_tmp_guide_baseline.png"
+        shutil.copyfile(self.capture_temp(), baseline)
         self.move(self.width//2, self.height//2)
         run(["xdotool", "click", "3"])
         time.sleep(2)
-        self.assert_overlay("Patchouli Field Guide")
+        self.assert_overlay("Patchouli Field Guide", baseline=baseline)
         self.capture("field_guide_landing", "Patchouli Field Guide landing page", ["Field Guide"])
         book_left = self.gui_w//2 - 128
         book_top = self.gui_h//2 - 90
@@ -747,9 +765,11 @@ class Showcase:
         return self.width - 475, 110
 
     def capture_items_and_recipes(self):
+        baseline = self.out / "_tmp_inventory_baseline.png"
+        shutil.copyfile(self.capture_temp(), baseline)
         self.key("e")
         time.sleep(1)
-        self.assert_overlay("player inventory with JEI")
+        self.assert_overlay("player inventory with JEI", baseline=baseline)
         self.jei_search("@sleepdebt")
         self.capture("item_catalogue_jei", "All registered Sleep Debt items shown in JEI; item tooltips follow", ["Items","JEI"])
         for item_id,label in sorted(self.item_names.items()):
@@ -829,10 +849,12 @@ class Showcase:
             self.set_machine_slot(2,"minecraft:coal")
             self.set_machine_slot(3,"minecraft:air")
             time.sleep(1.2)
+            baseline = self.out / "_tmp_coffee_machine_baseline.png"
+            shutil.copyfile(self.capture_temp(), baseline)
             self.move(self.width//2,self.height//2)
             run(["xdotool","click","3"])
             time.sleep(.9)
-            self.assert_overlay("Coffee Maker menu")
+            self.assert_overlay("Coffee Maker menu", baseline=baseline)
             self.capture(f"brew_{result.split(':')[-1]}_in_progress",
                          f"Coffee Maker: {label}; base {base}, ingredient {ingredient}, fuel coal",
                          ["Recipe","Coffee Maker","In Progress"])
@@ -849,10 +871,12 @@ class Showcase:
         self.command("/tp @s ~2 ~ ~3 180 0")
         self.command("/time set night")
         time.sleep(.8)
+        baseline = self.out / "_tmp_bedroll_baseline.png"
+        shutil.copyfile(self.capture_temp(), baseline)
         self.move(self.width//2,self.height//2)
         run(["xdotool","click","3"])
         time.sleep(2)
-        self.assert_overlay("camp bedroll rest interaction")
+        self.assert_overlay("camp bedroll rest interaction", baseline=baseline)
         self.capture("camp_bedroll_rest_interaction",
                      "Right-click interaction with the two-part camp bedroll at night",
                      ["Camp","Bedroll","Rest"])
