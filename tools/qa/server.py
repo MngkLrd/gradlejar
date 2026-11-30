@@ -14,8 +14,21 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from .common import REGISTRY, ROOT, require, sha256, safe_path
+from urllib.parse import urlsplit
 
-def download(url, path, expected=None):
+class _SafeArtifactRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Never forward a GitHub Actions token to the signed cross-host artifact URL."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None:
+            old = urlsplit(req.full_url)
+            new = urlsplit(newurl)
+            if (old.scheme.lower(), old.netloc.lower()) != (new.scheme.lower(), new.netloc.lower()):
+                redirected.remove_header("Authorization")
+        return redirected
+
+
+def download(url, path, expected=None, *, github_token=None):
     require(url.startswith("https://"),"HTTPS required")
     path=Path(path)
     cache=None
@@ -25,8 +38,22 @@ def download(url, path, expected=None):
         if cache.is_file() and sha256(cache)==expected and zipfile.is_zipfile(cache):
             shutil.copy2(cache,path)
             return path
-    request=urllib.request.Request(url,headers={"User-Agent":"MineMods-QA/2.0"})
-    with urllib.request.urlopen(request,timeout=90) as r, path.open("wb") as f:
+    headers={"User-Agent":"MineMods-QA/2.0"}
+    if github_token is not None:
+        parsed=urlsplit(url)
+        require(parsed.scheme=="https" and parsed.hostname=="api.github.com" and
+                re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/artifacts/[0-9]+/zip",parsed.path) is not None,
+                "GitHub token may only be used for a pinned Actions artifact download")
+        require(isinstance(github_token,str) and bool(github_token.strip()),"Missing GitHub Actions read token")
+        headers["Authorization"]="Bearer "+github_token.strip()
+        headers["Accept"]="application/vnd.github+json"
+    request=urllib.request.Request(url,headers=headers)
+    if github_token is not None:
+        opener=urllib.request.build_opener(_SafeArtifactRedirectHandler())
+        response=opener.open(request,timeout=90)
+    else:
+        response=urllib.request.urlopen(request,timeout=90)
+    with response as r, path.open("wb") as f:
         shutil.copyfileobj(r,f)
     require(zipfile.is_zipfile(path),"Downloaded file is not a JAR: "+url)
     if expected: require(sha256(path)==expected,"Dependency checksum mismatch: "+path.name)
@@ -57,9 +84,11 @@ def install_dependency(dep, mods):
     expected_url = f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact_id}/zip"
     require(dep["url"] == expected_url, "Actions artifact URL does not match pinned artifact ID")
 
+    token = os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
+    require(bool(token), "GITHUB_TOKEN with actions:read permission is required for Actions artifact dependencies")
     archive_path = Path(mods) / f".{name}.artifact.zip"
     try:
-        download(dep["url"], archive_path)
+        download(dep["url"], archive_path, github_token=token)
         with zipfile.ZipFile(archive_path) as archive:
             files = [entry for entry in archive.infolist() if not entry.is_dir()]
             jars = [entry for entry in files if entry.filename.endswith(".jar")]

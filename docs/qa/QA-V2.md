@@ -116,3 +116,8 @@ A server QA profile may pin a dependency produced by another branch's verified B
 The server QA runner extracts only the single root-level JAR whose filename matches \`dependencies[].name\`. It verifies the JAR SHA-256 against the profile and, when present, the artifact's \`.sha256\` sidecar. Unexpected files, nested paths, multiple JARs, mismatched artifact IDs or checksum failures reject the dependency. Dependencies without \`actions_artifact\` continue to use the existing direct HTTPS JAR download path.
 
 The profile SHA is the extracted JAR hash, not the outer artifact ZIP hash. This keeps cross-branch Core/addon runtime tests pinned to the exact compiled dependency rather than to a mutable branch or tag.
+
+
+## Authenticated GitHub Actions artifact dependencies
+
+Pinned `actions_artifact` dependencies are downloaded from the exact GitHub API artifact-ID endpoint, not from an unverified run URL. The QA runner uses the workflow-scoped `GITHUB_TOKEN` with `actions: read`; it sends the token only to `api.github.com` for the validated artifact endpoint and strips Authorization on cross-host redirects to signed blob storage. Direct HTTPS JAR dependencies remain unchanged. The extracted root-level JAR, artifact contents, pinned metadata and inner SHA-256 are still checked before installation.
