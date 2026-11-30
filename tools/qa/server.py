@@ -11,11 +11,44 @@ import struct
 import subprocess
 import time
 import urllib.request
+import urllib.parse
 import zipfile
 from pathlib import Path
 from .common import REGISTRY, ROOT, require, sha256, safe_path
 
-def download(url, path, expected=None):
+def _runtime_environment():
+    """Do not expose short-lived GitHub tokens to installers, loaders or mod code."""
+    env=os.environ.copy()
+    env.pop("GITHUB_TOKEN",None)
+    env.pop("GH_TOKEN",None)
+    return env
+
+class _StripAuthorizationOnCrossHostRedirect(urllib.request.HTTPRedirectHandler):
+    """Never forward the Actions token to GitHub's signed external artifact URL."""
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        redirected=super().redirect_request(req,fp,code,msg,headers,newurl)
+        if redirected is not None:
+            source=urllib.parse.urlsplit(req.full_url)
+            target=urllib.parse.urlsplit(newurl)
+            if (source.scheme,source.netloc)!=(target.scheme,target.netloc):
+                redirected.remove_header("Authorization")
+                redirected.remove_header("authorization")
+        return redirected
+
+def _github_api_headers(token):
+    return {
+        "User-Agent":"MineMods-QA/2.0",
+        "Accept":"application/vnd.github+json",
+        "Authorization":"Bearer "+token,
+        "X-GitHub-Api-Version":"2022-11-28"
+    }
+
+def _github_open(url,token,timeout=30):
+    request=urllib.request.Request(url,headers=_github_api_headers(token))
+    opener=urllib.request.build_opener(_StripAuthorizationOnCrossHostRedirect())
+    return opener.open(request,timeout=timeout)
+
+def download(url,path,expected=None,headers=None):
     require(url.startswith("https://"),"HTTPS required")
     path=Path(path)
     cache=None
@@ -25,13 +58,100 @@ def download(url, path, expected=None):
         if cache.is_file() and sha256(cache)==expected and zipfile.is_zipfile(cache):
             shutil.copy2(cache,path)
             return path
-    request=urllib.request.Request(url,headers={"User-Agent":"MineMods-QA/2.0"})
-    with urllib.request.urlopen(request,timeout=90) as r, path.open("wb") as f:
+    request_headers={"User-Agent":"MineMods-QA/2.0"}
+    if headers:
+        parsed_url=urllib.parse.urlsplit(url)
+        require(parsed_url.scheme=="https" and parsed_url.netloc.lower()=="api.github.com",
+                "Authenticated downloads are restricted to the GitHub API")
+        request_headers.update(headers)
+    request=urllib.request.Request(url,headers=request_headers)
+    opener=(urllib.request.build_opener(_StripAuthorizationOnCrossHostRedirect())
+            if headers else None)
+    response=opener.open(request,timeout=90) if opener else urllib.request.urlopen(request,timeout=90)
+    with response as r, path.open("wb") as f:
         shutil.copyfileobj(r,f)
     require(zipfile.is_zipfile(path),"Downloaded file is not a JAR: "+url)
     if expected: require(sha256(path)==expected,"Dependency checksum mismatch: "+path.name)
     if cache is not None: shutil.copy2(path,cache)
     return path
+
+def install_dependency(dep,mods):
+    """Install a SHA-pinned dependency from HTTPS or a verified PR-only Actions artifact."""
+    name=dep["name"]
+    target=Path(mods)/name
+    artifact=dep.get("actions_artifact")
+    if artifact is None:
+        return download(dep["url"],target,dep["sha256"])
+
+    require(isinstance(artifact,dict),"Invalid Actions artifact metadata")
+    artifact_id=artifact.get("id")
+    run_id=artifact.get("run_id")
+    head_sha=artifact.get("head_sha","")
+    artifact_name=artifact.get("name","")
+    repository=artifact.get("repository_full_name","")
+    require(type(artifact_id) is int and artifact_id>0,"Invalid Actions artifact ID")
+    require(type(run_id) is int and run_id>0,"Invalid Actions artifact run ID")
+    require(isinstance(head_sha,str) and re.fullmatch(r"[a-f0-9]{40}",head_sha) is not None,"Invalid Actions artifact head SHA")
+    require(isinstance(artifact_name,str) and re.fullmatch(r"[A-Za-z0-9_.-]+",artifact_name) is not None,"Invalid Actions artifact name")
+    require(isinstance(repository,str) and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repository) is not None,
+            "Invalid Actions artifact repository")
+    require(os.getenv("GITHUB_EVENT_NAME")=="pull_request",
+            "NOT-RELEASE Actions artifact dependencies are allowed only for pull_request diagnostics")
+    current_repository=os.getenv("GITHUB_REPOSITORY","")
+    require(current_repository.casefold()==repository.casefold(),
+            "Actions artifact repository must match the current Build Hub repository")
+    expected_url=f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact_id}/zip"
+    require(dep["url"]==expected_url,"Actions artifact URL does not match pinned artifact ID")
+    token=os.getenv("GITHUB_TOKEN","")
+    require(bool(token.strip()),"GITHUB_TOKEN is required to download Actions artifacts; grant actions: read")
+    metadata_url=f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact_id}"
+    with _github_open(metadata_url,token) as response:
+        metadata=json.load(response)
+    require(isinstance(metadata,dict),"Invalid GitHub Actions artifact response")
+    require(metadata.get("id")==artifact_id,"Actions artifact ID mismatch")
+    require(metadata.get("name")==artifact_name,"Actions artifact name mismatch")
+    require(metadata.get("expired") is False,"Actions artifact is expired or unavailable")
+    require(metadata.get("archive_download_url")==dep["url"],"Actions artifact archive URL mismatch")
+    workflow_run=metadata.get("workflow_run")
+    require(isinstance(workflow_run,dict),"Actions artifact has no workflow-run provenance")
+    require(workflow_run.get("id")==run_id,"Actions artifact workflow run ID mismatch")
+    require(workflow_run.get("head_sha")==head_sha,"Actions artifact source commit mismatch")
+    repository_id=workflow_run.get("repository_id")
+    head_repository_id=workflow_run.get("head_repository_id")
+    require(type(repository_id) is int and repository_id>0,"Actions artifact repository ID missing")
+    require(head_repository_id==repository_id,
+            "Actions artifact must originate from the pinned repository, not a fork")
+
+    archive_path=Path(mods)/("."+name+".artifact.zip")
+    try:
+        download(dep["url"],archive_path,headers=_github_api_headers(token))
+        with zipfile.ZipFile(archive_path) as archive:
+            files=[entry for entry in archive.infolist() if not entry.is_dir()]
+            jars=[entry for entry in files if entry.filename.endswith(".jar")]
+            sidecars=[entry for entry in files if entry.filename==name+".sha256"]
+            require(len(jars)==1,"Actions artifact must contain exactly one JAR")
+            jar_entry=jars[0]
+            require(jar_entry.filename==name,"Actions artifact JAR filename mismatch")
+            require(jar_entry.file_size<=128*1024*1024,"Actions artifact JAR exceeds size limit")
+            require(len(sidecars)<=1,"Actions artifact contains duplicate checksum sidecars")
+            allowed={name}
+            if sidecars:
+                allowed.add(name+".sha256")
+                sidecar=archive.read(sidecars[0]).decode("utf-8",errors="strict").strip().split()
+                require(bool(sidecar) and sidecar[0]==dep["sha256"],
+                        "Actions artifact checksum sidecar mismatch")
+            require({entry.filename for entry in files}==allowed,
+                    "Actions artifact contains unexpected files")
+            target.write_bytes(archive.read(jar_entry))
+        if not zipfile.is_zipfile(target):
+            target.unlink(missing_ok=True)
+            require(False,"Extracted dependency is not a JAR")
+        if sha256(target)!=dep["sha256"]:
+            target.unlink(missing_ok=True)
+            require(False,"Dependency checksum mismatch: "+name)
+        return target
+    finally:
+        archive_path.unlink(missing_ok=True)
 
 def install(p,q,root,log):
     mc,l,v=p["minecraft"],p["loader"],q["loader_version"]
@@ -50,7 +170,7 @@ def install(p,q,root,log):
         repo="https://maven.neoforged.net/releases"
     installer=download(f"{repo}/{group}/{coord}/{artifact}-{coord}-installer.jar",root/"installer.jar")
     with (log/"installer.log").open("w") as out:
-        subprocess.run(["java","-jar",str(installer),"--installServer"],cwd=root,stdout=out,stderr=subprocess.STDOUT,check=True,timeout=420)
+        subprocess.run(["java","-jar",str(installer),"--installServer"],cwd=root,stdout=out,stderr=subprocess.STDOUT,check=True,timeout=420,env=_runtime_environment())
     # The official installer writes run.sh and its version-specific argument file.
     args=root/"libraries"/group/coord/"unix_args.txt"
     if args.is_file(): return ["java","-Xmx2G","@"+str(args.relative_to(root)),"nogui"]
@@ -174,11 +294,27 @@ def run(p,q,jar,work,report,*,extra_jars=(),scenarios=None,after_suites=None,dia
         shutil.copy2(extra,mods/extra.name)
         require(sha256(mods/extra.name)==sha256(extra),"Installed pack JAR checksum mismatch")
         installed[extra.name]=sha256(extra)
+    dependency_provenance=[]
     for dep in q.get("dependencies",[]):
         require(dep["name"] not in installed,"Duplicate dependency JAR: "+dep["name"])
-        download(dep["url"],mods/dep["name"],dep["sha256"])
-        installed[dep["name"]]=dep["sha256"]
+        installed_path=install_dependency(dep,mods)
+        installed[dep["name"]]=sha256(installed_path)
+        if dep.get("actions_artifact"):
+            dependency_provenance.append({
+                "name":dep["name"],
+                "sha256":installed[dep["name"]],
+                "artifact_id":dep["actions_artifact"]["id"],
+                "run_id":dep["actions_artifact"]["run_id"],
+                "head_sha":dep["actions_artifact"]["head_sha"],
+                "artifact_name":dep["actions_artifact"]["name"],
+                "repository_full_name":dep["actions_artifact"]["repository_full_name"]
+            })
     report["installed_jars"]=installed
+    if dependency_provenance:
+        report["dependency_provenance"]=dependency_provenance
+    # The token is needed only for artifact retrieval, never by loader/mod/player subprocesses.
+    os.environ.pop("GITHUB_TOKEN",None)
+    os.environ.pop("GH_TOKEN",None)
     password=secrets.token_hex(18); port=free_port(); rport=free_port()
     while port==rport: rport=free_port()
     (root/"eula.txt").write_text("eula=true\n")
@@ -190,7 +326,7 @@ def run(p,q,jar,work,report,*,extra_jars=(),scenarios=None,after_suites=None,dia
     log=logs/"server.log"
     conn=None
     with log.open("w") as out:
-        proc=subprocess.Popen(cmd,cwd=root,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+        proc=subprocess.Popen(cmd,cwd=root,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,start_new_session=True,env=_runtime_environment())
         try:
             deadline=time.monotonic()+240
             while time.monotonic()<deadline:
