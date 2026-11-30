@@ -4,6 +4,11 @@
     "worldlogic:temperate_deciduous_forest",
     "worldlogic:mixed_forest",
     "worldlogic:alpine_meadow",
-    "worldlogic:montane_conifer_forest"
+    "worldlogic:montane_conifer_forest",
+    "minecraft:plains",
+    "minecraft:meadow",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest"
   ]
 }
