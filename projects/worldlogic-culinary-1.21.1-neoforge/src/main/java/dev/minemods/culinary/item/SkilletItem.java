@@ -28,8 +28,8 @@ public final class SkilletItem extends Item {
         Level level = context.getLevel();
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
-        if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!CulinaryHeatSources.isHeatSource(level, context.getClickedPos())) return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
         ItemStack skillet = context.getItemInHand();
         ItemStack stored = skillet.get(ModComponents.SKILLET_INGREDIENT.get());
         int now = (int) (level.getGameTime() % Integer.MAX_VALUE);

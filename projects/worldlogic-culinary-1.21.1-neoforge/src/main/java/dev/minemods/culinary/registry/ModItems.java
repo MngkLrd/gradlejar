@@ -37,8 +37,9 @@ public final class ModItems {
     public static final Supplier<Item> GRILLED_MEAT = ITEMS.register("grilled_meat", () -> food(6, 0.65F, 64));
     public static final Supplier<Item> ROASTED_VEGETABLES = ITEMS.register("roasted_vegetables", () -> food(4, 0.5F, 64));
     private static Item bowlFood(int nutrition, float saturation) {
-        FoodProperties properties = new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
-        return new Item(new Item.Properties().stacksTo(16).craftRemainder(Items.BOWL).food(properties));
+        FoodProperties properties = new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
+                .usingConvertsTo(Items.BOWL).build();
+        return new Item(new Item.Properties().stacksTo(16).food(properties));
     }
     private static Item food(int nutrition, float saturation, int stackSize) {
         FoodProperties properties = new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
