@@ -3,7 +3,7 @@ name: Fauna Core 1.5.8 compatibility candidate
 on:
   push:
     branches:
-      - worldlogic-fauna-core-rev0-compat
+      - worldlogic-fauna-visual-ecology-0.1.1
 
 permissions:
   contents: read
@@ -55,7 +55,7 @@ jobs:
       - name: Verify candidate contents
         run: |
           set -euo pipefail
-          jarfile=projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.0.jar
+          jarfile=projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.1.jar
           test -s "$jarfile"
           jar tf "$jarfile" | grep -q 'META-INF/neoforge.mods.toml'
           unzip -p "$jarfile" META-INF/neoforge.mods.toml | grep -q 'modId="worldlogic_fauna"'
@@ -84,7 +84,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fauna-0.1.0-NOT-RELEASE
+          name: fauna-0.1.1-NOT-RELEASE
           path: |
             projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.0.jar
             fauna-build.log
