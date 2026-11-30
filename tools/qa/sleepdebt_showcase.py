@@ -839,6 +839,9 @@ class Showcase:
 
     def capture_brew_recipes(self):
         self.command("/tp @s ~2 ~ ~1 0 25")
+        # The Field Guide was used for the Patchouli captures. Clear the
+        # main hand so right-click reaches the Coffee Maker block/menu.
+        self.command("/item replace entity @s weapon.mainhand with minecraft:air")
         time.sleep(1)
         for base,ingredient,result,label in BREWS:
             for slot in range(4):
