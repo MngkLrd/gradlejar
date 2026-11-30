@@ -17,7 +17,6 @@ import dev.minemods.culinary.registry.ModMenus;
 import dev.minemods.culinary.block.StoveBlock;
 import dev.minemods.worldlogic.api.WorldLogicCapabilities;
 import dev.minemods.worldlogic.api.WorldLogicRecipes;
-import net.minecraft.commands.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
