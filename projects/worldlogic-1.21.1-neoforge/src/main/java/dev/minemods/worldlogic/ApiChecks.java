@@ -14,9 +14,9 @@ public final class ApiChecks {
  public static void verifyRecovery(ServerLevel l){
   double stationary=Survival.metabolicRecoveryRate(100d/12d,0);
   double threshold=Survival.metabolicRecoveryRate(100d/12d,.25);
-  double walking=Survival.metabolicRecoveryRate(100d/12d,4.3);
+  double walkingRate=Survival.metabolicRecoveryRate(100d/12d,4.3);
   double legacyHungryWalking=Survival.recoveryRate(0,4.3,false,false);
-  require(Math.abs(stationary-100d/12d)<1e-8&&threshold>legacyHungryWalking&&walking>legacyHungryWalking&&walking<stationary,
+  require(Math.abs(stationary-100d/12d)<1e-8&&threshold>legacyHungryWalking&&walkingRate>legacyHungryWalking&&walkingRate<stationary,
    "continuous metabolic recovery while moving");
   double previousFactor=Survival.metabolicRecoveryFactor(0);
   for(double speed:new double[]{.1,.25,.5,1,2,3,4.3,6}){
