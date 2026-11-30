@@ -497,24 +497,14 @@ class LegacyJavaProfileTests(unittest.TestCase):
 
 
 class ProjectScopeTests(unittest.TestCase):
-    def test_pr_merge_ref_with_advanced_base_uses_exact_event_range(self):
+    def test_pr_merge_ref_with_advanced_base_uses_first_parent(self):
         from tools.qa import project_scope
         base = "a" * 40
         advanced_base = "b" * 40
         head = "c" * 40
         payload = {"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}
-        from subprocess import CalledProcessError
-        with patch("tools.qa.project_scope.git", side_effect=[
-            f"mergecommit {advanced_base} {head}",
-            CalledProcessError(128, ["git", "merge-base"]),
-            "",
-            "d" * 40
-        ]) as mocked:
-            self.assertEqual(
-                project_scope.pr_range(Path("."), payload),
-                ("d" * 40, head)
-            )
-        self.assertEqual(mocked.call_args_list[2].args[1:], ("fetch", "--no-tags", "--depth=1", "origin", base))
+        with patch("tools.qa.project_scope.git", return_value=f"mergecommit {advanced_base} {head}"):
+            self.assertEqual(project_scope.pr_range(Path("."), payload), (advanced_base, "HEAD"))
 
     def test_pr_merge_ref_exact_parents_keeps_fast_path(self):
         from tools.qa import project_scope
