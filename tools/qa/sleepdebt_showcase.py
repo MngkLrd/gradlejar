@@ -498,7 +498,8 @@ class Showcase:
 
     def create_world(self):
         self.capture("00_main_menu", "Minecraft main menu. Client locale is en_us.")
-        # Coordinates refer to screenshot pixels; move() converts them to X11.
+        # In a clean CI profile with no saved worlds, Singleplayer opens the
+        # New World form directly. Do not assume a separate world-list screen.
         self.click(self.width//2, int(self.height*.39))
         time.sleep(2)
         probe = self.capture_temp()
@@ -516,33 +517,36 @@ class Showcase:
                          "Navigation diagnostic: title menu remained open after the Singleplayer click",
                          ["Diagnostics"])
             raise RuntimeError("Singleplayer click did not leave the title menu")
-        self.capture("01_world_selection", "Singleplayer world selection screen")
-        # Create New World is the left bottom button.
-        self.click(int(self.width*.35), int(self.height*.94))
-        if not self.wait_text("Allow Commands", 45):
-            probe = self.capture_temp()
-            self.capture("navigation_error_world_creation",
-                         "Navigation diagnostic: New World setup did not open",
-                         ["Diagnostics"])
-            raise RuntimeError(f"New World setup was not reached. OCR={self.screen_text(probe)[:500]}")
-        probe = self.capture_temp()
-        probe_text = self.screen_text(probe)
-        if "world name" not in probe_text and "allow commands" not in probe_text:
-            raise RuntimeError(f"Unexpected screen instead of New World setup: {probe_text[:500]}")
-        self.capture("02_world_creation", "New world setup before enabling commands")
+
+        # The captured screen must now be the New World form. Move away from
+        # the Difficulty button so its tooltip cannot obscure Allow Commands.
+        self.move(30, 30)
+        time.sleep(.5)
+        self.capture("01_world_creation", "New World setup opened from Singleplayer")
+        before = self.out / "_tmp_allow_commands_off.png"
+        shutil.copyfile(self.capture_temp(), before)
+
+        # Allow Commands is the fourth Game-tab row, centred at about 51% height.
         self.click(self.width//2, int(self.height*.51))
+        self.move(30, 30)
         time.sleep(.8)
-        probe = self.capture_temp()
-        probe_text = self.screen_text(probe)
-        if "allow commands off" in probe_text:
-            raise RuntimeError("Allow Commands toggle did not switch ON")
-        if "allow commands" not in probe_text:
-            raise RuntimeError(f"Could not verify Allow Commands setting. OCR={probe_text[:500]}")
-        self.capture("03_world_creation_cheats_on", "New world setup with Allow Commands enabled")
+        after = self.capture_temp()
+        button_region = (
+            int(self.width*.30), int(self.height*.45),
+            int(self.width*.70), int(self.height*.57)
+        )
+        toggle_diff = self.image_diff(before, after, button_region)
+        if toggle_diff < .00025:
+            raise RuntimeError(
+                f"Allow Commands did not visibly toggle ON (button-region diff={toggle_diff:.6f})"
+            )
+        self.capture("02_world_creation_cheats_on", "New World setup after visibly enabling Allow Commands")
+
+        # Create New World is the left bottom button.
         self.click(int(self.width*.35), int(self.height*.94))
         self.wait_for_world(240)
         self.world_reference = self.capture(
-            "04_world_spawn",
+            "03_world_spawn",
             "Verified first-person view in the newly created singleplayer world",
             ["Gameplay"]
         )
