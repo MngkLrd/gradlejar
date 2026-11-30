@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "worldlogic_fauna:wild_boar",
-      "weight": 7,
+      "weight": 14,
       "minCount": 2,
       "maxCount": 3
     }
