@@ -12,6 +12,11 @@ on:
         default: '.'
         type: string
 
+# Keep only the newest run for the same PR/ref and manual target. Different PRs remain independent.
+concurrency:
+  group: minemods-build-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.inputs.project_dir || 'auto' }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
