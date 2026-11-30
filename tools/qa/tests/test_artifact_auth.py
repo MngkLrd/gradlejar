@@ -215,6 +215,15 @@ class ArtifactDependencyTests(unittest.TestCase):
                     headers={"Authorization":"Bearer test-token"}
                 )
 
+    def test_authenticated_download_refuses_other_github_api_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError,"pinned GitHub Actions artifact ZIPs"):
+                qa_server.download(
+                    "https://api.github.com/repos/MngkLrd/gradlejar/issues",
+                    Path(tmp)/"api-response.zip",
+                    headers={"Authorization":"Bearer test-token"}
+                )
+
     def test_cross_host_artifact_redirect_drops_authorization(self):
         request=urllib.request.Request(
             "https://api.github.com/repos/MngkLrd/gradlejar/actions/artifacts/123/zip",
