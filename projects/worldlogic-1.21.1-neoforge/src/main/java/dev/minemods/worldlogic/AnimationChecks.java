@@ -29,7 +29,7 @@ final class AnimationChecks{
    require(api.playback(cow).orElseThrow().token().equals(legacy)&&api.stop(cow,legacy),"legacy single-channel play contract remains compatible");
    var many=new ArrayList<UUID>();for(int i=0;i<8;i++)many.add(api.playLayer(cow,ResourceLocation.fromNamespaceAndPath("worldlogic_qa","layer_"+i),id,1,80).orElseThrow());
    require(api.playbacks(cow).size()==8&&api.playLayer(cow,ResourceLocation.fromNamespaceAndPath("worldlogic_qa","overflow"),id,1,80).isEmpty(),"animation channel count is bounded at eight");
-   for(var token:many)require(api.stop(cow,token),"bounded layer cleanup");
+   for(var cleanupToken:many)require(api.stop(cow,cleanupToken),"bounded layer cleanup");
    // A resting visual is never eligible for an entity with motion, target or damage.
    cow.setOnGround(true);cow.getNavigation().stop();cow.setDeltaMovement(0,0,0);
    require(AnimationRuntime.stationaryRest(cow),"stationary ground rest");
