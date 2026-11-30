@@ -150,7 +150,7 @@ public final class FaunaGeometryContractTest {
                 List<V> samples=new ArrayList<>();samples.add(lift(origin,u,v,center));
                 for(int k=0;k<overlap.size();k++){V2 p=overlap.get(k),q=overlap.get((k+1)%overlap.size());samples.add(lift(origin,u,v,new V2((p.x+q.x)*.5,(p.y+q.y)*.5)));}
                 for(V p:samples)if(visible(fa,p,boxes)&&visible(fb,p,boxes))
-                    VISIBLE_OVERLAYS.add(context.split("/")[0]+": "+fa.box().node.name+"/"+fa.name()+" <-> "+fb.box().node.name+"/"+fb.name());
+                    VISIBLE_OVERLAYS.add(context.split("/")[0]+": "+fa.box().node.name+"/"+fa.name()+" <-> "+fb.box().node.name+"/"+fb.name()+" normal="+fa.normal()+" planePoint="+origin);
             }
         }
     }
