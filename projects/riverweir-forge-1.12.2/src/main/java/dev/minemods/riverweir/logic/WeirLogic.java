@@ -264,7 +264,7 @@ public final class WeirLogic {
         Item item = stack.getItem();
         if (item == Items.FISH || item == Items.ROTTEN_FLESH || item == Items.WHEAT_SEEDS) return true;
         ResourceLocation id = Item.REGISTRY.getNameForObject(item);
-        return id != null && "tfc".equals(id.getNamespace()) && id.getPath().startsWith("food/");
+        return id != null && "tfc".equals(id.getResourceDomain()) && id.getResourcePath().startsWith("food/fish");
     }
 
     public static void repair(WorldServer world, BlockPos pos, EntityPlayer player, net.minecraft.util.EnumHand hand) {
