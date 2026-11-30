@@ -33,6 +33,16 @@ public final class Survival {
   if(warm&&speed<.25)rate*=1.6;
   return rate;
  }
+ /** Continuous movement taper for the nutrition-owned stationary baseline. Avoids the old 0.25 m/s hard cliff. */
+ static double metabolicRecoveryFactor(double speed){
+  double t=Double.isFinite(speed)?Math.max(0,Math.min(1,Math.max(0,speed)/4.5)):1;
+  double smooth=t*t*(3-2*t);
+  return 1-.60*smooth;
+ }
+ static double metabolicRecoveryRate(double stationaryRate,double speed){
+  if(!Double.isFinite(stationaryRate)||stationaryRate<=0)return 0;
+  return Math.min(100,stationaryRate)*metabolicRecoveryFactor(speed);
+ }
  static double recoveryAmount(double perSecond,int elapsedTicks){return perSecond*elapsedTicks/20.0;}
  static void updateExertion(Player p,ServerLevel l,long now){
   if(!active(p))return;
@@ -49,9 +59,11 @@ public final class Survival {
    p.causeFoodExhaustion((float)(.08*Math.max(1,mass)*armor*Condition.workFactor(p)*Rules.strength("movement")*seconds));
   }else if(!p.isPassenger()&&p.onGround()&&!p.isInWater()&&!p.isInLava()&&!p.isUsingItem()&&!p.onClimbable()
        &&now-LAST_WORK.getOrDefault(p,now-20)>=20&&fatigue(p)>0){
-   var metabolic=speed<.25&&p instanceof net.minecraft.server.level.ServerPlayer server?PeerPhysiology.restRate(server):OptionalDouble.empty();
+   var metabolic=p instanceof net.minecraft.server.level.ServerPlayer server?PeerPhysiology.restRate(server):OptionalDouble.empty();
    double rate;
-   if(metabolic.isPresent())rate=metabolic.getAsDouble();
+   // Metabolism owns the nutrition/health baseline at rest; Core tapers it smoothly while walking.
+   // This prevents a tiny slide or injury-limited walk from falling back to 30% of vanilla recovery.
+   if(metabolic.isPresent())rate=metabolicRecoveryRate(metabolic.getAsDouble(),speed);
    else{boolean warm=speed<.25&&nearHeat(p,l,now);rate=recoveryRate(p.getFoodData().getFoodLevel(),speed,p.isShiftKeyDown(),warm);}
    rest(p,recoveryAmount(rate,elapsed));
   }
