@@ -10,6 +10,12 @@ For enrolled ecosystems, use the [integration standard](../development/ECOSYSTEM
 
 **Reference-driven changes:** follow [MOD-ADAPTATION.md](../development/MOD-ADAPTATION.md). Tests assert our intended behavior and regression boundaries, not merely resemblance to upstream. Research, implementation, licensed reuse and actual interoperability are distinct claims.
 
+## CI run deduplication
+- Shared Build Hub, infrastructure QA and visual QA use scoped GitHub Actions concurrency. A newer commit for the same pull request/ref cancels the superseded run; independent pull requests and branches remain isolated.
+- Manual Build Hub runs are grouped by branch/ref and selected project target, so dispatching a different target does not cancel unrelated work.
+- Cancellation is only for obsolete CI evidence. It does not cancel an agent/chat task, alter source changes, or mark a cancelled QA run as passed. Always use the newest completed run for the exact commit.
+
+
 ## P0 — compatibility and release policy
 - `tools/qa/compatibility.json` centralizes the eleven standard targets, runtime Java, pinned baseline loaders, Gradle and separate resource/data pack formats. For newer releases verify Mojang/loader metadata and update the registry intentionally. It is a reference, not an automatic dependency updater. Each project's real Gradle build still controls compile dependencies.
 - `AGENTS.md` is the standard for all contributors. A new profile in the common Build Hub must define QA; missing QA is a failure. The explicit legacy snapshot prevents suddenly blocking existing work. Existing independent workflows are not yet migrated; their releases are not QA-v2 certified.
@@ -35,7 +41,7 @@ For enrolled ecosystems, use the [integration standard](../development/ECOSYSTEM
   }
 }
 ```
-List identical complete release_targets in each port. Extra required dependencies: `qa.dependencies` array of {name, url, sha256}; use exact official HTTPS artifacts. Client-only projects use `mode: client` without a server scenario; static candidates cannot publish automatically. After personally testing every declared target, dispatch **QA v2 manual client release** with the exact completed main Build Hub run/attempt, slug, JSON object mapping every candidate filename to its SHA-256, review notes, and explicit confirmation. The workflow independently rechecks provenance, source tree, static validation, full matrix and all SHA-256 values before publishing a flat JAR-only archive. It records the GitHub reviewer and approval run; QA-5 is human-attested, not an automated claim.
+List identical complete release_targets in each port. Extra required dependencies: `qa.dependencies` array of {name, url, sha256}; use exact official HTTPS artifacts. For an in-repository Actions build artifact, add `actions_artifact` metadata pinning repository, artifact ID, workflow run ID, source commit and artifact name. Build Hub verifies that metadata and the extracted JAR SHA-256; it requires `actions: read` plus the job token, which is stripped before loader, game-server and player subprocesses start, and is allowed only for `pull_request` diagnostics. Such a candidate dependency is never a release authorization and is rejected on push or manual dispatch. Client-only projects use `mode: client` without a server scenario; static candidates cannot publish automatically. After personally testing every declared target, dispatch **QA v2 manual client release** with the exact completed main Build Hub run/attempt, slug, JSON object mapping every candidate filename to its SHA-256, review notes, and explicit confirmation. The workflow independently rechecks provenance, source tree, static validation, full matrix and all SHA-256 values before publishing a flat JAR-only archive. It records the GitHub reviewer and approval run; QA-5 is human-attested, not an automated claim.
 
 ## P1 — real assertions and packages
 - Scenario schema: see `tools/qa/scenarios/fragileglass.json`. Steps contain command plus expected/rejected regex, or bounded wait. Mark positive gameplay assertions with assertion=true. Optional loaders filter. Setup commands must also have expectations. Include both positive and negative controls. The runner rejects empty/vacuous suites and executes on a fresh flat world.
