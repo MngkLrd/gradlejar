@@ -5,6 +5,10 @@ on:
     branches:
       - worldlogic-fauna-visual-ecology-0.1.1
 
+concurrency:
+  group: fauna-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
