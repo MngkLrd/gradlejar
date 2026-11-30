@@ -2,7 +2,7 @@
   "schema": 1,
   "assets": {
     "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/chopped_herbs.png": {
-      "sha256": "43a6c0216cbd3b393d421c5c64a3915c187e62336db0aa27a102b4d68168dbb2",
+      "sha256": "5b0b31986100eb8af0af0a2dd027bd0ea8a6ae7838c9b0ec8d509c424f6cad6c",
       "verdict": "PASS",
       "material_profile": "consumable",
       "references": [
@@ -290,7 +290,7 @@
       }
     },
     "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/minced_meat.png": {
-      "sha256": "988343d54b4f50fef4893f858c4ed4c0b1252e39f6d2f3a5cf3c5ba514686b14",
+      "sha256": "893a3e70dbe29a189b2ffe10150f72feb6b61b4bab911ecc9e597e053eec808b",
       "verdict": "PASS",
       "material_profile": "consumable",
       "references": [
@@ -398,7 +398,7 @@
       }
     },
     "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/roasted_vegetables.png": {
-      "sha256": "be7c0cd4ca79b116c93fbf18c27e2980d3e74f4d5d9121672bd4dced0b33186d",
+      "sha256": "3ba48c56fabc9a99dea69b8f969c4eb62014e4e7b02d3491811f2bbe2aff6b3b",
       "verdict": "PASS",
       "material_profile": "consumable",
       "references": [
@@ -434,7 +434,7 @@
       }
     },
     "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/skillet.png": {
-      "sha256": "a6def0359ef0c58b57d65e66b3394d6ee62162bc71341410bed205ca1562452b",
+      "sha256": "ed6815be0293c8ac69582d5a0859fdf8803a8a09c2b0003742268a1dc71313f3",
       "verdict": "PASS",
       "material_profile": "functional_item",
       "references": [

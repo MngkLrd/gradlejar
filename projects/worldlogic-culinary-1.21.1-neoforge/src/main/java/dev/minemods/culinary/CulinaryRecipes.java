@@ -11,10 +11,13 @@ public final class CulinaryRecipes {
     public static List<WorldLogicRecipes.ProcessingRecipe> processing() {
         return List.of(
                 recipe("cut_cod", "worldlogic_culinary.processing.cut_cod",
-                        inputs(Items.COD, Items.SALMON), output(ModItems.FISH_CHUNKS.get()),
+                        inputs(Items.COD), output(ModItems.FISH_CHUNKS.get()),
+                        "worldlogic_culinary.processing.place_on_board", "worldlogic_culinary.processing.use_knife"),
+                recipe("cut_salmon", "worldlogic_culinary.processing.cut_salmon",
+                        inputs(Items.SALMON), output(ModItems.FISH_CHUNKS.get()),
                         "worldlogic_culinary.processing.place_on_board", "worldlogic_culinary.processing.use_knife"),
                 recipe("cut_vegetables", "worldlogic_culinary.processing.cut_vegetables",
-                        inputs(Items.CARROT, Items.POTATO, Items.BEETROOT), output(ModItems.CHOPPED_VEGETABLES.get()),
+                        inputs(Items.CARROT, Items.POTATO, Items.BEETROOT, Items.PUMPKIN), output(ModItems.CHOPPED_VEGETABLES.get()),
                         "worldlogic_culinary.processing.place_on_board", "worldlogic_culinary.processing.use_knife"),
                 recipe("cut_meat", "worldlogic_culinary.processing.cut_meat",
                         inputs(Items.BEEF, Items.PORKCHOP, Items.CHICKEN, Items.MUTTON, Items.RABBIT), output(ModItems.MINCED_MEAT.get()),

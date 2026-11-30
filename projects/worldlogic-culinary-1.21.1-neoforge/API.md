@@ -13,8 +13,8 @@ Culinary exposes food provenance and a safe extension point for cutting recipes.
 
 The component preserves:
 - detached copies of the source ingredient ItemStacks, including their native data components;
-- preparation state (`RAW`, `COOKED`, `DRIED`, `FERMENTED`, `SMOKED`);
-- product category (`PREPARED_INGREDIENT`, `MEAL`, `PRESERVED_FOOD`);
+- preparation state (`RAW`, `COOKED`);
+- product category (`PREPARED_INGREDIENT`, `MEAL`);
 - serving count and recipe identity.
 
 Use `CulinaryApi.foodProduct(stack)` to read an immutable product view. The returned ingredient stacks are copies. Do not use this API as a nutrition calculator: Metabolism owns nutrition, digestion and ingestion.
