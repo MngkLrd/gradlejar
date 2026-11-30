@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "worldlogic_culinary:item/minced_meat" } }

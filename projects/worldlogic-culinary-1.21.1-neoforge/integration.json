@@ -1,0 +1,189 @@
+{
+  "schema": 2,
+  "ecosystem": "worldlogic",
+  "module": "culinary",
+  "role": "addon",
+  "core_module": "worldlogic",
+  "parent_module": "worldlogic",
+  "target": {
+    "minecraft": "1.21.1",
+    "loader": "neoforge"
+  },
+  "provides": [
+    {
+      "id": "worldlogic:culinary_processing",
+      "version": 1,
+      "revision": 0,
+      "domains": [
+        "food_preparation",
+        "food_provenance",
+        "cutting_provider_extension",
+        "station_cooking",
+        "heat_source_discovery",
+        "portable_skillet"
+      ],
+      "entrypoints": [
+        "dev.minemods.culinary.api.CulinaryApi",
+        "dev.minemods.culinary.api.FoodComposition",
+        "dev.minemods.culinary.blockentity.CookingPotBlockEntity",
+        "dev.minemods.culinary.gameplay.CulinaryHeatSources",
+        "dev.minemods.culinary.item.SkilletItem"
+      ],
+      "documentation": "projects/worldlogic-culinary-1.21.1-neoforge/API.md",
+      "source_paths": [
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/api/CulinaryApi.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/api/FoodComposition.java"
+      ],
+      "operations": [
+        {
+          "id": "food_product",
+          "kind": "query",
+          "entrypoint": "dev.minemods.culinary.api.CulinaryApi",
+          "semantics": "Return immutable prepared-food provenance, including detached source ItemStacks with native data components, servings, preparation and recipe identity."
+        },
+        {
+          "id": "preview_cut",
+          "kind": "query",
+          "entrypoint": "dev.minemods.culinary.api.CulinaryApi",
+          "semantics": "Pure optional cutting-provider preview returning detached outputs and durability cost without consuming input or mutating the tool."
+        },
+        {
+          "id": "register_cutting_provider",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.culinary.api.CulinaryApi",
+          "semantics": "Register a namespaced provider for third-party food items; Culinary owns board authorization, input consumption, output spawning and one tool durability charge."
+        },
+        {
+          "id": "station_cooking",
+          "kind": "event",
+          "entrypoint": "dev.minemods.culinary.blockentity.CookingPotBlockEntity",
+          "semantics": "Server-authoritative cooking-pot loop with six ingredient slots, water units, heat-source requirement and provenance-bearing meal output."
+        },
+        {
+          "id": "heat_source_query",
+          "kind": "query",
+          "entrypoint": "dev.minemods.culinary.gameplay.CulinaryHeatSources",
+          "semantics": "Recognize Culinary stove and supported vanilla heat sources without taking ownership of those blocks."
+        },
+        {
+          "id": "portable_skillet",
+          "kind": "command",
+          "entrypoint": "dev.minemods.culinary.item.SkilletItem",
+          "semantics": "Cook supported food on an existing heat source and preserve source-ingredient provenance."
+        }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "id": "worldlogic:capability_discovery",
+      "version": 1,
+      "min_revision": 0,
+      "required": true,
+      "status": "implemented",
+      "fallback": "WorldLogic Core 1.5.8+ is required; no parallel capability registry is created."
+    },
+    {
+      "id": "worldlogic:field_processing",
+      "version": 1,
+      "min_revision": 0,
+      "required": true,
+      "status": "implemented",
+      "fallback": "Core owns the shared read-only processing catalog; Culinary contributes descriptors through its provider API."
+    }
+  ],
+  "features": [
+    {
+      "id": "food_preparation_and_cooking",
+      "source_paths": [
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/api/CulinaryApi.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/api/FoodComposition.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/block/CuttingBoardBlock.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/block/CookingPotBlock.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/block/StoveBlock.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/blockentity/CookingPotBlockEntity.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/gameplay/CookingPotRecipes.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/item/SkilletItem.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/CulinaryCommands.java",
+        "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/CulinaryRecipes.java"
+      ],
+      "provides": [
+        "worldlogic:culinary_processing"
+      ],
+      "consumes": [
+        "worldlogic:capability_discovery",
+        "worldlogic:field_processing"
+      ],
+      "integration_review": "Culinary 0.2.0 implements the first playable preparation loop: cutting board, stove, cooking pot, portable skillet and four provenance-bearing meals. Primitive remains owner of knives; Culinary consumes c:tools/knife without registering a substitute. Aqua remains owner of whole-catch mass/species/yield; Fauna remains owner of animals and drops; Metabolism owns nutrition and ingestion; Trauma owns medical effects; Terrarian owns forage and fruit. The remaining Farmer's Delight-inspired recipe catalogue and cross-mod drop recipes are explicitly deferred until the owning modules expose their contracts."
+    }
+  ],
+  "tests": [
+    {
+      "id": "culinary.core.contract",
+      "capabilities": [
+        "worldlogic:culinary_processing",
+        "worldlogic:capability_discovery",
+        "worldlogic:field_processing"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-culinary.json",
+      "status": "implemented"
+    },
+    {
+      "id": "culinary.food.provenance",
+      "capabilities": [
+        "worldlogic:culinary_processing"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-culinary.json",
+      "status": "implemented"
+    },
+    {
+      "id": "culinary.cutting.extension",
+      "capabilities": [
+        "worldlogic:culinary_processing"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-culinary.json",
+      "status": "implemented"
+    },
+    {
+      "id": "culinary.recipe.catalog",
+      "capabilities": [
+        "worldlogic:culinary_processing",
+        "worldlogic:field_processing"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-culinary.json",
+      "status": "implemented"
+    },
+    {
+      "id": "culinary.stations",
+      "capabilities": [
+        "worldlogic:culinary_processing"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-culinary.json",
+      "status": "implemented"
+    },
+    {
+      "id": "culinary.cooking",
+      "capabilities": [
+        "worldlogic:culinary_processing"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-culinary.json",
+      "status": "implemented"
+    },
+    {
+      "id": "culinary.heat",
+      "capabilities": [
+        "worldlogic:culinary_processing"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-culinary.json",
+      "status": "implemented"
+    },
+    {
+      "id": "culinary.skillet",
+      "capabilities": [
+        "worldlogic:culinary_processing"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-culinary.json",
+      "status": "implemented"
+    }
+  ]
+}

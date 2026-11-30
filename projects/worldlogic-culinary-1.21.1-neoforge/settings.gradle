@@ -1,0 +1,10 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.neoforged.net/releases' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+rootProject.name = 'worldlogic-culinary-neoforge-mc1.21.1'
+include ':worldlogic'
+project(':worldlogic').projectDir = file('../worldlogic-1.21.1-neoforge')

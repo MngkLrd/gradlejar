@@ -1,0 +1,46 @@
+{
+  "slug": "worldlogic_culinary",
+  "version": "0.2.0",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "java": "21",
+  "gradle": "9.2.1",
+  "jar_glob": "worldlogic_culinary-neoforge-mc1.21.1-0.2.0.jar",
+  "minimum_loader_version": "21.1.80",
+  "compile_loader_version": "21.1.262",
+  "qa": {
+    "mode": "server",
+    "loader_version": "21.1.262",
+    "scenario": "tools/qa/scenarios/worldlogic-culinary.json",
+    "release_targets": [
+      "neoforge-mc1.21.1"
+    ],
+    "dependencies": [
+      {
+        "name": "worldlogic-neoforge-mc1.21.1-1.5.8.jar",
+        "url": "https://api.github.com/repos/MngkLrd/gradlejar/actions/artifacts/15349615656/zip",
+        "sha256": "b98a93b50401d7da89deb7d0da628665c4be2d39ddf882e118a56f9afd8c5830",
+        "actions_artifact": {
+          "id": 15349615656,
+          "run_id": 46357372736,
+          "head_sha": "d1e276c90520f1b29f1294c7f2dd9413c855cf2f",
+          "name": "jar-worldlogic-1.21.1-neoforge-1.5.8-0",
+          "repository_full_name": "MngkLrd/gradlejar"
+        }
+      }
+    ],
+    "watch_paths": [
+      "tools/qa/scenarios/worldlogic-culinary.json",
+      "tools/qa/server.py",
+      "tools/qa/tests/test_infrastructure.py",
+      "tools/qa/tests/test_artifact_auth.py",
+      "projects/worldlogic-culinary-1.21.1-neoforge/"
+    ]
+  },
+  "ecosystem_membership": {
+    "ecosystem": "worldlogic",
+    "module": "culinary",
+    "role": "addon",
+    "core_module": "worldlogic"
+  }
+}

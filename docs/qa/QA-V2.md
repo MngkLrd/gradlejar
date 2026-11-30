@@ -108,3 +108,16 @@ Bot control and production Fragile Glass network checks passed on Fabric 1.20.1,
 
 ## Historical package retirement
 The six project-specific static-only package jobs were removed from the common Build Hub by owner request. Existing published releases, source projects, and historical workflow definitions in Git history are preserved. No special legacy packaging matrix runs or appears during development of other mods. A single-target legacy build can still produce its usual individual JAR under its existing policy. If an old mod needs an updated complete release, use the normal current QA workflow when applicable or explicitly scoped packaging work; do not restore global per-mod package jobs. The generic `package-qa-v2` remains unchanged, including incomplete-cohort reports after failures and the exact production evidence requirements.
+
+## Pinned GitHub Actions artifact dependencies
+
+A server QA profile may pin a candidate dependency produced by another branch's Build Hub run only for same-repository `pull_request` diagnostics with \`qa.dependencies[].actions_artifact\`. The profile must record the artifact ID, workflow run ID, source head SHA, artifact name and repository. Its URL must be the matching GitHub Actions artifact ZIP endpoint. The validator rejects these candidates on push and manual dispatch; they cannot authorize a release.
+
+The server QA runner extracts only the single root-level JAR whose filename matches \`dependencies[].name\`. It verifies the JAR SHA-256 against the profile and, when present, the artifact's \`.sha256\` sidecar. Unexpected files, nested paths, multiple JARs, mismatched artifact IDs or checksum failures reject the dependency. Dependencies without \`actions_artifact\` continue to use the existing direct HTTPS JAR download path.
+
+The profile SHA is the extracted JAR hash, not the outer artifact ZIP hash. This keeps cross-branch Core/addon runtime tests pinned to the exact compiled dependency rather than to a mutable branch or tag.
+
+
+## Authenticated GitHub Actions artifact dependencies
+
+Pinned `actions_artifact` dependencies are downloaded from the exact GitHub API artifact-ID endpoint, not from an unverified run URL. The QA runner authenticates metadata and archive requests with the workflow-scoped `GITHUB_TOKEN` and `actions: read`, then verifies artifact ID/name, expiry, archive URL, workflow run ID, source commit and same-repository provenance. Authenticated downloads are restricted to the exact artifact ZIP endpoint; Authorization is stripped on cross-host redirects to signed blob storage. The runner extracts only the exact root-level JAR, rejects unexpected archive entries, verifies its SHA-256 and removes the token from installer, loader, server and player subprocess environments. Direct HTTPS JAR dependencies remain unchanged.

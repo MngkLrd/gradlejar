@@ -1,0 +1,759 @@
+{
+  "schema": 1,
+  "assets": {
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/chopped_herbs.png": {
+      "sha256": "5b0b31986100eb8af0af0a2dd027bd0ea8a6ae7838c9b0ec8d509c424f6cad6c",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/carrot",
+          "minecraft": "1.21.1",
+          "sha256": "113a62e7fbee7d2874268f62c7ca5db3dc9b1dc538f7ff5aaa0fae5a4f1f3e0d"
+        }
+      ],
+      "comparison": "Compared with the vanilla carrot reference, Chopped Herbs uses comparable pixel density but keeps a separate leaf bundle silhouette.",
+      "findings": {
+        "silhouette": "The Chopped Herbs silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the leaf bundle instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the herb leaves from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Chopped Herbs a compact sense of volume.",
+        "material_continuity": "The herb leaves palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Chopped Herbs color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla carrot, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The herb leaves tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Chopped Herbs reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/carrot",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a herb leaves palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The carrot comparator guides pixel density and food-material cues, not the exact Chopped Herbs shape.",
+        "native_view": "At native 16x16, Chopped Herbs remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Chopped Herbs remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/chopped_vegetables.png": {
+      "sha256": "b160de442ac9fd27be029f264c06df3b81e59936cbd92e47a0b503ba0fbf784f",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/carrot",
+          "minecraft": "1.21.1",
+          "sha256": "113a62e7fbee7d2874268f62c7ca5db3dc9b1dc538f7ff5aaa0fae5a4f1f3e0d"
+        }
+      ],
+      "comparison": "Compared with the vanilla carrot reference, Chopped Vegetables uses comparable pixel density but keeps a separate diced root vegetables silhouette.",
+      "findings": {
+        "silhouette": "The Chopped Vegetables silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the diced root vegetables instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the vegetable flesh from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Chopped Vegetables a compact sense of volume.",
+        "material_continuity": "The vegetable flesh palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Chopped Vegetables color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla carrot, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The vegetable flesh tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Chopped Vegetables reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/carrot",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a vegetable flesh palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The carrot comparator guides pixel density and food-material cues, not the exact Chopped Vegetables shape.",
+        "native_view": "At native 16x16, Chopped Vegetables remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Chopped Vegetables remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/fish_chunks.png": {
+      "sha256": "53c0350cdcf1bd14a4623f93ee054bbcb0c002977cef196e7eff6374249d0165",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/bread",
+          "minecraft": "1.21.1",
+          "sha256": "7e0e4a9fcb8bd4b85820ee3aa7ea83b66f08687cd907a8d38cc98281b41fac1d"
+        }
+      ],
+      "comparison": "Compared with the vanilla bread reference, Fish Chunks uses comparable pixel density but keeps a separate fish fillet pieces silhouette.",
+      "findings": {
+        "silhouette": "The Fish Chunks silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the fish fillet pieces instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the fish flesh from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Fish Chunks a compact sense of volume.",
+        "material_continuity": "The fish flesh palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Fish Chunks color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla bread, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The fish flesh tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Fish Chunks reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/bread",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a fish flesh palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The bread comparator guides pixel density and food-material cues, not the exact Fish Chunks shape.",
+        "native_view": "At native 16x16, Fish Chunks remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Fish Chunks remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/fish_stew.png": {
+      "sha256": "b158d1b54c7388df28aacdea8c3ac4219c23dfa6a7e691e34f96f39dca673faf",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/bread",
+          "minecraft": "1.21.1",
+          "sha256": "7e0e4a9fcb8bd4b85820ee3aa7ea83b66f08687cd907a8d38cc98281b41fac1d"
+        }
+      ],
+      "comparison": "Compared with the vanilla bread reference, Fish Stew uses comparable pixel density but keeps a separate bowl of fish stew silhouette.",
+      "findings": {
+        "silhouette": "The Fish Stew silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the bowl of fish stew instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the fish broth from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Fish Stew a compact sense of volume.",
+        "material_continuity": "The fish broth palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Fish Stew color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla bread, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The fish broth tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Fish Stew reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/bread",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a fish broth palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The bread comparator guides pixel density and food-material cues, not the exact Fish Stew shape.",
+        "native_view": "At native 16x16, Fish Stew remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Fish Stew remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/fruit_pieces.png": {
+      "sha256": "4a29fcd72f009dc7fb6cc2df47a81978e2c361ff69ab7cd6b9b0041d3ebcae16",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/apple",
+          "minecraft": "1.21.1",
+          "sha256": "9b1aef1aaa41229dbe2bc97657b8650527b14cc20a6236e823f1682c4d44c5a2"
+        }
+      ],
+      "comparison": "Compared with the vanilla apple reference, Fruit Pieces uses comparable pixel density but keeps a separate cut fruit wedges silhouette.",
+      "findings": {
+        "silhouette": "The Fruit Pieces silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the cut fruit wedges instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the fruit skin and flesh from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Fruit Pieces a compact sense of volume.",
+        "material_continuity": "The fruit skin and flesh palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Fruit Pieces color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla apple, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The fruit skin and flesh tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Fruit Pieces reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/apple",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a fruit skin and flesh palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The apple comparator guides pixel density and food-material cues, not the exact Fruit Pieces shape.",
+        "native_view": "At native 16x16, Fruit Pieces remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Fruit Pieces remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/grilled_fish.png": {
+      "sha256": "84b1a456a429d4c30c375b0e428dfcecb2a49a0462d19588e39b9a4f1a15b512",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/bread",
+          "minecraft": "1.21.1",
+          "sha256": "7e0e4a9fcb8bd4b85820ee3aa7ea83b66f08687cd907a8d38cc98281b41fac1d"
+        }
+      ],
+      "comparison": "Compared with the vanilla bread reference, Grilled Fish uses comparable pixel density but keeps a separate whole grilled fish portion silhouette.",
+      "findings": {
+        "silhouette": "The Grilled Fish silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the whole grilled fish portion instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the cooked fish from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Grilled Fish a compact sense of volume.",
+        "material_continuity": "The cooked fish palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Grilled Fish color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla bread, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The cooked fish tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Grilled Fish reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/bread",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a cooked fish palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The bread comparator guides pixel density and food-material cues, not the exact Grilled Fish shape.",
+        "native_view": "At native 16x16, Grilled Fish remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Grilled Fish remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/herbal_broth.png": {
+      "sha256": "1a8bce82eba1815b950ea9718dea578819d9fe5fe5fdb1c32c49fb1636ec60c0",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/potion",
+          "minecraft": "1.21.1",
+          "sha256": "6a09a39bb6c41bc92bd5eca1f51caf5b582a85f68206b164476c8e14a4669416"
+        }
+      ],
+      "comparison": "Compared with the vanilla potion reference, Herbal Broth uses comparable pixel density but keeps a separate bowl of herbal broth silhouette.",
+      "findings": {
+        "silhouette": "The Herbal Broth silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the bowl of herbal broth instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the herbal liquid from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Herbal Broth a compact sense of volume.",
+        "material_continuity": "The herbal liquid palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Herbal Broth color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla potion, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The herbal liquid tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Herbal Broth reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/potion",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a herbal liquid palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The potion comparator guides pixel density and food-material cues, not the exact Herbal Broth shape.",
+        "native_view": "At native 16x16, Herbal Broth remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Herbal Broth remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/meat_stew.png": {
+      "sha256": "2004ab70e0f7112e49eafac486a23856066b65819f1c6a72602ca3aa628a3a9c",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/bread",
+          "minecraft": "1.21.1",
+          "sha256": "7e0e4a9fcb8bd4b85820ee3aa7ea83b66f08687cd907a8d38cc98281b41fac1d"
+        }
+      ],
+      "comparison": "Compared with the vanilla bread reference, Meat Stew uses comparable pixel density but keeps a separate bowl of meat stew silhouette.",
+      "findings": {
+        "silhouette": "The Meat Stew silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the bowl of meat stew instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the cooked meat and broth from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Meat Stew a compact sense of volume.",
+        "material_continuity": "The cooked meat and broth palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Meat Stew color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla bread, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The cooked meat and broth tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Meat Stew reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/bread",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a cooked meat and broth palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The bread comparator guides pixel density and food-material cues, not the exact Meat Stew shape.",
+        "native_view": "At native 16x16, Meat Stew remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Meat Stew remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/minced_meat.png": {
+      "sha256": "893a3e70dbe29a189b2ffe10150f72feb6b61b4bab911ecc9e597e053eec808b",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/bread",
+          "minecraft": "1.21.1",
+          "sha256": "7e0e4a9fcb8bd4b85820ee3aa7ea83b66f08687cd907a8d38cc98281b41fac1d"
+        }
+      ],
+      "comparison": "Compared with the vanilla bread reference, Minced Meat uses comparable pixel density but keeps a separate pile of minced meat silhouette.",
+      "findings": {
+        "silhouette": "The Minced Meat silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the pile of minced meat instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the raw red meat from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Minced Meat a compact sense of volume.",
+        "material_continuity": "The raw red meat palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Minced Meat color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla bread, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The raw red meat tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Minced Meat reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/bread",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a raw red meat palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The bread comparator guides pixel density and food-material cues, not the exact Minced Meat shape.",
+        "native_view": "At native 16x16, Minced Meat remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Minced Meat remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/vegetable_soup.png": {
+      "sha256": "6cfa2358e9f8357709302c5fa2bb55db8d0d04cb5bcc3aa1457761bf9af84701",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/bread",
+          "minecraft": "1.21.1",
+          "sha256": "7e0e4a9fcb8bd4b85820ee3aa7ea83b66f08687cd907a8d38cc98281b41fac1d"
+        }
+      ],
+      "comparison": "Compared with the vanilla bread reference, Vegetable Soup uses comparable pixel density but keeps a separate bowl of vegetable soup silhouette.",
+      "findings": {
+        "silhouette": "The Vegetable Soup silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the bowl of vegetable soup instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the vegetable broth from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Vegetable Soup a compact sense of volume.",
+        "material_continuity": "The vegetable broth palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Vegetable Soup color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla bread, the candidate keeps similar sprite density while retaining its own food silhouette.",
+        "edible_or_liquid_material": "The vegetable broth tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Vegetable Soup reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/bread",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a vegetable broth palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The bread comparator guides pixel density and food-material cues, not the exact Vegetable Soup shape.",
+        "native_view": "At native 16x16, Vegetable Soup remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Vegetable Soup remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/grilled_meat.png": {
+      "sha256": "4693a5efa4360f3e12deaf40ee1cce036a82777fad80b31bc65d831d5700cfe2",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/bread",
+          "minecraft": "1.21.1",
+          "sha256": "7e0e4a9fcb8bd4b85820ee3aa7ea83b66f08687cd907a8d38cc98281b41fac1d"
+        }
+      ],
+      "comparison": "Compared with the vanilla bread reference, Grilled Meat uses comparable pixel density but keeps a separate seared steak portion silhouette.",
+      "findings": {
+        "silhouette": "The Grilled Meat silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the seared steak portion instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the cooked red meat from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Grilled Meat a compact sense of volume.",
+        "material_continuity": "The cooked red meat palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Grilled Meat color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla bread, the candidate keeps similar sprite density while retaining its own silhouette.",
+        "edible_or_liquid_material": "The cooked red meat tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Grilled Meat reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/bread",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a cooked red meat palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The bread comparator guides pixel density and material cues, not the exact Grilled Meat shape.",
+        "native_view": "At native 16x16, Grilled Meat remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Grilled Meat remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/roasted_vegetables.png": {
+      "sha256": "3ba48c56fabc9a99dea69b8f969c4eb62014e4e7b02d3491811f2bbe2aff6b3b",
+      "verdict": "PASS",
+      "material_profile": "consumable",
+      "references": [
+        {
+          "id": "minecraft:item/carrot",
+          "minecraft": "1.21.1",
+          "sha256": "113a62e7fbee7d2874268f62c7ca5db3dc9b1dc538f7ff5aaa0fae5a4f1f3e0d"
+        }
+      ],
+      "comparison": "Compared with the vanilla carrot reference, Roasted Vegetables uses comparable pixel density but keeps a separate roasted carrot and root pieces silhouette.",
+      "findings": {
+        "silhouette": "The Roasted Vegetables silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the roasted carrot and root pieces instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the roasted vegetable flesh from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Roasted Vegetables a compact sense of volume.",
+        "material_continuity": "The roasted vegetable flesh palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Roasted Vegetables color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla carrot, the candidate keeps similar sprite density while retaining its own silhouette.",
+        "edible_or_liquid_material": "The roasted vegetable flesh tones communicate edible matter rather than metal, stone or a generic tool.",
+        "container_or_food_shape": "At inventory scale the Roasted Vegetables reads as one prepared ingredient or one finished serving."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "consumable_icon",
+        "reference": "minecraft:item/carrot",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied consumable_icon with a roasted vegetable flesh palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The carrot comparator guides pixel density and material cues, not the exact Roasted Vegetables shape.",
+        "native_view": "At native 16x16, Roasted Vegetables remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Roasted Vegetables remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/item/skillet.png": {
+      "sha256": "ed6815be0293c8ac69582d5a0859fdf8803a8a09c2b0003742268a1dc71313f3",
+      "verdict": "PASS",
+      "material_profile": "functional_item",
+      "references": [
+        {
+          "id": "minecraft:item/flint_and_steel",
+          "minecraft": "1.21.1",
+          "sha256": "5731c0064733dbd0e30c7033927a218341ca043b1a2240f8714428b0b554203c"
+        }
+      ],
+      "comparison": "Compared with the vanilla flint_and_steel reference, Skillet uses comparable pixel density but keeps a separate pan bowl and long handle silhouette.",
+      "findings": {
+        "silhouette": "The Skillet silhouette has one dominant readable mass with a clean outer contour.",
+        "cluster_structure": "Pixel clusters gather around the pan bowl and long handle instead of scattering into isolated noise.",
+        "micro_contrast": "Dark contour pixels separate the dark iron cookware from the transparent inventory background.",
+        "light_and_volume": "Upper-left highlights and lower-right shadows give the Skillet a compact sense of volume.",
+        "material_continuity": "The dark iron cookware palette stays consistent across neighboring pixels and internal planes.",
+        "edge_variation": "Small contour steps soften the outline while preserving the Minecraft pixel grid.",
+        "variant_identity": "The Skillet color grouping distinguishes it from the other Culinary ingredient and meal icons.",
+        "vanilla_comparison": "Against vanilla flint_and_steel, the candidate keeps similar sprite density while retaining its own silhouette.",
+        "functional_parts": "The pan bowl and handle remain visibly attached, with both parts readable at inventory scale.",
+        "use_context": "The held Skillet reads as cookware for a heat source, not a weapon or generic hand tool."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "utility_tool_icon",
+        "reference": "minecraft:item/flint_and_steel",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied utility_tool_icon with a dark iron cookware palette, crisp contours and deliberate highlight placement.",
+        "reference_limit": "The flint_and_steel comparator guides pixel density and material cues, not the exact Skillet shape.",
+        "native_view": "At native 16x16, Skillet remains legible without antialiasing or enlarged contour tricks.",
+        "context_view": "In the inventory icon family, Skillet remains distinct from adjacent Culinary foods and station items.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/cutting_board_side.png": {
+      "sha256": "cec8652de77a5bfb483be98f77cbf0c6f371bb97d44e5a37164d334243915bb2",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/oak_planks",
+          "minecraft": "1.21.1",
+          "sha256": "3a33db67a3ba30537d0890a5cb37c8087ca336be89cbb1393a71c23224e361a8"
+        }
+      ],
+      "comparison": "Compared with vanilla oak_planks, Cutting Board Side keeps Minecraft-scale warm cut wood grain shading while supporting the long board grain of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cutting Board Side surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the long board grain and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the warm cut wood grain without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cutting Board Side surface.",
+        "material_continuity": "The warm cut wood grain palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cutting Board Side texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla oak_planks, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The warm cut wood grain reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "wood_planks",
+        "reference": "minecraft:block/oak_planks",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied wood_planks using restrained warm cut wood grain clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The oak_planks comparator guides material cues and pixel density, not the complete Cutting Board Side model design.",
+        "native_view": "At native 16x16, Cutting Board Side retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the side and edge UV faces model UV, Cutting Board Side joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/cutting_board_top.png": {
+      "sha256": "868dc1bbb7437528da41522f7050acf3db77422c5f806e368fa9e628754d8e63",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/oak_planks",
+          "minecraft": "1.21.1",
+          "sha256": "3a33db67a3ba30537d0890a5cb37c8087ca336be89cbb1393a71c23224e361a8"
+        }
+      ],
+      "comparison": "Compared with vanilla oak_planks, Cutting Board Top keeps Minecraft-scale warm cut wood grain shading while supporting the parallel board grain and knots of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cutting Board Top surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the parallel board grain and knots and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the warm cut wood grain without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cutting Board Top surface.",
+        "material_continuity": "The warm cut wood grain palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cutting Board Top texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla oak_planks, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The warm cut wood grain reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "wood_planks",
+        "reference": "minecraft:block/oak_planks",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied wood_planks using restrained warm cut wood grain clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The oak_planks comparator guides material cues and pixel density, not the complete Cutting Board Top model design.",
+        "native_view": "At native 16x16, Cutting Board Top retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the upper board face model UV, Cutting Board Top joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/pot_bottom.png": {
+      "sha256": "3e99a966da4ff25b6ca04b1eacfc1eaec6abf2e22e06a66e8ba378a025dac562",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/bucket",
+          "minecraft": "1.21.1",
+          "sha256": "3f14980d6d2dea8d547e44104a55a51d62bee71bd45f16068113b279b3d2d042"
+        }
+      ],
+      "comparison": "Compared with vanilla bucket, Cooking Pot Bottom keeps Minecraft-scale dark iron cookware shading while supporting the dark circular base of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cooking Pot Bottom surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the dark circular base and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the dark iron cookware without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cooking Pot Bottom surface.",
+        "material_continuity": "The dark iron cookware palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cooking Pot Bottom texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla bucket, the candidate retains comparable material contrast at native texture scale.",
+        "construction": "The rim, body and attached handles form one coherent vessel construction in the assembled model.",
+        "surface_turn": "Top and side shading describe a continuous turn from the dark circular base into the pot body.",
+        "material_specific_shading": "Cool metal highlights stay narrow while darker pixels anchor the curved vessel walls."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_vessel",
+        "reference": "minecraft:item/bucket",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_vessel using restrained dark iron cookware clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The bucket comparator guides material cues and pixel density, not the complete Cooking Pot Bottom model design.",
+        "native_view": "At native 16x16, Cooking Pot Bottom retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the underside UV face model UV, Cooking Pot Bottom joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/pot_side.png": {
+      "sha256": "7a6ee1e749e3c07922803ba0f80eba0954e34d006918a6c4b60e4e6a614137c6",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/bucket",
+          "minecraft": "1.21.1",
+          "sha256": "3f14980d6d2dea8d547e44104a55a51d62bee71bd45f16068113b279b3d2d042"
+        }
+      ],
+      "comparison": "Compared with vanilla bucket, Cooking Pot Side keeps Minecraft-scale brushed iron cookware shading while supporting the rounded body and metal handles of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cooking Pot Side surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the rounded body and metal handles and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the brushed iron cookware without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cooking Pot Side surface.",
+        "material_continuity": "The brushed iron cookware palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cooking Pot Side texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla bucket, the candidate retains comparable material contrast at native texture scale.",
+        "construction": "The rim, body and attached handles form one coherent vessel construction in the assembled model.",
+        "surface_turn": "Top and side shading describe a continuous turn from the rounded body and metal handles into the pot body.",
+        "material_specific_shading": "Cool metal highlights stay narrow while darker pixels anchor the curved vessel walls."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_vessel",
+        "reference": "minecraft:item/bucket",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_vessel using restrained brushed iron cookware clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The bucket comparator guides material cues and pixel density, not the complete Cooking Pot Side model design.",
+        "native_view": "At native 16x16, Cooking Pot Side retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the side wall and handle UV faces model UV, Cooking Pot Side joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/pot_top.png": {
+      "sha256": "f1e67c88eb0d1427b34ecf866d511ad3a05d5188b9608caf0eedd4e16708044a",
+      "verdict": "PASS",
+      "material_profile": "vessel",
+      "references": [
+        {
+          "id": "minecraft:item/bucket",
+          "minecraft": "1.21.1",
+          "sha256": "3f14980d6d2dea8d547e44104a55a51d62bee71bd45f16068113b279b3d2d042"
+        }
+      ],
+      "comparison": "Compared with vanilla bucket, Cooking Pot Interior keeps Minecraft-scale dark metal rim with broth shading while supporting the open rim and liquid surface of the Culinary model.",
+      "findings": {
+        "silhouette": "The Cooking Pot Interior surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the open rim and liquid surface and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the dark metal rim with broth without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Cooking Pot Interior surface.",
+        "material_continuity": "The dark metal rim with broth palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Cooking Pot Interior texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla bucket, the candidate retains comparable material contrast at native texture scale.",
+        "construction": "The rim, body and attached handles form one coherent vessel construction in the assembled model.",
+        "surface_turn": "Top and side shading describe a continuous turn from the open rim and liquid surface into the pot body.",
+        "material_specific_shading": "Cool metal highlights stay narrow while darker pixels anchor the curved vessel walls."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_vessel",
+        "reference": "minecraft:item/bucket",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_vessel using restrained dark metal rim with broth clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The bucket comparator guides material cues and pixel density, not the complete Cooking Pot Interior model design.",
+        "native_view": "At native 16x16, Cooking Pot Interior retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the open top and rim UV faces model UV, Cooking Pot Interior joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/stove_side.png": {
+      "sha256": "6bfbdf40d2b5af325ae240f1669096d6ca39ddba8067ac1110747aa9a1a01c33",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/iron_block",
+          "minecraft": "1.21.1",
+          "sha256": "910646c90f391ec42cfebdd356ed1e1be36ad513a684a930e38c36ab610a7a24"
+        }
+      ],
+      "comparison": "Compared with vanilla iron_block, Stove Side keeps Minecraft-scale dark stove metal shading while supporting the solid stove body and inset panel of the Culinary model.",
+      "findings": {
+        "silhouette": "The Stove Side surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the solid stove body and inset panel and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the dark stove metal without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Stove Side surface.",
+        "material_continuity": "The dark stove metal palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Stove Side texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla iron_block, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The dark stove metal reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_surface",
+        "reference": "minecraft:block/iron_block",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_surface using restrained dark stove metal clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The iron_block comparator guides material cues and pixel density, not the complete Stove Side model design.",
+        "native_view": "At native 16x16, Stove Side retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the vertical stove faces model UV, Stove Side joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/stove_top.png": {
+      "sha256": "f2b4952b8fe0c38b9405f34c23217c51143a3b0281a17c1b94759cc8627ccbd3",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/iron_block",
+          "minecraft": "1.21.1",
+          "sha256": "910646c90f391ec42cfebdd356ed1e1be36ad513a684a930e38c36ab610a7a24"
+        }
+      ],
+      "comparison": "Compared with vanilla iron_block, Stove Top keeps Minecraft-scale brushed stove metal shading while supporting the unlit burner grate of the Culinary model.",
+      "findings": {
+        "silhouette": "The Stove Top surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the unlit burner grate and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the brushed stove metal without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Stove Top surface.",
+        "material_continuity": "The brushed stove metal palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Stove Top texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla iron_block, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The brushed stove metal reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_surface",
+        "reference": "minecraft:block/iron_block",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_surface using restrained brushed stove metal clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The iron_block comparator guides material cues and pixel density, not the complete Stove Top model design.",
+        "native_view": "At native 16x16, Stove Top retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the upper burner face model UV, Stove Top joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    },
+    "projects/worldlogic-culinary-1.21.1-neoforge/src/main/resources/assets/worldlogic_culinary/textures/block/stove_top_lit.png": {
+      "sha256": "0a37e1bcab42e758a4a38025e73c13d85b48a24950cb455d7f13fc209e4b0122",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/iron_block",
+          "minecraft": "1.21.1",
+          "sha256": "910646c90f391ec42cfebdd356ed1e1be36ad513a684a930e38c36ab610a7a24"
+        }
+      ],
+      "comparison": "Compared with vanilla iron_block, Lit Stove Top keeps Minecraft-scale heated metal with orange flame shading while supporting the burner grate and central flame of the Culinary model.",
+      "findings": {
+        "silhouette": "The Lit Stove Top surface keeps its intended face shape clear when mapped onto the station model.",
+        "cluster_structure": "Texture clusters follow the burner grate and central flame and avoid unrelated single-pixel noise.",
+        "micro_contrast": "Dark seams and midtone patches separate the heated metal with orange flame without creating harsh banding.",
+        "light_and_volume": "Upper-facing highlights and recessed shadows describe the depth of the Lit Stove Top surface.",
+        "material_continuity": "The heated metal with orange flame palette remains consistent across adjacent UV faces and model edges.",
+        "edge_variation": "Small pixel changes break long flat runs while preserving clean block-scale geometry.",
+        "variant_identity": "The Lit Stove Top texture remains identifiable beside the other Culinary station materials.",
+        "vanilla_comparison": "Against vanilla iron_block, the candidate retains comparable material contrast at native texture scale.",
+        "functional_material_cues": "The heated metal with orange flame reads through deliberate grain or metal bands rather than a flat untextured fill."
+      },
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_surface",
+        "reference": "minecraft:block/iron_block",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "Applied metal_surface using restrained heated metal with orange flame clusters, clear surface transitions and native-resolution highlights.",
+        "reference_limit": "The iron_block comparator guides material cues and pixel density, not the complete Lit Stove Top model design.",
+        "native_view": "At native 16x16, Lit Stove Top retains readable grain or metal planes without antialiasing.",
+        "context_view": "On the lit upper burner face model UV, Lit Stove Top joins neighboring faces without a visible palette break.",
+        "context_type": "model_uv"
+      }
+    }
+  }
+}
