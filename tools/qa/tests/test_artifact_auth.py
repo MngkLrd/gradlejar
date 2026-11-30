@@ -208,7 +208,7 @@ class ArtifactDependencyTests(unittest.TestCase):
 
     def test_authenticated_download_refuses_external_hosts(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(ValueError,"restricted to the GitHub API"):
+            with self.assertRaisesRegex(ValueError,"pinned GitHub Actions artifact ZIPs"):
                 qa_server.download(
                     "https://example.com/artifact.zip",
                     Path(tmp)/"artifact.zip",
