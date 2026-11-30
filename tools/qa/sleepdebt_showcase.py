@@ -796,6 +796,10 @@ class Showcase:
             seen_results.add(recipe["result"])
             self.jei_search(f"@sleepdebt {label}")
             x,y = self.jei_item_position(label,recipe["result"])
+            # Ctrl+F leaves JEI's search field focused. Click the blank area
+            # above the inventory panel to defocus it before pressing R.
+            self.click(self.width//2, int(self.height*.18))
+            time.sleep(.2)
             self.move(x,y)
             time.sleep(.6)
             before = self.out / "_tmp_recipe_before.png"
