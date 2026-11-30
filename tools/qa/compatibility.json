@@ -152,6 +152,25 @@
         }
       },
       "note": "Extended pilot only; runtime QA required"
+    },
+    "1.12.2": {
+      "java": 8,
+      "resource": [
+        3,
+        0
+      ],
+      "data": [
+        3,
+        0
+      ],
+      "data_layout": "plural",
+      "loaders": {
+        "forge": {
+          "version": "14.23.5.2838",
+          "gradle": "4.10.3"
+        }
+      },
+      "standard": false
     }
   }
 }

@@ -113,6 +113,10 @@ def qa_config(p):
     if q.get("player_scenario"):
         require(q["mode"]=="server" and (p["loader"],p["minecraft"]) in {("fabric","1.20.1"),("fabric","1.21.1"),("fabric","1.21.4")},"Unsupported player backend")
         require(safe_path(ROOT,q["player_scenario"]).is_file(),"Missing player scenario")
+    required_mods=p.get("required_mod_dependencies",[])
+    require(isinstance(required_mods,list) and len(required_mods)==len(set(required_mods))
+            and all(isinstance(x,str) and re.fullmatch(r"[a-z][a-z0-9_.-]{0,63}",x) for x in required_mods),
+            "Invalid required_mod_dependencies")
     for item in q.get("dependencies",[]):
         validate_dependency(item)
     return q

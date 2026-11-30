@@ -71,7 +71,9 @@ def download(url,path,expected=None,headers=None):
     with response as r, path.open("wb") as f:
         shutil.copyfileobj(r,f)
     require(zipfile.is_zipfile(path),"Downloaded file is not a JAR: "+url)
-    if expected: require(sha256(path)==expected,"Dependency checksum mismatch: "+path.name)
+    if expected:
+        actual=sha256(path)
+        require(actual==expected,"Dependency checksum mismatch: "+path.name+f" expected={expected} actual={actual}")
     if cache is not None: shutil.copy2(path,cache)
     return path
 
@@ -154,6 +156,15 @@ def install(p,q,root,log):
         url=f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{v}/{REGISTRY['fabric_installer']}/server/jar"
         download(url,root/"fabric-server-launch.jar")
         return ["java","-Xmx2G","-jar","fabric-server-launch.jar","nogui"]
+    if l=="forge" and mc=="1.12.2":
+        coord=f"{mc}-{v}"; artifact="forge"; group="net/minecraftforge/forge"
+        repo="https://maven.minecraftforge.net"
+        installer=download(f"{repo}/{group}/{coord}/{artifact}-{coord}-installer.jar",root/"installer.jar")
+        with (log/"installer.log").open("w") as out:
+            subprocess.run(["java","-jar",str(installer),"--installServer"],cwd=root,stdout=out,stderr=subprocess.STDOUT,check=True,timeout=420,env=_runtime_environment())
+        universal=root/f"forge-{coord}-universal.jar"
+        require(universal.is_file(),"Forge 1.12.2 installer did not produce its universal server JAR")
+        return ["java","-Xmx2G","-jar",universal.name,"nogui"]
     if l=="forge":
         coord=f"{mc}-{v}"; artifact="forge"; group="net/minecraftforge/forge"
         repo="https://maven.minecraftforge.net"
@@ -312,9 +323,10 @@ def run(p,q,jar,work,report,*,extra_jars=(),scenarios=None,after_suites=None,dia
     password=secrets.token_hex(18); port=free_port(); rport=free_port()
     while port==rport: rport=free_port()
     (root/"eula.txt").write_text("eula=true\n")
+    level_type="FLAT" if p["minecraft"]=="1.12.2" else "minecraft:flat"
     (root/"server.properties").write_text("\n".join([
         "online-mode=false","server-ip=127.0.0.1",f"server-port={port}","enable-rcon=true",f"rcon.port={rport}",f"rcon.password={password}",
-        "level-name=qa-world","level-seed=824681","level-type=minecraft:flat","view-distance=3","simulation-distance=3",
+        "level-name=qa-world","level-seed=824681",f"level-type={level_type}","view-distance=3","simulation-distance=3",
         "spawn-protection=0","max-tick-time=-1","white-list=false","motd=MineMods isolated CI world",""
     ]))
     log=logs/"server.log"

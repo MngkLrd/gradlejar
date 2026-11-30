@@ -53,3 +53,8 @@ See [canonical document](qa/QA-V2.md).
 ## Historical package retirement
 
 See [canonical document](qa/QA-V2.md).
+
+
+### Extended legacy Forge target
+
+The compatibility registry includes an explicitly extended Minecraft 1.12.2 / Forge target for legacy products that still require Java 8. It uses Forge 14.23.5.2838, Gradle 4.10.3, the legacy mcmod.info descriptor and the Forge universal server JAR. This target is not part of the standard release matrix; it still runs strict JAR validation and isolated dedicated-server QA.
