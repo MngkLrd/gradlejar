@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture a real English-language Sleep Debt 1.21.1 NeoForge client gallery."""
 from __future__ import annotations
-import argparse, csv, hashlib, json, math, os, re, signal, subprocess, sys, time, zipfile
+import argparse, csv, hashlib, json, math, os, re, signal, shutil, subprocess, sys, time, zipfile
 from collections import defaultdict
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
@@ -235,8 +235,10 @@ class Showcase:
         self.click_text("Create New World", fallback=(self.width//2, int(self.height*.94)), prefer_bottom=True)
         time.sleep(2)
         self.capture("02_world_creation", "New world setup before enabling cheats")
-        if self.wait_text("Allow Cheats", 8):
-            self.click_text("Allow Cheats", prefer_bottom=True)
+        setup_text = norm(self.ocr_text())
+        toggle = "Allow Commands" if "allow commands" in setup_text else ("Allow Cheats" if "allow cheats" in setup_text else None)
+        if toggle:
+            self.click_text(toggle, prefer_bottom=True)
             time.sleep(.7)
         else:
             self.click(self.width//2, int(self.height*.72))
@@ -244,14 +246,11 @@ class Showcase:
         self.capture("03_world_creation_cheats_on", "World setup with cheats enabled")
         if not self.click_text("Create New World", fallback=(int(self.width*.88), int(self.height*.94)), prefer_bottom=True):
             self.click(int(self.width*.88), int(self.height*.94))
-        self.say("Waiting for the integrated world to finish loading")
-        end = time.time() + 150
-        while time.time() < end:
-            text = norm(self.ocr_text())
-            if "singleplayer" not in text and "create new world" not in text and "saving world" not in text:
-                time.sleep(12)
-                break
-            time.sleep(3)
+        self.say("Waiting 60 seconds for the integrated world to finish loading")
+        for _ in range(60):
+            if self.proc.poll() is not None:
+                raise RuntimeError("Minecraft exited during world creation")
+            time.sleep(1)
         if self.proc.poll() is not None:
             raise RuntimeError("Minecraft exited during world creation")
         self.capture("04_world_spawn", "First-person view in the newly created singleplayer world")
@@ -383,7 +382,7 @@ class Showcase:
         time.sleep(.65)
 
     def jei_item_position(self, label, item_id):
-        x0 = self.width - 420 + 27
+        x0 = self.width - 378 + 27
         y0 = 81
         candidates = []
         for row in range(5):
@@ -410,24 +409,30 @@ class Showcase:
         self.jei_search("@sleepdebt")
         self.capture("item_catalogue_jei", "All registered Sleep Debt items shown in JEI; item tooltips follow", ["Items","JEI"])
         for item_id,label in sorted(self.item_names.items()):
-            self.jei_search(f"@sleepdebt {item_id}")
+            self.jei_search(f"@sleepdebt {label}")
             x,y = self.jei_item_position(label,item_id)
             self.move(x,y); time.sleep(.35)
             self.capture(f"item_{item_id}", f"Actual in-game JEI item icon and tooltip: {label}", ["Item",label])
             self.item_tooltips.append(item_id)
+        seen_results = set()
         for recipe in self.recipes:
             label = recipe["label"]
-            self.jei_search(f"@sleepdebt {recipe['result']}")
+            if recipe["result"] in seen_results:
+                continue
+            seen_results.add(recipe["result"])
+            self.jei_search(f"@sleepdebt {label}")
             x,y = self.jei_item_position(label,recipe["result"])
             self.move(x,y); time.sleep(.25)
-            before = self.capture_temp()
+            before = self.out / "_tmp_recipe_before.png"
+            shutil.copyfile(self.capture_temp(), before)
             self.key("r")
             time.sleep(1.4)
-            after = self.capture_temp()
+            after = self.out / "_tmp_recipe_after.png"
+            shutil.copyfile(self.capture_temp(), after)
             diff = self.image_diff(before,after)
             if diff < .012:
                 self.move(x,y); self.click(x,y); self.key("r"); time.sleep(1.2)
-                after = self.capture_temp()
+                shutil.copyfile(self.capture_temp(), after)
                 diff = self.image_diff(before,after)
             if diff >= .012:
                 self.capture(f"recipe_{recipe['id']}", f"JEI recipe view for {recipe['id']} -> {label}",
@@ -435,11 +440,12 @@ class Showcase:
                 self.recipe_pages.append(recipe["id"])
                 if recipe["result"] == "coffee_grounds":
                     self.key("Right"); time.sleep(.8)
-                    nxt = self.capture_temp()
+                    nxt = self.out / "_tmp_recipe_next.png"
+                    shutil.copyfile(self.capture_temp(), nxt)
                     if self.image_diff(after,nxt) >= .012:
-                        self.capture("recipe_coffee_grounds_alternate",
-                                     "Second recipe producing Ground Coffee", ["Recipe","JSON","Alternate"])
-                        self.recipe_pages.append("coffee_grounds_alternate")
+                        self.capture("recipe_coffee_grounds_from_coffee",
+                                     "Second recipe producing Ground Coffee from Roasted Coffee Beans", ["Recipe","JSON","Alternate"])
+                        self.recipe_pages.append("coffee_grounds_from_coffee")
             else:
                 self.missing.append(f"JEI recipe page not opened: {recipe['id']}")
             self.close_screen()
@@ -478,7 +484,6 @@ class Showcase:
     def capture_camp_interactions(self):
         self.command("/tp @s ~2 ~ ~1 0 25")
         self.command("/time set night")
-        self.command("/tp @s ~2 ~ ~1 0 25")
         time.sleep(.8)
         self.move(self.width//2,self.height//2)
         run(["xdotool","click","3"])
