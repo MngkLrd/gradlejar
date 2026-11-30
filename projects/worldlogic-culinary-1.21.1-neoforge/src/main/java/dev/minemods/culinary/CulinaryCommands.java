@@ -48,15 +48,15 @@ public final class CulinaryCommands {
         ItemStack providerOutput = new ItemStack(Items.COD);
         boolean first = CulinaryApi.registerCuttingProvider(provider, (input, knife) -> {
             input.shrink(1);
-            knife.setDamageValue(7);
+            knife.shrink(1);
             return Optional.of(new CuttingResult(WorldLogicCulinary.id("qa_cut"),
                     List.of(providerOutput), 1));
         });
         boolean duplicate = CulinaryApi.registerCuttingProvider(provider, (input, knife) -> Optional.empty());
         ItemStack input = new ItemStack(Items.SALMON);
-        ItemStack knife = new ItemStack(Items.IRON_SWORD);
+        ItemStack knife = new ItemStack(Items.STICK);
         Optional<CuttingResult> preview = CulinaryApi.previewCut(input, knife);
-        if (!first || duplicate || preview.isEmpty() || input.getCount() != 1 || knife.getDamageValue() != 0
+        if (!first || duplicate || preview.isEmpty() || input.getCount() != 1 || knife.getCount() != 1
                 || providerOutput.getCount() != 1 || preview.get().toolDamage() != 1
                 || preview.get().outputs().getFirst().getItem() != Items.COD) {
             throw new IllegalStateException("Cutting provider isolation or detached preview failed");
