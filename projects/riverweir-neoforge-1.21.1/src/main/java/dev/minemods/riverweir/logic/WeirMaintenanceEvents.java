@@ -4,26 +4,33 @@ import dev.minemods.riverweir.RiverWeirMod;
 import dev.minemods.riverweir.block.WeirNetBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Forge normally bypasses Block.use for sneak-use with a held item. */
-@Mod.EventBusSubscriber(modid=RiverWeirMod.ID,bus=Mod.EventBusSubscriber.Bus.GAME)
+/** Handles sneak-use with a repair net before normal block interaction is dispatched. */
+@EventBusSubscriber(modid = RiverWeirMod.ID, bus = EventBusSubscriber.Bus.GAME)
 public final class WeirMaintenanceEvents {
+    private WeirMaintenanceEvents() {}
+
     @SubscribeEvent
-    public static void repair(PlayerInteractEvent.RightClickBlock event){
-        if(!event.getEntity().isShiftKeyDown()||!WeirLogic.isJuteNet(event.getItemStack()))return;
-        BlockState state=event.getLevel().getBlockState(event.getPos());
-        boolean stake=state.is(RiverWeirMod.POST.get());
-        if(!stake&&!state.is(RiverWeirMod.NET.get()))return;
-        if(event.getLevel() instanceof ServerLevel level){
-            BlockPos post=stake?event.getPos():WeirLogic.findLinkedPost(level,event.getPos(),state.getValue(WeirNetBlock.AXIS));
-            if(post!=null)WeirLogic.repair(level,post,event.getEntity(),event.getHand());
+    public static void repair(PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getEntity().isShiftKeyDown() || !WeirLogic.isJuteNet(event.getItemStack())) {
+            return;
         }
-        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+        var level = event.getLevel();
+        var state = level.getBlockState(event.getPos());
+        boolean stake = state.is(RiverWeirMod.POST.get());
+        if (!stake && !state.is(RiverWeirMod.NET.get())) {
+            return;
+        }
+        if (level instanceof ServerLevel server) {
+            BlockPos post = stake ? event.getPos()
+                : WeirLogic.findLinkedPost(server, event.getPos(), state.getValue(WeirNetBlock.AXIS));
+            if (post != null) {
+                WeirLogic.repair(server, post, event.getEntity(), event.getHand());
+            }
+        }
         event.setCanceled(true);
     }
 }
