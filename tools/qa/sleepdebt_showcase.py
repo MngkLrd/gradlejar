@@ -53,6 +53,7 @@ class Showcase:
         self.brew_pages = []
         self.guide_pages = []
         self.item_tooltips = []
+        self.world_reference = None
 
     def say(self, message):
         print(f"[showcase] {message}", flush=True)
@@ -204,7 +205,9 @@ class Showcase:
         run(["xdotool", "key", "--clearmodifiers", key])
 
     def type_text(self, text):
-        run(["xdotool", "type", "--clearmodifiers", "--delay", "1", "--", text], timeout=20)
+        # Minecraft's chat and JEI search field drop key events when xdotool
+        # types at 1 ms. A deliberate cadence keeps command strings intact.
+        run(["xdotool", "type", "--clearmodifiers", "--delay", "14", "--", text], timeout=30)
 
     def capture_temp(self):
         run(["import", "-window", self.wid, str(self.tmp)], timeout=30)
@@ -222,6 +225,28 @@ class Showcase:
         if width < 900 or height < 500:
             raise RuntimeError(f"Minecraft screenshot capture is too small: {width}x{height}")
         return self.tmp
+
+    @staticmethod
+    def image_diff(first, second, region=None):
+        with Image.open(first) as src_a, Image.open(second) as src_b:
+            a, b = src_a.convert("RGB"), src_b.convert("RGB")
+            if a.size != b.size:
+                b = b.resize(a.size)
+            if region:
+                a, b = a.crop(region), b.crop(region)
+            stats = ImageStat.Stat(ImageChops.difference(a, b))
+            return sum(stats.mean) / (3.0 * 255.0)
+
+    def assert_overlay(self, label, threshold=.02):
+        if not self.world_reference or not self.world_reference.is_file():
+            raise RuntimeError("Cannot validate the " + label + ": no in-world reference screenshot")
+        current = self.capture_temp()
+        difference = self.image_diff(self.world_reference, current)
+        if difference < threshold:
+            raise RuntimeError(
+                f"{label} did not open: current frame differs from the plain world by only {difference:.4f}"
+            )
+        self.say(f"Verified {label} is open (frame difference {difference:.3f})")
 
     def capture(self, name, description="", tags=None):
         self.find_window()
@@ -305,10 +330,32 @@ class Showcase:
         return False
 
     def command(self, command, delay=.8):
+        command = command.strip()
+        if not command.startswith("/"):
+            command = "/" + command
+        log_offset = self.log.stat().st_size if self.log.is_file() else 0
         self.key("t")
+        time.sleep(.22)
+        self.key("ctrl+a")
         self.type_text(command)
+        time.sleep(.12)
         self.key("Return")
         time.sleep(delay)
+        if self.log.is_file():
+            with self.log.open("r", encoding="utf-8", errors="replace") as stream:
+                stream.seek(log_offset)
+                recent = stream.read()
+            rejected = [
+                line.strip() for line in recent.splitlines()
+                if "Unknown or incomplete command" in line
+                or "Incorrect argument for command" in line
+                or "[Not Secure] <Dev>" in line
+                or "[CHAT] <Dev>" in line
+            ]
+            if rejected:
+                raise RuntimeError(
+                    f"Minecraft rejected or mis-typed command {command!r}: " + " | ".join(rejected[-3:])
+                )
 
     def close_screen(self, count=1):
         for _ in range(count):
@@ -387,7 +434,7 @@ class Showcase:
             time.sleep(1)
         if self.proc.poll() is not None:
             raise RuntimeError("Minecraft exited during world creation")
-        self.capture("04_world_spawn", "First-person view in the newly created singleplayer world")
+        self.world_reference = self.capture("04_world_spawn", "First-person view in the newly created singleplayer world")
         self.command("/gamemode creative")
         self.command("/time set day")
         self.command("/weather clear")
@@ -479,6 +526,7 @@ class Showcase:
         self.move(self.width//2, self.height//2)
         run(["xdotool", "click", "3"])
         time.sleep(2)
+        self.assert_overlay("Sleep Journal")
         self.capture("sleep_journal_overview", "Live Sleep Journal overview page", ["Sleep Journal","Overview"])
         w = min(520, self.gui_w-12)
         left = (self.gui_w-w)//2
@@ -532,6 +580,7 @@ class Showcase:
         self.move(self.width//2, self.height//2)
         run(["xdotool", "click", "3"])
         time.sleep(2)
+        self.assert_overlay("Patchouli Field Guide")
         self.capture("field_guide_landing", "Patchouli Field Guide landing page", ["Field Guide"])
         book_left = self.gui_w//2 - 128
         book_top = self.gui_h//2 - 90
@@ -572,27 +621,38 @@ class Showcase:
 
     def jei_search(self, query):
         self.key("ctrl+f")
+        time.sleep(.2)
         self.key("ctrl+a")
         self.type_text(query)
-        time.sleep(.65)
+        time.sleep(.8)
 
     def jei_item_position(self, label, item_id):
-        # The JEI search is already narrowed to this exact mod item. The first
-        # result slot is deterministic; Minecraft's bitmap tooltip font is
-        # not suitable for OCR-based item discovery.
-        return self.width - 378 + 27, 81
+        # At 1600x900 with guiScale=3, JEI's first result slot is at
+        # x=1125, y=110. Search is filtered to one Sleep Debt item.
+        return self.width - 475, 110
 
     def capture_items_and_recipes(self):
         self.key("e")
         time.sleep(1)
+        self.assert_overlay("player inventory with JEI")
         self.jei_search("@sleepdebt")
         self.capture("item_catalogue_jei", "All registered Sleep Debt items shown in JEI; item tooltips follow", ["Items","JEI"])
         for item_id,label in sorted(self.item_names.items()):
             self.jei_search(f"@sleepdebt {label}")
             x,y = self.jei_item_position(label,item_id)
-            self.move(x,y); time.sleep(.35)
+            before = self.out / "_tmp_item_before.png"
+            after = self.out / "_tmp_item_after.png"
+            shutil.copyfile(self.capture_temp(), before)
+            self.move(x,y)
+            time.sleep(.7)
+            shutil.copyfile(self.capture_temp(), after)
+            hover_diff = self.image_diff(before, after, (max(0,x-8), max(0,y-8), min(self.width,x+300), min(self.height,y+220)))
             self.capture(f"item_{item_id}", f"Actual in-game JEI item icon and tooltip: {label}", ["Item",label])
-            self.item_tooltips.append(item_id)
+            if hover_diff >= .003:
+                self.item_tooltips.append(item_id)
+            else:
+                self.missing.append(f"JEI item tooltip did not appear: {item_id}")
+
         seen_results = set()
         for recipe in self.recipes:
             label = recipe["label"]
@@ -601,35 +661,43 @@ class Showcase:
             seen_results.add(recipe["result"])
             self.jei_search(f"@sleepdebt {label}")
             x,y = self.jei_item_position(label,recipe["result"])
-            self.move(x,y); time.sleep(.25)
+            self.move(x,y)
+            time.sleep(.6)
             before = self.out / "_tmp_recipe_before.png"
+            after = self.out / "_tmp_recipe_after.png"
             shutil.copyfile(self.capture_temp(), before)
             self.key("r")
             time.sleep(1.4)
-            after = self.out / "_tmp_recipe_after.png"
             shutil.copyfile(self.capture_temp(), after)
             diff = self.image_diff(before,after)
-            if diff < .012:
-                self.move(x,y); self.click(x,y); self.key("r"); time.sleep(1.2)
+            opened = diff >= .012
+            if not opened:
+                self.click(x,y)
+                time.sleep(.2)
+                self.key("r")
+                time.sleep(1.4)
                 shutil.copyfile(self.capture_temp(), after)
                 diff = self.image_diff(before,after)
-            if diff >= .012:
+                opened = diff >= .012
+            if opened:
                 self.capture(f"recipe_{recipe['id']}", f"JEI recipe view for {recipe['id']} -> {label}",
                              ["Recipe","JSON",recipe["type"]])
                 self.recipe_pages.append(recipe["id"])
                 if recipe["result"] == "coffee_grounds":
-                    self.key("Right"); time.sleep(.8)
+                    self.key("Right")
+                    time.sleep(.9)
                     nxt = self.out / "_tmp_recipe_next.png"
                     shutil.copyfile(self.capture_temp(), nxt)
                     if self.image_diff(after,nxt) >= .012:
                         self.capture("recipe_coffee_grounds_from_coffee",
                                      "Second recipe producing Ground Coffee from Roasted Coffee Beans", ["Recipe","JSON","Alternate"])
                         self.recipe_pages.append("coffee_grounds_from_coffee")
+                self.close_screen()
             else:
                 self.missing.append(f"JEI recipe page not opened: {recipe['id']}")
-            self.close_screen()
             time.sleep(.35)
-        self.close_screen(2)
+        # One Escape closes the inventory. Two Escapes would open the pause menu.
+        self.close_screen(1)
 
     def set_machine_slot(self, slot, item):
         self.command(f"/item replace block ~ ~ ~2 container.{slot} with {item}", .45)
@@ -649,10 +717,11 @@ class Showcase:
             self.move(self.width//2,self.height//2)
             run(["xdotool","click","3"])
             time.sleep(.9)
+            self.assert_overlay("Coffee Maker menu")
             self.capture(f"brew_{result.split(':')[-1]}_in_progress",
                          f"Coffee Maker: {label}; base {base}, ingredient {ingredient}, fuel coal",
                          ["Recipe","Coffee Maker","In Progress"])
-            time.sleep(10.2)
+            time.sleep(11.5)
             self.capture(f"brew_{result.split(':')[-1]}_complete",
                          f"Coffee Maker completed {label}; output {result}",
                          ["Recipe","Coffee Maker","Completed"])
@@ -661,12 +730,14 @@ class Showcase:
             time.sleep(.3)
 
     def capture_camp_interactions(self):
-        self.command("/tp @s ~2 ~ ~1 0 25")
+        # Stand one block south of the two-part bedroll and face north.
+        self.command("/tp @s ~2 ~ ~3 180 0")
         self.command("/time set night")
         time.sleep(.8)
         self.move(self.width//2,self.height//2)
         run(["xdotool","click","3"])
         time.sleep(2)
+        self.assert_overlay("camp bedroll rest interaction")
         self.capture("camp_bedroll_rest_interaction",
                      "Right-click interaction with the two-part camp bedroll at night",
                      ["Camp","Bedroll","Rest"])
@@ -730,10 +801,12 @@ class Showcase:
             "guide_entry_spreads_captured":sum(1 for r in self.records if "Article" in r["tags"]),
             "guide_entry_spreads_expected":sum(e["spreads"] for e in self.entries),"item_models":len(self.item_names),
             "item_tooltips_captured":len(self.item_tooltips),
-            "journal_tabs_captured":sum(1 for r in self.records if "Sleep Journal" in r["tags"]),
+            "journal_tabs_captured":sum(1 for r in self.records if "sleep_journal_" in Path(r["file"]).name),
             "missing":self.missing,"captures":self.records,
         }
         (self.out/"manifest.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
+        journal_count = sum(1 for r in self.records if "sleep_journal_" in Path(r["file"]).name)
+        guide_spreads = sum(1 for r in self.records if "Article" in r["tags"])
         readme = f"""# Sleep Debt 3.2.0 — English In-Game Screenshot Gallery
 
 - Minecraft: Java Edition 1.21.1
@@ -741,27 +814,30 @@ class Showcase:
 - Language: English (en_us)
 - Source: product/sleepdebt/patchouli-guide
 - Screenshots: {len(self.records)}
-- JSON recipes: {len(self.recipes)}
-- Coffee Maker recipes: {len(BREWS)}
+- Sleep Journal views: {journal_count}/5
+- JSON recipes captured: {len(self.recipe_pages)}/{len(self.recipes)}
+- Coffee Maker recipes completed: {len(self.brew_pages)}/{len(BREWS)}
 - Patchouli categories: {len(self.categories)}
-- Patchouli articles: {len(self.entries)}
-- Item models: {len(self.item_names)}
+- Patchouli article spreads: {guide_spreads}/{sum(e["spreads"] for e in self.entries)}
+- Item tooltips captured: {len(self.item_tooltips)}/{len(self.item_names)}
 
-All PNG files in the screenshots folder are captures from the running Minecraft client under Xvfb. They are not mockups or generated UI images. contact-sheet.jpg is a thumbnail index. manifest.json lists each capture and its description.
+All PNG files in the screenshots folder are direct captures from the running Minecraft client under Xvfb, not mockups or generated UI images. contact-sheet.jpg is a thumbnail index. manifest.json lists every capture and its description.
 
 ## Coverage
 
-- Main menu, world creation and a real singleplayer world
-- Sleep Debt HUD: rested, tired, exhausted and critical states
-- All five Sleep Journal tabs
-- Field Guide landing page, all six categories and every article spread
-- Every recipe JSON found in the built JAR, viewed through JEI
-- All eleven Coffee Maker brew combinations, including in-progress and completed states
-- All registered item models, shown with their in-game JEI tooltips
-- Camp setup, bedroll interaction, lit incense burner, mature coffee bush and Sleep Mask overlay
+- Main menu, world creation, and a real singleplayer world
+- Sleep Debt HUD states: rested, tired, exhausted, and critical
+- Sleep Journal overview and four data tabs
+- Patchouli Field Guide landing page, categories, and article spreads
+- JEI recipe pages from the built JAR
+- Coffee Maker brewing: in-progress and completed states
+- Registered Sleep Debt item icons and JEI tooltips
+- Camp setup, bedroll rest interaction, incense burner, mature coffee bush, and Sleep Mask
 
 The automation log is client.log. Any incomplete capture is listed in manifest.json under missing.
 """
+        if self.missing:
+            readme += "\n## Incomplete captures\n\n" + "\n".join(f"- {item}" for item in self.missing) + "\n"
         (self.out/"README.md").write_text(readme,encoding="utf-8")
         self.make_contact_sheet()
         archive=self.out/"sleepdebt-3.2.0-english-in-game-screenshots.zip"
@@ -782,17 +858,24 @@ The automation log is client.log. Any incomplete capture is listed in manifest.j
         self.capture_items_and_recipes()
         self.capture_brew_recipes()
         self.capture_camp_interactions()
-        summary,archive=self.write_delivery()
+
+        failures = []
         if len(self.recipe_pages) < len(self.recipes):
-            raise RuntimeError(f"Only {len(self.recipe_pages)}/{len(self.recipes)} JSON recipe pages captured")
+            failures.append(f"Only {len(self.recipe_pages)}/{len(self.recipes)} JSON recipe pages captured")
         if len(self.brew_pages) != len(BREWS):
-            raise RuntimeError(f"Only {len(self.brew_pages)}/{len(BREWS)} Coffee Maker recipes completed")
+            failures.append(f"Only {len(self.brew_pages)}/{len(BREWS)} Coffee Maker recipes completed")
         if len(self.guide_pages) != len(self.entries):
-            raise RuntimeError(f"Only {len(self.guide_pages)}/{len(self.entries)} guide entries opened")
+            failures.append(f"Only {len(self.guide_pages)}/{len(self.entries)} guide entries opened")
         if len(self.item_tooltips) != len(self.item_names):
-            raise RuntimeError(f"Only {len(self.item_tooltips)}/{len(self.item_names)} item tooltips captured")
-        if self.missing:
-            raise RuntimeError("Some recipe captures are missing: " + "; ".join(self.missing))
+            failures.append(f"Only {len(self.item_tooltips)}/{len(self.item_names)} item tooltips captured")
+        if len([r for r in self.records if "sleep_journal_" in Path(r["file"]).name]) != 5:
+            failures.append("Sleep Journal overview and four tabs were not all captured")
+        failures.extend(self.missing)
+        if failures:
+            self.missing.extend(x for x in failures if x not in self.missing)
+            raise RuntimeError("Gallery is incomplete: " + "; ".join(failures[:8]))
+
+        summary,archive=self.write_delivery()
         self.say(f"COMPLETE: {summary['screenshots']} real screenshots in {archive}")
         return 0
 
@@ -816,6 +899,8 @@ def main():
         return app.run_all()
     except Exception as exc:
         app.say("FAILED: "+str(exc))
+        if str(exc) not in app.missing:
+            app.missing.append(str(exc))
         if app.wid:
             try: app.capture("failure_state",str(exc),["Diagnostics"])
             except Exception: pass
