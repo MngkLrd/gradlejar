@@ -4,7 +4,7 @@ plugins {
 }
 group = 'dev.minemods.culinary'
 version = '0.1.0'
-base.archivesName = 'worldlogic-culinary-neoforge-mc1.21.1'
+base.archivesName = 'worldlogic_culinary-neoforge-mc1.21.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 evaluationDependsOn(':worldlogic')
