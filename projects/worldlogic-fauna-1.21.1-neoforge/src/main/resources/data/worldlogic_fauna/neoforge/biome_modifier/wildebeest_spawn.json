@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "worldlogic_fauna:wildebeest",
-      "weight": 8,
+      "weight": 16,
       "minCount": 3,
       "maxCount": 5
     }
