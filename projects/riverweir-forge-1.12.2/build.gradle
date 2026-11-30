@@ -1,0 +1,73 @@
+buildscript {
+    repositories {
+        maven { url = "https://maven.minecraftforge.net" }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+version = project.hasProperty('mod_version') ? project.mod_version : '0.4.4'
+group = 'dev.minemods.riverweir'
+archivesBaseName = 'riverweir-forge-mc1.12.2'
+
+sourceCompatibility = targetCompatibility = '1.8'
+
+minecraft {
+    version = '1.12.2-14.23.5.2838'
+    runDir = 'run'
+    mappings = 'stable_39'
+    makeObfSourceJar = false
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://cursemaven.com' }
+}
+
+dependencies {
+    // No compile-time TFC classes are referenced. The mandatory runtime dependency
+    // is enforced by mcmod.info and the BuildHub QA profile.
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', '1.12.2'
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': '1.12.2'
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+
+    doLast {
+        fileTree(destinationDir).matching { include '**/*.png.b64' }.each { source ->
+            def targetName = source.name.substring(0, source.name.length() - 4)
+            def target = new File(source.parentFile, targetName)
+            target.bytes = java.util.Base64.decoder.decode(source.text.trim())
+            source.delete()
+        }
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title': 'riverweir',
+            'Specification-Vendor': 'MineMods',
+            'Specification-Version': '1',
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': 'MineMods'
+        ])
+    }
+}
