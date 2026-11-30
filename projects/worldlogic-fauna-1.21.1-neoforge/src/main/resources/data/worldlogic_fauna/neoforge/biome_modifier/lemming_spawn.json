@@ -4,9 +4,9 @@
   "spawners": [
     {
       "type": "worldlogic_fauna:lemming",
-      "weight": 8,
-      "minCount": 1,
-      "maxCount": 3
+      "weight": 14,
+      "minCount": 2,
+      "maxCount": 4
     }
   ]
 }
