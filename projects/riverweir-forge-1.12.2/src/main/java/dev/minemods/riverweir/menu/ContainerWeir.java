@@ -58,13 +58,14 @@ public final class ContainerWeir extends Container {
     public int getPlayerTop() { return playerTop; }
     public int getImageHeight() { return imageHeight; }
     public int getWear() { return clientWear; }
+    private int wearPercent() { return tile.getTier().endurance <= 0 ? 0 : Math.max(0, 100 - (tile.wear * 100 / tile.getTier().endurance)); }
     public int getClog() { return clientClog; }
     public int getBait() { return clientBait; }
 
     @Override public void addListener(ICrafting listener) {
         super.addListener(listener);
         weirListeners.add(listener);
-        listener.sendProgressBarUpdate(this, 0, tile.wear);
+        listener.sendProgressBarUpdate(this, 0, wearPercent());
         listener.sendProgressBarUpdate(this, 1, tile.clog);
         listener.sendProgressBarUpdate(this, 2, tile.baitCharges);
     }
@@ -72,7 +73,7 @@ public final class ContainerWeir extends Container {
     @Override public void detectAndSendChanges() {
         super.detectAndSendChanges();
         for (ICrafting listener : weirListeners) {
-            listener.sendProgressBarUpdate(this, 0, tile.wear);
+            listener.sendProgressBarUpdate(this, 0, wearPercent());
             listener.sendProgressBarUpdate(this, 1, tile.clog);
             listener.sendProgressBarUpdate(this, 2, tile.baitCharges);
         }
