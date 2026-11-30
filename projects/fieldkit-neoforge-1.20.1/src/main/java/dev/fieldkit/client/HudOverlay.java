@@ -32,7 +32,7 @@ public final class HudOverlay {
     public static void render(GuiGraphics gfx) {
         Minecraft mc = Minecraft.getInstance();
         if (!ClientState.isHudVisible() || mc.options.hideGui || mc.player == null || mc.level == null
-            || mc.screen != null || mc.getDebugOverlay().showDebugScreen()) return;
+            || mc.screen != null) return;
 
         List<Line> lines = new ArrayList<>();
         BlockPos playerPos = mc.player.blockPosition();
