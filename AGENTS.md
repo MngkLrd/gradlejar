@@ -15,6 +15,7 @@ Read this contract for every task. [Documentation index](docs/README.md) is the 
 | Studying other mods, interpreting ideas, adapting mechanics or upstream code | [Reference mod analysis and adaptation](docs/development/MOD-ADAPTATION.md) |
 | Explicit multi-mod ecosystem development or integration (WorldLogic mandatory) | [Ecosystem integration standard](docs/development/ECOSYSTEM-INTEGRATION.md) |
 | Active module/infrastructure work and cross-agent requests | [Agent issue inbox](docs/development/AGENT-ISSUE-INBOX.md) (one scoped lookup per working iteration) |
+| Product branch, PR boundaries and shared infrastructure isolation | [Project isolation](docs/development/PROJECT-ISOLATION.md) |
 | Mod naming, versioning and delivery filenames | [Mandatory naming standard](docs/development/MOD-NAMING.md) |
 | Living entities, animals, mobs, textures and animation | [Mob and animal art](docs/art/MOB-ART.md) plus common Visual QA |
 | Blocks and vegetation art | [Block art](docs/art/BLOCK-ART.md) plus common Visual QA |
@@ -131,6 +132,10 @@ Use the recipe inventory and candidate player scenarios emitted automatically by
 ## Enforceable QA evidence
 
 Every enrolled server profile requires a nonempty machine-readable coverage array in its server scenario. Each entry has a stable ID, kind, subject and references to actual named assertions. Target applicability must be explicit. The common gate checks the references and executed PASS/FAIL/NOT_RUN results; supported protocol targets require a player scenario. Declared coverage is not proof of undiscovered functionality. Do not omit known mechanics or content to make a report green. Legacy exemptions remain separate, not verified QA. Do not force migration of already published legacy mods; use current infrastructure from the start on new mods and when applicable to updates. See the assignment guide.
+
+## Project isolation — scoped product work
+
+Follow [PROJECT-ISOLATION.md](docs/development/PROJECT-ISOLATION.md). New product branches use `product/<project-directory>/<topic>` (root FieldKit `_root`); authorized multi-project work uses `integration/<topic>` with exact `Project-Scope:` paths in its PR body; shared infrastructure uses separate `infra/<topic>` PRs. The existing Build Hub plan checks these boundaries before build on PRs. Existing unscoped branches are advisory, not forced to migrate. Do not edit unrelated product trees, shared tooling or peer contracts as part of routine product work. Do not bypass declared scope or suppress genuine shared-input QA invalidation. Respect existing project bases, non-force branch updates and per-product release evidence. No automatic WorldLogic enrollment or extra build stage.
 
 ## Stable shared infrastructure — scope boundary
 
