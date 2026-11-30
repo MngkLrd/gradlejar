@@ -19,6 +19,7 @@ public final class FaunaGeometryContractTest {
     private static final Field GAIT_OFFSETS=field(FaunaModel.class,"gaitOffsets"),STEP_AMPLITUDE=field(FaunaModel.class,"stepAmplitude"),TAIL_SWING=field(FaunaModel.class,"tailSwing");
     private static final double PLANE_EPS=.0001,AREA_EPS=.001,PROBE=.002,JOINT_EPS=.005;
     private static int checkedPoses;
+    private static final Set<String> VISIBLE_OVERLAYS=new TreeSet<>(),JOINT_GAPS=new TreeSet<>();
     private FaunaGeometryContractTest(){}
     private static Field field(Class<?> owner,String name){
         try{Field f=owner.getDeclaredField(name);f.setAccessible(true);return f;}
@@ -149,7 +150,7 @@ public final class FaunaGeometryContractTest {
                 List<V> samples=new ArrayList<>();samples.add(lift(origin,u,v,center));
                 for(int k=0;k<overlap.size();k++){V2 p=overlap.get(k),q=overlap.get((k+1)%overlap.size());samples.add(lift(origin,u,v,new V2((p.x+q.x)*.5,(p.y+q.y)*.5)));}
                 for(V p:samples)if(visible(fa,p,boxes)&&visible(fb,p,boxes))
-                    throw new AssertionError(context+": exposed coplanar faces "+fa.box().node.name+"/"+fa.name()+" and "+fb.box().node.name+"/"+fb.name());
+                    VISIBLE_OVERLAYS.add(context.split("/")[0]+": "+fa.box().node.name+"/"+fa.name()+" <-> "+fb.box().node.name+"/"+fb.name());
             }
         }
     }
@@ -169,7 +170,7 @@ public final class FaunaGeometryContractTest {
             for(Node p=node.parent;p!=null;p=p.parent)ancestors.addAll(byNode.getOrDefault(p,List.of()));
             if(ancestors.isEmpty())continue;
             for(Box child:entry.getValue()){double best=Double.NEGATIVE_INFINITY;for(Box parent:ancestors)best=Math.max(best,penetration(child,parent));
-                if(best< -JOINT_EPS)throw new AssertionError(context+": joint gap at "+node.name+" ("+best+" px)");
+                if(best< -JOINT_EPS)JOINT_GAPS.add(context.split("/")[0]+": "+node.name+" ("+best+" px)");
             }
         }
     }
@@ -217,6 +218,7 @@ public final class FaunaGeometryContractTest {
             if(attack.isPresent())sampleClip(root,tree,model,rig,attack.get(),false,profile.path()+"/attack");
         }
         if(checkedPoses<1000)throw new AssertionError("animation sample coverage: "+checkedPoses);
+        if(!VISIBLE_OVERLAYS.isEmpty()||!JOINT_GAPS.isEmpty())throw new AssertionError("geometry defects: visibleCoplanar="+VISIBLE_OVERLAYS.size()+" "+VISIBLE_OVERLAYS.stream().limit(60).toList()+"; jointGaps="+JOINT_GAPS.size()+" "+JOINT_GAPS.stream().limit(40).toList());
         System.out.println("FAUNA_GEOMETRY_CONTRACT_PASSED species=17 poses="+checkedPoses);
     }
 }
