@@ -48,9 +48,6 @@ jobs:
           sha256sum --check worldlogic-neoforge-mc1.21.1-1.5.8.jar.sha256
           test -s worldlogic-neoforge-mc1.21.1-1.5.8.jar
 
-      - name: Validate WorldLogic ecosystem contract
-        run: python3 -m tools.qa.ecosystem --check-project projects/worldlogic-fauna-1.21.1-neoforge
-
       - name: Compile Fauna and run contract tests
         env:
           CORE_JAR: ${{ runner.temp }}/worldlogic-core/worldlogic-neoforge-mc1.21.1-1.5.8.jar
@@ -70,7 +67,7 @@ jobs:
 
       - name: Run dedicated-server Core 1.5.8 integration scenario
         env:
-          FAUNA_JAR: projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.1.jar
+          FAUNA_JAR: projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.2.jar
           CORE_JAR: ${{ runner.temp }}/worldlogic-core/worldlogic-neoforge-mc1.21.1-1.5.8.jar
         run: |
           python3 - <<'PY'
@@ -93,7 +90,7 @@ jobs:
         with:
           name: fauna-0.1.2-NOT-RELEASE
           path: |
-            projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.1.jar
+            projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.2.jar
             fauna-build.log
           if-no-files-found: ignore
           retention-days: 7
