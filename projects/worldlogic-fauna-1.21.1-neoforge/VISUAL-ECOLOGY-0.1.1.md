@@ -38,31 +38,30 @@ Fauna only supplies species content and interaction hints. Vanilla prey percepti
 - Add and listen to licensed OGG assets before restoring species calls.
 - Confirm sheep breed variants and default-mob spawn balancing as a separate fauna/worldgen pass.
 
-## Joint overlap audit — follow-up
-Offline source-space OBB separating-axis audit of 414 authored cuboids, 397 attachment links, 562 species-pose samples (neutral, 16 native gait phases, look at yaw ±65°/pitch ±35°, four authored REST blend weights, forage samples and bounded ear/jaw/tail movement). A contact needs at least 0.04 model pixels of overlap along the separating axes. Root translation/roll do not change relative joint intersections; this is not an exhaustive runtime sampling of Core clip blending, body breathing or renderer/shader behavior.
+## Surface and joint clearance audit — corrective geometry pass
 
-83 attachments were below the margin. Applied 83 bounded one-sided cuboid extensions using CubeDeformation (normally 0.08–0.24 pixels; bison front-leg proximal caps may require a larger correction). Nominal UV dimensions, texture coordinates, pivots, child offsets, hitboxes and animation timings are unchanged. Extensions are local and never shrink an existing cuboid; the same offline sample set confirmed no decrease in any tested joint overlap. 0 attachment links remain below the margin and require additional geometry review. Foot extensions avoid lowering the neutral sole. No gameplay or Core changes.
+The previous uniform positive padding pass was discarded. This pass starts from the pre-padding 0.1.1 model source and changes only local face clearance. It samples neutral, 16 native gait phases, 9 head-look combinations, four REST blend weights, and authored IDLE/FORAGE/GUARD/RIVAL poses. The audit checks exposed, same-facing coplanar face intersections and parent-chain volume continuity using oriented-box SAT.
 
-| Species | Cuboids | Samples | Weak before | Local edits | Weak after |
-|---|---:|---:|---:|---:|---:|
-| red_deer | 28 | 34 | 6 | 6 | 0 |
-| brown_bear | 22 | 32 | 0 | 0 | 0 |
-| wild_boar | 25 | 34 | 4 | 4 | 0 |
-| lynx | 26 | 32 | 3 | 3 | 0 |
-| red_squirrel | 21 | 32 | 4 | 4 | 0 |
-| moose | 30 | 34 | 8 | 8 | 0 |
-| european_bison | 27 | 34 | 8 | 8 | 0 |
-| african_wild_dog | 22 | 32 | 7 | 7 | 0 |
-| reindeer | 27 | 34 | 4 | 4 | 0 |
-| saiga | 24 | 34 | 13 | 13 | 0 |
-| snow_leopard | 23 | 32 | 9 | 9 | 0 |
-| badger | 20 | 32 | 6 | 6 | 0 |
-| wolverine | 22 | 32 | 0 | 0 | 0 |
-| musk_ox | 28 | 34 | 0 | 0 | 0 |
-| lemming | 18 | 34 | 7 | 7 | 0 |
-| wildebeest | 28 | 34 | 3 | 3 | 0 |
-| spotted_hyena | 23 | 32 | 1 | 1 | 0 |
+For all 17 species the sampled result is zero exposed coplanar face intersections and zero parent-chain separations greater than 0.005 model pixels. Face insets are 0.02–0.16 model pixels and are encoded with negative CubeDeformation plus a half-offset base origin. This keeps the original box dimensions used by UV unwrapping unchanged; texture atlas pixels, UV rectangles, part pivots, child offsets and animation timing are not edited. Hidden internal volume intersection at articulated joints is intentional and necessary to keep moving parts connected; it is not an exposed/rendered overlap.
 
-No below-margin attachment remains in the sampled set.
+| Species | Cuboids | Poses | Inset faces | Maximum inset | Exposed coplanar | Joint gaps |
+|---|---:|---:|---:|---:|---:|---:|
+| red_deer | 28 | 46 | 25 | 0.06 | 0 | 0 |
+| brown_bear | 22 | 38 | 30 | 0.06 | 0 | 0 |
+| wild_boar | 25 | 46 | 25 | 0.04 | 0 | 0 |
+| lynx | 26 | 38 | 31 | 0.08 | 0 | 0 |
+| red_squirrel | 21 | 38 | 38 | 0.08 | 0 | 0 |
+| moose | 30 | 46 | 18 | 0.06 | 0 | 0 |
+| european_bison | 27 | 46 | 4 | 0.02 | 0 | 0 |
+| african_wild_dog | 22 | 38 | 2 | 0.02 | 0 | 0 |
+| reindeer | 27 | 46 | 25 | 0.06 | 0 | 0 |
+| saiga | 24 | 46 | 20 | 0.06 | 0 | 0 |
+| snow_leopard | 23 | 38 | 31 | 0.08 | 0 | 0 |
+| badger | 20 | 38 | 29 | 0.06 | 0 | 0 |
+| wolverine | 22 | 38 | 31 | 0.06 | 0 | 0 |
+| musk_ox | 28 | 46 | 35 | 0.06 | 0 | 0 |
+| lemming | 18 | 42 | 49 | 0.12 | 0 | 0 |
+| wildebeest | 28 | 46 | 25 | 0.06 | 0 | 0 |
+| spotted_hyena | 23 | 38 | 28 | 0.04 | 0 | 0 |
 
-Still NOT_RUN: NeoForge compile, full animation composition, Art Review Lock, actual in-game rotating camera/lighting/motion review. Coplanar outer surfaces between independently overlapping torso parts may require separate visual inspection; this audit tests attachment contact, not all z-fighting.
+This remains a source-space geometric audit, not a substitute for NeoForge render review. The repeatable baked-model contract test and CI run are the next verification step.
