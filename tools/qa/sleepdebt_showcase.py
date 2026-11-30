@@ -888,7 +888,8 @@ class Showcase:
         self.capture("camp_bedroll_rest_interaction",
                      "Right-click interaction with the two-part camp bedroll at night",
                      ["Camp","Bedroll","Rest"])
-        self.close_screen()
+        # CampRestSessions is an in-world action-bar session, not a GUI;
+        # do not send Escape here or it would open the pause menu.
         self.command("/time set day")
         self.command("/setblock ~3 ~ ~2 sleepdebt:incense_burner")
         self.command("/item replace entity @s weapon.mainhand with sleepdebt:incense_bundle")
