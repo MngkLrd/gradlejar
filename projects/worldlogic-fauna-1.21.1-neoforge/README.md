@@ -4,7 +4,7 @@ Minecraft 1.21.1 NeoForge / Java 21. Requires Core 1.5.8 with fauna_ecology v1 r
 
 ## 0.1.2 changes
 
-- All 17 species now declare suitable vanilla 1.21.1 biome habitats as well as WorldLogic biomes. The previous worldlogic:-only spawn gate is removed; biome modifier tags and Core habitat presets use the same biome set.
+- All 17 species now declare suitable vanilla 1.21.1 biome habitats as well as WorldLogic biomes. The previous namespace-only spawn gate is removed; biome modifier tags and Core habitat presets use the same biome set.
 - Fauna spawn weights are raised and balanced by species so custom wildlife can use the shared CREATURE population budget rather than appearing only as rare additions.
 - Saiga muzzle geometry is lowered and reshaped so the front eye pixels are not hidden by the snout. The geometry contract now traces each actual eye-texture pixel through the baked model and rejects cuboid occlusion.
 - Explicit vanilla spawn reasons remain untouched. Vanilla livestock are not removed. A separate Core-owned, configurable natural vanilla wildlife density policy is requested in issue #268; this addon does not install a competing global spawn veto.
