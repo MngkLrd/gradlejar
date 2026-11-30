@@ -235,6 +235,7 @@ def main():
             # Natural pools: verify actual generated water and connected surface, not
             # just a closed-rim planning fixture. Search bounded separated land tiles.
             report["basin_candidates"]=[]
+            report["basin_searches"]=[]
             report["basin_windows"]=[]
             basin_anchors=[]
             for _,x,z in river_sites+headwaters:
@@ -243,6 +244,7 @@ def main():
                     if k not in basin_anchors:basin_anchors.append(k)
             for x,z in basin_anchors[:42]:
                 raw=conn.cmd(f"execute positioned {x} 96 {z} run worldlogic basin_probe")
+                report["basin_searches"].append(dict(region_x=x,region_z=z,result=raw.strip()))
                 m=re.search(r"BASIN_PROBE x=(-?\d+) z=(-?\d+) radius=(\d+) stage=(-?\d+) kind=(\w+)",raw)
                 if not m:continue
                 xx,zz,r,y=map(int,m.groups()[:4]);kind=m.group(5)
