@@ -3,7 +3,7 @@
   "name": "World Logic NeoForge 1.5.8 / shared animation engine",
   "steps": [
     {
-      "command": "worldlogic preset realistic",
+      "command": "worldlogic preset superrealism",
       "expect": "World Logic settings saved"
     },
     {
@@ -26,7 +26,7 @@
       "assertion": true
     },
     {
-      "name": "Stamina active recovery, sprint, hunger and airborne controls",
+      "name": "Stamina active recovery, continuous metabolic walking recovery, sprint, hunger and airborne controls",
       "command": "worldlogic qa recovery",
       "expect": "WORLDLOGIC_RECOVERY_PASSED",
       "assertion": true
@@ -54,6 +54,14 @@
       "command": "worldlogic qa terrain_seed_b",
       "expect": "WORLDLOGIC_TERRAIN_SEED_PASSED",
       "assertion": true
+    },
+    {
+      "command": "worldlogic rule regional_weather false",
+      "expect": "World Logic settings saved"
+    },
+    {
+      "command": "worldlogic rule modeled_weather false",
+      "expect": "World Logic settings saved"
     },
     {
       "command": "weather clear 2400",
@@ -86,6 +94,14 @@
       "expect": "clear"
     },
     {
+      "command": "worldlogic rule modeled_weather true",
+      "expect": "World Logic settings saved"
+    },
+    {
+      "command": "worldlogic rule regional_weather true",
+      "expect": "World Logic settings saved"
+    },
+    {
       "name": "Regional weather pressure, moving fields, spatial continuity and live isolation",
       "command": "worldlogic qa regional_weather",
       "expect": "WORLDLOGIC_REGIONAL_WEATHER_PASSED",
@@ -116,25 +132,25 @@
       "assertion": true
     },
     {
-      "command": "worldlogic rule modeled_weather true",
+      "command": "worldlogic rule regional_weather false",
       "expect": "World Logic settings saved"
     },
     {
       "wait": 15
     },
     {
-      "name": "Opt-in automatic weather tick and vanilla rain/thunder transitions",
+      "name": "Default-on modeled weather tick and vanilla rain/thunder transitions",
       "command": "worldlogic qa weather_controller",
       "expect": "WORLDLOGIC_WEATHER_CONTROLLER_PASSED",
       "assertion": true
     },
     {
-      "command": "worldlogic rule modeled_weather false",
-      "expect": "World Logic settings saved"
-    },
-    {
       "command": "weather clear 2400",
       "expect": "clear"
+    },
+    {
+      "command": "worldlogic rule regional_weather true",
+      "expect": "World Logic settings saved"
     },
     {
       "name": "Extended preset registry, geological provinces, ore bodies and synthetic chunk carving",
@@ -1061,22 +1077,22 @@
     {
       "id": "active-recovery",
       "kind": "mechanic",
-      "subject": "Stamina active recovery, sprint, hunger and airborne controls",
+      "subject": "Stationary and walking stamina recovery, continuous Metabolism scaling under movement, sprint, hunger and airborne controls",
       "checks": [
         {
           "backend": "server",
-          "name": "Stamina active recovery, sprint, hunger and airborne controls"
+          "name": "Stamina active recovery, continuous metabolic walking recovery, sprint, hunger and airborne controls"
         }
       ]
     },
     {
       "id": "live-weather-controller",
       "kind": "mechanic",
-      "subject": "Opt-in automatic weather tick and vanilla rain/thunder transitions",
+      "subject": "Default-on modeled weather tick and vanilla rain/thunder transitions",
       "checks": [
         {
           "backend": "server",
-          "name": "Opt-in automatic weather tick and vanilla rain/thunder transitions"
+          "name": "Default-on modeled weather tick and vanilla rain/thunder transitions"
         }
       ]
     },
@@ -2120,11 +2136,11 @@
     {
       "id": "core6-rest-policy",
       "kind": "mechanic",
-      "subject": "Fractional 3/5/7/10/12 second rest rate math and standalone legacy rest controls",
+      "subject": "Fractional 3/5/7/10/12 second rest-rate math, continuous metabolic movement recovery and standalone legacy rest controls",
       "checks": [
         {
           "backend": "server",
-          "name": "Stamina active recovery, sprint, hunger and airborne controls"
+          "name": "Stamina active recovery, continuous metabolic walking recovery, sprint, hunger and airborne controls"
         }
       ]
     },

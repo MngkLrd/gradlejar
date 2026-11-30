@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class ImpactDynamics {
  private record Hit(Vec3 direction,double severity,long expires,boolean disarm){}
  private static final Map<Player,Hit> HITS=new WeakHashMap<>();
- private static final Map<Player,Long> CHAIN=new WeakHashMap<>(),GRABS=new WeakHashMap<>(),ROLLS=new WeakHashMap<>();
+ private static final Map<Player,Long> CHAIN=new WeakHashMap<>(),GRABS=new WeakHashMap<>();
  private static final Set<Player> GRABBED=Collections.newSetFromMap(new WeakHashMap<>());
  static double hitRisk(double damage,double mass,double fatigue,boolean injured){return Math.max(0,damage*.11+Math.min(3,mass)*.20+Math.max(0,fatigue-50)*.006+(injured?.2:0));}
  static double collisionRisk(double closing,double mass){return Math.max(0,closing)*Math.sqrt(Math.max(.25,mass));}
@@ -41,27 +41,6 @@ public final class ImpactDynamics {
   entity.setPickUpDelay(20);p.getInventory().setChanged();p.displayClientMessage(Component.translatable("message.worldlogic.disarmed"),true);
  }
  private static boolean solid(ServerLevel l,Player p,AABB box){return l.getBlockCollisions(p,box.deflate(.001)).iterator().hasNext();}
- private static boolean footing(ServerLevel l,Player p,Vec3 offset,double depth){
-  AABB b=p.getBoundingBox();double x=p.getX()+offset.x,z=p.getZ()+offset.z,y=b.minY;
-  return solid(l,p,new AABB(x-.13,y-depth,z-.13,x+.13,y-.015,z+.13));
- }
- static boolean edgeRisk(ServerLevel l,Player p,Vec3 previous,Vec3 delta,double risk){
-  if(risk<.45||delta.horizontalDistance()<.08)return false;
-  Vec3 forward=previous.multiply(1,0,1).normalize(),current=delta.multiply(1,0,1).normalize();
-  if(forward.dot(current)>.78)return false;
-  Vec3 side=new Vec3(-forward.z,0,forward.x).scale(.40);
-  // Require actual narrow support, not a random stumble on a flat floor.
-  return footing(l,p,Vec3.ZERO,.18)&&(!footing(l,p,side,.7)||!footing(l,p,side.scale(-1),.7));
- }
- static void rollDown(ServerLevel l,Player p){
-  if(!Rules.on("rolling_descent")||!p.onGround()||p.isShiftKeyDown()||Balance.canCrawl(p))return;
-  long now=l.getGameTime();if(ROLLS.getOrDefault(p,0L)>now)return;
-  Vec3 dir=Balance.fallDirection(p);if(dir.horizontalDistance()<.05)dir=p.getLookAngle();dir=dir.multiply(1,0,1).normalize().scale(.48);
-  // Only descend a nearby shallow step. Never add impulse over an open ravine.
-  if(!footing(l,p,dir,.20)&&footing(l,p,dir,1.20)&&!solid(l,p,p.getBoundingBox().move(dir.x,0,dir.z))){
-   Vec3 v=p.getDeltaMovement();p.setDeltaMovement(v.x+dir.x*.23,v.y,v.z+dir.z*.23);p.hurtMarked=true;ROLLS.put(p,now+8);
-  }
- }
  public static boolean hanging(Player p){return Rules.on("emergency_grab")&&GRABS.getOrDefault(p,0L)>p.level().getGameTime();}
  private static void stopGrab(Player p){if(GRABS.remove(p)!=null&&p instanceof ServerPlayer sp)RuleSync.send(sp);}
  private static void grab(ServerLevel l,Player p){
@@ -82,7 +61,7 @@ public final class ImpactDynamics {
  }
  public static void tick(PlayerTickEvent.Post e){
   Player p=e.getEntity();if(!(p.level() instanceof ServerLevel l))return;long now=l.getGameTime();
-  if(!active(p)){stopGrab(p);GRABBED.remove(p);HITS.remove(p);ROLLS.remove(p);return;}
+  if(!active(p)){stopGrab(p);GRABBED.remove(p);HITS.remove(p);return;}
   grab(l,p);
   Hit hit=HITS.get(p);
   if(hit!=null){if(now>hit.expires)HITS.remove(p);else if(p.onGround()){HITS.remove(p);if(Balance.force(p,hit.direction,"hit",hit.severity)&&hit.disarm)disarm(p);}}
@@ -113,6 +92,6 @@ public final class ImpactDynamics {
   // Landing vibration reaches existing unstable gravel machinery. Fragile blocks get visible vibration only.
   Structure.landingVibration(l,ground,entity);
  }
- static void adminRestore(Player p){HITS.remove(p);CHAIN.remove(p);GRABS.remove(p);GRABBED.remove(p);ROLLS.remove(p);}
+ static void adminRestore(Player p){HITS.remove(p);CHAIN.remove(p);GRABS.remove(p);GRABBED.remove(p);}
  public static void logout(PlayerEvent.PlayerLoggedOutEvent e){adminRestore(e.getEntity());}
 }

@@ -260,7 +260,7 @@ API revision 19 (additive mineral content; PhysicalMaterials revision 2). Ten ne
 - Full current seven-addon runtime verification remains blocked by Aqua compilation and peer release-gate failures; see ACTIVE-INTEGRATION.md. No client JEI/Patchouli claim based on server checks.
 
 ## Core 1.5.3 — temporary movement safety hotfix (API rev21 unchanged)
-The Realistic preset disables downhill_falls and failed_jump_falls (new independent diagnostic rule). Existing saves use the new baseline on restart, without changing terrain, save keys or network protocol. Both automatic Balance slope and failed-jump triggers are gated at the shared fall entry, and their accumulated transient state is cleared while disabled. Existing physical_falls, heavy_landing, combat knockdown, ordinary fall damage and ground traction remain enabled. The two suspended mechanics remain available only through explicit operator diagnostic rule overrides; restart restores disabled defaults.
+The Superrealism baseline enables failed-jump stumbling by default. Existing saves use the new baseline on restart, without changing terrain, save keys or network protocol. Automatic slope and narrow-edge knockdowns are retired at the shared fall entry, and prone roll-down impulses have been removed entirely; neither can be restored by config or operator override. Existing physical_falls, heavy_landing, combat knockdown, ordinary fall damage, ice/rain slipping, rough-ground events and ground traction remain enabled.
 
 ## Core 1.5.4 — tropical surface palette (API rev21 unchanged)
 Dry/humid savanna and tropical sandy coast no longer retain sand solely because a quart biome cell or fixed elevation band selects a beach. Before features, eligible exposed columns use a deterministic 2.5–5.5 block shoreline width around low noise-height water candidates; dry inland sand becomes grass with climate-appropriate shallow soil. Tropical beaches and shallow warm-water sand use one existing white-sand family, preserving volcanic deposits, clay, rock and unsupported columns. No height/density/biome/registry changes, no neighbor chunk generation, no old-chunk rewriting. Actual water-line matching after local relief and generated-world visual verification remain separate from synthetic fixtures.
@@ -289,8 +289,8 @@ Review refinements: repeated forage debit preserves fractional replenishment at 
 ## Core 1.5.7 / API Rev25 / fauna_ecology v1 rev3 — social interactions (development)
 `registerInteractions(species, InteractionProfile(packHunting,maxPack,Defense,rivalry))` after species registration. Pack size 2–8, solitary 1; Defense NONE/ESCORT/DEFEND (the latter needs a compatible native melee goal). `interactions(animal)` exposes current hunt target, protected child, rival and yield cooldown. Defaults: wolves hunt in local groups up to 4, foxes solitary hunt, cows/sheep/pigs ritual male rivalry, livestock/foxes escort offspring; wolf defense uses native melee. Custom species conservative escort/no pack/no rivalry until explicitly configured. Wolves/foxes use native offspring factories. Hunt target claims are restricted to loaded visible eligible prey; followers briefly approach from alternating lateral sides; ordinary combat owns actual damage. 65 abstract satiety points per eligible prey kill divided among at most configured nearby participants, not an actual meat/loot transaction. No double credit for defense. Parent response triggers from actual damage to own juvenile, requires nearby parent, bounded threat range, no creative/spectator targeting, no replacement of unrelated existing target. Escort seeks child's safe side; DEFEND can target actual attacker, bounded duration, no indiscriminate aggression. Seasonal contests require fertile female nearby, mature male rivals in adequate condition and no threat; winner determined by maturity/condition, loser retreats, yield cooldown half day; no artificial damage, no outcome if interrupted/blocked. Legacy direct scent/blood navigation no longer overrides active registered fauna; old fallback outside active ecology and monster trails retained. All earlier signatures retained. No full runtime claim.
 
-## Core animation engine 1.5.8 / API Rev26 / animations v1 rev0
-Discover WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0). Register immutable namespaced clips in common setup on server AND client, with model-space translation pixels, rotations radians, scale deltas, game-tick keyframes and LINEAR/SMOOTH/STEP interpolation. Server play(entity,clip,priority,durationTicks) is visual only, 1..100 priority (0 reserved for Core ambient modes), higher priority blocks lower, equal priority replaces. Nonloop duration must match clip length; loop actions are bounded to 1200 ticks. Token-owned stop, read-only playback. S2C tracking and late join snapshot, UUID guard, bounded cache, connection cleanup. Core native fauna publishes actual forage/rest/guard/rival modes only; never invents game actions. Wire protocol 14 requires same compatible Core on server/client. No CEM interpreter or FreshLX assets included. First-person/tool and custom renderer binding documented separately.
+## Core animation engine 1.5.8 / API Rev28 / animations v1 rev4
+Discover WorldLogicCapabilities.find(WorldLogicAnimations.KEY,0). Register immutable namespaced clips in common setup on server AND client, with model-space translation pixels, rotations radians, scale deltas, game-tick keyframes and LINEAR/SMOOTH/CATMULL_ROM/STEP interpolation. Server play(entity,clip,priority,durationTicks) is visual only, 1..100 priority (0 reserved for Core ambient modes), higher priority blocks lower, equal priority replaces. Nonloop duration must match clip length; loop actions are bounded to 1200 ticks. Token-owned stop, read-only playback. S2C tracking and late join snapshot, UUID guard, bounded cache, connection cleanup. Core native fauna publishes actual forage/rest/guard/rival modes only; never invents game actions. CATMULL_ROM uses time-aware cubic Hermite tangents and wraps its neighbor samples at seamless loop boundaries; existing LINEAR/SMOOTH/STEP behavior remains unchanged. Clip fade-in/out now uses smoothstep envelopes. Wire protocol 14 requires same compatible Core on server/client. No CEM interpreter or FreshLX assets included. First-person/tool and custom renderer binding documented separately.
 
 ### Client rig integration
 Register `WorldLogicAnimationClient.registerRig(EntityType, model -> Map<String,ModelPart>)` on physical client after mod setup; map semantic bones (`head`, `body`, `tail`, `right_arm`, `left_arm`, `right_front_leg` etc.) to actual model parts. Core LivingEntityRenderer hook applies after vanilla setupAnim and restores after render. Existing PlayerModel, QuadrupedModel, WolfModel bindings supplied. Missing bone skips track, custom model bind failure logs once. Player clothing copies transformed limb during render. Active tree descent takes priority over new third-person clips. Native animal additive idle breathing and head/tail secondary motion preserve vanilla primary gait. Detected EMF/OptiFine skips native animal rig to avoid double movement; custom rig registration is explicit. For item, first-person, projectile or block renderers use `try (var scope=WorldLogicAnimationClient.applyClip(rig,clip,elapsed,remaining,weight)) { renderModel(); }` after base pose. This is a working manual sampling bridge, not an automatic injection into those renderers. No new geometry, blink mesh, CEM evaluator, full IK, resource JSON loader or certified graphical gameplay yet.
@@ -305,7 +305,7 @@ Optional translation, rotation, scale_delta triples default to zero. Clip size b
 Animation packet identity includes entity ID, UUID and dimension. A stop from a different dimension does not clear a current animation. Previous native animation code remains a separate priority owner until migrated by its addon. Explicit stop/preemption is immediate; scheduled clip completion has fade-out. Protocol 14 candidate requires matching Core versions.
 
 ### First-person and transitions
-`main_hand` / `off_hand` track names are explicit first-person root transforms (translation in 1/16 block, radians, scale delta); they are ignored by native third-person model bindings. The same clip may also declare left_arm/right_arm for third person. The native hand renderer samples these tracks inside its own pose push/pop; does not force both arms visible, change camera, cancel native swing/use or render a hidden off hand. `WorldLogicAnimationClient.sample(entity,bone,partial)` exposes the weighted track to custom renderer authors. Third-person transitions retain at most one outgoing clip for up to five ticks when action token changes, blend into incoming clip with its declared fades, then discard transient state. Weak entity keys avoid retaining removed entities. Explicit server stop is immediate in authoritative state; renderer may fade remaining visual pose. First-person samples only current clip; full IK and forced two-handed visual assembly are still not implemented. Client mixins and visual outcome require actual client QA.
+`main_hand` / `off_hand` track names are explicit first-person root transforms (translation in 1/16 block, radians, scale delta); they are ignored by native third-person model bindings. The same clip may also declare left_arm/right_arm for third person. The native hand renderer samples these tracks inside its own pose push/pop; does not force both arms visible, change camera, cancel native swing/use or render a hidden off hand. `WorldLogicAnimationClient.sample(entity,bone,partial)` exposes the weighted track to custom renderer authors. Third-person transitions retain at most one outgoing clip for up to five ticks when action token changes, blend into incoming clip with its declared fades, then discard transient state. Weak entity keys avoid retaining removed entities. Explicit server stop is immediate in authoritative state; renderer may fade remaining visual pose. First-person and third-person sampling share the same current/outgoing action transition, including smooth return to local player locomotion; full IK and forced two-handed visual assembly are still not implemented. Client mixins and visual outcome require actual client QA.
 
 Wire review: corrected extra varint read reported by initial compiler. The world fixture now roundtrips active/stop packets with no trailing bytes and exercises real inserted entity playback priority, preemption, stale-token rejection and cancellation. Final build/visual QA still required.
 
@@ -313,6 +313,101 @@ Wire review: corrected extra varint read reported by initial compiler. The world
 ### Animation capability v1 revision 1: species routines
 `registerRoutine(species, Routine, clipId)` registers an already-registered looping clip in the species' own non-reserved namespace during common setup on both sides. `routineClip(species, Routine)` resolves the override or the existing built-in FORAGE/REST/GUARD/RIVAL fallback; IDLE has no default. Same mapping is idempotent; conflicting mappings, unknown/non-loop clips and foreign namespaces are rejected. Core alone selects actual fauna modes, stationary IDLE/FORAGE/REST eligibility, priority-0 playback, token renewal, replication and blending. This is additive to v1 rev0 and does not change the wire format or gameplay authority. Rev1 consumers must discover `find(KEY,1)` before registering. No new behavior or locomotion override is implied.
 
-
 ### Animation capability v1 revision 2: grounded recumbent clips
 A custom living rig may bind `ground_root` to the complete ModelPart hierarchy (standard Minecraft model-space foot plane y=24). A clip with a `ground_root` track opts into a bounded render-only support correction after additive blending: Core visits transformed cuboid bounds once per active grounded pose and translates the root to the model-space floor. Existing unbound rigs unchanged. Root tracks may author a lean and approximate lowering; Core corrects the actual resulting lower extent, including transition phases. No collision, hitbox, entity movement, terrain scan or gameplay timing change. Recumbent clips blend out using up to 12 ticks when still stationary and at most five when moving/injured; airborne/water playback suppressed, and Core stops priority-0 REST on the first invalid movement/threat/mode tick. No artificial delay of AI. Addon can use read-only playback to attenuate native look/gait while the clip is active. Rev2 adds no wire format change; actual graphical verification is still necessary.
+
+### Animation capability v1 revision 3: continuous curves and transition sampling
+`Curve.CATMULL_ROM` adds time-aware cubic Hermite interpolation with neighboring keyframe tangents; `Track.sample(tick, loop)` wraps those tangents across a seamless loop seam. Existing LINEAR, SMOOTH and STEP curves retain their original meaning. Clip fade-in/out uses smoothstep envelopes. Client first-person and third-person paths share the same bounded outgoing/current action blend, and player idle, locomotion, airborne and landing layers return smoothly as action weight releases. No packet or gameplay-authority change.
+
+## Core API Rev27 / excavation v1 rev2 (development)
+`WorldLogicExcavation.Contract.rockFabric(materialId)` returns optional qualitative fabric and preferred geological plane: granite/diorite/andesite granular with no preferred plane, shale bedding, slate cleavage, gneiss foliation, obsidian isotropic; uncharacterized material (including generic limestone) is empty. No world-space orientation, toughness or damage values inferred. Existing rev1 remains available. Executable checks in ExcavationChecks; runtime verification pending.
+
+## Core API Rev27 / fauna_ecology v1 rev4 (development)
+`WorldLogicFauna.Contract.registerForage(species, ForageProfile(Set<ForageSource>))` after species registration: 1–32 explicit actual block IDs for substrate, optional required cover block ID and snow-cover opt-in. No new vegetation or implicit destruction. Species-aware `forageReserve(level,ground,species)` and existing AI grazing use the same persistent 4³ cell reserve; old query and unregistered species retain grass semantics. Immigration requires the species-eligible substrate as well as existing loaded region, biome, spawn placement, habitat and safety checks. Addons must also permit appropriate spawn placements and declare actual available plant/ground IDs. Scavenging and burrow mechanics are separate follow-ups. No joint runtime certification yet.
+
+### Marine regression with Aqua
+Core retains the native sea column, standalone actual COD placement predicate, squid and invalid fluid controls. When `worldlogic_aqua` is loaded, the actual four vanilla natural-fish placement predicates must instead be false; manually accepted spawn placement and Aqua's registered `aquaculture:perch` placement must not be vetoed. Aqua's own habitat and actual species spawning assertions remain required in exact joint QA; Core does not own Aqua population selection. No changes to production spawn policy.
+
+### Polar climate diagnostic (#276)
+Operator `/worldlogic climate_audit` reports actual loaded biome, coordinates, seed, regional thermal index, reference air C, season offset, local weather delta, final ambient C and loaded surface snow/ice counts within 8 blocks. Snow/ice counts are candidate surface resources, not a pathfinding/access guarantee. Never loads or changes terrain. A positive summer temperature can coexist with persistent full snow blocks; no blanket cold-biome clamp or new worldgen applied without observed evidence. Source fixture covers unloaded position and distinct full snow/layer classification. Seeded polar samples and Thermal joint verification remain required.
+
+## Core API Rev28 / fauna_ecology v1 rev5 (development)
+`registerScavenging(species, ScavengingProfile(Set<ResourceLocation> items))` accepts 1–64 actual item IDs, only registered non-herbivorous addon species. These species receive no abstract predation kill credit: actual dropped food consumption (including normal food list) is the single hunger path, one real item removed per accepted meal, 30 abstract hunger points. `scavengeSource(animal, ItemEntity)` is read-only and returns available eligible item count and own reservation flag. Core owns bounded short-lived claims, checks mobGriefing, pickup delay, valid animal, loaded same world, hunger, reach and visibility. Item stacks persist via vanilla; claims expire and are deliberately transient, no extra carcass/loot or player inventory edits. Other species keep legacy kill credit. No universal corpse simulation. `registerShelter(species, ShelterProfile(radius))` radius 4–12; `shelterSite(animal,pos)` checks loaded covered space, collision, dry solid ground (natural or built) and nearby hazards; route selection requires reachable loaded path, uses existing REST and threat interruption, no terrain editing, teleport or forced exit. Surface rest remains fallback. Consumer declares species profiles; actual joint client/gameplay verification pending.
+
+## Animation API v1 rev2 — species locomotion layers (development)
+`registerLocomotion(species, LocomotionProfile(walk, Optional<run>, runStart, runFull))` after common clip registration on both sides. Clip IDs must use species namespace, be loops, and every track starts at 0 and ends at length with identical poses. `locomotion(species)` reads the opt-in profile. The client samples a common normalized phase from actual vanilla limb position (0.6662 radians/unit), fades in from normalized limb speed .04 to .30, blends walk to optional run across the declared thresholds, attenuates during automatic routines and suppresses authored locomotion during explicit priority actions. The native model still owns primary leg gait; use additive secondary head/body/tail/ear or small gait corrections, not a replacement gait. Generic secondary motion fades out proportionally when authored motion takes over; no profile preserves original behavior. No network protocol change or gameplay timing change. Core API revision remains 28 for this unpublished iteration. Graphical client QA is still required.
+
+## Core 7 — player locomotion and JEI screen coexistence
+
+The built-in animation registry includes player idle breathing, walk and run loops with multi-phase cubic curves. The client blends idle/walk/run by measured movement, keeps vanilla leg gait authoritative, and adds restrained torso/head/shoulder motion instead of duplicating the full vanilla arm swing. First-person hand motion samples the same phase. A client-local inertia sampler interpolates between tick states and adds damped counter-lean on acceleration, braking and turns. Client-local airborne and landing poses add takeoff, falling and impact recovery; crouch gets a small posture layer. All layers are render-only and fade into/out of action clips. No new packets, gameplay timing or server-side animation controller.
+
+ground_inertia retains the existing per-surface vanilla travel-friction model and adds a small speed-dependent retention term while grounded. This is intentionally bounded; it does not add weight/encumbrance or alter air/water movement.
+
+When JEI's ingredient list is displayed, Core temporarily hides its right-side navigation rail so the two overlays cannot occupy the same screen region. The JEI runtime visibility query is optional and clears when JEI unloads; the normal rail returns when the list is hidden. No JEI classes are linked from Core screens outside the optional plugin.
+
+Visual client verification remains required: first/third-person walk and sprint, acceleration/braking/turning, action-animation overlap, inventory at several GUI scales with JEI shown/hidden, and the JEI recipe view.
+
+## Gameplay baseline: Superrealism
+There is one player-facing profile, `superrealism`; all Core rules and modeled weather default to enabled. `realistic` remains a compatibility alias to the exact same profile, not a second mode. Downhill-slope knockdowns are retired and cannot be re-enabled by config or `/worldlogic rule`; `failed_jump_falls` remains enabled by default. Collision, ice/slippery-surface, rough-ground, heavy-landing and other independent fall/impact mechanics retain their own behavior. Addon-owned mechanics continue to follow their provider's ownership rules.
+
+The disabled cliff-fall group also excludes narrow-edge stumble knockdowns (`unstable_footing` / `edge`). It does not disable a blocked-jump stumble, collisions, slippery ice/rain, rough-ground events or ordinary landing impacts. The prone shallow-step roll-down impulse is also retired. This does not disable blocked-jump stumbling, ice/rain slipping, rough-ground events or ordinary landing impacts.
+
+
+Weather profile note: Superrealism enables both `modeled_weather` and `regional_weather`. On supported WorldLogic world generators, regional local weather is authoritative and the single-anchor global controller yields; the global controller remains the fallback where regional local weather is unsupported or disabled. QA temporarily disables the relevant rule only when deliberately testing the vanilla/global fallback path.
+
+
+## Core 1.5.8 — animation engine v1 revision 4 (development)
+
+The animation capability is discovered with `WorldLogicCapabilities.find(WorldLogicAnimations.KEY, 4)`. It remains visual-only and server-authorized for networked actions. The client mixer does not alter hitboxes, AI, movement speed, stamina, damage or gameplay timing.
+
+### Layer model
+
+- `play(entity, clip, priority, durationTicks)` remains the compatibility entry point and uses the `worldlogic:action` channel.
+- `playLayer(entity, channel, clip, priority, durationTicks)` starts an independent action channel. Use the calling addon's namespace for the channel (for example `aqua:cast` or `trauma:limp`). Up to eight channels may be active on one entity. A new action replaces only the action in the same channel; a lower priority cannot replace a higher priority action in that channel.
+- `playbacks(entity)` returns all active channels in deterministic order. `playback(entity)` remains the highest-priority compatibility view. `stop(entity, token)` cancels only the action that owns that token.
+- Each `Track` is a semantic bone mask. Tracks declare `ADDITIVE` or `OVERRIDE`, weight 0..1 and local priority -100..100. Action priority is added to track priority. `OVERRIDE` replaces lower-priority secondary layers on that bone; it never replaces the vanilla model pose.
+- Composition is stable by priority. Rotations interpolate along the shortest angular path; scale deltas compose multiplicatively and remain bounded. Cubic loop interpolation wraps tangent neighbours across the seam.
+
+### JSON track formats
+
+The legacy array format remains valid and defaults to additive, weight 1, priority 0:
+
+```json
+{
+  "length_ticks": 12,
+  "tracks": {
+    "body": [
+      {"tick": 0, "curve": "smooth"},
+      {"tick": 12, "rotation": [0.08, 0, 0]}
+    ]
+  }
+}
+```
+
+Metadata objects declare a per-bone mask and blend policy:
+
+```json
+{
+  "length_ticks": 12,
+  "tracks": {
+    "right_arm": {
+      "blend": "override",
+      "weight": 1.0,
+      "priority": 20,
+      "keyframes": [
+        {"tick": 0, "curve": "catmull_rom"},
+        {"tick": 6, "rotation": [-0.7, 0, 0]},
+        {"tick": 12, "curve": "catmull_rom"}
+      ]
+    }
+  }
+}
+```
+
+### Native player layers
+
+Core now samples the same player state and action transition for first- and third-person render paths. It layers idle breathing, walk/run secondary motion, acceleration/braking/turn inertia, crouch, takeoff/fall/landing, crawling posture, eating/drinking, blocking, bow/crossbow/spear use, spyglass/horn, brush, map holding, attack torso follow-through and item-swap settling. Vanilla remains authoritative for primary leg gait. Local action layers are masked per bone and can coexist with addon clips. Generic quadruped ambient motion and registered species locomotion remain separate lower-priority layers.
+
+The supplied Player Animation Library 2.0.4 and Not Enough Animations 1.12.7 were inspected as architectural references. Their useful patterns are documented in `ANIMATION-REFERENCE-ANALYSIS.md`; no library code or runtime dependency is copied. PlayerAnimator is MIT; Not Enough Animations declares tr7zw Protective License. The Core implementation is independently authored.
+
+Wire protocol 15 requires matching Core client and server. Full IK, forced two-handed visual assembly and client screenshot/gameplay certification remain out of scope for this revision. QA-4 confirms production server assertions and clean shutdown, not visual correctness. Verify first/third-person eat/drink, block, bow, map, item swap, walk/run, turn, jump/fall/landing and animal action overlap in a real client.

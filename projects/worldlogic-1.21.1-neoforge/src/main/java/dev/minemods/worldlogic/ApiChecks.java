@@ -12,6 +12,26 @@ public final class ApiChecks {
   return new BlockPos(0,Math.min(l.getMaxBuildHeight()-1,Math.max(70,l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,0,0)+5)),0);
  }
  public static void verifyRecovery(ServerLevel l){
+  double stationary=Survival.metabolicRecoveryRate(100d/12d,0);
+  double threshold=Survival.metabolicRecoveryRate(100d/12d,.25);
+  double walkingRate=Survival.metabolicRecoveryRate(100d/12d,4.3);
+  double legacyHungryWalking=Survival.recoveryRate(0,4.3,false,false);
+  require(Math.abs(stationary-100d/12d)<1e-8&&threshold>legacyHungryWalking&&walkingRate>legacyHungryWalking&&walkingRate<stationary,
+   "continuous metabolic recovery while moving");
+  double previousFactor=Survival.metabolicRecoveryFactor(0);
+  for(double speed:new double[]{.1,.25,.5,1,2,3,4.3,6}){
+   double factor=Survival.metabolicRecoveryFactor(speed);
+   require(factor>=.40&&factor<=1&&factor<=previousFactor+1e-8,"bounded monotonic movement recovery factor");
+   previousFactor=factor;
+  }
+  var metabolicPlayer=new net.minecraft.server.level.ServerPlayer(l.getServer(),l,
+   new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"WorldLogicMetabolicRecoveryQA"),
+   net.minecraft.server.level.ClientInformation.createDefault());
+  if(PeerPhysiology.usesMetabolicRestRecovery(metabolicPlayer)){
+   double provider=PeerPhysiology.restRate(metabolicPlayer).orElseThrow();
+   require(provider>0&&Survival.metabolicRecoveryRate(provider,4.3)>legacyHungryWalking,
+    "installed Metabolism policy remains active during walking");
+  }
   for(int seconds:new int[]{3,5,7,10,12}){
    double debt=100;
    for(int tick=0;tick<seconds*20;tick++)debt=Math.max(0,debt-Survival.recoveryAmount(100.0/seconds,1));

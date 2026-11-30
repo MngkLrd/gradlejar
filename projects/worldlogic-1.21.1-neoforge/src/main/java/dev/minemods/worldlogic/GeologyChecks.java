@@ -59,6 +59,26 @@ public final class GeologyChecks {
   require(found>0,"actual iron blocks mineralized");
   require(oreChunk.getBlockState(new BlockPos(oreChunk.getPos().getMinBlockX(),-256,oreChunk.getPos().getMinBlockZ())).is(Blocks.BEDROCK),"ore does not replace bedrock");
   org.slf4j.LoggerFactory.getLogger("WorldLogic").info("WORLDLOGIC_GEOLOGY_FIXTURE min={} max={} provinces={} ores={} ironBlocks={}",min,max,provinces.size(),types.size(),found);
+  verifyVolcanicRaise(l,bounds);
+ }
+ private static void verifyVolcanicRaise(ServerLevel l,LevelHeightAccessor bounds){
+  var chunk=surfaceFixture(l,bounds);
+  int surfaceY=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,0,0);
+  var surface=chunk.getBlockState(new BlockPos(0,surfaceY,0));var above=chunk.getBlockState(new BlockPos(0,surfaceY+1,0));
+  require(GeologyGeneration.rock(surface)&&above.isAir(),"volcano heightmap surface y="+surfaceY+" surface="+surface+" above="+above);
+  require(!VolcanicTerrain.raise(chunk,0,0,surfaceY+1,4,63),"volcano rejects first air coordinate");
+  require(VolcanicTerrain.raise(chunk,0,0,surfaceY,4,63),"volcano raises from heightmap solid coordinate");
+  require(chunk.getBlockState(new BlockPos(0,surfaceY+1,0)).is(GroundMaterials.block("volcanic_tuff")),"volcano places tuff above surface");
+  require(chunk.getBlockState(new BlockPos(0,surfaceY+2,0)).is(Blocks.BASALT),"volcano places basalt above tuff");
+ }
+ private static ProtoChunk surfaceFixture(ServerLevel l,LevelHeightAccessor bounds){
+  var chunk=new ProtoChunk(new ChunkPos(0,0),UpgradeData.EMPTY,bounds,l.registryAccess().registryOrThrow(Registries.BIOME),null);
+  var pos=new BlockPos.MutableBlockPos();
+  for(int x=0;x<16;x++)for(int z=0;z<16;z++)for(int y=-256;y<=80;y++){
+   pos.set(x,y,z);chunk.setBlockState(pos,(y==-256?Blocks.BEDROCK:y<0?Blocks.DEEPSLATE:Blocks.STONE).defaultBlockState(),false);
+  }
+  Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG));
+  return chunk;
  }
  public static void verifyOres(ServerLevel l){
   var bounds=LevelHeightAccessor.create(-256,768);

@@ -334,7 +334,7 @@
     {
       "id": "worldlogic:excavation",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "domains": [
         "excavation"
       ],
@@ -372,13 +372,19 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicExcavation",
           "semantics": "Canonical registered mineral specimen and intended processing product, no new recipes."
+        },
+        {
+          "id": "rock_fabric",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicExcavation",
+          "semantics": "Optional qualitative fabric and preferred plane by registered Core material identity; no world orientation or failure threshold."
         }
       ]
     },
     {
       "id": "worldlogic:fauna_ecology",
       "version": 1,
-      "revision": 3,
+      "revision": 5,
       "domains": [
         "fauna_ecology"
       ],
@@ -395,7 +401,8 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaSocial.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaDecision.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaForage.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaInteractions.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaInteractions.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaResources.java"
       ],
       "operations": [
         {
@@ -463,13 +470,49 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
           "semantics": "Read interaction profile, actual hunt target, protected child, rival and surrender cooldown."
+        },
+        {
+          "id": "register_forage",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Species-specific registered ground/cover IDs and explicit snow opt-in; shared finite reserve."
+        },
+        {
+          "id": "species_forage_reserve",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Loaded-only species-eligible reserve; same persisted cell ledger and replenishment."
+        },
+        {
+          "id": "register_scavenging",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Opt-in eligible dropped item IDs; replace abstract kill satiation with actual consumption."
+        },
+        {
+          "id": "scavenge_source",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Eligible loaded real dropped item count, temporary reservation visibility."
+        },
+        {
+          "id": "register_shelter",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Opt-in bounded natural shelter search radius."
+        },
+        {
+          "id": "shelter_site",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicFauna",
+          "semantics": "Loaded covered collision-free dry ground position suitable for current animal size."
         }
       ]
     },
     {
       "id": "worldlogic:animations",
       "version": 1,
-      "revision": 2,
+      "revision": 4,
       "domains": [
         "animations"
       ],
@@ -487,32 +530,33 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/WolfAnimationAccess.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/LivingAnimationMixin.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationJson.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/FirstPersonAnimationMixin.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/mixin/client/FirstPersonAnimationMixin.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/AnimationChecks.java"
       ],
       "operations": [
         {
           "id": "register_clip",
           "kind": "extension",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
-          "semantics": "Immutable namespaced bounded keyframe clips registered on both sides."
+          "semantics": "Immutable namespaced bounded keyframe clips registered on both sides. Legacy array tracks default to additive; object tracks declare blend, weight and priority. Supports linear, smooth, ease-in, ease-out, step and loop-aware Catmull-Rom interpolation with smoothstep clip fades."
         },
         {
           "id": "play",
           "kind": "command",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
-          "semantics": "Server accepted visual action, bounded duration and priority, token-owned cancellation; tracking-only replication."
+          "semantics": "Legacy server-authorized visual action on the worldlogic:action channel; bounded duration and priority, token-owned cancellation, tracking-only replication. Higher priority preempts lower only within the same channel."
         },
         {
           "id": "playback",
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
-          "semantics": "Read active clip ID, priority, token, elapsed and remaining game ticks."
+          "semantics": "Read the highest-priority active channel, preserving the legacy single-playback query contract."
         },
         {
           "id": "register_rig",
           "kind": "extension",
           "entrypoint": "dev.minemods.worldlogic.api.client.WorldLogicAnimationClient",
-          "semantics": "Client-only semantic bone binding for living entity model; explicit scoped clip application for other model renderers. Optional ground_root whole-model binding: Core applies bounded render-only support correction after blend for recumbent tracks."
+          "semantics": "Client-only semantic bone binding. Scoped per-bone contributions are priority-sorted and composed as ADDITIVE or OVERRIDE layers, then model parts are restored after rendering. First- and third-person player sampling share the same state and clip transitions."
         },
         {
           "id": "register_routine",
@@ -525,6 +569,48 @@
           "kind": "query",
           "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
           "semantics": "Resolve registered species routine or unchanged generic fallback, idle absent by default."
+        },
+        {
+          "id": "register_locomotion",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Register owned seamless walk/run additive clips and blend speed thresholds on both sides."
+        },
+        {
+          "id": "locomotion",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Read species motion profile; no profile preserves existing motion."
+        },
+        {
+          "id": "sample_track",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Sample a bounded keyframe track with optional loop-aware cubic Hermite tangents; existing curve modes retain their semantics."
+        },
+        {
+          "id": "play_layer",
+          "kind": "command",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Start or replace an independent namespaced action channel. Up to eight channels per entity; one priority arbitration lane per channel; token cancellation affects only its own layer."
+        },
+        {
+          "id": "playbacks",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Read all active channels in deterministic priority order; playback() remains the highest-priority compatibility view."
+        },
+        {
+          "id": "mix_layers",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Compose weighted per-bone PoseLayer values with stable priority ordering, shortest-path angle interpolation and multiplicative scale deltas."
+        },
+        {
+          "id": "track_blend",
+          "kind": "extension",
+          "entrypoint": "dev.minemods.worldlogic.api.WorldLogicAnimations",
+          "semantics": "Each Track is a bone mask with ADDITIVE/OVERRIDE mode, 0..1 weight and -100..100 local priority. OVERRIDE replaces lower-priority secondary layers only; vanilla model pose remains the base."
         }
       ]
     }
@@ -869,13 +955,14 @@
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaSocial.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaDecision.java",
         "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaForage.java",
-        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaInteractions.java"
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaInteractions.java",
+        "projects/worldlogic-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/FaunaResources.java"
       ],
       "provides": [
         "worldlogic:fauna_ecology"
       ],
       "consumes": [],
-      "integration_review": "Core owns shared land profiles, bounded habitat, herd movement, lifecycle, hunger and trust. Autonomous gestation/birth and conservative recovery initially vanilla cows/sheep/pigs/chickens only; Fauna PathfinderMob content can register now and consume snapshots and custom herd/hunt goals; custom juvenile adapter pending. Aqua untouched. Phase C: finite threat memory, predator/player perception, native MOVE goal escape, parent identity/follow, rest and food seeking, species-specific ground feeding; existing legacy herd panic delegated for registered wild animals. Phase D: sex-specific breeding, known first-degree kin exclusion, seasonal family associations, stable social rank, individual caution, persisted rest debt and location memory; scored available routine choices with explicit safety goal priority. Phase E: coordinated explicit prey acquisition, bounded lateral approaches, finite kill satiation shared among nearby actual participants, event-driven parent protection and non-damaging seasonal male contests; legacy scent navigation excluded for active fauna. Native wolves and foxes also reproduce via their native offspring factory; no forced spawning or new resources. Custom species opt in through interaction profile."
+      "integration_review": "Core owns shared land profiles, bounded habitat, herd movement, lifecycle, hunger and trust. Autonomous gestation/birth and conservative recovery initially vanilla cows/sheep/pigs/chickens only; Fauna PathfinderMob content can register now and consume snapshots and custom herd/hunt goals; custom juvenile adapter pending. Aqua untouched. Phase C: finite threat memory, predator/player perception, native MOVE goal escape, parent identity/follow, rest and food seeking, species-specific ground feeding; existing legacy herd panic delegated for registered wild animals. Phase D: sex-specific breeding, known first-degree kin exclusion, seasonal family associations, stable social rank, individual caution, persisted rest debt and location memory; scored available routine choices with explicit safety goal priority. Phase E: coordinated explicit prey acquisition, bounded lateral approaches, finite kill satiation shared among nearby actual participants, event-driven parent protection and non-damaging seasonal male contests; legacy scent navigation excluded for active fauna. Native wolves and foxes also reproduce via their native offspring factory; no forced spawning or new resources. Custom species opt in through interaction profile. Phase F: opt-in real dropped-item scavenging with one server-side consumption path and temporary claims, no abstract kill credit for those species; opt-in safe covered shelter path selection without digging or teleporting."
     },
     {
       "id": "animation_engine",
@@ -896,7 +983,7 @@
         "worldlogic:animations"
       ],
       "consumes": [],
-      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 14. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person additive main_hand/off_hand root tracks applied in vanilla hand render scope; no forced hidden arms or IK. Capability rev1 adds species routine registration and resolution; Core owns all mode selection and fallback, stationary idle opt-in, no new packet or gameplay state. Rev2 supports ground_root recumbent clips, immediate invalid REST cancellation, bounded rise blending, no collision changes."
+      "integration_review": "Common visual-only keyframe and playback API. Server owns accepted actions and visual fauna modes; no duplicated gameplay state, no C2S action. Client rig application separate. Protocol 15. Vanilla quadruped/wolf and third-person PlayerModel adapters, post-setup scoped additive rendering and restoration; skip vanilla CEM overlays when EMF/OptiFine mod ID detected. Existing tree descent takes precedence. First-person additive main_hand/off_hand root tracks applied in vanilla hand render scope; no forced hidden arms or IK. Capability rev1 adds species routine registration and resolution; Core owns all mode selection and fallback, stationary idle opt-in, no new packet or gameplay state. Rev2 supports ground_root recumbent clips, immediate invalid REST cancellation, bounded rise blending, no collision changes. Revision 2: client-only additive speed/phase locomotion blends over primary vanilla gait; accepted action suppresses authored motion, no protocol or gameplay changes. Revision 4: eight independent namespaced action channels per entity with per-channel priority and token cancellation; legacy play()/playback() remains compatible. Track metadata supplies per-bone ADDITIVE/OVERRIDE mode, weight and priority; JSON supports legacy arrays and metadata objects. Client samples use one deterministic layer mixer for first- and third-person, with state-driven idle/walk/run, crouch, airborne/landing, inertia, item use (eat/drink/block/bow/crossbow/spear/spyglass/horn/brush), map, attack follow-through and item-swap motion. Vanilla primary leg gait remains authoritative. Protocol 15. No external animation library dependency or copied code."
     }
   ],
   "tests": [

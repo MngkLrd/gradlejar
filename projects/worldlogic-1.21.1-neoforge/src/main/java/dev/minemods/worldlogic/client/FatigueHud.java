@@ -20,7 +20,7 @@ public final class FatigueHud {
  }
  public static void render(GuiGraphics g,DeltaTracker tick){
   var mc=Minecraft.getInstance();var p=mc.player;
-  if(p==null||!p.isAlive()||p.isCreative()||p.isSpectator()||mc.options.hideGui||mc.gameMode==null||!mc.gameMode.canHurtPlayer())return;
+  if(p==null||!p.isAlive()||p.isCreative()||p.isSpectator()||mc.screen!=null||GuideJeiLookup.ingredientListDisplayed()||mc.options.hideGui||mc.gameMode==null||!mc.gameMode.canHurtPlayer())return;
   var value=WorldLogicApi.clientFatiguePercent();if(value.isEmpty())return;
   int units=dev.minemods.worldlogic.StaminaScale.halfUnits(value.getAsInt());
   int x=g.guiWidth()/2-91,y=g.guiHeight()-mc.gui.leftHeight;

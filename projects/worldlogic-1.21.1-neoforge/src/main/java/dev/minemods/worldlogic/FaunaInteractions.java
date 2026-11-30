@@ -128,7 +128,7 @@ public final class FaunaInteractions{
    for(var a:nearby){if(candidates.size()>=max)break;candidates.add(a);}
   }
   int[] portions=shares(65,candidates.size());
-  for(int i=0;i<candidates.size();i++){var a=candidates.get(i);FaunaRuntime.feed(a,portions[i]);var s=STATES.get(a);if(s!=null){s.prey=null;s.huntUntil=0;}if(a.getTarget()==prey)a.setTarget(null);}
+  for(int i=0;i<candidates.size();i++){var a=candidates.get(i);if(!FaunaResources.usesActualFood(a))FaunaRuntime.feed(a,portions[i]);var s=STATES.get(a);if(s!=null){s.prey=null;s.huntUntil=0;}if(a.getTarget()==prey)a.setTarget(null);}
  }
  static void install(PathfinderMob m){
   var p=FaunaRuntime.profile(m);var settings=settings(m);var access=(MobGoalsAccess)m;

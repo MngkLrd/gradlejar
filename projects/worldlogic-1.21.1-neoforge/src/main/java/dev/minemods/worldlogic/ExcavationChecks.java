@@ -38,7 +38,13 @@ final class ExcavationChecks{
  }
  private static void require(boolean test,String msg){if(!test)throw new IllegalStateException("excavation: "+msg);}
  static void verify(ServerLevel l){
-  var c=WorldLogicCapabilities.find(WorldLogicExcavation.KEY,1).orElseThrow();
+  var c=WorldLogicCapabilities.find(WorldLogicExcavation.KEY,2).orElseThrow();
+  require(WorldLogicCapabilities.find(WorldLogicExcavation.KEY,1).isPresent(),"legacy excavation capability");
+  java.util.function.Function<String,net.minecraft.resources.ResourceLocation> materialId=n->net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("worldlogic",n);
+  require(c.rockFabric(materialId.apply("slate")).orElseThrow().preferredPlane()==WorldLogicExcavation.PreferredPlane.CLEAVAGE,"slate cleavage");
+  require(c.rockFabric(materialId.apply("shale")).orElseThrow().preferredPlane()==WorldLogicExcavation.PreferredPlane.BEDDING,"shale bedding");
+  require(c.rockFabric(materialId.apply("granite")).orElseThrow().preferredPlane()==WorldLogicExcavation.PreferredPlane.NONE,"granite no inferred plane");
+  require(c.rockFabric(materialId.apply("limestone")).isEmpty()&&c.rockFabric(materialId.apply("unknown_rock")).isEmpty(),"unknown fabric is explicit");
   var p=new BlockPos(4,110,4);var old=l.getBlockState(p);
   try{
    var pick=new ItemStack(Items.IRON_PICKAXE);

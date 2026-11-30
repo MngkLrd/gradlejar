@@ -10,6 +10,7 @@ public final class ReleaseChecks {
  private static void check(boolean ok,String detail){if(!ok)throw new IllegalStateException("World Logic test failed: "+detail);}
  public static void run(){
   AnimationChecks.verify();
+  TabLayout.verify();
   PhysicalMaterialChecks.verify();
   TreeDescent.verify();
   RiverCurrent.verify();GroundMotion.verify();NaturalDarkness.verify();
@@ -41,18 +42,30 @@ public final class ReleaseChecks {
   check(Expedition.shieldFraction(100)<Expedition.shieldFraction(0),"shield fatigue");
   check(Expedition.restRecovery(true)>Expedition.restRecovery(false),"shelter rest");
   check(Rules.addonSummary().contains("hydration=")&&Rules.addonSummary().contains("worldlogicterrain="),"all five addon ownership records");
-  var baseline=Rules.preset("realistic");
-  for(String key:Rules.keys())check(Boolean.parseBoolean(baseline.get(key))==!java.util.Set.of("modeled_weather","downhill_falls","failed_jump_falls").contains(key),"realism default "+key);
+  var baseline=Rules.preset("superrealism");
+  check("superrealism".equals(baseline.get("preset")),"single Superrealism profile");
+  for(String key:Rules.keys())check(Boolean.parseBoolean(baseline.get(key)),"Superrealism default "+key);
+  check(Rules.on("modeled_weather")&&!Rules.on("downhill_falls")&&!Rules.keys().contains("downhill_falls")&&!Rules.on("unstable_footing")&&!Rules.keys().contains("unstable_footing")&&!Rules.on("rolling_descent")&&!Rules.keys().contains("rolling_descent"),"weather enabled; cliff and prone roll-down retired");
+  check(Boolean.parseBoolean(baseline.get("failed_jump_falls")),"failed jump stumble enabled by default");
+  check(Balance.jumpCollisionEligible(true,.06,0,.06)&&!Balance.jumpCollisionEligible(false,.06,0,.06)&&!Balance.jumpCollisionEligible(true,0,0,0),"jump motion gating");
+  check(Balance.jumpCollisionEligible(true,.02,0,.04,true)&&!Balance.jumpCollisionEligible(true,0,0,0,true),"actual horizontal contact catches short blocked jumps");
+  check(Balance.failedJumpCollision(true,true,false,.02,.03,.04,true)&&!Balance.failedJumpCollision(true,true,true,.02,.03,.04,true)&&!Balance.failedJumpCollision(false,true,false,.2,.2,.2,true),"blocked jump collision, step-up and grounded controls");
+  check(Balance.failedJumpLanding(true,false,true,false,110,100,0,64,64,false),"failed jump stumble on blocked landing");
+  check(!Balance.failedJumpLanding(false,false,true,false,110,100,0,64,64,false),"failed jump toggle respected");
+  check(!Balance.failedJumpLanding(true,false,true,true,110,100,0,64,64,false),"normal ground step excluded");
+  check(!Balance.failedJumpLanding(true,false,true,false,110,100,0,65,64,false),"successful raised landing excluded");
+  check(!Balance.failedJumpLanding(true,false,true,false,110,100,101,64,64,false),"recent fall cooldown respected");
+  check(!Balance.failedJumpLanding(true,false,true,false,110,100,0,64,64,true),"sneaking excluded");
   var savedRules=Rules.snapshot();
   try{
    Rules.apply(baseline);
-   check(!Balance.fallReasonEnabled("slope")&&!Balance.fallReasonEnabled("jump"),"disabled downhill and failed jump falls");
+   check(!Balance.fallReasonEnabled("slope")&&!Balance.fallReasonEnabled("edge")&&Balance.fallReasonEnabled("jump"),"slope/edge knockdowns disabled; failed jump stumbling enabled");
    check(Rules.on("physical_falls")&&Rules.on("heavy_landing")&&Balance.fallReasonEnabled("landing")&&Balance.fallReasonEnabled("collision"),"unrelated fall and impact mechanics retained");
-   var diagnostic=new java.util.LinkedHashMap<>(baseline);diagnostic.put("downhill_falls","true");diagnostic.put("failed_jump_falls","true");Rules.apply(diagnostic);
-   check(Balance.fallReasonEnabled("slope")&&Balance.fallReasonEnabled("jump"),"diagnostic reenable only");
+   var diagnostic=new java.util.LinkedHashMap<>(baseline);diagnostic.put("downhill_falls","true");diagnostic.put("unstable_footing","true");diagnostic.put("rolling_descent","true");diagnostic.put("failed_jump_falls","false");Rules.apply(diagnostic);
+   check(!Balance.fallReasonEnabled("slope")&&!Balance.fallReasonEnabled("edge")&&!Rules.on("downhill_falls")&&!Rules.on("unstable_footing")&&!Rules.on("rolling_descent")&&!Balance.fallReasonEnabled("jump"),"cliff and prone roll-down remain hard-disabled; jump diagnostic override is isolated");
   }finally{Rules.apply(savedRules);}
   for(String family:Rules.tuningKeys())check(Double.parseDouble(baseline.get("strength."+family))==1,"realism intensity "+family);
-  for(String retired:new String[]{"light","hardcore","custom"}){
+  for(String retired:new String[]{"light","normal","realistic","hardcore","custom"}){
    boolean rejected=false;try{Rules.preset(retired);}catch(IllegalArgumentException ex){rejected=true;}
    check(rejected,"retired profile "+retired);
   }
@@ -71,6 +84,7 @@ public final class ReleaseChecks {
  }
  public static void verifyWorld(net.minecraft.server.level.ServerLevel l){
   AnimationChecks.verifyWorld(l);
+  PolarClimateAudit.verify(l);
   PhysicalMaterialChecks.verifyLoaded(l);
   ExcavationChecks.verify(l);
   HealChecks.verify(l);

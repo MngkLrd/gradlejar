@@ -1,4 +1,5 @@
 package dev.minemods.worldlogic.client;
+import net.neoforged.fml.ModList;
 import dev.minemods.worldlogic.TabLayout;
 import dev.minemods.worldlogic.client.compat.NativePeerViews;
 import net.neoforged.bus.api.EventPriority;
@@ -117,6 +118,8 @@ public final class TabRail {
    }
    safe=inv.getMenu().getCarried().isEmpty()&&x+TabLayout.SIZE<=screen.width;
   }
+  boolean jeiInventoryPane=ModList.get().isLoaded("jei")&&(screen instanceof InventoryScreen||NativePeerViews.anatomy(screen));
+  safe=TabLayout.rightRailAllowed(safe,GuideJeiLookup.ingredientListDisplayed(),jeiInventoryPane);
   int rows=safe?TabLayout.capacity(available):0,size=TabLayout.pageSize(rail.tabs.size(),rows);
   rail.page=TabLayout.clampPage(rail.page,rail.tabs.size(),size);
   boolean paged=size>0&&rail.tabs.size()>size;
@@ -132,7 +135,7 @@ public final class TabRail {
  }
  /** Used by legacy entry points: retain them if the shared rail cannot fit. */
  public static boolean replacesLegacy(Screen screen,String namespace){
-  if(!WorldLogicTabs.hasNativeView(namespace)||!(screen instanceof InventoryScreen inv)||NativePeerViews.anatomy(screen))return false;
+  if(ModList.get().isLoaded("jei")||GuideJeiLookup.ingredientListDisplayed()||!WorldLogicTabs.hasNativeView(namespace)||!(screen instanceof InventoryScreen inv)||NativePeerViews.anatomy(screen))return false;
   int right=inv.getGuiLeft()+inv.getXSize(),x=right+4;
   var player=Minecraft.getInstance().player;
   if(player!=null&&!player.getActiveEffects().isEmpty())x=right+(screen.width-right>=124?124:36);
@@ -154,7 +157,8 @@ public final class TabRail {
  // Trauma deliberately omits InventoryScreen.render() when anatomy is open.
  // Draw and dispatch only our rail here, leaving every anatomy/treatment control intact.
  @SubscribeEvent public static void anatomyRender(ScreenEvent.Render.Post e){
-  if(!NativePeerViews.anatomy(e.getScreen()))return;
+  // JEI owns the ingredient pane; never draw Core's manual rail over it.
+  if(ModList.get().isLoaded("jei")||GuideJeiLookup.ingredientListDisplayed()||!NativePeerViews.anatomy(e.getScreen()))return;
   var rail=RAILS.get(e.getScreen());if(rail==null)return;
   var all=new ArrayList<IconButton>(rail.tabs);all.add(rail.prev);all.add(rail.next);
   for(var b:all)if(b.visible)b.render(e.getGuiGraphics(),e.getMouseX(),e.getMouseY(),e.getPartialTick());
@@ -163,7 +167,7 @@ public final class TabRail {
   }
  }
  @SubscribeEvent(priority=EventPriority.HIGHEST) public static void anatomyClick(ScreenEvent.MouseButtonPressed.Pre e){
-  if(!NativePeerViews.anatomy(e.getScreen())||e.getButton()!=0)return;
+  if(ModList.get().isLoaded("jei")||GuideJeiLookup.ingredientListDisplayed()||!NativePeerViews.anatomy(e.getScreen())||e.getButton()!=0)return;
   var rail=RAILS.get(e.getScreen());if(rail==null)return;
   var all=new ArrayList<IconButton>(rail.tabs);all.add(rail.prev);all.add(rail.next);
   for(var b:all)if(b.visible&&b.isMouseOver(e.getMouseX(),e.getMouseY())){
