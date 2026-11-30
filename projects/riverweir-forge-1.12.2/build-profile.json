@@ -3,7 +3,7 @@
   "version": "0.4.4",
   "minecraft": "1.12.2",
   "loader": "forge",
-  "java": 8,
+  "java": "8",
   "gradle": "4.10.3",
   "jar_glob": "riverweir-forge-mc1.12.2-0.4.4.jar",
   "minimum_loader_version": "14.23.5.2838",
