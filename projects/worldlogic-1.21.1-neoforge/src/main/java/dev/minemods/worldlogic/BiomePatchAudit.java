@@ -10,9 +10,9 @@ final class BiomePatchAudit{
  private static Point at(ServerLevel l,int qx,int qz){
   int x=qx*4+2,z=qz*4+2;
   var c=l.getChunkSource().getChunkNow(x>>4,z>>4);if(c==null)return null;
-  int h=c.getHeight(Heightmap.Types.OCEAN_FLOOR,x&15,z&15);
-  var id=c.getNoiseBiome(qx,Math.max(h,l.getSeaLevel()-1)>>2,qz).unwrapKey().orElseThrow().location().getPath();
-  return new Point(id,RegionalBiomeEdges.rank(id),h);
+  int firstFree=WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR,x&15,z&15);
+  var id=c.getNoiseBiome(qx,Math.max(firstFree,l.getSeaLevel()-1)>>2,qz).unwrapKey().orElseThrow().location().getPath();
+  return new Point(id,RegionalBiomeEdges.rank(id),firstFree);
  }
  static String audit(ServerLevel l,BlockPos origin){
   int qx=(origin.getX()>>4)*4,qz=(origin.getZ()>>4)*4,land=0,links=0,extreme=0,isolated=0,same=0;

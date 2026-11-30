@@ -37,9 +37,9 @@ final class CoastSurvey {
   int deep=0,cross=0;int[] riverY=new int[256];Arrays.fill(riverY,Integer.MIN_VALUE);
   List<String> examples=new ArrayList<>();
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
-   int wx=x0+x,wz=z0+z,h=c.getHeight(Heightmap.Types.OCEAN_FLOOR,x,z);
+   int wx=x0+x,wz=z0+z,h=WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR,x,z);
    boolean water=wet(c,wx,wz,sea);
-   int top=c.getHeight(Heightmap.Types.WORLD_SURFACE,x,z);
+   int top=WorldgenHeight.firstFreeY(c,Heightmap.Types.WORLD_SURFACE,x,z);
    var p=new BlockPos(wx,Math.max(sea-1,h+1),wz);
    var actual=l.getBiome(p);
    var flight=l.getBiome(new BlockPos(wx,Math.min(l.getMaxBuildHeight()-1,Math.max(96,h+12)),wz));
@@ -56,7 +56,7 @@ final class CoastSurvey {
   }
   for(int x=0;x<4;x++)for(int z=0;z<4;z++){
    boolean any=false;for(int dx=0;dx<4;dx++)for(int dz=0;dz<4;dz++)if(wet(c,x0+x*4+dx,z0+z*4+dz,sea))any=true;
-   int h=c.getHeight(Heightmap.Types.OCEAN_FLOOR,x*4+2,z*4+2);
+   int h=WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR,x*4+2,z*4+2);
    if(!any&&ocean(c.getNoiseBiome((x0+x*4)>>2,Math.max(sea-1,h+1)>>2,(z0+z*4)>>2)))dryQuart++;
   }
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){

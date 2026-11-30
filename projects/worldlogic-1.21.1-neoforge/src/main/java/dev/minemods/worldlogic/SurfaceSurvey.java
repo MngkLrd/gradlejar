@@ -17,7 +17,7 @@ final class SurfaceSurvey{
   int x0=c.getPos().getMinBlockX(),z0=c.getPos().getMinBlockZ();
   var data=new StringJoiner(";");var p=new BlockPos.MutableBlockPos();
   for(int x=0;x<16;x+=2)for(int z=0;z<16;z+=2){
-   int wx=x0+x,wz=z0+z,top=c.getHeight(Heightmap.Types.WORLD_SURFACE,x,z),floor=c.getHeight(Heightmap.Types.OCEAN_FLOOR,x,z);
+   int wx=x0+x,wz=z0+z,top=WorldgenHeight.firstFreeY(c,Heightmap.Types.WORLD_SURFACE,x,z),floor=WorldgenHeight.firstFreeY(c,Heightmap.Types.OCEAN_FLOOR,x,z);
    boolean water=false;int waterY=Integer.MIN_VALUE;
    for(int y=top;y>=Math.max(c.getMinBuildHeight(),floor-2);y--){
     if(c.getFluidState(p.set(wx,y,wz)).is(FluidTags.WATER)){water=true;waterY=y;break;}

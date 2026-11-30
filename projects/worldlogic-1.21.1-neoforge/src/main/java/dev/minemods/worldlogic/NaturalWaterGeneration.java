@@ -42,7 +42,7 @@ public final class NaturalWaterGeneration{
   var p=new BlockPos.MutableBlockPos();
   var kinds=new WaterKind[256];
   int[] floors=new int[256];
-  for(int x=0;x<16;x++)for(int z=0;z<16;z++)floors[x*16+z]=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
+  for(int x=0;x<16;x++)for(int z=0;z<16;z++)floors[x*16+z]=WorldgenHeight.firstFreeY(chunk,Heightmap.Types.OCEAN_FLOOR_WG,x,z);
   for(int i=0;i<chunk.getSections().length;i++){
    var section=chunk.getSections()[i];
    if(!section.maybeHas(s->s.is(Blocks.WATER)))continue;
@@ -55,7 +55,7 @@ public final class NaturalWaterGeneration{
     else{
      kind=kinds[index];
      if(kind==null){
-      int sy=Math.min(chunk.getMaxBuildHeight()-1,Math.max(chunk.getMinBuildHeight(),Math.max(y,chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG,x,z)-1)));
+      int sy=Math.min(chunk.getMaxBuildHeight()-1,Math.max(chunk.getMinBuildHeight(),Math.max(y,WorldgenHeight.firstFreeY(chunk,Heightmap.Types.WORLD_SURFACE_WG,x,z)-1)));
       var biome=fixtureBiome!=null?fixtureBiome:chunk.getNoiseBiome((x0+x)>>2,sy>>2,(z0+z)>>2);
       var bed=chunk.getBlockState(p.set(x0+x,Math.max(chunk.getMinBuildHeight(),Math.min(y-1,floor)),z0+z));
       var samplePos=new BlockPos(x0+x,sy,z0+z);

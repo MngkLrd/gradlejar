@@ -38,17 +38,17 @@ public final class GeologyGeneration {
   var districts=GeologyModel.around(seed,x0+8,z0+8);
   var pos=new BlockPos.MutableBlockPos();
   for(int x=x0;x<x0+16;x++)for(int z=z0;z<z0+16;z++){
-   int surface=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x&15,z&15);
+   int firstFree=WorldgenHeight.firstFreeY(chunk,Heightmap.Types.OCEAN_FLOOR_WG,x&15,z&15);
    var province=GeologyModel.province(seed,x,z);
-   int top=surface-6;
+   int top=firstFree-6;
    int fold=(int)(6*Math.sin(x*.018)+5*Math.cos(z*.016));
    RockContent.stratify(chunk,x,z,top,province,fold);
    for(var d:districts)for(var c:d.caves()){
     if(Math.abs(x-c.x())>96||Math.abs(z-c.z())>96)continue;
-    int low=Math.max(chunk.getMinBuildHeight()+8,c.minY()),high=Math.min(chunk.getMaxBuildHeight()-1,c.shaft()&&Math.hypot(x-c.x(),z-c.z())<10?Math.max(c.maxY(),c.shaftTop(surface)):c.maxY());
+    int low=Math.max(chunk.getMinBuildHeight()+8,c.minY()),high=Math.min(chunk.getMaxBuildHeight()-1,c.shaft()&&Math.hypot(x-c.x(),z-c.z())<10?Math.max(c.maxY(),c.shaftTop(firstFree)):c.maxY());
     for(int y=low;y<=high;y++){
      boolean shaft=c.shaftAt(x,y,z,surface);
-     if(!shaft&&(y>surface-5||c.score(x,y,z)>1))continue;
+     if(!shaft&&(y>firstFree-5||c.score(x,y,z)>1))continue;
      pos.set(x,y,z);var s=chunk.getBlockState(pos);
      if(!(shaft?shaftRock(s):rock(s)))continue;
      var next=y<=c.waterY()?Blocks.WATER.defaultBlockState():Blocks.CAVE_AIR.defaultBlockState();
@@ -71,9 +71,9 @@ public final class GeologyGeneration {
   int minX=Math.max(x0,(int)Math.floor(o.x()-reach)),maxX=Math.min(x0+15,(int)Math.ceil(o.x()+reach));
   int minZ=Math.max(z0,(int)Math.floor(o.z()-reach)),maxZ=Math.min(z0+15,(int)Math.ceil(o.z()+reach));
   for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++){
-   int surface=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x&15,z&15);
-   int shift=relative?surface:0;
-   int low=Math.max(chunk.getMinBuildHeight()+8,o.minY()+shift),high=Math.min(surface-4,Math.min(chunk.getMaxBuildHeight()-1,o.maxY()+shift));
+   int firstFree=WorldgenHeight.firstFreeY(chunk,Heightmap.Types.OCEAN_FLOOR_WG,x&15,z&15);
+   int shift=relative?firstFree:0;
+   int low=Math.max(chunk.getMinBuildHeight()+8,o.minY()+shift),high=Math.min(firstFree-4,Math.min(chunk.getMaxBuildHeight()-1,o.maxY()+shift));
    for(int y=low;y<=high;y++){
     if(!o.contains(x,y-shift,z))continue;
     pos.set(x,y,z);var s=chunk.getBlockState(pos);
