@@ -16,6 +16,13 @@ import zipfile
 from pathlib import Path
 from .common import REGISTRY, ROOT, require, sha256, safe_path
 
+
+def _runtime_environment():
+    """Do not expose the short-lived artifact token to installers or mod code."""
+    env=os.environ.copy()
+    env.pop("GITHUB_TOKEN",None)
+    return env
+
 class _StripAuthorizationOnCrossHostRedirect(urllib.request.HTTPRedirectHandler):
     """Never forward the Actions token to GitHub's signed external artifact URL."""
     def redirect_request(self,req,fp,code,msg,headers,newurl):
@@ -158,7 +165,7 @@ def install(p,q,root,log):
         repo="https://maven.neoforged.net/releases"
     installer=download(f"{repo}/{group}/{coord}/{artifact}-{coord}-installer.jar",root/"installer.jar")
     with (log/"installer.log").open("w") as out:
-        subprocess.run(["java","-jar",str(installer),"--installServer"],cwd=root,stdout=out,stderr=subprocess.STDOUT,check=True,timeout=420)
+        subprocess.run(["java","-jar",str(installer),"--installServer"],cwd=root,stdout=out,stderr=subprocess.STDOUT,check=True,timeout=420,env=_runtime_environment())
     # The official installer writes run.sh and its version-specific argument file.
     args=root/"libraries"/group/coord/"unix_args.txt"
     if args.is_file(): return ["java","-Xmx2G","@"+str(args.relative_to(root)),"nogui"]
@@ -300,6 +307,8 @@ def run(p,q,jar,work,report,*,extra_jars=(),scenarios=None,after_suites=None,dia
     report["installed_jars"]=installed
     if dependency_provenance:
         report["dependency_provenance"]=dependency_provenance
+    # The token is needed only for artifact retrieval, never by loader/mod/player subprocesses.
+    os.environ.pop("GITHUB_TOKEN",None)
     password=secrets.token_hex(18); port=free_port(); rport=free_port()
     while port==rport: rport=free_port()
     (root/"eula.txt").write_text("eula=true\n")
@@ -311,7 +320,7 @@ def run(p,q,jar,work,report,*,extra_jars=(),scenarios=None,after_suites=None,dia
     log=logs/"server.log"
     conn=None
     with log.open("w") as out:
-        proc=subprocess.Popen(cmd,cwd=root,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+        proc=subprocess.Popen(cmd,cwd=root,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,start_new_session=True,env=_runtime_environment())
         try:
             deadline=time.monotonic()+240
             while time.monotonic()<deadline:
