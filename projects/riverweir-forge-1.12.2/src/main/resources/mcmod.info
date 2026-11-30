@@ -5,6 +5,7 @@
     "description": "Buildable river fishing weirs with tiered nets, maintenance, bait and storage.",
     "version": "${version}",
     "mcversion": "${mcversion}",
+    "license": "All Rights Reserved",
     "url": "",
     "updateUrl": "",
     "authorList": ["MineMods"],

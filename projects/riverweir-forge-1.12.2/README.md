@@ -8,6 +8,9 @@ This module is the Forge 1.12.2 target; the companion NeoForge 1.21.1 target liv
 
 ## Required environment
 
+- MCP mappings: `stable_39`
+- License metadata: All Rights Reserved
+
 - Minecraft 1.12.2
 - Forge 14.23.5.2838 (build and QA baseline)
 - TerraFirmaCraft 1.7.23.181 or newer 1.12.2 release
@@ -34,7 +37,7 @@ The net mesh uses separate tier block variants because 1.12.2 block metadata can
 
 ## Build
 
-Open this folder in IntelliJ IDEA with a Java 17 JDK, or run:
+Open this folder in IntelliJ IDEA with a Java 8 JDK, or run:
 
 ```bash
 gradle build
