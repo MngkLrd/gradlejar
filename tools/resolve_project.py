@@ -11,6 +11,15 @@ GRADLE = re.compile(r"^[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
 MINECRAFT = re.compile(r"^[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
 
 
+def validate_toolchain(p):
+    java = p["java"]
+    if java in ("17", "21", "25"):
+        return
+    if java == "8" and p["minecraft"] == "1.12.2" and p["loader"] == "forge" and p["gradle"] == "4.10.3":
+        return
+    raise ValueError("Java 8 is supported only for Minecraft 1.12.2 Forge with Gradle 4.10.3; other projects must use Java 17, 21, or 25")
+
+
 def read_profile(relative):
     if relative != "." and (".." in relative or not re.fullmatch(r"projects/[a-z][a-z0-9_.-]{0,60}", relative)):
         raise ValueError("Project must be '.' or 'projects/<slug>'")
@@ -38,8 +47,6 @@ def read_profile(relative):
         raise ValueError("Invalid Minecraft version")
     if p["loader"] not in ("neoforge", "forge", "fabric"):
         raise ValueError("Loader must be neoforge, forge, or fabric")
-    if p["java"] not in ("17", "21", "25"):
-        raise ValueError("Java must be 17, 21, or 25")
     if not GRADLE.fullmatch(p["gradle"]):
         raise ValueError("Invalid Gradle version")
     glob = p["jar_glob"]
@@ -47,6 +54,7 @@ def read_profile(relative):
         raise ValueError("Unsafe jar_glob; only file names/wildcards within build/libs are allowed")
     if not glob.endswith(".jar"):
         raise ValueError("jar_glob must end with .jar")
+    validate_toolchain(p)
     p["project_dir"] = relative
     return p
 

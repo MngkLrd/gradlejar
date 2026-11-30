@@ -113,6 +113,11 @@ def pr_range(root, payload):
     parents = git(root, "rev-list", "--parents", "-n", "1", "HEAD").split()
     if len(parents) == 3 and parents[1:] == [base, head]:
         return base, "HEAD"
+    if len(parents) == 3 and parents[2] == head:
+        # The PR merge ref may have been refreshed after the event payload's
+        # base SHA. Compare the event's exact base/head range, not the newer
+        # synthetic merge tree.
+        return git(root, "merge-base", base, head).strip(), head
     if parents and parents[0] == head:
         # Non-default full checkout: use merge-base, never compare unrelated
         # changes on the target branch. A shallow checkout can fail explicitly.
