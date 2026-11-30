@@ -19,7 +19,8 @@ permissions:
   contents: read
 concurrency:
   group: sleepdebt-visual-capture-${{ github.ref }}
-  cancel-in-progress: true
+  # The showcase is a long-running real-client capture; newer pushes must not cancel it.
+  cancel-in-progress: false
 jobs:
   dev-client:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
