@@ -58,7 +58,7 @@ processResources {
         fileTree(outputDir).matching { include '**/*.png.b64' }.each { source ->
             def targetName = source.name.substring(0, source.name.length() - 4)
             def target = new File(source.parentFile, targetName)
-            target.bytes = java.util.Base64.getDecoder().decode(source.text.trim())
+            target.bytes = java.util.Base64.getDecoder().decode(source.text.replaceAll('\\s+', ''))
             source.delete()
         }
     }
