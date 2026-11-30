@@ -12,6 +12,9 @@
     "credits": "MineMods",
     "logoFile": "",
     "screenshots": [],
-    "dependencies": ["forge", "tfc"]
+    "dependencies": [
+      "required-after:forge@[14.23.5.2838,)",
+      "required-after:tfc@[1.7.23.181,)"
+    ]
   }
 ]
