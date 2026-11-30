@@ -74,9 +74,8 @@ class Showcase:
             current = run(["xdotool", "getwindowgeometry", "--shell", self.wid], check=False)
             vals = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(\d+)$", current.stdout, re.M))
             if vals and int(vals.get("WIDTH", "0")) >= 640 and int(vals.get("HEIGHT", "0")) >= 360:
-                self.width, self.height = int(vals["WIDTH"]), int(vals["HEIGHT"])
-                self.gui_w = round(self.width / self.scale)
-                self.gui_h = round(self.height / self.scale)
+                # Keep framebuffer dimensions learned from capture_temp().
+                # X11 window geometry can be logical-size on HiDPI runners.
                 return True
 
         display = run(["xdotool", "getdisplaygeometry"], check=False)
@@ -209,6 +208,9 @@ class Showcase:
         wx, wy, ww, wh = self.window_bounds()
         px = wx + round(float(x) * ww / max(1, self.width))
         py = wy + round(float(y) * wh / max(1, self.height))
+        self.say(f"Pointer screenshot=({int(x)},{int(y)}) framebuffer={self.width}x{self.height} "
+                 f"window=({wx},{wy},{ww},{wh}) root=({px},{py})")
+        run(["xdotool", "windowfocus", "--sync", self.wid], check=False)
         run(["xdotool", "mousemove", "--sync", str(px), str(py)])
 
     def click(self, x, y, button=1):
