@@ -32,13 +32,13 @@ The net mesh uses separate tier block variants because 1.12.2 block metadata can
 
 Open this folder in IntelliJ IDEA with a Java 8 JDK, or run:
 
-\`\`\`bash
+```bash
 gradle build
-\`\`\`
+```
 
 Expected output:
 
-\`build/libs/riverweir-forge-mc1.12.2-0.4.4.jar\`
+`build/libs/riverweir-forge-mc1.12.2-0.4.4.jar`
 
 ## Resource textures
 
