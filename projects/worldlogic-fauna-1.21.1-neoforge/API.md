@@ -1,7 +1,7 @@
 # Fauna species content API v1 revision 7
 FaunaContent.KEY exposes immutable species, ecology and behavior declarations through typed Core discovery. `FaunaSpecies.all()/find(id)`, `FaunaEcologyPresets.all()/find(id)`, `FaunaBehaviorPresets.all()/find(id)` are the same authoritative addon configuration. Width/height are blocks, health/attack Minecraft points, speed vanilla movement attribute, follow range/territory/perception blocks, thermal [-1,1], moisture [0,1], lifecycle game days. Core groupLimit is local reproduction capacity, not literal group size.
 Requires `worldlogic:fauna_ecology` v1 rev3 and `worldlogic:animations` v1 rev0. CoreFaunaBridge registers species, lifecycle and behavior in common setup. Core is authoritative for age, sex, needs, trust, fatigue, pregnancy, parent identity, population and behavior. Fauna uses derived synchronized sex (no persistence of this flag) and existing stage presentation cache. Clients do not query or simulate Core. Core snapshot/individual/behavior/habitat/population are authoritative.
-Development candidate. The previous Fauna 0.1.1 candidate compiled against the verified Core 1.5.8 artifact and passed dedicated-server QA-4. The 0.1.2 spawn and saiga geometry changes require a fresh build/server QA. Real client rendering remains pending.
+Development candidate. Fauna 0.1.2 compiled against the verified Core 1.5.8 artifact and passed dedicated-server QA-4 in workflow run 46376229228. Vanilla habitat/tag parity, eye texture, baked geometry and motion contracts passed. Real client rendering remains pending.
 
 `FaunaInteractionPresets` is exposed through FaunaContent and registered in Core `registerInteractions`. No duplicate social state. Runtime fixture checks actual `interactions` profile.
 
