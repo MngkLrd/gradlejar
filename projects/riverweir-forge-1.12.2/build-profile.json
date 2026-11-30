@@ -3,17 +3,17 @@
   "version": "0.4.4",
   "minecraft": "1.12.2",
   "loader": "forge",
-  "java": "17",
-  "gradle": "9.7.0",
+  "java": "8",
+  "gradle": "4.10.3",
   "jar_glob": "riverweir-forge-mc1.12.2-0.4.4.jar",
   "minimum_loader_version": "14.23.5.2838",
-  "compile_loader_version": "14.23.5.2847",
+  "compile_loader_version": "14.23.5.2838",
   "required_mod_dependencies": [
     "tfc"
   ],
   "qa": {
     "mode": "server",
-    "loader_version": "14.23.5.2847",
+    "loader_version": "14.23.5.2838",
     "release_targets": [
       "forge-mc1.12.2",
       "neoforge-mc1.21.1"
