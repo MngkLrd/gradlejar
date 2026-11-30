@@ -1,11 +1,9 @@
-# FieldKit Compact HUD — Minecraft 26.3
+# FieldKit — Minecraft 26.3
 
-**Port of FieldKit 1.2.2.** NeoForge **26.3.0.90**, Minecraft **26.3**, Java **25**, ModDevGradle **2.0.148**.
+FieldKit 1.2.2 for Minecraft 26.3 / NeoForge 26.3.0.101 / Java 25.
 
-Keybindings: **H** toggle HUD, **V** compact mode, **B** waypoint under crosshair, **N** clear waypoint.
+Keybindings: H toggles the HUD, V switches compact mode, B sets a waypoint under the crosshair (or at the player), and N clears the waypoint.
 
-Changes from 1.21.1: SDL scancodes instead of GLFW keys; `Identifier` instead of `ResourceLocation`; modern GuiGraphicsExtractor render submission and Matrix3x2fStack transformations. 
+The HUD shows coordinates, facing, world time, the block/entity under the crosshair, waypoint distance and direction. HUD visibility and compact mode are saved in `config/fieldkit.properties`; waypoints last for the current connection.
 
-This is an independent Gradle project. From this folder: `gradle clean build`. Expected output: `build/libs/fieldkit-1.2.2.jar`.
-
-Automated GitHub Actions builds use official Minecraft and NeoForge dependencies. A passing build does not prove client runtime/UI behavior, so test the JAR in Minecraft 26.3 before public release.
+Build: `gradle clean build`. Expected JAR: `build/libs/fieldkit-neoforge-mc26.3-1.2.2.jar`.
