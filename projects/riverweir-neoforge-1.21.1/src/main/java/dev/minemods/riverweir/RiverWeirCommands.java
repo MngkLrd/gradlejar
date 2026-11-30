@@ -49,7 +49,11 @@ public final class RiverWeirCommands {
             return fail(source, "RIVERWEIR_QA_REGISTRY_FAIL", "weir_post block registration mismatch");
         if (BuiltInRegistries.BLOCK.getKey(RiverWeirMod.NET.get()).equals(ResourceLocation.fromNamespaceAndPath(RiverWeirMod.ID, "weir_net")) == false)
             return fail(source, "RIVERWEIR_QA_REGISTRY_FAIL", "weir_net block registration mismatch");
-        if (!ResourceLocation.fromNamespaceAndPath(RiverWeirMod.ID, "weir_post").equals(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(RiverWeirMod.POST_BE.get())))\n            return fail(source, "RIVERWEIR_QA_REGISTRY_FAIL", "weir_post block entity registration mismatch");\n        if (!ResourceLocation.fromNamespaceAndPath(RiverWeirMod.ID, "weir").equals(BuiltInRegistries.MENU.getKey(RiverWeirMod.WEIR_MENU.get())))\n            return fail(source, "RIVERWEIR_QA_REGISTRY_FAIL", "weir menu registration mismatch");\n        if (!has(RiverWeirMod.ID, "net_roll") || !has(RiverWeirMod.ID, "bronze_net_roll")
+        if (!ResourceLocation.fromNamespaceAndPath(RiverWeirMod.ID, "weir_post").equals(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(RiverWeirMod.POST_BE.get())))
+            return fail(source, "RIVERWEIR_QA_REGISTRY_FAIL", "weir_post block entity registration mismatch");
+        if (!ResourceLocation.fromNamespaceAndPath(RiverWeirMod.ID, "weir").equals(BuiltInRegistries.MENU.getKey(RiverWeirMod.WEIR_MENU.get())))
+            return fail(source, "RIVERWEIR_QA_REGISTRY_FAIL", "weir menu registration mismatch");
+        if (!has(RiverWeirMod.ID, "net_roll") || !has(RiverWeirMod.ID, "bronze_net_roll")
             || !has(RiverWeirMod.ID, "iron_net_roll") || !has(RiverWeirMod.ID, "net_twine")
             || !BuiltInRegistries.FLUID.containsKey(ResourceLocation.fromNamespaceAndPath("tfc", "river_water"))
             || !has("tfc", "food/cod")
