@@ -1,11 +1,10 @@
 buildscript {
     repositories {
-        maven { url = 'https://jitpack.io' }
         maven { url = 'https://maven.minecraftforge.net' }
         mavenCentral()
     }
     dependencies {
-        classpath('com.github.LuxinfineTeam:ForgeGradle-2_3:8c0cf2798c2fa89c27a43d6eba388617aa313187')
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3.4'
     }
 }
 
@@ -14,21 +13,16 @@ apply plugin: 'java'
 
 version = project.hasProperty('mod_version') ? project.property('mod_version') : '0.4.4'
 group = 'dev.minemods.riverweir'
+archivesBaseName = 'riverweir-forge-mc1.12.2'
 
-base {
-    archivesName = 'riverweir-forge-mc1.12.2'
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-}
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
 
 minecraft {
-    version = '1.12.2-14.23.5.2847'
+    version = '1.12.2-14.23.5.2838'
     runDir = 'run'
     mappings = 'stable_39'
-    useDepAts = true
+    makeObfSourceJar = false
 }
 
 repositories {
@@ -38,8 +32,8 @@ repositories {
 }
 
 dependencies {
-    // No compile-time TFC classes are referenced. TFC is a mandatory runtime dependency,
-    // enforced by mcmod.info and the BuildHub server QA profile.
+    // TFC is a mandatory runtime dependency enforced by mcmod.info and server QA.
+    // No compile-time TFC classes are referenced by this port.
 }
 
 processResources {
@@ -55,7 +49,7 @@ processResources {
     }
 
     doLast {
-        def outputDir = destinationDirectory.get().asFile
+        def outputDir = destinationDir
         fileTree(outputDir).matching { include '**/*.png.b64' }.each { source ->
             def targetName = source.name.substring(0, source.name.length() - 4)
             def target = new File(source.parentFile, targetName)
@@ -65,9 +59,8 @@ processResources {
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
+compileJava {
     options.encoding = 'UTF-8'
-    options.release = 8
 }
 
 jar {
