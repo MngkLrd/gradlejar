@@ -24,7 +24,10 @@
       ],
       "entrypoints": [
         "dev.minemods.culinary.api.CulinaryApi",
-        "dev.minemods.culinary.api.FoodComposition"
+        "dev.minemods.culinary.api.FoodComposition",
+        "dev.minemods.culinary.blockentity.CookingPotBlockEntity",
+        "dev.minemods.culinary.gameplay.CulinaryHeatSources",
+        "dev.minemods.culinary.item.SkilletItem"
       ],
       "documentation": "projects/worldlogic-culinary-1.21.1-neoforge/API.md",
       "source_paths": [
@@ -52,7 +55,7 @@
         },
         {
           "id": "station_cooking",
-          "kind": "gameplay",
+          "kind": "event",
           "entrypoint": "dev.minemods.culinary.blockentity.CookingPotBlockEntity",
           "semantics": "Server-authoritative cooking-pot loop with six ingredient slots, water units, heat-source requirement and provenance-bearing meal output."
         },
@@ -64,7 +67,7 @@
         },
         {
           "id": "portable_skillet",
-          "kind": "gameplay",
+          "kind": "command",
           "entrypoint": "dev.minemods.culinary.item.SkilletItem",
           "semantics": "Cook supported food on an existing heat source and preserve source-ingredient provenance."
         }
