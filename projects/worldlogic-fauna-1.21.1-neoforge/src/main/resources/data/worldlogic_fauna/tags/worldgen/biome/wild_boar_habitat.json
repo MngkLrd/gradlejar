@@ -4,6 +4,11 @@
     "worldlogic:temperate_deciduous_forest",
     "worldlogic:mixed_forest",
     "worldlogic:temperate_rainforest",
-    "worldlogic:mediterranean_scrub"
+    "worldlogic:mediterranean_scrub",
+    "minecraft:forest",
+    "minecraft:dark_forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:meadow"
   ]
 }
