@@ -132,7 +132,7 @@ public final class WildSpeciesEntity extends PathfinderMob {
         var id=BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
         var preset=FaunaEcologyPresets.find(id).orElse(null);
         var biome=level.getBiome(pos).unwrapKey().map(k->k.location().toString()).orElse("");
-        return preset!=null&&biome.startsWith("worldlogic:")&&preset.biomes().contains(biome)
+        return preset!=null&&FaunaEcologyPresets.allowsBiome(id,biome)
             &&level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),net.minecraft.core.Direction.UP)
             &&level.getFluidState(pos).isEmpty()&&level.getRawBrightness(pos,0)>8;
     }
