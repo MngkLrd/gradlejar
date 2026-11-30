@@ -60,6 +60,7 @@ public final class GeologyChecks {
   require(oreChunk.getBlockState(new BlockPos(oreChunk.getPos().getMinBlockX(),-256,oreChunk.getPos().getMinBlockZ())).is(Blocks.BEDROCK),"ore does not replace bedrock");
   org.slf4j.LoggerFactory.getLogger("WorldLogic").info("WORLDLOGIC_GEOLOGY_FIXTURE min={} max={} provinces={} ores={} ironBlocks={}",min,max,provinces.size(),types.size(),found);
   verifyVolcanicRaise(l,bounds);
+  BasinTerrain.verify(l);
  }
  private static void verifyVolcanicRaise(ServerLevel l,LevelHeightAccessor bounds){
   var chunk=surfaceFixture(l,bounds);
