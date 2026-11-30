@@ -57,9 +57,17 @@ tasks.register('eyeTextureTest', JavaExec) {
 }
 tasks.named('check') { dependsOn 'eyeTextureTest' }
 
+sourceSets {
+    clientContractTest {
+        java.srcDir 'src/clientContractTest/java'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
+    }
+}
+
 tasks.register('geometryContractTest', JavaExec) {
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
+    dependsOn tasks.named('clientContractTestClasses')
+    classpath = sourceSets.clientContractTest.runtimeClasspath
     mainClass = 'dev.minemods.worldlogic.fauna.client.FaunaGeometryContractTest'
 }
 tasks.named('check') { dependsOn 'geometryContractTest' }
