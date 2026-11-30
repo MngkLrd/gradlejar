@@ -121,7 +121,6 @@ public final class VolcanicTerrain{
   return hit.distance()<=clearance+hit.bank()+Math.abs(edge.bend());
  }
 
- static int surfaceFloor(ChunkAccess c,int x,int z){return c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z)-1;}
  static boolean raise(ChunkAccess c,int x,int z,int floor,int amount,int sea){
   if(amount<=0||amount>43||floor<sea+5||floor+amount>238||floor+amount>=c.getMaxBuildHeight())return false;
   var p=new BlockPos.MutableBlockPos();
@@ -139,7 +138,7 @@ public final class VolcanicTerrain{
   var v=at(gen,random,access,seed,x0,z0).orElse(null);
   if(v==null||v.distance(x0+8,z0+8)>v.radius*1.2+16)return;
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){
-   int wx=x0+x,wz=z0+z,floor=surfaceFloor(c,x,z);
+   int wx=x0+x,wz=z0+z,floor=c.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z);
    int amount=(int)Math.round(v.relief(wx,wz));
    raise(c,wx,wz,floor,amount,sea);
   }
