@@ -62,6 +62,33 @@ def shared_paths(p):
         require(re.fullmatch(r"shared/[a-z0-9_./-]+",path) and safe_path(ROOT,path).is_dir(),"Invalid shared source directory: "+path)
     return sorted(paths)
 
+def validate_dependency(item):
+    require(isinstance(item,dict) and re.fullmatch(r"[A-Za-z0-9_.-]+\.jar",item.get("name","")), "Bad dependency name")
+    require(re.fullmatch(r"[a-f0-9]{64}",item.get("sha256","")), "Dependencies must be SHA-256 pinned")
+    require(isinstance(item.get("url"),str) and item["url"].startswith("https://"),"Dependencies require HTTPS")
+    if "actions_artifact" not in item:
+        return
+    artifact=item["actions_artifact"]
+    require(isinstance(artifact,dict),"Invalid Actions artifact metadata")
+    artifact_id=artifact.get("id")
+    run_id=artifact.get("run_id")
+    head_sha=artifact.get("head_sha","")
+    artifact_name=artifact.get("name","")
+    repository=artifact.get("repository_full_name","")
+    require(type(artifact_id) is int and artifact_id>0,"Invalid Actions artifact ID")
+    require(type(run_id) is int and run_id>0,"Invalid Actions artifact run ID")
+    require(isinstance(head_sha,str) and re.fullmatch(r"[a-f0-9]{40}",head_sha) is not None,"Invalid Actions artifact head SHA")
+    require(isinstance(artifact_name,str) and re.fullmatch(r"[A-Za-z0-9_.-]+",artifact_name) is not None,"Invalid Actions artifact name")
+    require(isinstance(repository,str) and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repository) is not None,"Invalid Actions artifact repository")
+    expected_url=f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact_id}/zip"
+    require(item["url"]==expected_url,"Actions artifact URL does not match pinned artifact ID")
+    require(os.getenv("GITHUB_EVENT_NAME")=="pull_request",
+            "NOT-RELEASE Actions artifact dependencies are allowed only for pull_request diagnostics")
+    current_repository=os.getenv("GITHUB_REPOSITORY")
+    require(bool(current_repository) and current_repository.casefold()==repository.casefold(),
+            "Actions artifact repository must match the current Build Hub repository")
+
+
 def qa_config(p):
     shared_paths(p)
     require(not p.get("draft"), "Draft scaffold cannot be enrolled or released")
@@ -86,9 +113,7 @@ def qa_config(p):
         require(q["mode"]=="server" and (p["loader"],p["minecraft"]) in {("fabric","1.20.1"),("fabric","1.21.1"),("fabric","1.21.4")},"Unsupported player backend")
         require(safe_path(ROOT,q["player_scenario"]).is_file(),"Missing player scenario")
     for item in q.get("dependencies",[]):
-        require(isinstance(item,dict) and re.fullmatch(r"[A-Za-z0-9_.-]+\.jar",item.get("name","")), "Bad dependency name")
-        require(re.fullmatch(r"[a-f0-9]{64}",item.get("sha256","")), "Dependencies must be SHA-256 pinned")
-        require(item.get("url","").startswith("https://"),"Dependencies require HTTPS")
+        validate_dependency(item)
     return q
 
 def target(p):
