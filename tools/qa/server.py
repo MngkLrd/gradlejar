@@ -99,10 +99,16 @@ def install_dependency(dep,mods):
     require(metadata.get("id")==artifact_id,"Actions artifact ID mismatch")
     require(metadata.get("name")==artifact_name,"Actions artifact name mismatch")
     require(metadata.get("expired") is False,"Actions artifact is expired or unavailable")
+    require(metadata.get("archive_download_url")==dep["url"],"Actions artifact archive URL mismatch")
     workflow_run=metadata.get("workflow_run")
     require(isinstance(workflow_run,dict),"Actions artifact has no workflow-run provenance")
     require(workflow_run.get("id")==run_id,"Actions artifact workflow run ID mismatch")
     require(workflow_run.get("head_sha")==head_sha,"Actions artifact source commit mismatch")
+    repository_id=workflow_run.get("repository_id")
+    head_repository_id=workflow_run.get("head_repository_id")
+    require(type(repository_id) is int and repository_id>0,"Actions artifact repository ID missing")
+    require(head_repository_id==repository_id,
+            "Actions artifact must originate from the pinned repository, not a fork")
 
     archive_path=Path(mods)/("."+name+".artifact.zip")
     try:
