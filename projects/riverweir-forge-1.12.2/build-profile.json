@@ -6,14 +6,14 @@
   "java": "17",
   "gradle": "9.7.0",
   "jar_glob": "riverweir-forge-mc1.12.2-0.4.4.jar",
-  "minimum_loader_version": "14.23.5.2859",
-  "compile_loader_version": "14.23.5.2859",
+  "minimum_loader_version": "14.23.5.2838",
+  "compile_loader_version": "14.23.5.2847",
   "required_mod_dependencies": [
     "tfc"
   ],
   "qa": {
     "mode": "server",
-    "loader_version": "14.23.5.2859",
+    "loader_version": "14.23.5.2847",
     "release_targets": [
       "forge-mc1.12.2",
       "neoforge-mc1.21.1"
