@@ -5,6 +5,11 @@ on:
     branches:
       - worldlogic-fauna-core-rev0-compat
 
+# New candidate commits supersede the previous compile/server-check run on this branch.
+concurrency:
+  group: fauna-core-compat-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
