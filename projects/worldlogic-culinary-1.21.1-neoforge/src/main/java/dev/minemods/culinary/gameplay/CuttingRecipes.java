@@ -13,7 +13,7 @@ public final class CuttingRecipes {
         if (input.is(Items.COD) || input.is(Items.SALMON))
             return result(input.is(Items.COD) ? "cut_cod" : "cut_salmon", ModItems.FISH_CHUNKS.get());
         if (input.is(CulinaryTags.VEGETABLES)) return result("cut_vegetables", ModItems.CHOPPED_VEGETABLES.get());
-        if (input.is(CulinaryTags.MEATS)) return result("cut_meat", ModItems.MINCED_MEAT.get());
+        if (input.is(CulinaryTags.BASE_MEATS)) return result("cut_meat", ModItems.MINCED_MEAT.get());
         if (input.is(CulinaryTags.HERBS)) return result("cut_herbs", ModItems.CHOPPED_HERBS.get());
         if (input.is(CulinaryTags.FRUITS)) return result("cut_fruit", ModItems.FRUIT_PIECES.get());
         return Optional.empty();

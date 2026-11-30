@@ -9,6 +9,7 @@ public final class CulinaryTags {
     public static final TagKey<Item> FOOD_INGREDIENTS = tag("c:foods");
     public static final TagKey<Item> VEGETABLES = tag("c:foods/vegetables");
     public static final TagKey<Item> MEATS = tag("c:foods/meat");
+    public static final TagKey<Item> BASE_MEATS = tag("worldlogic_culinary:base_meats");
     public static final TagKey<Item> FISH = tag("c:foods/fish");
     public static final TagKey<Item> HERBS = tag("c:foods/herbs");
     public static final TagKey<Item> FRUITS = tag("c:foods/fruits");
