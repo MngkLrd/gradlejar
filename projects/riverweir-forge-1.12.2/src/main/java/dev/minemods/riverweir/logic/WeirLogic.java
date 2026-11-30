@@ -326,6 +326,46 @@ public final class WeirLogic {
             be.getPos().getX(), be.getPos().getY(), be.getPos().getZ());
     }
 
+    private static void setNetStateInternal(WorldServer world, BlockPos pos, IBlockState state) {
+        boolean previous = dismantling;
+        dismantling = true;
+        try {
+            world.setBlockState(pos, state, 3);
+        } finally {
+            dismantling = previous;
+        }
+    }
+
+    private static void restorePanelWater(WorldServer world, WeirPostTileEntity be, BlockPos pos) {
+        EnumFacing dir = direction(be.getPos(), be.other);
+        if (dir == null) return;
+        int col = Math.abs(pos.getX() - be.getPos().getX()) + Math.abs(pos.getZ() - be.getPos().getZ()) - 1;
+        int depth = be.netY - pos.getY();
+        if (col < 0 || col >= be.columnDepths.length || depth < 0 || depth >= be.depthAt(col)) return;
+        int index = be.waterIndex(col, depth);
+        int kind = index < be.waterKinds.length ? be.waterKinds[index] : 0;
+        int meta = index < be.waterMetas.length ? be.waterMetas[index] : 0;
+        Block restore = kind == 1 ? Block.REGISTRY.getObject(new ResourceLocation("tfc", "fresh_water")) : Blocks.WATER;
+        if (restore == null || restore == Blocks.AIR) restore = Blocks.WATER;
+        world.setBlockState(pos, restore.getStateFromMeta(meta), 3);
+    }
+
+    public static void onPanelBroken(WorldServer world, BlockPos pos, EnumFacing.Axis axis) {
+        if (!world.isAirBlock(pos)) return;
+        BlockPos post = findLinkedPost(world, pos, axis);
+        if (post == null) {
+            world.setBlockState(pos, Blocks.WATER.getDefaultState(), 3);
+            return;
+        }
+        WeirPostTileEntity be = master(world, post);
+        if (be == null) {
+            world.setBlockState(pos, Blocks.WATER.getDefaultState(), 3);
+            return;
+        }
+        restorePanelWater(world, be, pos);
+        damage(world, be, be.getTier().endurance);
+    }
+
     public static void tear(WorldServer world, BlockPos pos, EnumFacing.Axis axis) {
         BlockPos post = findLinkedPost(world, pos, axis);
         if (post == null) return;
@@ -347,7 +387,7 @@ public final class WeirLogic {
         WeirNetBlock old = (WeirNetBlock)state.getBlock();
         IBlockState next = netState(state.getValue(WeirNetBlock.AXIS), state.getValue(WeirNetBlock.STAGE),
             state.getValue(WeirNetBlock.EDGE), old.getTier(), caught);
-        if (state.getBlock() != next.getBlock()) world.setBlockState(pos, next, 3);
+        if (state.getBlock() != next.getBlock()) setNetStateInternal(world, pos, next);
     }
 
     public static void dismantle(WorldServer world, BlockPos pos) {
@@ -417,7 +457,7 @@ public final class WeirLogic {
                 boolean edge = isNet ? state.getValue(WeirNetBlock.EDGE) : (d == 0 || d == be.depthAt(col)-1);
                 boolean caught = be.catchMarker != null && be.catchMarker.equals(p);
                 IBlockState wanted = netState(dir.getAxis(), stage, edge, be.getTier(), caught);
-                if (!state.equals(wanted)) world.setBlockState(p, wanted, 3);
+                if (!state.equals(wanted)) setNetStateInternal(world, p, wanted);
             }
         }
     }
