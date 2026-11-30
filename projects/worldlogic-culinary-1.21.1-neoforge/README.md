@@ -13,7 +13,7 @@ WorldLogic food-preparation addon for Minecraft 1.21.1 / NeoForge 21.1.262. Requ
 
 ## Current foundation
 
-- Core capability `worldlogic_culinary:culinary_processing` v1 rev0.
+- Core capability `worldlogic:culinary_processing` v1 rev0.
 - Immutable food provenance with copied source ItemStacks and native data components.
 - Optional third-party cutting-provider contract; providers return pure previews and Culinary owns the eventual transaction.
 - Read-only processing descriptors published through Core's `worldlogic:field_processing`.

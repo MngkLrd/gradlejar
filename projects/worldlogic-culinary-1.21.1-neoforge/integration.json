@@ -11,7 +11,7 @@
   },
   "provides": [
     {
-      "id": "worldlogic_culinary:culinary_processing",
+      "id": "worldlogic:culinary_processing",
       "version": 1,
       "revision": 0,
       "domains": [

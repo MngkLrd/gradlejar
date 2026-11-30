@@ -22,7 +22,7 @@ public final class CulinaryApi {
     public static final int API_VERSION = 1;
     public static final int API_REVISION = 0;
     public static final WorldLogicCapabilities.Key<Catalog> CAPABILITY =
-            new WorldLogicCapabilities.Key<>(WorldLogicCulinary.id("culinary_processing"), API_VERSION, Catalog.class);
+            new WorldLogicCapabilities.Key<>(ResourceLocation.fromNamespaceAndPath("worldlogic", "culinary_processing"), API_VERSION, Catalog.class);
 
     private static final Logger LOGGER = LoggerFactory.getLogger("WorldLogicCulinary");
     private static final Map<ResourceLocation, CuttingProvider> PROVIDERS = new ConcurrentHashMap<>();

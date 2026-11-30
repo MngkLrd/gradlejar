@@ -2,7 +2,7 @@
 
 Target: Minecraft 1.21.1 / NeoForge. API v1 revision 0.
 
-Capability: `worldlogic_culinary:culinary_processing`.
+Capability: `worldlogic:culinary_processing`.
 
 ## Food provenance
 
