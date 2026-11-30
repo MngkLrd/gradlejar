@@ -61,8 +61,9 @@ def download(url,path,expected=None,headers=None):
     request_headers={"User-Agent":"MineMods-QA/2.0"}
     if headers:
         parsed_url=urllib.parse.urlsplit(url)
-        require(parsed_url.scheme=="https" and parsed_url.netloc.lower()=="api.github.com",
-                "Authenticated downloads are restricted to the GitHub API")
+        require(parsed_url.scheme=="https" and parsed_url.netloc.lower()=="api.github.com" and
+                re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/artifacts/[0-9]+/zip",parsed_url.path) is not None,
+                "Authenticated downloads are restricted to pinned GitHub Actions artifact ZIPs")
         request_headers.update(headers)
     request=urllib.request.Request(url,headers=request_headers)
     opener=(urllib.request.build_opener(_StripAuthorizationOnCrossHostRedirect())
