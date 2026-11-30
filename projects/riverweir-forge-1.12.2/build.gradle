@@ -1,26 +1,32 @@
 buildscript {
     repositories {
-        maven { url = "https://maven.minecraftforge.net" }
+        maven { url = 'https://jitpack.io' }
+        maven { url = 'https://maven.minecraftforge.net' }
         mavenCentral()
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+        classpath('com.github.LuxinfineTeam:ForgeGradle-2_3:main-SNAPSHOT') {
+            changing = true
+        }
     }
 }
 
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = project.hasProperty('mod_version') ? project.mod_version : '0.4.4'
+version = project.hasProperty('mod_version') ? project.property('mod_version') : '0.4.4'
 group = 'dev.minemods.riverweir'
-archivesBaseName = 'riverweir-forge-mc1.12.2'
+
+base {
+    archivesName = 'riverweir-forge-mc1.12.2'
+}
 
 sourceCompatibility = targetCompatibility = '1.8'
 
 minecraft {
-    version = '1.12.2-14.23.5.2838'
+    version = '1.12.2-14.23.5.2859'
     runDir = 'run'
     mappings = 'stable_39'
-    makeObfSourceJar = false
+    useDepAts = true
 }
 
 repositories {
@@ -29,8 +35,8 @@ repositories {
 }
 
 dependencies {
-    // No compile-time TFC classes are referenced. The mandatory runtime dependency
-    // is enforced by mcmod.info and the BuildHub QA profile.
+    // No compile-time TFC classes are referenced. TFC is a mandatory runtime dependency,
+    // enforced by mcmod.info and the BuildHub server QA profile.
 }
 
 processResources {
@@ -46,7 +52,8 @@ processResources {
     }
 
     doLast {
-        fileTree(destinationDir).matching { include '**/*.png.b64' }.each { source ->
+        def outputDir = destinationDirectory.get().asFile
+        fileTree(outputDir).matching { include '**/*.png.b64' }.each { source ->
             def targetName = source.name.substring(0, source.name.length() - 4)
             def target = new File(source.parentFile, targetName)
             target.bytes = java.util.Base64.getDecoder().decode(source.text.trim())
@@ -55,8 +62,9 @@ processResources {
     }
 }
 
-tasks.withType(JavaCompile) {
+tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.release = 8
 }
 
 jar {
