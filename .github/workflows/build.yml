@@ -44,6 +44,9 @@ jobs:
       max-parallel: 6
       matrix:
         project_dir: ${{ fromJSON(needs.plan.outputs.project_dirs) }}
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -500,6 +503,7 @@ jobs:
           JAR_PATH: ${{ steps.verify.outputs.jar_path }}
           REPORT: qa-report-${{ strategy.job-index }}.json
           QA_WORK: qa-work-${{ strategy.job-index }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m tools.qa.gate "$PROJECT_DIR" --jar "$JAR_PATH" --report "$REPORT" --work "$QA_WORK"
       - name: Record failure or skipped quality gate
         if: always()
