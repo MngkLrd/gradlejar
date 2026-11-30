@@ -197,7 +197,11 @@ class Showcase:
 
     def window_bounds(self):
         p = run(["xdotool", "getwindowgeometry", "--shell", self.wid], check=False)
-        vals = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(-?\d+)$", p.stdout, re.M))
+        vals = {}
+        for line in p.stdout.splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                vals[key.strip()] = value.strip()
         if not all(k in vals for k in ("X", "Y", "WIDTH", "HEIGHT")):
             raise RuntimeError(f"Cannot read Minecraft X11 window bounds: {p.stdout!r}")
         return tuple(int(vals[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
