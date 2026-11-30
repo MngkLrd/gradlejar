@@ -199,6 +199,15 @@ class ArtifactDependencyTests(unittest.TestCase):
                 install_dependency(dep,mods)
             self.assertFalse((mods/dep["name"]).exists())
 
+    def test_authenticated_download_refuses_external_hosts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError,"restricted to the GitHub API"):
+                qa_server.download(
+                    "https://example.com/artifact.zip",
+                    Path(tmp)/"artifact.zip",
+                    headers={"Authorization":"Bearer test-token"}
+                )
+
     def test_cross_host_artifact_redirect_drops_authorization(self):
         request=urllib.request.Request(
             "https://api.github.com/repos/MngkLrd/gradlejar/actions/artifacts/123/zip",
