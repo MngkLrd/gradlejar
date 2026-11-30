@@ -106,7 +106,7 @@ public final class WeirLogic {
 
     private static int waterKind(IBlockState state) {
         ResourceLocation id = Block.REGISTRY.getNameForObject(state.getBlock());
-        return id != null && "tfc".equals(id.getResourceDomain()) && "fresh_water".equals(id.getResourcePath()) ? 1 : 0;
+        return id != null && "tfc".equals(id.getNamespace()) && "fresh_water".equals(id.getPath()) ? 1 : 0;
     }
 
     private static Survey survey(WorldServer world, BlockPos from, EnumFacing dir, int width, int topY, int limit) {
@@ -264,7 +264,7 @@ public final class WeirLogic {
         Item item = stack.getItem();
         if (item == Items.FISH || item == Items.ROTTEN_FLESH || item == Items.WHEAT_SEEDS) return true;
         ResourceLocation id = Item.REGISTRY.getNameForObject(item);
-        return id != null && "tfc".equals(id.getResourceDomain()) && id.getResourcePath().startsWith("food/fish");
+        return id != null && "tfc".equals(id.getNamespace()) && id.getPath().startsWith("food/fish");
     }
 
     public static void repair(WorldServer world, BlockPos pos, EntityPlayer player, net.minecraft.util.EnumHand hand) {

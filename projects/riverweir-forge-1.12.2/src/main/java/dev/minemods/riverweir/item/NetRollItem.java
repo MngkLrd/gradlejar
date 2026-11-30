@@ -18,7 +18,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import net.minecraft.util.text.translation.I18n;
+import net.minecraft.client.resources.I18n;
 import java.util.List;
 
 public final class NetRollItem extends Item {
@@ -27,7 +27,7 @@ public final class NetRollItem extends Item {
     public NetRollItem(WeirTier tier, String registryName) {
         this.tier = tier;
         setRegistryName(RiverWeirMod.ID, registryName);
-        setUnlocalizedName(RiverWeirMod.ID + "." + registryName);
+        setTranslationKey(RiverWeirMod.ID + "." + registryName);
         setCreativeTab(RiverWeirMod.TAB);
         setMaxStackSize(64);
     }

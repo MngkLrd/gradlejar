@@ -48,7 +48,7 @@ public final class RiverWeirMod {
     };
 
     public static final WeirPostBlock POST = (WeirPostBlock)new WeirPostBlock()
-        .setRegistryName(ID, "weir_post").setUnlocalizedName(ID + ".weir_post").setCreativeTab(TAB);
+        .setRegistryName(ID, "weir_post").setTranslationKey(ID + ".weir_post").setCreativeTab(TAB);
 
     public static final WeirNetBlock NET_JUTE = createNet("weir_net_jute", WeirTier.JUTE, false);
     public static final WeirNetBlock NET_BRONZE = createNet("weir_net_bronze", WeirTier.BRONZE, false);
@@ -58,17 +58,17 @@ public final class RiverWeirMod {
     public static final WeirNetBlock NET_IRON_CAUGHT = createNet("weir_net_iron_caught", WeirTier.IRON, true);
 
     public static final ItemBlock POST_ITEM = (ItemBlock)new ItemBlock(POST)
-        .setRegistryName(POST.getRegistryName()).setUnlocalizedName(ID + ".weir_post");
+        .setRegistryName(POST.getRegistryName()).setTranslationKey(ID + ".weir_post");
     public static final NetRollItem NET_ROLL = new NetRollItem(WeirTier.JUTE, "net_roll");
     public static final NetRollItem BRONZE_NET_ROLL = new NetRollItem(WeirTier.BRONZE, "bronze_net_roll");
     public static final NetRollItem IRON_NET_ROLL = new NetRollItem(WeirTier.IRON, "iron_net_roll");
     public static final Item NET_TWINE = new Item().setRegistryName(ID, "net_twine")
-        .setUnlocalizedName(ID + ".net_twine").setCreativeTab(TAB);
+        .setTranslationKey(ID + ".net_twine").setCreativeTab(TAB);
 
     private static WeirNetBlock createNet(String name, WeirTier tier, boolean caught) {
         WeirNetBlock block = new WeirNetBlock(tier, caught);
         block.setRegistryName(ID, name);
-        block.setUnlocalizedName(ID + "." + name);
+        block.setTranslationKey(ID + "." + name);
         return block;
     }
 

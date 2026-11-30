@@ -11,13 +11,14 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.ITickable;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
-public final class WeirPostTileEntity extends TileEntity implements IInventory {
+public final class WeirPostTileEntity extends TileEntity implements IInventory, ITickable {
     public BlockPos other;
     public boolean master;
     public int netY;

@@ -80,7 +80,7 @@ public final class WeirNetBlock extends Block {
     @Override public EnumBlockRenderType getRenderType(IBlockState state) { return EnumBlockRenderType.MODEL; }
 
     @SideOnly(Side.CLIENT)
-    @Override public BlockRenderLayer getBlockLayer() { return BlockRenderLayer.CUTOUT; }
+    @Override public BlockRenderLayer getRenderLayer() { return BlockRenderLayer.CUTOUT; }
 
     @Override public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
         return new ItemStack(tier.getRollItem());
