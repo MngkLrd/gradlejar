@@ -30,6 +30,6 @@ public final class ClientRegistration {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientState.clearWaypoint());
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
             Identifier.fromNamespaceAndPath(FieldKit.MOD_ID, "hud"),
-            (graphics, tick) -> HudOverlay.render(graphics));
+            (graphics, tick) -> HudOverlay.render(graphics, tick));
     }
 }
