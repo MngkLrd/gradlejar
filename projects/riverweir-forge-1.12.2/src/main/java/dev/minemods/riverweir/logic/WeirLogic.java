@@ -46,11 +46,8 @@ public final class WeirLogic {
 
     private static WeirPostTileEntity post(World world, BlockPos pos) {
         if (world == null || !world.isBlockLoaded(pos)) return null;
-        TileEntityCheck:
-        {
-            net.minecraft.tileentity.TileEntity tile = world.getTileEntity(pos);
-            if (tile instanceof WeirPostTileEntity) return (WeirPostTileEntity)tile;
-        }
+        net.minecraft.tileentity.TileEntity tile = world.getTileEntity(pos);
+        if (tile instanceof WeirPostTileEntity) return (WeirPostTileEntity)tile;
         return null;
     }
 
@@ -109,7 +106,7 @@ public final class WeirLogic {
 
     private static int waterKind(IBlockState state) {
         ResourceLocation id = Block.REGISTRY.getNameForObject(state.getBlock());
-        return id != null && "tfc".equals(id.getNamespace()) && "fresh_water".equals(id.getPath()) ? 1 : 0;
+        return id != null && "tfc".equals(id.getResourceDomain()) && "fresh_water".equals(id.getResourcePath()) ? 1 : 0;
     }
 
     private static Survey survey(WorldServer world, BlockPos from, EnumFacing dir, int width, int topY, int limit) {
@@ -473,7 +470,7 @@ public final class WeirLogic {
         be.lastCatch = now;
         WeirTier tier = be.getTier();
         Item fish = Item.getByNameOrId("tfc:food/fish");
-        if (fish == null || fish == Items.AIR) fish = Items.FISH;
+        if (fish == null) fish = Items.FISH;
         if (fish == null || fish == Items.AIR) return;
 
         float chance = Math.min(0.90f, tier.catchChance * (be.baitCharges > 0 ? 1.8f : 1.0f)
