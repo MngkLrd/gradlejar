@@ -17,6 +17,9 @@ on:
       - .github/workflows/qa-client-smoke.yml
 permissions:
   contents: read
+concurrency:
+  group: sleepdebt-visual-capture-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   dev-client:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
