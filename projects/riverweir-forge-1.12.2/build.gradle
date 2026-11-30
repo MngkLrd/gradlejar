@@ -19,7 +19,7 @@ sourceCompatibility = JavaVersion.VERSION_1_8
 targetCompatibility = JavaVersion.VERSION_1_8
 
 minecraft {
-    version = '1.12.2-14.23.5.2838'
+    version = "1.12.2-${forge_version}"
     runDir = 'run'
     mappings = 'stable_39'
     makeObfSourceJar = false
