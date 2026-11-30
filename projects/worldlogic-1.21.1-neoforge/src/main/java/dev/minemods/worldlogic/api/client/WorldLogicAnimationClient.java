@@ -17,6 +17,7 @@ import dev.minemods.worldlogic.api.WorldLogicAnimations;
 import net.minecraft.world.entity.animal.Wolf;
 import net.neoforged.fml.ModList;
 import dev.minemods.worldlogic.AnimationRuntime;
+import dev.minemods.worldlogic.PlayerAnimationMath;
 import dev.minemods.worldlogic.TreeDescentSync;
 import dev.minemods.worldlogic.api.WorldLogicAnimations.*;
 import dev.minemods.worldlogic.api.WorldLogicAnimations.Pose;
@@ -39,14 +40,18 @@ public final class WorldLogicAnimationClient{
  private static final LocomotionProfile PLAYER_PROFILE=new LocomotionProfile(PLAYER_WALK,Optional.of(PLAYER_RUN),.45f,.84f);
  private static final Map<Player,PlayerMotion> PLAYER_MOTION=new WeakHashMap<>();
  private static final class PlayerMotion{
-  long tick=-1,airborneAt=-1,jumpAt=-1,landedAt=-1;
+  long tick=-1,airborneAt=-1,jumpAt=-1,landedAt=-1,useStoppedAt=-1;
   Vec3 position,velocity=Vec3.ZERO;
   float yaw,pitch,roll,twist,previousPitch,previousRoll,previousTwist,lastVertical,previousVertical,landingStrength;
-  ItemStack mainStack=ItemStack.EMPTY,offStack=ItemStack.EMPTY;
+  float useElapsedAtStop,swimWeight,previousSwimWeight,climbWeight,previousClimbWeight,mapWeight,previousMapWeight;
+  ItemStack mainStack=ItemStack.EMPTY,offStack=ItemStack.EMPTY,lastUseStack=ItemStack.EMPTY;
+  UseAnim lastUseAnim=UseAnim.NONE;
+  InteractionHand lastUseHand=InteractionHand.MAIN_HAND;
   long mainSwapAt=-1,offSwapAt=-1;
-  boolean wasOnGround,handsInitialized;
+  boolean wasOnGround,handsInitialized,wasUsing;
  }
  private record Inertia(float pitch,float roll,float twist){}
+ private record UseState(UseAnim animation,InteractionHand hand,ItemStack stack,float elapsed,float weight){}
  private static final class Transition{Playback current,previous;long lastTick,changed,previousAt;float previousWeight,currentWeight;}
  private record ActionBlend(Playback current,Playback previous,float incomingWeight,float previousWeight,float previousElapsed,float previousRemaining){}
  public static void registerRig(EntityType<?> type,Function<EntityModel<?>,Map<String,ModelPart>> binder){
@@ -216,6 +221,25 @@ public final class WorldLogicAnimationClient{
      if(!ItemStack.isSameItemSameComponents(state.mainStack,p.getMainHandItem())){state.mainSwapAt=p.tickCount;state.mainStack=p.getMainHandItem().copy();}
      if(!ItemStack.isSameItemSameComponents(state.offStack,p.getOffhandItem())){state.offSwapAt=p.tickCount;state.offStack=p.getOffhandItem().copy();}
     }
+    boolean using=p.isUsingItem()&&!p.getUseItem().isEmpty();
+    if(using){
+     UseAnim current=p.getUseItem().getUseAnimation();InteractionHand hand=p.getUsedItemHand();
+     if(!state.wasUsing||current!=state.lastUseAnim||hand!=state.lastUseHand){
+      state.useStoppedAt=-1;state.lastUseAnim=current;state.lastUseHand=hand;state.lastUseStack=p.getUseItem().copy();
+     }
+     state.useElapsedAtStop=p.getTicksUsingItem();
+    }else if(state.wasUsing)state.useStoppedAt=p.tickCount;
+    state.wasUsing=using;
+    if(!using&&state.useStoppedAt>=0&&p.tickCount-state.useStoppedAt>4)state.useStoppedAt=-1;
+    state.previousSwimWeight=state.swimWeight;
+    float swimTarget=p.isInWater()?(p.isSwimming()?1f:.22f):0f;
+    state.swimWeight+=(swimTarget-state.swimWeight)*.42f;
+    state.previousClimbWeight=state.climbWeight;
+    float climbTarget=p.onClimbable()&&!p.isInWater()?1f:0f;
+    state.climbWeight+=(climbTarget-state.climbWeight)*.45f;
+    state.previousMapWeight=state.mapWeight;
+    float mapTarget=p.getMainHandItem().is(Items.FILLED_MAP)||p.getOffhandItem().is(Items.FILLED_MAP)?1f:0f;
+    state.mapWeight+=(mapTarget-state.mapWeight)*.45f;
   }
   return state;
  }
@@ -224,6 +248,9 @@ public final class WorldLogicAnimationClient{
   return new Inertia(mix(s.previousPitch,s.pitch,t),mix(s.previousRoll,s.roll,t),mix(s.previousTwist,s.twist,t));
  }
  private static float verticalVelocity(Player p,float partial){var s=motion(p);return mix(s.previousVertical,s.lastVertical,clamp(partial,0,1));}
+ private static float swimWeight(Player p,float partial){var s=motion(p);return mix(s.previousSwimWeight,s.swimWeight,clamp(partial,0,1));}
+ private static float climbWeight(Player p,float partial){var s=motion(p);return mix(s.previousClimbWeight,s.climbWeight,clamp(partial,0,1));}
+ private static float mapWeight(Player p,float partial){var s=motion(p);return mix(s.previousMapWeight,s.mapWeight,clamp(partial,0,1));}
  private static float agePhase(float age,float seed,int length){
   float value=(age+seed*3.1f)%length;if(value<0)value+=length;return value/length;
  }
@@ -305,56 +332,124 @@ public final class WorldLogicAnimationClient{
   private static String armBone(Player p,InteractionHand hand){
    boolean main=hand==InteractionHand.MAIN_HAND,left=(p.getMainArm()==HumanoidArm.LEFT)==main;return left?"left_arm":"right_arm";
   }
+  private static UseState useState(Player p,float partial){
+   var s=motion(p);
+   if(p.isUsingItem()&&!p.getUseItem().isEmpty()){
+    float elapsed=p.getTicksUsingItem()+partial;
+    return new UseState(p.getUseItem().getUseAnimation(),p.getUsedItemHand(),p.getUseItem(),elapsed,PlayerAnimationMath.fadeIn(elapsed,3));
+   }
+   if(s.useStoppedAt>=0){
+    float age=p.tickCount-s.useStoppedAt+partial;
+    float weight=PlayerAnimationMath.fadeOut(age,4);
+    if(weight>0)return new UseState(s.lastUseAnim,s.lastUseHand,s.lastUseStack,s.useElapsedAtStop+age,weight);
+   }
+   return null;
+  }
   private static void addUsePose(List<PoseLayer> layers,Player p,String bone,float partial){
-   if(!p.isUsingItem()||p.getUseItem().isEmpty())return;
-   UseAnim use=p.getUseItem().getUseAnimation();InteractionHand hand=p.getUsedItemHand();String arm=armBone(p,hand),held=handBone(hand);
-   float side=hand==InteractionHand.MAIN_HAND?1:-1,elapsed=p.getTicksUsingItem()+partial,pulse=(float)Math.sin(elapsed*.55f);
+   UseState state=useState(p,partial);if(state==null||state.weight()<=0)return;
+   UseAnim use=state.animation();InteractionHand hand=state.hand();String arm=armBone(p,hand),held=handBone(hand);
+   String support=arm.equals("left_arm")?"right_arm":"left_arm";
+   String supportHand=hand==InteractionHand.MAIN_HAND?"off_hand":"main_hand";
+   float side=hand==InteractionHand.MAIN_HAND?1:-1,elapsed=state.elapsed(),weight=state.weight();
+   float pulse=(float)Math.sin(elapsed*.55f);
    switch(use){
     case EAT,DRINK->{
-     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.32f-.045f*pulse,0,side*.10f),1,60,BlendMode.OVERRIDE));
-     if(bone.equals(held))layers.add(new PoseLayer(rot(-.14f-.03f*pulse,0,side*.05f),1,61,BlendMode.ADDITIVE));
-     if(bone.equals("head"))layers.add(new PoseLayer(rot(.025f,0,0),1,55,BlendMode.ADDITIVE));
-     if(bone.equals("body"))layers.add(new PoseLayer(rot(.012f,0,0),1,55,BlendMode.ADDITIVE));
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.40f-.055f*pulse,0,side*.11f),weight,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.16f-.035f*pulse,0,side*.055f),weight,61,BlendMode.ADDITIVE));
+     if(bone.equals("head"))layers.add(new PoseLayer(rot(.035f,0,0),weight,55,BlendMode.ADDITIVE));
+     if(bone.equals("body"))layers.add(new PoseLayer(rot(.014f,0,0),weight,55,BlendMode.ADDITIVE));
     }
     case BLOCK->{
-     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.48f,0,side*.12f),1,60,BlendMode.OVERRIDE));
-     if(bone.equals(held))layers.add(new PoseLayer(rot(-.08f,0,side*.04f),1,61,BlendMode.ADDITIVE));
-     if(bone.equals("body"))layers.add(new PoseLayer(rot(0,side*.035f,0),1,55,BlendMode.ADDITIVE));
+     boolean shield=state.stack().is(Items.SHIELD);
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(shield?-.58f:-.46f,0,side*(shield?.16f:.11f)),weight,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.10f,0,side*.05f),weight,61,BlendMode.ADDITIVE));
+     if(bone.equals("body"))layers.add(new PoseLayer(rot(0,side*(shield?.055f:.035f),0),weight,55,BlendMode.ADDITIVE));
+     if(bone.equals("head"))layers.add(new PoseLayer(rot(-.012f,0,0),weight,55,BlendMode.ADDITIVE));
     }
     case BOW,SPEAR,CROSSBOW->{
-     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.64f,0,side*.08f),1,60,BlendMode.OVERRIDE));
-     String support=arm.equals("left_arm")?"right_arm":"left_arm";
-     if(bone.equals(support))layers.add(new PoseLayer(rot(-.74f,0,-side*.08f),1,60,BlendMode.OVERRIDE));
-     if(bone.equals("body"))layers.add(new PoseLayer(rot(-.02f,0,side*.05f),1,55,BlendMode.ADDITIVE));
-     if(bone.equals("head"))layers.add(new PoseLayer(rot(-.012f,0,0),1,55,BlendMode.ADDITIVE));
+     float duration=use==UseAnim.BOW?20:use==UseAnim.SPEAR?10:25;
+     float draw=PlayerAnimationMath.charge(elapsed,duration);
+     float mainAngle=use==UseAnim.BOW?-.52f-.20f*draw:use==UseAnim.SPEAR?-.55f-.23f*draw:-.50f-.18f*draw;
+     float supportAngle=use==UseAnim.BOW?-.62f-.10f*draw:use==UseAnim.SPEAR?-.24f:-.62f-.12f*draw;
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(mainAngle,0,side*.075f),weight,60,BlendMode.OVERRIDE));
+     if(bone.equals(support))layers.add(new PoseLayer(rot(supportAngle,0,-side*.07f),weight,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.09f-.035f*draw,0,side*.025f),weight,61,BlendMode.ADDITIVE));
+     if(bone.equals(supportHand))layers.add(new PoseLayer(rot(-.055f,0,-side*.02f),weight,61,BlendMode.ADDITIVE));
+     if(bone.equals("body"))layers.add(new PoseLayer(rot(-.018f,0,side*.055f),weight,55,BlendMode.ADDITIVE));
+     if(bone.equals("head"))layers.add(new PoseLayer(rot(-.014f,0,0),weight,55,BlendMode.ADDITIVE));
     }
     case SPYGLASS,TOOT_HORN->{
-     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.72f,0,side*.10f),1,60,BlendMode.OVERRIDE));
-     if(bone.equals(held))layers.add(new PoseLayer(rot(-.18f,0,side*.05f),1,61,BlendMode.ADDITIVE));
-     if(bone.equals("head"))layers.add(new PoseLayer(rot(-.035f,0,0),1,55,BlendMode.ADDITIVE));
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.72f,0,side*.10f),weight,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.19f,0,side*.05f),weight,61,BlendMode.ADDITIVE));
+     if(bone.equals("head"))layers.add(new PoseLayer(rot(-.04f,0,0),weight,55,BlendMode.ADDITIVE));
     }
     case BRUSH->{
-     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.38f-.08f*(float)Math.sin(elapsed*.7f),0,side*.06f),1,60,BlendMode.OVERRIDE));
-     if(bone.equals(held))layers.add(new PoseLayer(rot(-.10f,0,side*.03f),1,61,BlendMode.ADDITIVE));
+     if(bone.equals(arm))layers.add(new PoseLayer(rot(-.38f-.09f*(float)Math.sin(elapsed*.7f),0,side*.06f),weight,60,BlendMode.OVERRIDE));
+     if(bone.equals(held))layers.add(new PoseLayer(rot(-.11f,0,side*.03f),weight,61,BlendMode.ADDITIVE));
     }
     default->{}
    }
   }
-  private static void addMapPose(List<PoseLayer> layers,Player p,String bone){
-   if(!p.getMainHandItem().is(Items.FILLED_MAP)&&!p.getOffhandItem().is(Items.FILLED_MAP))return;
-   if(bone.equals("left_arm"))layers.add(new PoseLayer(rot(-.42f,0,.22f),1,50,BlendMode.OVERRIDE));
-   if(bone.equals("right_arm"))layers.add(new PoseLayer(rot(-.42f,0,-.22f),1,50,BlendMode.OVERRIDE));
-   if(bone.equals("head"))layers.add(new PoseLayer(rot(.03f,0,0),1,45,BlendMode.ADDITIVE));
-   if(bone.equals("body"))layers.add(new PoseLayer(rot(.015f,0,0),1,45,BlendMode.ADDITIVE));
-   if(bone.equals("main_hand"))layers.add(new PoseLayer(rot(-.10f,0,.04f),1,51,BlendMode.ADDITIVE));
-   if(bone.equals("off_hand"))layers.add(new PoseLayer(rot(-.10f,0,-.04f),1,51,BlendMode.ADDITIVE));
+  private static void addMapPose(List<PoseLayer> layers,Player p,String bone,float partial){
+   float weight=mapWeight(p,partial);if(weight<=.001f)return;
+   if(bone.equals("left_arm"))layers.add(new PoseLayer(rot(-.42f,0,.22f),weight,50,BlendMode.OVERRIDE));
+   if(bone.equals("right_arm"))layers.add(new PoseLayer(rot(-.42f,0,-.22f),weight,50,BlendMode.OVERRIDE));
+   if(bone.equals("head"))layers.add(new PoseLayer(rot(.03f,0,0),weight,45,BlendMode.ADDITIVE));
+   if(bone.equals("body"))layers.add(new PoseLayer(rot(.015f,0,0),weight,45,BlendMode.ADDITIVE));
+   if(bone.equals("main_hand"))layers.add(new PoseLayer(rot(-.10f,0,.04f),weight,51,BlendMode.ADDITIVE));
+   if(bone.equals("off_hand"))layers.add(new PoseLayer(rot(-.10f,0,-.04f),weight,51,BlendMode.ADDITIVE));
   }
-  private static void addCrawlPose(List<PoseLayer> layers,String bone){
+  private static void addCrawlPose(List<PoseLayer> layers,Player p,String bone,float partial){
+   float phase=p.walkAnimation.position(partial)*.6662f,swing=(float)Math.sin(phase);
    switch(bone){
-    case "body"->layers.add(new PoseLayer(rot(.14f,0,0),1,45,BlendMode.OVERRIDE));
+    case "body"->layers.add(new PoseLayer(rot(.14f+.012f*Math.abs(swing),0,0),1,45,BlendMode.OVERRIDE));
     case "head"->layers.add(new PoseLayer(rot(-.045f,0,0),1,46,BlendMode.ADDITIVE));
-    case "left_arm"->layers.add(new PoseLayer(rot(-.16f,0,.06f),1,45,BlendMode.ADDITIVE));
-    case "right_arm"->layers.add(new PoseLayer(rot(-.16f,0,-.06f),1,45,BlendMode.ADDITIVE));
+    case "left_arm"->layers.add(new PoseLayer(rot(-.16f+.12f*swing,0,.06f),1,45,BlendMode.OVERRIDE));
+    case "right_arm"->layers.add(new PoseLayer(rot(-.16f-.12f*swing,0,-.06f),1,45,BlendMode.OVERRIDE));
+    case "left_leg"->layers.add(new PoseLayer(rot(.24f-.20f*swing,0,.01f),1,45,BlendMode.OVERRIDE));
+    case "right_leg"->layers.add(new PoseLayer(rot(.24f+.20f*swing,0,-.01f),1,45,BlendMode.OVERRIDE));
+    default->{}
+   }
+  }
+  private static void addSwimPose(List<PoseLayer> layers,Player p,String bone,float partial){
+   float weight=swimWeight(p,partial);if(weight<=.001f)return;
+   float phase=(p.tickCount+partial)*.26f,stroke=(float)Math.sin(phase),move=playerMove(p,partial);
+   Pose pose=switch(bone){
+    case "body"->rot(.012f*move,0,.018f*stroke);
+    case "head"->rot(-.018f*move,0,-.008f*stroke);
+    case "left_arm"->rot(.035f*stroke,0,.014f);
+    case "right_arm"->rot(-.035f*stroke,0,-.014f);
+    case "left_leg"->rot(-.025f*stroke,0,0);
+    case "right_leg"->rot(.025f*stroke,0,0);
+    case "main_hand"->rot(.018f*stroke,0,.01f);
+    case "off_hand"->rot(-.018f*stroke,0,-.01f);
+    default->Pose.ZERO;
+   };
+   if(!pose.equals(Pose.ZERO))layers.add(new PoseLayer(pose,weight,25,BlendMode.ADDITIVE));
+  }
+  private static void addClimbPose(List<PoseLayer> layers,Player p,String bone,float partial){
+   float weight=climbWeight(p,partial);if(weight<=.001f)return;
+   float phase=(p.tickCount+partial)*.30f,swing=(float)Math.sin(phase);
+   switch(bone){
+    case "body"->layers.add(new PoseLayer(rot(.10f,0,0),weight,48,BlendMode.ADDITIVE));
+    case "head"->layers.add(new PoseLayer(rot(-.025f,0,0),weight,48,BlendMode.ADDITIVE));
+    case "left_arm"->layers.add(new PoseLayer(rot(-.58f+.16f*swing,0,.045f),weight,50,BlendMode.OVERRIDE));
+    case "right_arm"->layers.add(new PoseLayer(rot(-.58f-.16f*swing,0,-.045f),weight,50,BlendMode.OVERRIDE));
+    case "left_leg"->layers.add(new PoseLayer(rot(.27f-.19f*swing,0,0),weight,50,BlendMode.OVERRIDE));
+    case "right_leg"->layers.add(new PoseLayer(rot(.27f+.19f*swing,0,0),weight,50,BlendMode.OVERRIDE));
+    case "main_hand","off_hand"->layers.add(new PoseLayer(rot(-.06f,0,0),weight,51,BlendMode.ADDITIVE));
+    default->{}
+   }
+  }
+  private static void addGlidePose(List<PoseLayer> layers,Player p,String bone,float partial){
+   if(!p.isFallFlying())return;
+   float phase=(p.tickCount+partial)*.12f,bank=(float)Math.sin(phase)*.018f;
+   switch(bone){
+    case "body"->layers.add(new PoseLayer(rot(-.025f,0,bank),1,28,BlendMode.ADDITIVE));
+    case "head"->layers.add(new PoseLayer(rot(.012f,0,-bank*.35f),1,28,BlendMode.ADDITIVE));
+    case "left_arm"->layers.add(new PoseLayer(rot(-.025f,0,.025f),1,28,BlendMode.ADDITIVE));
+    case "right_arm"->layers.add(new PoseLayer(rot(-.025f,0,-.025f),1,28,BlendMode.ADDITIVE));
+    case "left_leg","right_leg"->layers.add(new PoseLayer(rot(.018f,0,0),1,28,BlendMode.ADDITIVE));
     default->{}
    }
   }
@@ -364,8 +459,10 @@ public final class WorldLogicAnimationClient{
    if(bone.equals("head"))layers.add(new PoseLayer(rot(0,-side*.018f*swing,0),swing,35,BlendMode.ADDITIVE));
   }
   private static void addSwapPose(List<PoseLayer> layers,Player p,String bone,float partial){
-   var s=motion(p);float main=s.mainSwapAt<0?0:1-smooth((p.tickCount-s.mainSwapAt+partial)/8f);
-   float off=s.offSwapAt<0?0:1-smooth((p.tickCount-s.offSwapAt+partial)/8f);
+   var s=motion(p);
+   float mainAge=p.tickCount-s.mainSwapAt+partial,offAge=p.tickCount-s.offSwapAt+partial;
+   float main=s.mainSwapAt<0?0:PlayerAnimationMath.fadeIn(mainAge,2)*PlayerAnimationMath.fadeOut(mainAge-2,6);
+   float off=s.offSwapAt<0?0:PlayerAnimationMath.fadeIn(offAge,2)*PlayerAnimationMath.fadeOut(offAge-2,6);
    if(bone.equals("main_hand")&&main>0)layers.add(new PoseLayer(rot(-.12f,0,.06f),main,65,BlendMode.ADDITIVE));
    if(bone.equals("off_hand")&&off>0)layers.add(new PoseLayer(rot(-.12f,0,-.06f),off,65,BlendMode.ADDITIVE));
    if(bone.equals(armBone(p,InteractionHand.MAIN_HAND))&&main>0)layers.add(new PoseLayer(rot(-.10f,0,.05f),main,64,BlendMode.ADDITIVE));
@@ -394,8 +491,11 @@ public final class WorldLogicAnimationClient{
     }else if(playerAirEligible(p)){
      float air=airWeight(p,partial);if(air>0)layers.add(new PoseLayer(airPose(p,bone,partial),air,40,BlendMode.OVERRIDE));
     }
-    if(crawling)addCrawlPose(layers,bone);
-    addMapPose(layers,p,bone);
+    if(crawling)addCrawlPose(layers,p,bone,partial);
+    if(p.isInWater())addSwimPose(layers,p,bone,partial);
+    if(p.onClimbable())addClimbPose(layers,p,bone,partial);
+    if(p.isFallFlying())addGlidePose(layers,p,bone,partial);
+    addMapPose(layers,p,bone,partial);
     addUsePose(layers,p,bone,partial);
     addAttackPose(layers,p,bone,partial);
     addSwapPose(layers,p,bone,partial);
