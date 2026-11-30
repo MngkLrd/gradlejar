@@ -107,3 +107,8 @@ Bot control and production Fragile Glass network checks passed on Fabric 1.20.1,
 
 ## Historical package retirement
 The six project-specific static-only package jobs were removed from the common Build Hub by owner request. Existing published releases, source projects, and historical workflow definitions in Git history are preserved. No special legacy packaging matrix runs or appears during development of other mods. A single-target legacy build can still produce its usual individual JAR under its existing policy. If an old mod needs an updated complete release, use the normal current QA workflow when applicable or explicitly scoped packaging work; do not restore global per-mod package jobs. The generic `package-qa-v2` remains unchanged, including incomplete-cohort reports after failures and the exact production evidence requirements.
+
+
+### Legacy Forge 1.12.2
+
+An extended 1.12.2 target is available for products with a real legacy requirement. Pin Java 8, Forge 14.23.5.2838 and Gradle 4.10.3. The Build Hub validates mcmod.info, pack_format 3, required mod dependencies and starts the official Forge universal server JAR. It is intentionally marked non-standard and must not be used as a default for new products.

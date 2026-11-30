@@ -49,19 +49,44 @@ def validate_jar(jar,p):
                 except (UnicodeDecodeError,ValueError) as e: raise ValueError("Malformed JSON "+n+": "+str(e)) from e
         require("pack.mcmeta" in docs,"Missing pack.mcmeta")
         pack_check(docs["pack.mcmeta"],mc,names)
+        if "mcmod.info" in names:
+            try: docs["mcmod.info"]=json.loads(z.read("mcmod.info").decode("utf-8-sig"))
+            except (UnicodeDecodeError,ValueError) as e: raise ValueError("Malformed mcmod.info: "+str(e)) from e
+        required_mods=p.get("required_mod_dependencies",[])
         if p["loader"]=="fabric":
             meta=docs.get("fabric.mod.json",{})
             require(meta.get("id")==p["slug"] and meta.get("version")==p["version"],"Fabric metadata ID/version mismatch")
-            require("minecraft" in meta.get("depends",{}) and "fabricloader" in meta.get("depends",{}),"Missing Fabric loader/Minecraft dependency")
+            depends=meta.get("depends",{})
+            require("minecraft" in depends and "fabricloader" in depends,"Missing Fabric loader/Minecraft dependency")
             require(not (p.get("qa",{}).get("mode")=="server" and meta.get("environment")=="client"),"Client-only mod cannot use server QA")
+            for required in required_mods:
+                require(required in depends,"Missing required Fabric dependency: "+required)
             for mix in meta.get("mixins",[]):
                 path=mix if isinstance(mix,str) else mix.get("config","")
                 require(path in docs,"Missing mixin configuration "+path)
+        elif p["loader"]=="forge" and p["minecraft"]=="1.12.2":
+            meta=docs.get("mcmod.info")
+            require(isinstance(meta,list) and len(meta)==1,"1.12.2 Forge requires exactly one mcmod.info entry")
+            info=meta[0]
+            require(info.get("modid")==p["slug"] and info.get("version")==p["version"],"1.12.2 Forge metadata ID/version mismatch")
+            require(info.get("mcversion")==p["minecraft"],"1.12.2 Forge mcversion mismatch")
+            require(bool(info.get("license")),"mcmod.info: missing license")
+            dependencies=info.get("dependencies",[])
+            require(isinstance(dependencies,list),"mcmod.info: dependencies must be a list")
+            require(any(isinstance(d,str) and d.startswith("required-after:forge") for d in dependencies),"mcmod.info: Forge must be required")
+            for required in required_mods:
+                require(any(isinstance(d,str) and d.startswith("required-after:"+required) for d in dependencies),
+                        "mcmod.info: missing mandatory dependency "+required)
         else:
             key="META-INF/mods.toml" if p["loader"]=="forge" or p["minecraft"]=="1.20.1" else "META-INF/neoforge.mods.toml"
             require(key in names,"Missing "+key)
             meta=tomllib.loads(z.read(key).decode("utf-8-sig"))
             require(any(m.get("modId")==p["slug"] and m.get("version")==p["version"] for m in meta.get("mods",[])),"Forge/NeoForge metadata ID/version mismatch")
+            if required_mods:
+                deps=meta.get("dependencies",{}).get(p["slug"],[])
+                for required in required_mods:
+                    require(any(d.get("modId")==required and d.get("type")=="required" for d in deps),
+                            key+": missing mandatory dependency "+required)
         singular={"recipe","loot_table","advancement","structure","function","predicate","item_modifier","block","item","entity_type","fluid","game_event","dimension","dimension_type"}
         plural={"recipes","loot_tables","advancements","structures","functions","predicates","item_modifiers","blocks","items","entity_types","fluids","game_events","dimensions","dimension_types"}
         for n in names:

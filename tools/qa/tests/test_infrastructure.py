@@ -399,3 +399,117 @@ class OtherTests(unittest.TestCase):
             self.assertEqual(plan_builds.select_projects("",["tools/qa/scenarios/test.json"]),["projects/test"])
 
 if __name__=="__main__":unittest.main()
+
+
+class LegacyForge1122Tests(unittest.TestCase):
+    def test_mcmod_info_and_required_tfc_dependency(self):
+        import json, struct, tempfile, zipfile
+        from pathlib import Path
+        from tools.qa.common import sha256
+        from tools.qa.static import validate_jar
+        with tempfile.TemporaryDirectory() as tmp:
+            jar=Path(tmp)/"legacyfixture-forge-mc1.12.2-1.0.0.jar"
+            info=[{
+                "modid":"legacyfixture",
+                "name":"Legacy Fixture",
+                "description":"QA fixture",
+                "version":"1.0.0",
+                "mcversion":"1.12.2",
+                "license":"All Rights Reserved",
+                "dependencies":[
+                    "required-after:forge@[14.23.5.2838,)",
+                    "required-after:tfc@[1.7.23.181,)"
+                ]
+            }]
+            with zipfile.ZipFile(jar,"w") as z:
+                z.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3,"description":"fixture"}}))
+                z.writestr("mcmod.info",json.dumps(info))
+                z.writestr("legacyfixture/Fixture.class",b"\xca\xfe\xba\xbe"+struct.pack(">HH",0,52))
+                z.writestr("assets/legacyfixture/lang/en_us.lang","")
+            profile={"slug":"legacyfixture","version":"1.0.0","minecraft":"1.12.2","loader":"forge",
+                     "required_mod_dependencies":["tfc"]}
+            self.assertEqual(validate_jar(jar,profile)["sha256"],sha256(jar))
+
+    def test_mcmod_info_rejects_optional_tfc(self):
+        import json, struct, tempfile, zipfile
+        from pathlib import Path
+        from tools.qa.static import validate_jar
+        with tempfile.TemporaryDirectory() as tmp:
+            jar=Path(tmp)/"legacyfixture-forge-mc1.12.2-1.0.0.jar"
+            info=[{
+                "modid":"legacyfixture","name":"Legacy Fixture","version":"1.0.0","mcversion":"1.12.2",
+                "license":"All Rights Reserved","dependencies":["required-after:forge@[14.23.5.2838,)"]
+            }]
+            with zipfile.ZipFile(jar,"w") as z:
+                z.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3,"description":"fixture"}}))
+                z.writestr("mcmod.info",json.dumps(info))
+                z.writestr("legacyfixture/Fixture.class",b"\xca\xfe\xba\xbe"+struct.pack(">HH",0,52))
+                z.writestr("assets/legacyfixture/lang/en_us.lang","")
+            profile={"slug":"legacyfixture","version":"1.0.0","minecraft":"1.12.2","loader":"forge",
+                     "required_mod_dependencies":["tfc"]}
+            with self.assertRaisesRegex(ValueError,"mandatory dependency tfc"):
+                validate_jar(jar,profile)
+
+    def test_forge_1122_uses_universal_server_jar(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from tools.qa import server as qa_server
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"server"; root.mkdir()
+            logs=Path(tmp)/"logs"; logs.mkdir()
+            def fake_download(url,path,expected=None,headers=None):
+                Path(path).write_bytes(b"installer")
+                return Path(path)
+            def fake_installer(args,cwd,stdout,stderr,check,timeout,env):
+                (Path(cwd)/"forge-1.12.2-14.23.5.2838-universal.jar").write_bytes(b"server")
+            with patch.object(qa_server,"download",side_effect=fake_download), patch.object(qa_server.subprocess,"run",side_effect=fake_installer):
+                command=qa_server.install(
+                    {"minecraft":"1.12.2","loader":"forge"},
+                    {"loader_version":"14.23.5.2838"},root,logs
+                )
+            self.assertEqual(command,["java","-Xmx2G","-jar","forge-1.12.2-14.23.5.2838-universal.jar","nogui"])
+
+
+class LegacyJavaProfileTests(unittest.TestCase):
+    def test_java8_is_scoped_to_forge_1122_and_gradle_4103(self):
+        from tools.resolve_project import validate_toolchain
+        validate_toolchain({
+            "java": "8",
+            "minecraft": "1.12.2",
+            "loader": "forge",
+            "gradle": "4.10.3"
+        })
+        with self.assertRaisesRegex(ValueError, "only for Minecraft 1.12.2 Forge"):
+            validate_toolchain({
+                "java": "8",
+                "minecraft": "1.20.1",
+                "loader": "forge",
+                "gradle": "8.14.3"
+            })
+        with self.assertRaisesRegex(ValueError, "only for Minecraft 1.12.2 Forge"):
+            validate_toolchain({
+                "java": "8",
+                "minecraft": "1.12.2",
+                "loader": "forge",
+                "gradle": "9.7.0"
+            })
+
+
+class ProjectScopeTests(unittest.TestCase):
+    def test_pr_merge_ref_with_advanced_base_uses_first_parent(self):
+        from tools.qa import project_scope
+        base = "a" * 40
+        advanced_base = "b" * 40
+        head = "c" * 40
+        payload = {"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}
+        with patch("tools.qa.project_scope.git", return_value=f"mergecommit {advanced_base} {head}"):
+            self.assertEqual(project_scope.pr_range(Path("."), payload), (advanced_base, "HEAD"))
+
+    def test_pr_merge_ref_exact_parents_keeps_fast_path(self):
+        from tools.qa import project_scope
+        base = "a" * 40
+        head = "c" * 40
+        payload = {"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}
+        with patch("tools.qa.project_scope.git", return_value=f"mergecommit {base} {head}"):
+            self.assertEqual(project_scope.pr_range(Path("."), payload), (base, "HEAD"))
