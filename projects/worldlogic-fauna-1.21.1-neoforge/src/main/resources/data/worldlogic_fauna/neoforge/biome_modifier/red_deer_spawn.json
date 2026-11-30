@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "worldlogic_fauna:red_deer",
-      "weight": 10,
+      "weight": 18,
       "minCount": 2,
       "maxCount": 4
     }
