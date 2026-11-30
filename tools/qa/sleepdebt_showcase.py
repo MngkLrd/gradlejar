@@ -449,11 +449,11 @@ class Showcase:
         self.command("/kill @e[type=minecraft:pig,distance=..8]")
 
         # A real vanilla sleep creates a recovery-history entry for the journal.
-        self.command("/setblock ~2 ~ ~2 minecraft:white_bed[facing=south,part=foot,occupied=false]")
-        self.command("/setblock ~2 ~ ~3 minecraft:white_bed[facing=south,part=head,occupied=false]")
+        self.command("/setblock ~8 ~ ~2 minecraft:white_bed[facing=south,part=foot,occupied=false]")
+        self.command("/setblock ~8 ~ ~3 minecraft:white_bed[facing=south,part=head,occupied=false]")
         self.command("/gamerule doDaylightCycle true")
         self.command("/time set night")
-        self.command("/tp @s ~2 ~ ~1 0 0")
+        self.command("/tp @s ~8 ~ ~1 0 0")
         self.move(self.width//2, self.height//2)
         run(["xdotool", "click", "3"])
         time.sleep(3)
