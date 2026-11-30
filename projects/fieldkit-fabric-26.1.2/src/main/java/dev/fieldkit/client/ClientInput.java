@@ -11,7 +11,7 @@ public final class ClientInput {
     private ClientInput() {}
 
     public static void onClientTick(Minecraft mc) {
-        if (mc.player == null || mc.level == null || mc.gui.isPausing()) return;
+        if (mc.player == null || mc.level == null || mc.screen != null) return;
 
         while (ClientRegistration.TOGGLE_HUD.consumeClick()) {
             ClientState.toggleHud();

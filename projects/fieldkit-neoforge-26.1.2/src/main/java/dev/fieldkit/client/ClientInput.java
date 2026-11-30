@@ -20,7 +20,7 @@ public final class ClientInput {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.gui.isPausing()) return;
+        if (mc.player == null || mc.level == null || mc.screen != null) return;
 
         while (ClientRegistration.TOGGLE_HUD.consumeClick()) {
             ClientState.toggleHud();
