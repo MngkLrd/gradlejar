@@ -1,9 +1,0 @@
-{
-  "multipart": [
-    {
-      "apply": {
-        "model": "ropefences:block/rope_span_particles"
-      }
-    }
-  ]
-}

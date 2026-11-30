@@ -1,7 +1,0 @@
-{
-  "parent": "primitivewaterworks:block/gutter_drop",
-  "textures": {
-    "wood": "afc:block/wood/planks/ironwood",
-    "particle": "#wood"
-  }
-}

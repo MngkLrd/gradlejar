@@ -1,7 +1,0 @@
-{
-  "parent": "primitivewaterworks:block/gutter_shape_13",
-  "textures": {
-    "wood": "afc:block/wood/planks/ipe",
-    "particle": "#wood"
-  }
-}

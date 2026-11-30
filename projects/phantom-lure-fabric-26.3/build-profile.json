@@ -1,9 +1,0 @@
-{
-  "slug": "phantomlure",
-  "version": "0.1.1",
-  "minecraft": "26.3",
-  "loader": "fabric",
-  "java": "25",
-  "gradle": "9.7.1",
-  "jar_glob": "phantomlure-fabric-26.3-0.1.1.jar"
-}

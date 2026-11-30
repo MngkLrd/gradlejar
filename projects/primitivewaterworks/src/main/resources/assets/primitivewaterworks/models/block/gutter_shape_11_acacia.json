@@ -1,7 +1,0 @@
-{
-  "parent": "primitivewaterworks:block/gutter_shape_11",
-  "textures": {
-    "wood": "tfc:block/wood/planks/acacia",
-    "particle": "#wood"
-  }
-}
