@@ -122,8 +122,12 @@ def install_dependency(dep,mods):
             require({entry.filename for entry in files}==allowed,
                     "Actions artifact contains unexpected files")
             target.write_bytes(archive.read(jar_entry))
-        require(zipfile.is_zipfile(target),"Extracted dependency is not a JAR")
-        require(sha256(target)==dep["sha256"],"Dependency checksum mismatch: "+name)
+        if not zipfile.is_zipfile(target):
+            target.unlink(missing_ok=True)
+            require(False,"Extracted dependency is not a JAR")
+        if sha256(target)!=dep["sha256"]:
+            target.unlink(missing_ok=True)
+            require(False,"Dependency checksum mismatch: "+name)
         return target
     finally:
         archive_path.unlink(missing_ok=True)
