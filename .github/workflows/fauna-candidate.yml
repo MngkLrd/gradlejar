@@ -63,7 +63,7 @@ jobs:
 
       - name: Run dedicated-server Core 1.5.8 integration scenario
         env:
-          FAUNA_JAR: projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.0.jar
+          FAUNA_JAR: projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.1.jar
           CORE_JAR: ${{ runner.temp }}/worldlogic-core/worldlogic-neoforge-mc1.21.1-1.5.8.jar
         run: |
           python3 - <<'PY'
@@ -86,7 +86,7 @@ jobs:
         with:
           name: fauna-0.1.1-NOT-RELEASE
           path: |
-            projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.0.jar
+            projects/worldlogic-fauna-1.21.1-neoforge/build/libs/worldlogic-fauna-neoforge-mc1.21.1-0.1.1.jar
             fauna-build.log
           if-no-files-found: ignore
           retention-days: 7
