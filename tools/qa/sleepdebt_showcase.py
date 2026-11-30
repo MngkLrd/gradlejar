@@ -877,7 +877,7 @@ class Showcase:
         # Stand one block south of the two-part bedroll and face north.
         # The bedroll collision shape is only 4/16 block high; aim down
         # so the ray trace hits the cloth instead of passing over it.
-        self.command("/tp @s ~2 ~ ~3 180 55")
+        self.command("/tp @s ~2 ~ ~3 180 56")
         self.command("/time set night")
         time.sleep(.8)
         baseline = self.out / "_tmp_bedroll_baseline.png"
