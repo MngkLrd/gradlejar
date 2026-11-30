@@ -471,7 +471,7 @@ public final class WeirLogic {
         WeirTier tier = be.getTier();
         Item fish = Item.getByNameOrId("tfc:food/fish");
         if (fish == null) fish = Items.FISH;
-        if (fish == null || fish == Items.AIR) return;
+        if (fish == null) return;
 
         float chance = Math.min(0.90f, tier.catchChance * (be.baitCharges > 0 ? 1.8f : 1.0f)
             * (1.0f - be.clog / 140.0f));
