@@ -20,7 +20,6 @@
     "ecosystem": "worldlogic",
     "module": "culinary",
     "role": "addon",
-    "core_module": "worldlogic",
-    "parent_module": "worldlogic"
+    "core_module": "worldlogic"
   }
 }
