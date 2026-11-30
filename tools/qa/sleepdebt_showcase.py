@@ -606,7 +606,9 @@ class Showcase:
 
         # Return to a known position, then mine real blocks.
         self.command("/tp @s @e[type=minecraft:marker,tag=sleepdebt_showcase_anchor,limit=1]")
-        self.command("/tp @s ~ ~ ~ 0 12")
+        # Aim at the centre of the stone blocks (the player eye is only
+        # slightly above their centre at this distance).
+        self.command("/tp @s ~ ~ ~ 0 2")
         self.command("/item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe")
         for _ in range(4):
             self.command("/setblock ~ ~1 ~3 minecraft:stone", .2)
@@ -629,10 +631,12 @@ class Showcase:
         self.command("/setblock ~8 ~ ~3 minecraft:white_bed[facing=south,part=head,occupied=false]")
         self.command("/gamerule doDaylightCycle true")
         self.command("/time set night")
-        self.command("/tp @s ~8 ~ ~1 0 0")
+        # Beds are low blocks; pitch down so the ray trace hits the foot
+        # half instead of passing over it. Allow a full sleep cycle to finish.
+        self.command("/tp @s ~8 ~ ~1 0 47")
         self.move(self.width//2, self.height//2)
         run(["xdotool", "click", "3"])
-        time.sleep(3)
+        time.sleep(6)
         self.key("space")
         time.sleep(1)
         self.command("/time set day")
