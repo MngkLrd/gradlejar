@@ -78,7 +78,7 @@
         "projects/worldlogic-culinary-1.21.1-neoforge/src/main/java/dev/minemods/culinary/CulinaryRecipes.java"
       ],
       "provides": [
-        "worldlogic_culinary:culinary_processing"
+        "worldlogic:culinary_processing"
       ],
       "consumes": [
         "worldlogic:capability_discovery",
@@ -91,7 +91,7 @@
     {
       "id": "culinary.core.contract",
       "capabilities": [
-        "worldlogic_culinary:culinary_processing",
+        "worldlogic:culinary_processing",
         "worldlogic:capability_discovery",
         "worldlogic:field_processing"
       ],
@@ -101,7 +101,7 @@
     {
       "id": "culinary.food.provenance",
       "capabilities": [
-        "worldlogic_culinary:culinary_processing"
+        "worldlogic:culinary_processing"
       ],
       "ref": "tools/qa/scenarios/worldlogic-culinary.json",
       "status": "implemented"
@@ -109,7 +109,7 @@
     {
       "id": "culinary.cutting.extension",
       "capabilities": [
-        "worldlogic_culinary:culinary_processing"
+        "worldlogic:culinary_processing"
       ],
       "ref": "tools/qa/scenarios/worldlogic-culinary.json",
       "status": "implemented"
@@ -117,7 +117,7 @@
     {
       "id": "culinary.recipe.catalog",
       "capabilities": [
-        "worldlogic_culinary:culinary_processing",
+        "worldlogic:culinary_processing",
         "worldlogic:field_processing"
       ],
       "ref": "tools/qa/scenarios/worldlogic-culinary.json",
