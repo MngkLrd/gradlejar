@@ -1,0 +1,30 @@
+{
+  "name": "Energy Drinks",
+  "category": "sleepdebt:stimulants",
+  "icon": "sleepdebt:energy_drink",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:energy_drink",
+      "title": "Energy Drink",
+      "text": "Caffeine load +70. Nominal masking duration: 10 minutes. A substantial boost with a substantial crash risk."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:long_energy_drink",
+      "title": "Long Energy Drink",
+      "text": "Caffeine load +58. Nominal masking duration: 14 minutes 10 seconds. Redstone stretches the effect; tolerance still shortens it."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:strong_energy_drink",
+      "title": "Strong Energy Drink",
+      "text": "Caffeine load +90. Nominal masking duration: 8 minutes 20 seconds. The strongest concentration is not the longest-lasting one. Read that twice."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "All durations are nominal. Existing caffeine load and tolerance reduce the actual effect. Repeated use can push caffeine to 100 and trigger a crash."
+    }
+  ]
+}

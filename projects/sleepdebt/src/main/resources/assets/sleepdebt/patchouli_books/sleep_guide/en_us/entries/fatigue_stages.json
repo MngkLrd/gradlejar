@@ -1,15 +1,16 @@
 {
-  "name": "Fatigue Stages",
+  "name": "Physical Fatigue",
   "category": "sleepdebt:fatigue",
-  "icon": "minecraft:clock",
+  "icon": "sleepdebt:pillow",
+  "sortnum": 1,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Staying awake adds sleep debt. At 120 points you feel drowsy; at 250 mining slows; at 420 movement suffers; at 620 combat becomes harder; and at 830 you are severely exhausted."
+      "text": "Physical fatigue is earned through exertion: movement, sprinting, swimming, mining, jumping and combat. Armour weight and low food make exertion more expensive.$(br2)When you stop moving and have enough food, fatigue gradually falls. Your body is not a furnace; it cannot run at full output forever."
     },
     {
       "type": "patchouli:text",
-      "text": "The small HUD above your hunger shows ten sleep segments. Caffeine hides symptoms for a time, but does not remove the debt itself."
+      "text": "High fatigue reduces attack speed, mining speed, movement and attack damage. The exact penalties scale with the fatigue load and server settings.$(br2)If mining starts to feel like pushing a mountain uphill, consider stopping before the mountain wins."
     }
   ]
 }

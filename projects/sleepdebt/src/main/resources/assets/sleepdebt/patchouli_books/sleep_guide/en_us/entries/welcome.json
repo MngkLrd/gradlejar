@@ -1,0 +1,29 @@
+{
+  "name": "Welcome",
+  "category": "sleepdebt:overview",
+  "icon": "sleepdebt:field_guide",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Sleep Debt tracks three separate pressures: sleep debt, physical fatigue and stress. They have different causes and different countermeasures.$(br2)Coffee can hide sleep pressure. A camp break can ease the body. A calm campsite improves recovery. None of these replaces a proper night. The skeleton will not accept this explanation."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:field_guide",
+      "title": "Field Guide",
+      "text": "This is the Patchouli manual. Right-click to open it. If Patchouli is missing, the book will politely inform you that its pages have gone elsewhere."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:sleep_journal",
+      "title": "Sleep Journal",
+      "text": "This is a different item: a live personal report with five tabs. The guide explains the rules; the journal explains why you currently feel like a dropped anvil."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sleepdebt:sleep_guide",
+      "text": "A book and a feather make the field guide. The feather is not a bookmark. It is a sign that you finally asked for instructions."
+    }
+  ]
+}

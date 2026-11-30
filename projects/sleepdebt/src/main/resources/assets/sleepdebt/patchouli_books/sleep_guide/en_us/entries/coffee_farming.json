@@ -1,23 +1,26 @@
 {
-  "name": "From Coffee Seed to Cup",
+  "name": "Coffee Cultivation",
   "category": "sleepdebt:crafting",
   "icon": "sleepdebt:coffee_seeds",
+  "sortnum": 0,
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "Coffee starts as a real cultivated plant. Craft seeds, plant them on hydrated farmland, and let the bush grow. At maturity, right-click it to gather two to four Coffee Cherries without destroying the plant; it regrows from age 3. Roast the cherries into coffee beans and grind them into grounds. Existing cocoa recipes remain compatible with older worlds."
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:coffee_seeds",
+      "title": "Coffee Seeds",
+      "text": "Plant on farmland. The bush follows vanilla crop growth and can be fertilised with bonemeal."
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "sleepdebt:coffee_seeds"
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:coffee_berries",
+      "title": "Coffee Berries",
+      "text": "Harvest a fully grown bush with right-click. The bush remains planted and yields two to four berries."
     },
     {
-      "type": "patchouli:smelting",
-      "recipe": "sleepdebt:roasted_coffee_beans"
-    },
-    {
-      "type": "patchouli:crafting",
-      "recipe": "sleepdebt:coffee_grounds_from_coffee"
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:roasted_coffee_beans",
+      "title": "Roasted Coffee Beans",
+      "text": "Smelt coffee berries in a furnace to roast them. The beans are a separate ingredient from the cocoa-based ground-coffee recipe currently used by the machine."
     }
   ]
 }

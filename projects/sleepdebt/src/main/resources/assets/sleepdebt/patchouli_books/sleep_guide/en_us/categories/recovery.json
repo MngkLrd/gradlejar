@@ -1,6 +1,6 @@
 {
-  "name": "Rest & Recovery",
-  "description": "How to recover properly",
-  "icon": "sleepdebt:pillow",
-  "sortnum": 1
+  "name": "Recovery & Camp",
+  "description": "Rest, shelter and small comforts that do not require a respawn.",
+  "icon": "sleepdebt:camp_bedroll",
+  "sortnum": 2
 }

@@ -1,0 +1,23 @@
+{
+  "name": "Herbal Poultice",
+  "category": "sleepdebt:recovery",
+  "icon": "sleepdebt:herbal_poultice",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:herbal_poultice",
+      "title": "Herbal Poultice",
+      "text": "Use it from your hand. It removes 215 stress and 135 physical fatigue. It does not erase sleep debt, repair bones or negotiate with skeletons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The poultice only works when stress or fatigue is at least 60. After use, its cooldown is 90 seconds.$(br2)The recipe yields two poultices."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sleepdebt:herbal_poultice",
+      "text": "Combine dried herbs, a honeycomb and paper. Two poultices per recipe."
+    }
+  ]
+}

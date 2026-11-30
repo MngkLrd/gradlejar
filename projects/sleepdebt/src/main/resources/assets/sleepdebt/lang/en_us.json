@@ -156,5 +156,12 @@
   "message.sleepdebt.camp_cancel": "Rest cancelled.",
   "message.sleepdebt.camp_far": "Move closer to the bedroll.",
   "item.sleepdebt.sleep_mask.tooltip": "Right-click to wear. Blocks first-person vision while equipped.",
-  "message.sleepdebt.camp_incomplete": "Incomplete bedroll. Break and place it again with room for both halves."
+  "message.sleepdebt.camp_incomplete": "Incomplete bedroll. Break and place it again with room for both halves.",
+  "item.sleepdebt.field_guide": "Sleep Debt Field Guide",
+  "item.sleepdebt.field_guide.tooltip": "Right-click to open the Patchouli field guide.",
+  "message.sleepdebt.patchouli_missing": "The guide is here. Its pages are not. Install Patchouli to read it.",
+  "message.sleepdebt.patchouli_failed": "The guide could not be opened. Check the Patchouli version and latest.log.",
+  "book.sleepdebt.sleep_guide.name": "Sleep Debt Field Guide",
+  "book.sleepdebt.sleep_guide.subtitle": "Field notes on fatigue, recovery and bad decisions",
+  "book.sleepdebt.sleep_guide.landing": "Your body keeps three ledgers: sleep debt, physical fatigue and stress. This guide explains how to read them, how to recover, and why the fourth coffee is rarely a breakthrough."
 }

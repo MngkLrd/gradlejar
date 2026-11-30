@@ -11,7 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * The full Sleep Debt catalog in one discoverable Creative Mode tab.
- * The order follows the natural loop: farming -> brewing -> camping -> dreams.
+ * The order follows the natural loop: farming -> brewing -> camping -> recovery.
  * This is a registry entry, not a BuildCreativeModeTabContentsEvent injection.
  */
 public final class ModCreativeTabs {
@@ -40,6 +40,7 @@ public final class ModCreativeTabs {
      output.accept(ModItems.INCENSE_BURNER.get());
 
      // Equipment, consumables and the personal report.
+     output.accept(ModItems.FIELD_GUIDE.get());
      output.accept(ModItems.SLEEP_JOURNAL.get());
      output.accept(ModItems.PILLOW.get());
      output.accept(ModItems.MASK.get());

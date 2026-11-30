@@ -1,19 +1,30 @@
 {
-  "name": "Rest Supplies",
-  "category": "sleepdebt:crafting",
-  "icon": "sleepdebt:pillow",
+  "name": "Sleep Supplies",
+  "category": "sleepdebt:recovery",
+  "icon": "sleepdebt:sleep_mask",
+  "sortnum": 4,
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "Craft a pillow and sleep mask while preparing your shelter. Keep a pillow in your inventory. Equip the sleep mask in your head slot by right-clicking; it blocks your first-person view and improves rest. Remove it through the inventory."
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:pillow",
+      "title": "Pillow",
+      "text": "Keep it in your inventory while resting. It adds +6 sleep quality. It does not need to be placed, worn or ceremonially addressed."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:sleep_mask",
+      "title": "Sleep Mask",
+      "text": "Equip it in the head slot. It adds +6 sleep quality and blocks first-person vision while worn. The optional Accessories integration can also recognise it in a compatible slot."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "sleepdebt:pillow"
+      "recipe": "sleepdebt:pillow",
+      "text": "Wool and feathers make a pillow."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "sleepdebt:sleep_mask"
+      "recipe": "sleepdebt:sleep_mask",
+      "text": "Black wool, leather and string make a sleep mask."
     }
   ]
 }

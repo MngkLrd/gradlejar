@@ -1,0 +1,20 @@
+{
+  "name": "Brewing Recipes",
+  "category": "sleepdebt:crafting",
+  "icon": "sleepdebt:coffee_grounds",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Water bucket + ground coffee → Coffee.$(br)Water bucket + dried herbs → Herbal Tea.$(br)Coffee + redstone → Long Coffee.$(br)Coffee + glowstone dust → Strong Coffee.$(br)Coffee + honey bottle → Caramel Coffee."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Strong Coffee + sugar → Energy Drink.$(br)Energy Drink + redstone → Long Energy Drink.$(br)Energy Drink + glowstone dust → Strong Energy Drink.$(br)Milk bucket + sugar → Warm Milk."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Herbal Tea + honey bottle → Dream Tea.$(br)Herbal Tea + ground coffee → Bitter Tonic.$(br2)Eleven recipes in total. The machine uses coal or charcoal for every batch."
+    }
+  ]
+}

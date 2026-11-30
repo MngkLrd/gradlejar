@@ -1,10 +1,23 @@
 {
-  "name": "Sleep Debt Field Guide",
-  "subtitle": "Fatigue, camps and night terrors",
-  "landing_text": "Your body needs rest. Prepare for a night's sleep, make remedies, and avoid stimulant overload.",
+  "name": "book.sleepdebt.sleep_guide.name",
+  "subtitle": "book.sleepdebt.sleep_guide.subtitle",
+  "landing_text": "book.sleepdebt.sleep_guide.landing",
   "book_texture": "patchouli:textures/gui/book_brown.png",
   "model": "sleepdebt:field_guide",
-  "creative_tab": "minecraft:tools_and_utilities",
+  "creative_tab": "sleepdebt:main",
   "use_resource_pack": true,
-  "version": "2"
+  "version": "0",
+  "dont_generate_book": true,
+  "custom_book_item": "sleepdebt:field_guide",
+  "text_color": "3A302B",
+  "header_color": "5D3D2F",
+  "nameplate_color": "B77B45",
+  "link_color": "895A3A",
+  "link_hover_color": "C0804B",
+  "progress_bar_color": "B77B45",
+  "progress_bar_background": "D9C6A7",
+  "show_progress": false,
+  "show_toasts": false,
+  "use_blocky_font": true,
+  "text_overflow_mode": "resize"
 }

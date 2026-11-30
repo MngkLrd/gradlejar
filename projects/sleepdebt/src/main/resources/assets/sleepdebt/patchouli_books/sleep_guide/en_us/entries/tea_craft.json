@@ -1,23 +1,31 @@
 {
-  "name": "Herbal Remedies",
-  "category": "sleepdebt:stimulants",
-  "icon": "sleepdebt:herbal_tea",
+  "name": "Ingredients & Preparation",
+  "category": "sleepdebt:materials",
+  "icon": "sleepdebt:dried_herbs",
+  "sortnum": 0,
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "Smelt ferns into dried herbs, then use those herbs in your copper coffee machine with a water bucket and coal or charcoal. The result is herbal tea rather than coffee."
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:roasted_cocoa_beans",
+      "title": "Roasted Cocoa Beans",
+      "text": "Smelt vanilla cocoa beans. They are used by the current ground-coffee recipe. The pantry has made some unusual career choices."
     },
     {
-      "type": "patchouli:smelting",
-      "recipe": "sleepdebt:dried_herbs"
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:coffee_grounds",
+      "title": "Ground Coffee",
+      "text": "The current recipe combines roasted cocoa beans and paper. The grounds are used by the coffee maker and the bitter tonic recipe."
     },
     {
-      "type": "patchouli:text",
-      "text": "Use the coffee machine: put the base liquid or drink in the first slot, the ingredient in the second and coal or charcoal in the third. Water + grounds makes coffee. Coffee + redstone lasts longer; coffee + glowstone is stronger; strong coffee + sugar makes energy drink. Upgrade energy with redstone or glowstone. Tea uses dried herbs. JEI/EMI list all machine recipes."
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:dried_herbs",
+      "title": "Dried Herbs",
+      "text": "Smelt a fern to obtain two dried-herb items. They are used for tea, poultices and as a short-burning incense fuel."
     },
     {
-      "type": "patchouli:text",
-      "text": "Use the coffee machine: put the base liquid or drink in the first slot, the ingredient in the second and coal or charcoal in the third. Water + grounds makes coffee. Coffee + redstone lasts longer; coffee + glowstone is stronger; strong coffee + sugar makes energy drink. Upgrade energy with redstone or glowstone. Tea uses dried herbs. JEI/EMI list all machine recipes."
+      "type": "patchouli:crafting",
+      "recipe": "sleepdebt:coffee_grounds",
+      "text": "The current ground-coffee recipe uses roasted cocoa beans and paper. This preview shows the actual recipe, not an editorial suggestion."
     }
   ]
 }

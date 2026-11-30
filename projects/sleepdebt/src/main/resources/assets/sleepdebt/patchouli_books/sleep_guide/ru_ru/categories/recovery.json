@@ -1,6 +1,6 @@
 {
-  "name": "Отдых и восстановление",
-  "description": "Способы вернуть силы",
-  "icon": "sleepdebt:pillow",
-  "sortnum": 1
+  "name": "Отдых и лагерь",
+  "description": "Сон, укрытие и мелкие удобства без необходимости возрождаться.",
+  "icon": "sleepdebt:camp_bedroll",
+  "sortnum": 2
 }

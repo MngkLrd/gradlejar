@@ -1,15 +1,16 @@
 {
-  "name": "Resting Properly",
+  "name": "Sleep Quality",
   "category": "sleepdebt:recovery",
-  "icon": "minecraft:red_bed",
+  "icon": "sleepdebt:pillow",
+  "sortnum": 0,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "To clear sleep debt, actually sleep in a bed. Rest in a sheltered place grants a small bonus. Dangerous areas offer less recovery."
+      "text": "Sleep quality starts at 100 and is clamped between 35 and 150. The environment is checked when sleep completes or a camp rest begins.$(br2)Shelter: +14. Open air: -8. Nearby threat: -24. Rain: -18. Cold biome: -17. Hot biome: -10."
     },
     {
       "type": "patchouli:text",
-      "text": "Very short naps give limited relief. A full night's rest remains the most reliable solution. Modded sleeping items, including Comforts, can trigger the normal sleeping state without custom overrides."
+      "text": "A lit campfire adds +6, a rest lantern +3, active incense +10, a pillow in your inventory +6 and a worn sleep mask +6.$(br2)High stress and caffeine load reduce quality further. A bed under the stars is still a bed under the stars."
     }
   ]
 }

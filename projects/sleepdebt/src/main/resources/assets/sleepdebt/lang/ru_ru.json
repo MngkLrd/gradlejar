@@ -156,5 +156,12 @@
   "message.sleepdebt.camp_cancel": "Отдых отменён.",
   "message.sleepdebt.camp_far": "Подойди ближе к спальнику.",
   "item.sleepdebt.sleep_mask.tooltip": "ПКМ: надеть. Закрывает обзор от первого лица.",
-  "message.sleepdebt.camp_incomplete": "Спальник не собран. Сломай и установи заново, оставив место для обеих частей."
+  "message.sleepdebt.camp_incomplete": "Спальник не собран. Сломай и установи заново, оставив место для обеих частей.",
+  "item.sleepdebt.field_guide": "Полевой справочник Sleep Debt",
+  "item.sleepdebt.field_guide.tooltip": "ПКМ — открыть полевой справочник Patchouli.",
+  "message.sleepdebt.patchouli_missing": "Справочник на месте, страниц пока нет. Установи Patchouli, чтобы его прочитать.",
+  "message.sleepdebt.patchouli_failed": "Не удалось открыть справочник. Проверь версию Patchouli и latest.log.",
+  "book.sleepdebt.sleep_guide.name": "Полевой справочник Sleep Debt",
+  "book.sleepdebt.sleep_guide.subtitle": "Усталость, восстановление и плохие решения",
+  "book.sleepdebt.sleep_guide.landing": "Тело ведёт три счёта: долг сна, физическая усталость и стресс. Здесь объясняется, как их читать, как восстанавливаться и почему четвёртая чашка кофе редко становится прорывом."
 }

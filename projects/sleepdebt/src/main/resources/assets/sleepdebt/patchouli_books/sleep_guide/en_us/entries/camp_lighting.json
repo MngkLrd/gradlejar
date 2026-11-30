@@ -2,14 +2,22 @@
   "name": "Camp Lighting",
   "category": "sleepdebt:recovery",
   "icon": "sleepdebt:camp_lantern",
+  "sortnum": 2,
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "The copper Rest Lantern casts a warm light that drives back night threats. Set one close to a camp bedroll to enhance the recovery gained when resting."
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:camp_lantern",
+      "title": "Rest Lantern",
+      "text": "A permanent camp light. It emits light and adds +3 sleep quality when found near the resting site."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "sleepdebt:camp_lantern"
+      "recipe": "sleepdebt:camp_lantern",
+      "text": "Copper, a torch and an iron nugget make the rest lantern."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A lit campfire adds warmth and +6 sleep quality. An awning provides shelter; a lantern provides light. Neither one makes nearby skeletons reconsider their career."
     }
   ]
 }

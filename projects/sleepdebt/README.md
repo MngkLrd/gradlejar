@@ -1,4 +1,4 @@
-# Sleep Debt 3.1.0
+# Sleep Debt 3.2.0
 
 Minecraft 1.21.1, NeoForge 21.1.x, Java 21. Realistic survival: Sleep, Body and Stress; shelter, camp rest, sleep quality, coffee farming and coffee maker. No active Sleepless or hallucinations. Legacy entity and egg IDs are inert for save migration. 
 
@@ -31,3 +31,7 @@ Release feedback: distinct roasted cocoa bean sprite, copper coffee maker interf
 
 ## 3.1.7
 Full-size directional 1x2 camp bedroll and 3x2x3 awning (open center). Structures assemble and disassemble as a kit, with per-cell geometry and clearance validation. Existing single-cell campsite blocks need breaking and replacing. Incense burner displays five fuel levels via server-synchronized block states; empty bowl is visible and active herbs diminish as fuel burns. Short rest remains a stationary, interruptible seven-second action, not vanilla bed sleep. Client and multiplayer gameplay QA required.
+
+
+## 3.2.0
+Added a bilingual Patchouli field guide with actual registered Sleep Debt item previews, crafting pages and black-humour field notes. The physical field guide is separate from the existing personal Sleep Journal; its API call is isolated behind an optional Patchouli compatibility boundary. Patchouli remains optional. A project-local Gradle check validates book JSON, locale parity, item models and linked recipes.

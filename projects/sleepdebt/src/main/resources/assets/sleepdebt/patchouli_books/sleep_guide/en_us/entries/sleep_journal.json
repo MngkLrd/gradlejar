@@ -1,0 +1,23 @@
+{
+  "name": "Personal Sleep Journal",
+  "category": "sleepdebt:recovery",
+  "icon": "sleepdebt:sleep_journal",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:sleep_journal",
+      "title": "Sleep Journal",
+      "text": "Right-click to open your personal report. This is not the Patchouli guidebook; it reports your current state."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The five tabs are Overview, History, Activity, Recovery and Caffeine. They show sleep debt, fatigue, stress, current penalties, activity history, recent sleep quality, recovery reasons, caffeine load, tolerance and remaining effect/crash time.$(br2)The report refreshes from server data. It does not diagnose poor life choices. It merely documents them."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sleepdebt:sleep_journal",
+      "text": "Craft the personal journal from a book, paper, feather and ink sac."
+    }
+  ]
+}

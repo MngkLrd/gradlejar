@@ -1,0 +1,16 @@
+{
+  "name": "Sleep Debt",
+  "category": "sleepdebt:fatigue",
+  "icon": "sleepdebt:sleep_journal",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Sleep debt accumulates while you stay awake. Sprinting and swimming shorten the accumulation interval, so an expedition can make the meter climb faster.$(br2)The stored value is capped at 1000. Coffee only masks part of the perceived pressure; the stored debt remains."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Only normal sleep reduces sleep debt. A short camp rest restores physical fatigue and stress, but does not reduce the debt itself.$(br2)At 900 debt, microsleeps may occur if that setting is enabled. Your character is not teleporting. They are losing the argument with their eyelids."
+    }
+  ]
+}

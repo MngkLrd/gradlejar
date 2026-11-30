@@ -7,6 +7,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import dev.minemods.sleepdebt.item.SleepJournalItem;
+import dev.minemods.sleepdebt.item.FieldGuideItem;
 import dev.minemods.sleepdebt.item.HerbalPoulticeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemNameBlockItem;
@@ -45,6 +46,8 @@ public final class ModItems {
    ITEMS.registerSimpleItem("incense_bundle",new Item.Properties().stacksTo(32));
  public static final DeferredItem<SleepJournalItem> SLEEP_JOURNAL=
    ITEMS.register("sleep_journal",()->new SleepJournalItem(new Item.Properties().stacksTo(1)));
+ public static final DeferredItem<FieldGuideItem> FIELD_GUIDE=
+   ITEMS.register("field_guide",()->new FieldGuideItem(new Item.Properties().stacksTo(1)));
  public static final DeferredItem<HerbalPoulticeItem> HERBAL_POULTICE=
    ITEMS.register("herbal_poultice",()->new HerbalPoulticeItem(new Item.Properties().stacksTo(16)));
  public static final DeferredItem<Item> PILLOW=ITEMS.registerSimpleItem("pillow",new Item.Properties().stacksTo(16));

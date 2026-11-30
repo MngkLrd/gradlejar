@@ -1,19 +1,19 @@
 {
-  "name": "Sweet Breaks",
-  "category": "sleepdebt:crafting",
+  "name": "Cocoa Biscuit",
+  "category": "sleepdebt:stimulants",
   "icon": "sleepdebt:cocoa_biscuit",
+  "sortnum": 3,
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "Your expedition provisions now include cocoa biscuits and a caramel coffee. Biscuits restore hunger, while caramel coffee is a flavorful stimulant with longer coverage."
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:cocoa_biscuit",
+      "title": "Cocoa Biscuit",
+      "text": "A small food item: nutrition 3, saturation modifier 0.35. It is a snack, not a treatment plan."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "sleepdebt:cocoa_biscuit"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "Use the coffee machine: put the base liquid or drink in the first slot, the ingredient in the second and coal or charcoal in the third. Water + grounds makes coffee. Coffee + redstone lasts longer; coffee + glowstone is stronger; strong coffee + sugar makes energy drink. Upgrade energy with redstone or glowstone. Tea uses dried herbs. JEI/EMI list all machine recipes."
+      "recipe": "sleepdebt:cocoa_biscuit",
+      "text": "Wheat, coffee grounds, sugar and cocoa beans make four biscuits."
     }
   ]
 }
