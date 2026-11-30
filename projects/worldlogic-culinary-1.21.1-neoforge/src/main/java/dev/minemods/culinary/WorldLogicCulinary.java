@@ -20,7 +20,7 @@ public final class WorldLogicCulinary {
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         WorldLogicCapabilities.register(CulinaryApi.CAPABILITY, CulinaryApi.API_REVISION,
-                MOD_ID, CulinaryApi.catalog());
+                "worldlogic", CulinaryApi.catalog());
         WorldLogicRecipes.registerProcessingProvider(id("processing"), CulinaryRecipes::processing);
         NeoForge.EVENT_BUS.addListener(CulinaryCommands::register);
     }
