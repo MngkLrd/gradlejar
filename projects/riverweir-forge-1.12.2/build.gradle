@@ -5,9 +5,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath('com.github.LuxinfineTeam:ForgeGradle-2_3:main-SNAPSHOT') {
-            changing = true
-        }
+        classpath('com.github.LuxinfineTeam:ForgeGradle-2_3:8c0cf2798c2fa89c27a43d6eba388617aa313187')
     }
 }
 
