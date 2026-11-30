@@ -469,3 +469,28 @@ class LegacyForge1122Tests(unittest.TestCase):
                     {"loader_version":"14.23.5.2838"},root,logs
                 )
             self.assertEqual(command,["java","-Xmx2G","-jar","forge-1.12.2-14.23.5.2838-universal.jar","nogui"])
+
+
+class LegacyJavaProfileTests(unittest.TestCase):
+    def test_java8_is_scoped_to_forge_1122_and_gradle_4103(self):
+        from tools.resolve_project import validate_toolchain
+        validate_toolchain({
+            "java": "8",
+            "minecraft": "1.12.2",
+            "loader": "forge",
+            "gradle": "4.10.3"
+        })
+        with self.assertRaisesRegex(ValueError, "only for Minecraft 1.12.2 Forge"):
+            validate_toolchain({
+                "java": "8",
+                "minecraft": "1.20.1",
+                "loader": "forge",
+                "gradle": "8.14.3"
+            })
+        with self.assertRaisesRegex(ValueError, "only for Minecraft 1.12.2 Forge"):
+            validate_toolchain({
+                "java": "8",
+                "minecraft": "1.12.2",
+                "loader": "forge",
+                "gradle": "9.7.0"
+            })
