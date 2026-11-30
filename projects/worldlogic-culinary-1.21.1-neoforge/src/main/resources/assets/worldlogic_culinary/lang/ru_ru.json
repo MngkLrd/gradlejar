@@ -1,0 +1,18 @@
+{
+  "itemGroup.worldlogic_culinary.culinary": "WorldLogic: Кулинария",
+  "item.worldlogic_culinary.chopped_vegetables": "Нарезанные овощи",
+  "item.worldlogic_culinary.chopped_herbs": "Измельчённые травы",
+  "item.worldlogic_culinary.fish_chunks": "Кусочки рыбы",
+  "item.worldlogic_culinary.minced_meat": "Рубленое мясо",
+  "item.worldlogic_culinary.fruit_pieces": "Нарезанные фрукты",
+  "item.worldlogic_culinary.vegetable_soup": "Овощной суп",
+  "item.worldlogic_culinary.fish_stew": "Рыбное рагу",
+  "item.worldlogic_culinary.meat_stew": "Мясное рагу",
+  "item.worldlogic_culinary.herbal_broth": "Травяной отвар",
+  "item.worldlogic_culinary.grilled_fish": "Жареная рыба",
+  "item.worldlogic_culinary.grilled_meat": "Жареное мясо",
+  "item.worldlogic_culinary.roasted_vegetables": "Запечённые овощи",
+  "worldlogic_culinary.processing.cut_cod": "Разделать треску",
+  "worldlogic_culinary.processing.place_on_board": "Положить один ингредиент на разделочную доску",
+  "worldlogic_culinary.processing.use_knife": "Использовать нож из тега c:tools/knife"
+}

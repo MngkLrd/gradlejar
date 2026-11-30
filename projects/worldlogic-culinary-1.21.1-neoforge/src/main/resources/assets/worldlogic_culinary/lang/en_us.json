@@ -1,0 +1,18 @@
+{
+  "itemGroup.worldlogic_culinary.culinary": "WorldLogic: Culinary",
+  "item.worldlogic_culinary.chopped_vegetables": "Chopped Vegetables",
+  "item.worldlogic_culinary.chopped_herbs": "Chopped Herbs",
+  "item.worldlogic_culinary.fish_chunks": "Fish Chunks",
+  "item.worldlogic_culinary.minced_meat": "Minced Meat",
+  "item.worldlogic_culinary.fruit_pieces": "Fruit Pieces",
+  "item.worldlogic_culinary.vegetable_soup": "Vegetable Soup",
+  "item.worldlogic_culinary.fish_stew": "Fish Stew",
+  "item.worldlogic_culinary.meat_stew": "Meat Stew",
+  "item.worldlogic_culinary.herbal_broth": "Herbal Broth",
+  "item.worldlogic_culinary.grilled_fish": "Grilled Fish",
+  "item.worldlogic_culinary.grilled_meat": "Grilled Meat",
+  "item.worldlogic_culinary.roasted_vegetables": "Roasted Vegetables",
+  "worldlogic_culinary.processing.cut_cod": "Cut cod",
+  "worldlogic_culinary.processing.place_on_board": "Place one ingredient on the cutting board",
+  "worldlogic_culinary.processing.use_knife": "Use a knife tagged c:tools/knife"
+}

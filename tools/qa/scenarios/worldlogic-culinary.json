@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "name": "WorldLogic Culinary Core API and preparation regression",
+  "steps": [
+    {
+      "name": "Culinary Core capability, FoodProduct immutability and processing provider",
+      "command": "worldlogic_culinary qa core",
+      "expect": "WORLDLOGIC_CULINARY_CORE_PASSED",
+      "assertion": true
+    },
+    {
+      "name": "Cutting-provider isolation, detached output stacks and duplicate registration rejection",
+      "command": "worldlogic_culinary qa cutting",
+      "expect": "WORLDLOGIC_CULINARY_CUTTING_PASSED",
+      "assertion": true
+    },
+    {
+      "name": "Food provenance component attachment, stack-copy retention and native ingredient data preservation",
+      "command": "worldlogic_culinary qa product",
+      "expect": "WORLDLOGIC_CULINARY_PRODUCT_PASSED",
+      "assertion": true
+    },
+    {
+      "name": "Preparation recipe descriptor and knife-tag contract",
+      "command": "worldlogic_culinary qa recipes",
+      "expect": "WORLDLOGIC_CULINARY_RECIPES_PASSED",
+      "assertion": true
+    }
+  ],
+  "coverage": [
+    {
+      "id": "core-contract",
+      "kind": "mechanic",
+      "subject": "Core capability and processing provider contract",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Culinary Core capability, FoodProduct immutability and processing provider"
+        }
+      ]
+    },
+    {
+      "id": "cutting-provider",
+      "kind": "mechanic",
+      "subject": "Third-party cutting provider isolation and safe transaction",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Cutting-provider isolation, detached output stacks and duplicate registration rejection"
+        }
+      ]
+    },
+    {
+      "id": "food-provenance",
+      "kind": "mechanic",
+      "subject": "Food provenance component and native ingredient data",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Food provenance component attachment, stack-copy retention and native ingredient data preservation"
+        }
+      ]
+    },
+    {
+      "id": "recipe-catalog",
+      "kind": "mechanic",
+      "subject": "Preparation recipe descriptor and knife-tag contract",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Preparation recipe descriptor and knife-tag contract"
+        }
+      ]
+    }
+  ]
+}
