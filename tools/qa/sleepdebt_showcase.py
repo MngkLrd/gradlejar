@@ -105,7 +105,7 @@ class Showcase:
 
         tree = run(["xwininfo", "-root", "-tree"], check=False).stdout
         first_line = tree.splitlines()[0] if tree.splitlines() else ""
-        root_match = re.search(r"Window id:\\s*(0x[0-9a-fA-F]+)", first_line)
+        root_match = re.search(r"Window id:\s*(0x[0-9a-fA-F]+)", first_line)
         root_id = root_match[1].lower() if root_match else None
         for line in tree.splitlines():
             match = re.search(r"\b(0x[0-9a-fA-F]+)\b.*?(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", line)
