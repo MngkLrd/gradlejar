@@ -4,11 +4,9 @@ import dev.minemods.riverweir.blockentity.WeirPostTileEntity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
-import net.minecraft.inventory.ICrafting;
+import net.minecraft.inventory.IContainerListener;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import java.util.ArrayList;
-import java.util.List;
 
 public final class ContainerWeir extends Container {
     private final WeirPostTileEntity tile;
@@ -19,7 +17,6 @@ public final class ContainerWeir extends Container {
     private final int playerInventoryY;
     private final int hotbarY;
     private final int imageHeight;
-    private final List<ICrafting> weirListeners = new ArrayList<ICrafting>();
     private int clientWear;
     private int clientClog;
     private int clientBait;
@@ -62,34 +59,40 @@ public final class ContainerWeir extends Container {
     public int getClog() { return clientClog; }
     public int getBait() { return clientBait; }
 
-    @Override public void addListener(ICrafting listener) {
+    @Override
+    public void addListener(IContainerListener listener) {
         super.addListener(listener);
-        weirListeners.add(listener);
-        listener.sendProgressBarUpdate(this, 0, wearPercent());
-        listener.sendProgressBarUpdate(this, 1, tile.clog);
-        listener.sendProgressBarUpdate(this, 2, tile.baitCharges);
+        sendWeirProperties(listener);
     }
 
-    @Override public void detectAndSendChanges() {
+    @Override
+    public void detectAndSendChanges() {
         super.detectAndSendChanges();
-        for (ICrafting listener : weirListeners) {
-            listener.sendProgressBarUpdate(this, 0, wearPercent());
-            listener.sendProgressBarUpdate(this, 1, tile.clog);
-            listener.sendProgressBarUpdate(this, 2, tile.baitCharges);
+        for (IContainerListener listener : listeners) {
+            sendWeirProperties(listener);
         }
     }
 
-    @Override public void updateProgressBar(int id, int data) {
+    private void sendWeirProperties(IContainerListener listener) {
+        listener.sendWindowProperty(this, 0, wearPercent());
+        listener.sendWindowProperty(this, 1, tile.clog);
+        listener.sendWindowProperty(this, 2, tile.baitCharges);
+    }
+
+    @Override
+    public void updateProgressBar(int id, int data) {
         if (id == 0) clientWear = data;
         else if (id == 1) clientClog = data;
         else if (id == 2) clientBait = data;
     }
 
-    @Override public boolean canInteractWith(EntityPlayer player) {
+    @Override
+    public boolean canInteractWith(EntityPlayer player) {
         return tile != null && tile.isUsableByPlayer(player);
     }
 
-    @Override public ItemStack transferStackInSlot(EntityPlayer player, int index) {
+    @Override
+    public ItemStack transferStackInSlot(EntityPlayer player, int index) {
         if (index < 0 || index >= netSlots) return ItemStack.EMPTY;
         Slot slot = inventorySlots.get(index);
         if (slot == null || !slot.getHasStack()) return ItemStack.EMPTY;
