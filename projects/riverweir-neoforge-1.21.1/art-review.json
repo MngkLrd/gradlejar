@@ -1,0 +1,567 @@
+{
+  "schema": 1,
+  "assets": {
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/bronze_frayed.png": {
+      "sha256": "99c43807ddadd2fbfc9829479e05407e8b765373490e21a785ad8ecdf7d686bd",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "bronze frayed net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The bronze mesh is frayed variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "The loose bronze strands remain connected to the base weave while selected crossings open."
+      },
+      "comparison": "Compared bronze frayed net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the bronze frayed net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the bronze frayed net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/bronze_intact.png": {
+      "sha256": "45db902b2ad5ee4e0440a6aa6f6e034d3c602c6a4244c6859baeeaa586266d25",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "bronze intact net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The bronze mesh is intact variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "The bronze-tinted weave stays continuous with regular crossings and clear transparent gaps."
+      },
+      "comparison": "Compared bronze intact net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the bronze intact net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the bronze intact net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/bronze_torn.png": {
+      "sha256": "d7d8d227d3513c29193e95b8f3c6453e6909f301119213a8579e4a7548122a8f",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "bronze torn net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The bronze mesh is torn variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "Large missing strand sections communicate a failed panel without losing its net silhouette."
+      },
+      "comparison": "Compared bronze torn net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the bronze torn net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the bronze torn net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/iron_frayed.png": {
+      "sha256": "efc72696e82deb54c937238dc8cd14ec16d1f70a92ec8a5eb1cea67c0c605fcd",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "iron frayed net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The iron mesh is frayed variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "Cool steel strands remain legible as a woven mesh while several connections loosen."
+      },
+      "comparison": "Compared iron frayed net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the iron frayed net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the iron frayed net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/iron_intact.png": {
+      "sha256": "4852aee8eda903ddbf3401bd15a0e57fea0410e15aaa1b681503b2a7667b8674",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "iron intact net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The iron mesh is intact variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "The steel-colored crossings remain evenly spaced and the open weave stays readable."
+      },
+      "comparison": "Compared iron intact net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the iron intact net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the iron intact net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/iron_torn.png": {
+      "sha256": "6bd84797f985a8bbb3a7923aa358082684a22264af1c4d49dc062545828aa098",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "iron torn net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The iron mesh is torn variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "The damaged steel weave has larger breaks while preserving its recognizable mesh structure."
+      },
+      "comparison": "Compared iron torn net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the iron torn net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the iron torn net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/net_frayed.png": {
+      "sha256": "4d690d9b2bd04f14f925976f3e785aa78de695adb3df4eb0c26e5ef64a1f5484",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "jute frayed net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The jute mesh is frayed variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "Warm fiber strands remain visible while selected ties loosen and gaps widen."
+      },
+      "comparison": "Compared jute frayed net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the jute frayed net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the jute frayed net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/net_intact.png": {
+      "sha256": "108c8dbbee954bc89cc8e38c0842a0905430297df9cb39616dbe11ff2300fe5f",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "jute intact net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The jute mesh is intact variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "The tan weave uses continuous diagonal strands with repeated crossings and open water gaps."
+      },
+      "comparison": "Compared jute intact net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the jute intact net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the jute intact net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/net_torn.png": {
+      "sha256": "8c15f21528ca5e56e1dcc529b51092b11a70859cb3ff81b9277e1c38a290f797",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "jute torn net keeps its intended woven mesh outline readable at native pixel scale.",
+        "cluster_structure": "Small woven mesh clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The woven mesh palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The jute mesh is torn variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "Broken tan strands create obvious escape gaps while retaining the original net panel identity."
+      },
+      "comparison": "Compared jute torn net against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the jute torn net keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the jute torn net in its intended animation_frames presentation and alongside related River Weir states.",
+        "context_type": "animation_frames"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/rope.png": {
+      "sha256": "e1a81589352e71e01601b529cbe41ac7b27cbf257ecba18ca791f7396d73ea61",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "woven support rope keeps its intended rope outline readable at native pixel scale.",
+        "cluster_structure": "Small rope clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The rope palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The support rope is woven variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "Short tan fiber clusters run along the rope direction and form a compact braided surface."
+      },
+      "comparison": "Compared woven support rope against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the woven support rope keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the woven support rope in its intended tile_3x3 presentation and alongside related River Weir states.",
+        "context_type": "tile_3x3"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/trapped_fish.png": {
+      "sha256": "44d7cd54c691e3337c5a0aad4537843b66639ef9cecc07a4746b064dc9026bb4",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:entity/fish/cod",
+          "minecraft": "1.21.1",
+          "sha256": "4ba0d2d3fc0ee46e4c310b0a9ed9891ed64a3c3263ad562a33d985be18b07345"
+        }
+      ],
+      "findings": {
+        "silhouette": "caught fish overlay keeps its intended fish marker outline readable at native pixel scale.",
+        "cluster_structure": "Small fish marker clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The fish marker palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The caught fish marker is clear variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla vanilla cod provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "A small side-profile fish remains distinct from the mesh and reads as a temporary catch indicator."
+      },
+      "comparison": "Compared caught fish overlay against the official vanilla cod reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "custom",
+        "reference": "minecraft:entity/fish/cod",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The vanilla cod comparator informs local material clusters while the caught fish overlay keeps its own functional geometry.",
+        "reference_limit": "Vanilla vanilla cod does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the caught fish overlay in its intended placed_cutout presentation and alongside related River Weir states.",
+        "context_type": "placed_cutout",
+        "custom_reason": "This tiny caught-fish cutout is a temporary overlay on a fishing-net block, not a standalone food icon or full fish model.",
+        "reference_source": "Official Minecraft 1.21.1 client cod entity texture; its SHA-256 was checked against the repository's r9 vanilla reference catalog."
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/block/wood.png": {
+      "sha256": "246c31d9a465124ef3b9e89d75d180433a55fed984019859d19c176842c1c026",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/oak_planks",
+          "minecraft": "1.21.1",
+          "sha256": "3a33db67a3ba30537d0890a5cb37c8087ca336be89cbb1393a71c23224e361a8"
+        }
+      ],
+      "findings": {
+        "silhouette": "wooden stake texture keeps its intended wood outline readable at native pixel scale.",
+        "cluster_structure": "Small wood clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The wood palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The stake wood has grain variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla oak planks provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "Warm board planes and dark seams create a restrained wooden post surface."
+      },
+      "comparison": "Compared wooden stake texture against the official oak planks reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "wood_planks",
+        "reference": "minecraft:block/oak_planks",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The oak planks comparator informs local material clusters while the wooden stake texture keeps its own functional geometry.",
+        "reference_limit": "Vanilla oak planks does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the wooden stake texture in its intended tile_3x3 presentation and alongside related River Weir states.",
+        "context_type": "tile_3x3"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/item/bronze_roll.png": {
+      "sha256": "db5dfe89ed808d01b08a2cff40013d067e184d533f28921a0c026238b2a9fdc1",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/copper_ingot",
+          "minecraft": "1.21.1",
+          "sha256": "ebccaba00d1623ef8acce3768e104bf54c8ee157d92ba7c969d7100830414875"
+        }
+      ],
+      "findings": {
+        "silhouette": "bronze reinforced roll keeps its intended rolled net or cord outline readable at native pixel scale.",
+        "cluster_structure": "Small rolled net or cord clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The rolled net or cord palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The bronze roll reads clearly variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla copper ingot provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "The rolled net silhouette is supported by copper-colored end bands and compact highlights."
+      },
+      "comparison": "Compared bronze reinforced roll against the official copper ingot reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_ingot",
+        "reference": "minecraft:item/copper_ingot",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The copper ingot comparator informs local material clusters while the bronze reinforced roll keeps its own functional geometry.",
+        "reference_limit": "Vanilla copper ingot does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the bronze reinforced roll in its intended icon_family presentation and alongside related River Weir states.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/item/iron_roll.png": {
+      "sha256": "0ccbee2956c3a73442fc25be6ab04345fcdea26bc1ec941fd69928a8bb6da8eb",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:item/iron_ingot",
+          "minecraft": "1.21.1",
+          "sha256": "4625aa2c32c74bd6796c7ba8e7ee6300db8d2f24fb38c9d9324a63b262a44391"
+        }
+      ],
+      "findings": {
+        "silhouette": "iron reinforced roll keeps its intended rolled net or cord outline readable at native pixel scale.",
+        "cluster_structure": "Small rolled net or cord clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The rolled net or cord palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The iron roll reads clearly variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla iron ingot provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "The rolled net silhouette is supported by cool steel end bands and restrained highlights."
+      },
+      "comparison": "Compared iron reinforced roll against the official iron ingot reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "metal_ingot",
+        "reference": "minecraft:item/iron_ingot",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The iron ingot comparator informs local material clusters while the iron reinforced roll keeps its own functional geometry.",
+        "reference_limit": "Vanilla iron ingot does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the iron reinforced roll in its intended icon_family presentation and alongside related River Weir states.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/item/net_roll.png": {
+      "sha256": "9aaac2de72ad6b8c48635bdc86c0bc317f5eb893cee4eaa09b1bdc1e054fd000",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "jute net roll keeps its intended rolled net or cord outline readable at native pixel scale.",
+        "cluster_structure": "Small rolled net or cord clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The rolled net or cord palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The jute roll reads clearly variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "The compact tan coil and darker end rings communicate a bundled woven fishing net."
+      },
+      "comparison": "Compared jute net roll against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the jute net roll keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the jute net roll in its intended icon_family presentation and alongside related River Weir states.",
+        "context_type": "icon_family"
+      }
+    },
+    "projects/riverweir-neoforge-1.21.1/src/main/resources/assets/riverweir/textures/item/net_twine.png": {
+      "sha256": "5109c3be3d76b299b27b21aaee2a732593b53f41ad9d6187b2bcc7342e762a30",
+      "verdict": "PASS",
+      "material_profile": "other",
+      "references": [
+        {
+          "id": "minecraft:block/white_wool",
+          "minecraft": "1.21.1",
+          "sha256": "66688395b5ddc7f413c2e91ffabd33abfc78e0a870ce0111c45d7d09d9b4e100"
+        }
+      ],
+      "findings": {
+        "silhouette": "jute net twine keeps its intended rolled net or cord outline readable at native pixel scale.",
+        "cluster_structure": "Small rolled net or cord clusters follow construction direction and avoid scattered noise.",
+        "micro_contrast": "Adjacent pixels use restrained local contrast without blur or excessive speckling.",
+        "light_and_volume": "Light and shadow pixels create shallow volume while preserving the original silhouette.",
+        "material_continuity": "The rolled net or cord palette remains coherent across neighboring pixels and animation frames.",
+        "edge_variation": "Small edge offsets keep repeated shapes from becoming a rigid checkerboard pattern.",
+        "variant_identity": "The The net twine reads clearly variant stays distinct while retaining the shared River Weir visual language.",
+        "vanilla_comparison": "Vanilla white wool provides a material comparator but does not prescribe this custom construction.",
+        "functional_material_cues": "A narrow diagonal fiber strand and small highlight distinguish cord from loose pixels."
+      },
+      "comparison": "Compared jute net twine against the official white wool reference; material cues align while the custom geometry remains specific to River Weir.",
+      "atlas": {
+        "revision": "r9",
+        "rule": "textile",
+        "reference": "minecraft:block/white_wool",
+        "reference_minecraft": "1.21.1",
+        "applied_pattern": "The white wool comparator informs local material clusters while the jute net twine keeps its own functional geometry.",
+        "reference_limit": "Vanilla white wool does not prescribe every silhouette, transparent opening or attachment used by this custom asset.",
+        "native_view": "Inspected the original PNG at native pixel scale and checked the exact pixel clusters rather than a smoothed enlargement.",
+        "context_view": "Reviewed the jute net twine in its intended icon_family presentation and alongside related River Weir states.",
+        "context_type": "icon_family"
+      }
+    }
+  }
+}
