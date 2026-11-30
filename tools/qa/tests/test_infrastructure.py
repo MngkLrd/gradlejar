@@ -503,14 +503,18 @@ class ProjectScopeTests(unittest.TestCase):
         advanced_base = "b" * 40
         head = "c" * 40
         payload = {"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}
+        from subprocess import CalledProcessError
         with patch("tools.qa.project_scope.git", side_effect=[
             f"mergecommit {advanced_base} {head}",
+            CalledProcessError(128, ["git", "merge-base"]),
+            "",
             "d" * 40
-        ]):
+        ]) as mocked:
             self.assertEqual(
                 project_scope.pr_range(Path("."), payload),
                 ("d" * 40, head)
             )
+        self.assertEqual(mocked.call_args_list[2].args[1:], ("fetch", "--no-tags", "--depth=1", "origin", base))
 
     def test_pr_merge_ref_exact_parents_keeps_fast_path(self):
         from tools.qa import project_scope
