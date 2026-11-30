@@ -1,0 +1,99 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "stage": "0"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_bronze_intact"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_bronze_frayed"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_bronze_torn"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "edge": "true"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_top_rope"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "edge": "true"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_bottom_rope"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": "0"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_bronze_intact",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_bronze_frayed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_bronze_torn",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "edge": "true"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_top_rope",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "edge": "true"
+      },
+      "apply": {
+        "model": "riverweir:block/weir_net_bottom_rope",
+        "y": 90
+      }
+    }
+  ]
+}
