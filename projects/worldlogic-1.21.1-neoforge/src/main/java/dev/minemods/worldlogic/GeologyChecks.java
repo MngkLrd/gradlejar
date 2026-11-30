@@ -59,6 +59,17 @@ public final class GeologyChecks {
   require(found>0,"actual iron blocks mineralized");
   require(oreChunk.getBlockState(new BlockPos(oreChunk.getPos().getMinBlockX(),-256,oreChunk.getPos().getMinBlockZ())).is(Blocks.BEDROCK),"ore does not replace bedrock");
   org.slf4j.LoggerFactory.getLogger("WorldLogic").info("WORLDLOGIC_GEOLOGY_FIXTURE min={} max={} provinces={} ores={} ironBlocks={}",min,max,provinces.size(),types.size(),found);
+  verifyVolcanicRaise(l,bounds);
+ }
+ private static void verifyVolcanicRaise(ServerLevel l,LevelHeightAccessor bounds){
+  var chunk=fixture(l,bounds,0,0);var pos=new BlockPos.MutableBlockPos();
+  for(int y=81;y<=100;y++)chunk.setBlockState(pos.set(0,y,0),Blocks.AIR.defaultBlockState(),false);
+  Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG));
+  require(chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,0,0)==81,"volcano fixture uses first free heightmap coordinate");
+  require(!VolcanicTerrain.raise(chunk,0,0,81,4,63),"volcano rejects first free heightmap coordinate");
+  require(VolcanicTerrain.raise(chunk,0,0,80,4,63),"volcano raises from last solid surface block");
+  require(chunk.getBlockState(new BlockPos(0,81,0)).is(GroundMaterials.block("volcanic_tuff")),"volcano places tuff above surface");
+  require(chunk.getBlockState(new BlockPos(0,82,0)).is(Blocks.BASALT),"volcano places basalt above tuff");
  }
  public static void verifyOres(ServerLevel l){
   var bounds=LevelHeightAccessor.create(-256,768);

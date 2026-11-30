@@ -211,9 +211,13 @@ def main():
                     if sum(v[material] for v in report["ground_windows"])>=24 or inspected>=2:break
             report["volcano_candidates"]=[]
             report["volcano_windows"]=[]
+            report["volcano_searches"]=[]
             volcano_anchors=list(dict.fromkeys((x//2048*2048,z//2048*2048) for x,z in anchors+river_regions))
+            volcano_anchors.extend((gx*2048,gz*2048) for gx in range(-10,11,5) for gz in range(-10,11,5))
+            volcano_anchors=list(dict.fromkeys(volcano_anchors))
             for x,z in volcano_anchors:
                 raw=conn.cmd(f"execute positioned {x} 96 {z} run worldlogic volcano_probe")
+                report["volcano_searches"].append(dict(region_x=x,region_z=z,result=raw.strip()))
                 m=re.search(r"VOLCANO_PROBE x=(-?\d+) z=(-?\d+) radius=(\d+) height=(\d+)",raw)
                 if not m:continue
                 xx,zz,r,h=map(int,m.groups())
