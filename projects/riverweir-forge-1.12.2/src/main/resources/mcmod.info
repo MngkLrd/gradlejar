@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "riverweir",
+    "name": "River Weir",
+    "description": "Buildable river fishing weirs with tiered nets, maintenance, bait and storage.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["MineMods"],
+    "credits": "MineMods",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": ["forge", "tfc"]
+  }
+]
