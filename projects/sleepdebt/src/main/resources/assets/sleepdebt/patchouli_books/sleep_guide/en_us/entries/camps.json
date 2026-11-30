@@ -1,19 +1,34 @@
 {
-  "name": "Field Camping",
+  "name": "Camp Rest",
   "category": "sleepdebt:recovery",
   "icon": "sleepdebt:camp_bedroll",
+  "sortnum": 1,
   "pages": [
     {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:camp_bedroll",
+      "title": "Camp Bedroll",
+      "text": "A two-block sleeping roll. Right-click either half and remain still for seven seconds. Moving too far, taking damage, changing dimension or losing the bedroll interrupts the session."
+    },
+    {
       "type": "patchouli:text",
-      "text": "Place a bedroll with two clear ground blocks; right-click either end and remain still for seven seconds. Place an awning with a 3 by 2 footprint and three blocks of clearance above ground. The center is open for your bedroll. A two-minute cooldown limits repeat rest."
+      "text": "Survival cooldown: 120 seconds. Camp rest reduces physical fatigue and stress, but does not reduce sleep debt and does not skip the night.$(br2)It is a break, not a medical degree."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "sleepdebt:camp_bedroll"
+      "recipe": "sleepdebt:camp_bedroll",
+      "text": "Craft a two-block bedroll. Leave room for both halves when placing it."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:camp_awning",
+      "title": "Camp Awning",
+      "text": "A 3 × 2 footprint with a roof and an open centre. It counts as shelter when its roof is above the resting position."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "sleepdebt:camp_awning"
+      "recipe": "sleepdebt:camp_awning",
+      "text": "The awning needs a clear 3 × 2 footprint and three blocks of height."
     }
   ]
 }

@@ -1,31 +1,34 @@
 {
-  "name": "Tranquil Field Supplies",
+  "name": "Incense",
   "category": "sleepdebt:recovery",
   "icon": "sleepdebt:incense_burner",
+  "sortnum": 3,
   "pages": [
     {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:incense_burner",
+      "title": "Clay Incense Burner",
+      "text": "Place it at camp, then right-click it with an incense bundle or dried herbs. The block shows its remaining fuel visually."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:incense_bundle",
+      "title": "Incense Bundle",
+      "text": "One bundle burns for 120 seconds. Dried herbs are also accepted as fuel and burn for 30 seconds. The burner stores up to ten minutes of fuel."
+    },
+    {
       "type": "patchouli:text",
-      "text": "The Clay Incense Burner makes a real, persistent calm zone. Right-click it with incense bundles or dried herbs to fuel it; a burning bundle lasts two minutes. Players within seven blocks gradually lose Stress and Fatigue. You can right-click empty-handed to check remaining time."
+      "text": "Burning incense calms players within seven blocks every two seconds. An active burner near the resting site adds +10 sleep quality.$(br2)The smoke is soothing. The fact that you are sleeping beside a clay bowl full of burning plants is apparently fine."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "sleepdebt:incense_burner"
+      "recipe": "sleepdebt:incense_burner",
+      "text": "Make the clay burner from bricks and clay."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "sleepdebt:incense_bundle"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "A Herbal Poultice relieves stress and fatigue on demand, but does not remove Sleep Debt. Its cooldown prevents spam. A Sleep Journal reports your current three stats, last rest quality and recovered debt."
-    },
-    {
-      "type": "patchouli:crafting",
-      "recipe": "sleepdebt:herbal_poultice"
-    },
-    {
-      "type": "patchouli:crafting",
-      "recipe": "sleepdebt:sleep_journal"
+      "recipe": "sleepdebt:incense_bundle",
+      "text": "Wrap dried herbs in paper and tie the bundle with string. The recipe yields two."
     }
   ]
 }

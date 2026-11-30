@@ -1,6 +1,6 @@
 {
-  "name": "Survival Supplies",
-  "description": "Recipes, equipment and planning",
-  "icon": "minecraft:crafting_table",
-  "sortnum": 3
+  "name": "Workshop",
+  "description": "Coffee cultivation, brewing and field equipment.",
+  "icon": "sleepdebt:coffee_machine",
+  "sortnum": 4
 }

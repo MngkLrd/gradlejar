@@ -2,10 +2,31 @@
   "name": "Coffee",
   "category": "sleepdebt:stimulants",
   "icon": "sleepdebt:coffee",
+  "sortnum": 0,
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "Use the coffee machine: put the base liquid or drink in the first slot, the ingredient in the second and coal or charcoal in the third. Water + grounds makes coffee. Coffee + redstone lasts longer; coffee + glowstone is stronger; strong coffee + sugar makes energy drink. Upgrade energy with redstone or glowstone. Tea uses dried herbs. JEI/EMI list all machine recipes."
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:coffee",
+      "title": "Coffee",
+      "text": "Caffeine load +28. Nominal masking duration: 5 minutes. It briefly reduces fatigue, but the stored sleep debt remains."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:strong_coffee",
+      "title": "Strong Coffee",
+      "text": "Caffeine load +55. Nominal masking duration: 6 minutes 10 seconds. More immediate help, more stress and a steeper path toward a crash."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:long_coffee",
+      "title": "Long Coffee",
+      "text": "Caffeine load +38. Nominal masking duration: 8 minutes 45 seconds. Redstone extends the effect; it does not extend your lifespan."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:caramel_coffee",
+      "title": "Caramel Coffee",
+      "text": "Caffeine load +35. Nominal masking duration: 7 minutes 5 seconds. Honey makes the decision sweeter, not wiser."
     }
   ]
 }

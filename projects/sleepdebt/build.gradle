@@ -56,3 +56,18 @@ tasks.named('processResources') {
  dependsOn 'installStaticSleepArtwork'
  from(artDir)
 }
+
+
+// Keep the bilingual Patchouli manual and its real item/recipe previews in sync.
+tasks.register('verifyPatchouliGuide', Exec) {
+ inputs.files(
+  fileTree('src/main/resources/assets/sleepdebt/patchouli_books/sleep_guide'),
+  fileTree('src/main/resources/data/sleepdebt/patchouli_books'),
+  fileTree('src/main/resources/data/sleepdebt/recipe'),
+  fileTree('src/main/resources/assets/sleepdebt/models/item'),
+  'src/main/java/dev/minemods/sleepdebt/registry/ModItems.java',
+  'tools/verify_patchouli_guide.py'
+ )
+ commandLine 'python3', 'tools/verify_patchouli_guide.py'
+}
+tasks.named('check') { dependsOn 'verifyPatchouliGuide' }

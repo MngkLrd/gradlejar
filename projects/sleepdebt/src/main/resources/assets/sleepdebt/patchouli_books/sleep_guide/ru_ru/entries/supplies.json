@@ -1,0 +1,30 @@
+{
+  "name": "Принадлежности для сна",
+  "category": "sleepdebt:recovery",
+  "icon": "sleepdebt:sleep_mask",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:pillow",
+      "title": "Подушка",
+      "text": "Держи её в инвентаре во время отдыха. Она добавляет +6 к качеству сна. Класть её на землю, надевать или приносить ей клятву верности не требуется."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:sleep_mask",
+      "title": "Маска для сна",
+      "text": "Надень её в слот головы. Она добавляет +6 к качеству сна и полностью закрывает обзор от первого лица. При установленном Accessories маска также распознаётся в совместимом слоте."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sleepdebt:pillow",
+      "text": "Подушка делается из шерсти и перьев."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sleepdebt:sleep_mask",
+      "text": "Для маски нужны чёрная шерсть, кожа и нить."
+    }
+  ]
+}

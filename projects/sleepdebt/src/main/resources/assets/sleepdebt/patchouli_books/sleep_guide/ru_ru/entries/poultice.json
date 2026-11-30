@@ -1,0 +1,23 @@
+{
+  "name": "Травяная повязка",
+  "category": "sleepdebt:recovery",
+  "icon": "sleepdebt:herbal_poultice",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:herbal_poultice",
+      "title": "Травяная повязка",
+      "text": "Используй её из руки. Она снимает 215 стресса и 135 физической усталости. Долг сна не исчезает, кости не срастаются, скелеты не начинают переговоры."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Повязка работает, только если стресс или усталость достигли 60. После применения действует перезарядка 90 секунд.$(br2)Один рецепт даёт две повязки."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sleepdebt:herbal_poultice",
+      "text": "Смешай сушёные травы, соты и бумагу. Получишь две повязки."
+    }
+  ]
+}

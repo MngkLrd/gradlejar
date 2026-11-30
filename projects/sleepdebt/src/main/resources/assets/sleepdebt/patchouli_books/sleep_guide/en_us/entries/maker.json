@@ -1,11 +1,27 @@
 {
-  "name": "Copper Coffee Maker",
+  "name": "Coffee Maker",
   "category": "sleepdebt:crafting",
   "icon": "sleepdebt:coffee_machine",
+  "sortnum": 1,
   "pages": [
     {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:coffee_machine",
+      "title": "Copper Coffee Maker",
+      "text": "Four slots, left to right: Base, Ingredient, Fuel and Output. It accepts coal or charcoal as fuel and takes 200 ticks (10 seconds) to brew."
+    },
+    {
       "type": "patchouli:text",
-      "text": "Use the coffee machine: put the base liquid or drink in the first slot, the ingredient in the second and coal or charcoal in the third. Water + grounds makes coffee. Coffee + redstone lasts longer; coffee + glowstone is stronger; strong coffee + sugar makes energy drink. Upgrade energy with redstone or glowstone. Tea uses dried herbs. JEI/EMI list all machine recipes."
+      "text": "The base slot accepts water buckets, milk buckets, coffee or herbal tea. The ingredient slot accepts the matching recipe ingredient. Buckets are returned after milk or water recipes; a honey bottle returns a glass bottle."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "sleepdebt:coffee_machine",
+      "text": "Build the copper coffee maker from copper, iron, redstone and polished deepslate."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The machine is not a furnace. Put the base liquid or drink in slot one, the ingredient in slot two and coal or charcoal in slot three. Leave slot four for the output. If the output is full, brewing waits."
     }
   ]
 }

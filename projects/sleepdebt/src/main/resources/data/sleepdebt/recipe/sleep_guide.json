@@ -1,5 +1,6 @@
 {
-  "type": "patchouli:shapeless_book_recipe",
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "ingredients": [
     {
       "item": "minecraft:book"
@@ -8,5 +9,8 @@
       "item": "minecraft:feather"
     }
   ],
-  "book": "sleepdebt:sleep_guide"
+  "result": {
+    "id": "sleepdebt:field_guide",
+    "count": 1
+  }
 }

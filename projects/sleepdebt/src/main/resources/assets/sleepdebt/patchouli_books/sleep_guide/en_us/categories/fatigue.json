@@ -1,6 +1,6 @@
 {
-  "name": "Fatigue",
-  "description": "What happens when you refuse to rest",
-  "icon": "minecraft:red_bed",
-  "sortnum": 0
+  "name": "Body & Mind",
+  "description": "Sleep debt, physical fatigue, stress and the bill they leave behind.",
+  "icon": "sleepdebt:sleep_journal",
+  "sortnum": 1
 }

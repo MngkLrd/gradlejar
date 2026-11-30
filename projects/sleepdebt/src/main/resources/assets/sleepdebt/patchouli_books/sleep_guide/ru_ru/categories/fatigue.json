@@ -1,6 +1,6 @@
 {
-  "name": "Усталость",
-  "description": "Что происходит при нехватке сна",
-  "icon": "minecraft:red_bed",
-  "sortnum": 0
+  "name": "Тело и разум",
+  "description": "Долг сна, физическая усталость, стресс и выставленный ими счёт.",
+  "icon": "sleepdebt:sleep_journal",
+  "sortnum": 1
 }

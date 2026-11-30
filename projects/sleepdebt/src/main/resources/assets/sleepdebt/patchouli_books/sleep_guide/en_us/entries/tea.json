@@ -1,0 +1,32 @@
+{
+  "name": "Calming Drinks",
+  "category": "sleepdebt:stimulants",
+  "icon": "sleepdebt:herbal_tea",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:herbal_tea",
+      "title": "Herbal Tea",
+      "text": "Reduces stress and physical fatigue. It is made from water and dried herbs in the coffee maker."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:dream_tea",
+      "title": "Dream Tea",
+      "text": "A stronger calming infusion made by adding honey to herbal tea. It reduces fatigue and stress; it does not delete sleep debt or summon a dream sequence."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:warm_milk",
+      "title": "Warm Milk",
+      "text": "A gentle recovery drink made from a milk bucket and sugar. The empty bucket is returned."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "sleepdebt:bitter_tonic",
+      "title": "Bitter Tonic",
+      "text": "A mild stimulant with a calming aftereffect. Herbal tea and coffee grounds make it. It still adds a little caffeine, so do not mistake it for plain water."
+    }
+  ]
+}
