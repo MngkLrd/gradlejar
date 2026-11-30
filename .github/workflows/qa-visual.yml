@@ -22,6 +22,11 @@ on:
       - 'tools/qa/tests/test_art_compare.py'
       - '.github/workflows/qa-visual.yml'
   workflow_dispatch:
+# Keep the latest visual lint for a PR/ref; unrelated PRs are not cancelled.
+concurrency:
+  group: minemods-qa-visual-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:

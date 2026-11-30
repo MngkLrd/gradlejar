@@ -20,6 +20,11 @@ on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+# Superseded infrastructure checks should not keep consuming a runner.
+concurrency:
+  group: minemods-qa-infrastructure-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
