@@ -46,6 +46,13 @@ public final class VolcanicTerrain{
   }
   return Optional.empty();
  }
+ private static boolean riverConflict(RegionalDrainage.Edge edge,int x,int z,double clearance){
+  // Edge.near is an axis-aligned broad phase. A long diagonal river can have
+  // a bounding box over the volcano while its actual channel is far away.
+  if(!edge.near(x,z,clearance))return false;
+  var hit=edge.hit(x,z);
+  return hit.distance()<=clearance+hit.bank()+Math.abs(edge.bend());
+ }
  static Optional<Volcano> at(NoiseBasedChunkGenerator gen,RandomState random,RegistryAccess access,long seed,int x,int z){
   int gx=Math.floorDiv(x,REGION),gz=Math.floorDiv(z,REGION);long key=((long)gx<<32)^(gz&0xffffffffL);
   var model=GeoDensity.riverModel(random,access);
@@ -54,7 +61,7 @@ public final class VolcanicTerrain{
    int radius=(int)Math.ceil(v.radius*1.17)+12;
    if(Math.floorDiv(v.x-radius,RegionalDrainage.SIZE)!=Math.floorDiv(v.x+radius,RegionalDrainage.SIZE)||Math.floorDiv(v.z-radius,RegionalDrainage.SIZE)!=Math.floorDiv(v.z+radius,RegionalDrainage.SIZE))return Optional.empty();
    var net=RiverTerrain.regionalNetwork(gen,random,access,v.x,v.z);
-   if(net.edges().stream().anyMatch(e->e.near(v.x,v.z,radius+8)))return Optional.empty();
+   if(net.edges().stream().anyMatch(e->riverConflict(e,v.x,v.z,radius+8)))return Optional.empty();
    for(int bx=Math.floorDiv(v.x-radius,BasinTerrain.CELL);bx<=Math.floorDiv(v.x+radius,BasinTerrain.CELL);bx++)
     for(int bz=Math.floorDiv(v.z-radius,BasinTerrain.CELL);bz<=Math.floorDiv(v.z+radius,BasinTerrain.CELL);bz++){
      var pool=BasinTerrain.at(gen,random,access,bx*BasinTerrain.CELL,bz*BasinTerrain.CELL).orElse(null);
@@ -101,6 +108,9 @@ public final class VolcanicTerrain{
   var v=new Volcano(0,0,60,35,.07,0);
   if(v.relief(0,0)>=v.relief(14,0)||v.relief(14,0)<=v.relief(40,0)||v.relief(100,0)!=0)throw new IllegalStateException("volcano crater/crest/toe");
   for(int x=-80;x<=80;x++)for(int z=-80;z<=80;z++)if(v.relief(x,z)<0||v.relief(x,z)>35)throw new IllegalStateException("volcano relief bounds");
+  var diagonal=new RegionalDrainage.Edge(new RegionalDrainage.Node(-100,-100,100),new RegionalDrainage.Node(100,100,100),0,1,1,5,1,0,0);
+  if(!diagonal.near(0,50,10)||riverConflict(diagonal,0,50,10)||!riverConflict(diagonal,0,0,10))
+   throw new IllegalStateException("volcano river exclusion must use actual channel distance");
   int count=0;
   for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++){
    var a=plan(42,x,z,(px,pz)->100,(px,pz)->1);if(!a.equals(plan(42,x,z,(px,pz)->100,(px,pz)->1)))throw new IllegalStateException("volcano deterministic");
