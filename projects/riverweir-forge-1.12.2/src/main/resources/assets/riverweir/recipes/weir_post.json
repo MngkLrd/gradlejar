@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" P ", "PSP", " P "],
+  "key": {
+    "P": {"item": "minecraft:planks", "data": 32767},
+    "S": {"item": "minecraft:stick"}
+  },
+  "result": {"item": "riverweir:weir_post", "count": 2}
+}
