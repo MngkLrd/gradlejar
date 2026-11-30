@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#c:foods/vegetables",
+    "#c:foods/meat",
+    "#c:foods/fish",
+    "#c:foods/herbs",
+    "#c:foods/fruits",
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom",
+    "minecraft:egg",
+    "worldlogic_culinary:chopped_vegetables",
+    "worldlogic_culinary:chopped_herbs",
+    "worldlogic_culinary:fish_chunks",
+    "worldlogic_culinary:minced_meat",
+    "worldlogic_culinary:fruit_pieces"
+  ]
+}

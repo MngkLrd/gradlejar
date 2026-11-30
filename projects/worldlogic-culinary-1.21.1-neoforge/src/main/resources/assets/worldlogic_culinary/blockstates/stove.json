@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "worldlogic_culinary:block/stove" },
+    "lit=true": { "model": "worldlogic_culinary:block/stove_lit" }
+  }
+}
