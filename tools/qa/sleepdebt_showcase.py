@@ -515,20 +515,12 @@ class Showcase:
         time.sleep(.65)
 
     def jei_item_position(self, label, item_id):
-        x0 = self.width - 378 + 27
-        y0 = 81
-        candidates = []
-        for row in range(5):
-            for col in range(8):
-                candidates.append((x0+col*54,y0+row*54))
-        target = norm(label)
-        for x,y in candidates:
-            self.move(x,y)
-            time.sle    def jei_item_position(self, label, item_id):
         # The JEI search is already narrowed to this exact mod item. The first
         # result slot is deterministic; Minecraft's bitmap tooltip font is
         # not suitable for OCR-based item discovery.
-        return self.width - 378 + 27, 81ntory()
+        return self.width - 378 + 27, 81
+
+    def capture_items_and_recipes(self):
         self.jei_search("@sleepdebt")
         self.capture("item_catalogue_jei", "All registered Sleep Debt items shown in JEI; item tooltips follow", ["Items","JEI"])
         for item_id,label in sorted(self.item_names.items()):
