@@ -282,6 +282,11 @@ class Showcase:
             "Gameplay", "HUD", "Sleep Journal", "Field Guide", "Items", "JEI", "Item",
             "Recipe", "Coffee Maker", "Camp", "Bedroll", "Incense", "Block", "Crop", "Equipment"
         }
+        # Remove command feedback from the chat overlay before taking any
+        # gameplay/UI frame. F3+D is the vanilla Clear Chat shortcut.
+        if gameplay_tags.intersection(tags) and self.world_entered:
+            self.key("F3+d")
+            time.sleep(.2)
         slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
         path = self.shots / f"{len(self.records)+1:03d}_{slug}.png"
         run(["import", "-window", self.wid, str(path)], timeout=30)
