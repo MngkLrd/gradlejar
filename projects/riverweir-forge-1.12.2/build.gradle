@@ -10,6 +10,7 @@ buildscript {
 }
 
 apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'java'
 
 version = project.hasProperty('mod_version') ? project.property('mod_version') : '0.4.4'
 group = 'dev.minemods.riverweir'
@@ -18,7 +19,10 @@ base {
     archivesName = 'riverweir-forge-mc1.12.2'
 }
 
-sourceCompatibility = targetCompatibility = '1.8'
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
 
 minecraft {
     version = '1.12.2-14.23.5.2859'
