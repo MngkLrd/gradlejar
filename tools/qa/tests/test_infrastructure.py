@@ -208,7 +208,8 @@ class ArtifactDependencyTests(unittest.TestCase):
             "id":123,
             "name":dep["actions_artifact"]["name"],
             "expired":False,
-            "workflow_run":{"id":456,"head_sha":"a"*40}
+            "archive_download_url":dep["url"],
+            "workflow_run":{"id":456,"head_sha":"a"*40,"repository_id":1425630756,"head_repository_id":1425630756}
         }
         class FakeOpener:
             def __init__(self):
