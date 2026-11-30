@@ -65,6 +65,17 @@ class Showcase:
         return int(vals.get("WIDTH", self.width)), int(vals.get("HEIGHT", self.height))
 
     def find_window(self):
+        # Keep the already identified client window after resizing it to the
+        # Xvfb display; it may then have the same dimensions as the root.
+        if self.wid:
+            current = run(["xdotool", "getwindowgeometry", "--shell", self.wid], check=False)
+            vals = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(\d+)$", current.stdout, re.M))
+            if vals and int(vals.get("WIDTH", "0")) >= 640 and int(vals.get("HEIGHT", "0")) >= 360:
+                self.width, self.height = int(vals["WIDTH"]), int(vals["HEIGHT"])
+                self.gui_w = round(self.width / self.scale)
+                self.gui_h = round(self.height / self.scale)
+                return True
+
         display = run(["xdotool", "getdisplaygeometry"], check=False)
         dm = re.search(r"(\d+)\s+(\d+)", display.stdout)
         display_size = (int(dm[1]), int(dm[2])) if dm else (0, 0)
