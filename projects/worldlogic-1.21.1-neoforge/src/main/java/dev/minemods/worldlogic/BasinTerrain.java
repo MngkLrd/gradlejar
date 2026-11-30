@@ -52,25 +52,25 @@ public final class BasinTerrain{
   if(wet<3)return Optional.empty();
   return Optional.of(new Pool(x,z,r,stage,kind));
  }
- private static Plan plan(int gx,int gz,DoubleBinaryOperator actual,DoubleBinaryOperator humidity){
+ private static Plan plan(int gx,int gz,DoubleBinaryOperator macro,DoubleBinaryOperator actual,DoubleBinaryOperator humidity){
   int x0=gx*CELL,z0=gz*CELL;
   var candidates=new ArrayList<Candidate>();
-  // Rank against the actual generated surface, not the macro proxy. A macro
-  // depression can disappear after the active density router and erosion.
+  // Macro noise cheaply ranks likely hollows; every selected candidate is
+  // then checked against the exact generated surface and its complete rim.
   for(int x=x0+64;x<x0+CELL-64;x+=32)for(int z=z0+64;z<z0+CELL-64;z+=32){
-   double center=actual.applyAsDouble(x,z);if(center<66||center>145)continue;
+   double center=macro.applyAsDouble(x,z);if(center<66||center>145)continue;
    for(int radius:new int[]{16,24}){
     double rim=Double.POSITIVE_INFINITY;
     for(int dx:new int[]{-radius,0,radius})for(int dz:new int[]{-radius,0,radius}){
-     if(dx==0&&dz==0)continue;rim=Math.min(rim,actual.applyAsDouble(x+dx,z+dz));
+     if(dx==0&&dz==0)continue;rim=Math.min(rim,macro.applyAsDouble(x+dx,z+dz));
     }
-    if(rim-center>=3.0)candidates.add(new Candidate(x,z,radius,rim-center));
+    if(rim-center>=1.6)candidates.add(new Candidate(x,z,radius,rim-center));
    }
   }
   candidates.sort(Comparator.comparingDouble(Candidate::depression).reversed().thenComparingInt(Candidate::x).thenComparingInt(Candidate::z).thenComparingInt(Candidate::radius));
   int attempts=0,rejected=0;
   for(var c:candidates){
-   if(attempts>=8)break;
+   if(attempts>=12)break;
    attempts++;
    var pool=validate(c.x,c.z,c.radius,humidity.applyAsDouble(c.x,c.z),actual);
    if(pool.isPresent())return new Plan(pool,candidates.size(),attempts,rejected);
@@ -81,7 +81,7 @@ public final class BasinTerrain{
  private static Plan planAt(NoiseBasedChunkGenerator gen,RandomState state,RegistryAccess access,int x,int z){
   int gx=Math.floorDiv(x,CELL),gz=Math.floorDiv(z,CELL);long key=((long)gx<<32)^(gz&0xffffffffL);
   var model=GeoDensity.riverModel(state,access);var bounds=LevelHeightAccessor.create(gen.getMinY(),gen.getGenDepth());
-  try{return cache(state).get(key,()->plan(gx,gz,
+  try{return cache(state).get(key,()->plan(gx,gz,model::raw,
    (a,b)->gen.getBaseHeight((int)a,(int)b,Heightmap.Types.OCEAN_FLOOR_WG,bounds,state)-1,
    (a,b)->model.regional((int)a,(int)b).moistureIndex()));}
   catch(ExecutionException e){throw new IllegalStateException("basin plan",e.getCause());}
@@ -153,10 +153,12 @@ public final class BasinTerrain{
   if(validate(8,8,16,.8,(x,z)->80).isPresent())throw new IllegalStateException("flat land is not a basin");
   var marsh=validate(8,8,16,.85,(x,z)->80+Math.min(4,Math.max(0,Math.hypot(x-8,z-8)-6)*.5)).orElseThrow();
   if(marsh.kind!=WaterKind.WETLAND||marsh.stage!=82)throw new IllegalStateException("shallow wetland");
-  var planned=plan(0,0,(x,z)->80+Math.min(12,Math.hypot(x-256,z-256)*.5),(x,z)->.5);
+  DoubleBinaryOperator syntheticBasin=(x,z)->80+Math.min(12,Math.hypot(x-256,z-256)*.5);
+  var planned=plan(0,0,syntheticBasin,syntheticBasin,(x,z)->.5);
   if(planned.pool().isEmpty()||planned.coarseCandidates()==0||planned.attempts()==0)throw new IllegalStateException("actual-height basin search");
-  var rejectedMacro=plan(0,0,(x,z)->100,(x,z)->.5);
-  if(rejectedMacro.pool().isPresent()||rejectedMacro.coarseCandidates()!=0)throw new IllegalStateException("macro-only depression cannot create a basin");
+  var rejectedMacro=plan(0,0,syntheticBasin,(x,z)->100,(x,z)->.5);
+  if(rejectedMacro.pool().isPresent()||rejectedMacro.coarseCandidates()==0||rejectedMacro.attempts()==0||rejectedMacro.rejected()==0)
+   throw new IllegalStateException("macro-only depression cannot create a basin");
   var c=new net.minecraft.world.level.chunk.ProtoChunk(new net.minecraft.world.level.ChunkPos(0,0),net.minecraft.world.level.chunk.UpgradeData.EMPTY,LevelHeightAccessor.create(-256,768),l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME),null);
   var pos=new BlockPos.MutableBlockPos();
   for(int x=0;x<16;x++)for(int z=0;z<16;z++){int h=(int)bowl.applyAsDouble(x,z);for(int y=h-5;y<=h;y++)c.setBlockState(pos.set(x,y,z),Blocks.STONE.defaultBlockState(),false);}
