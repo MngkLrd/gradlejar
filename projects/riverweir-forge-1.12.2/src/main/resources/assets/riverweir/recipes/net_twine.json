@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["JF", "FJ"],
+  "key": {
+    "J": {"item": "tfc:crop/product/jute_fiber"},
+    "F": {"item": "minecraft:string"}
+  },
+  "result": {"item": "riverweir:net_twine", "count": 4}
+}

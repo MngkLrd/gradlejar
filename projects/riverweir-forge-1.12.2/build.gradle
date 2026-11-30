@@ -1,0 +1,77 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3.4'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'java'
+
+version = project.hasProperty('mod_version') ? project.property('mod_version') : '0.4.4'
+group = 'dev.minemods.riverweir'
+archivesBaseName = 'riverweir-forge-mc1.12.2'
+
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
+
+minecraft {
+    version = "1.12.2-${forge_version}"
+    runDir = 'run'
+    mappings = 'stable_39'
+    makeObfSourceJar = false
+}
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net' }
+    mavenCentral()
+    maven { url = 'https://cursemaven.com' }
+}
+
+dependencies {
+    // TFC is a mandatory runtime dependency enforced by mcmod.info and server QA.
+    // No compile-time TFC classes are referenced by this port.
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', '1.12.2'
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': '1.12.2'
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+
+    doLast {
+        def outputDir = destinationDir
+        fileTree(outputDir).matching { include '**/*.png.b64' }.each { source ->
+            def targetName = source.name.substring(0, source.name.length() - 4)
+            def target = new File(source.parentFile, targetName)
+            target.bytes = java.util.Base64.getDecoder().decode(source.text.replaceAll('\\s+', ''))
+            source.delete()
+        }
+    }
+}
+
+compileJava {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title': 'riverweir',
+            'Specification-Vendor': 'MineMods',
+            'Specification-Version': '1',
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': 'MineMods'
+        ])
+    }
+}

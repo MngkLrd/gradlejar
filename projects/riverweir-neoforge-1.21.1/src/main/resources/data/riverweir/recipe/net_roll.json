@@ -1,0 +1,14 @@
+{
+  "type": "tfc:loom",
+  "ingredient": {
+    "ingredient": {
+      "item": "riverweir:net_twine"
+    },
+    "count": 12
+  },
+  "result": {
+    "item": "riverweir:net_roll"
+  },
+  "steps_required": 12,
+  "in_progress_texture": "tfc:block/burlap"
+}
