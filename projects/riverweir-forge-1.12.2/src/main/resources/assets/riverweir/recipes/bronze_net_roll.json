@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" B ", "BRB", " B "],
+  "key": {
+    "B": {"item": "tfc:metal/ingot/bronze"},
+    "R": {"item": "riverweir:net_roll"}
+  },
+  "result": {"item": "riverweir:bronze_net_roll", "count": 1}
+}
