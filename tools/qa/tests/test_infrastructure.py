@@ -226,6 +226,12 @@ class ArtifactDependencyTests(unittest.TestCase):
                 install_dependency(dep,mods)
             self.assertFalse((mods/dep["name"]).exists())
 
+    def test_runtime_environment_strips_artifact_token(self):
+        with patch.dict(os.environ,{"GITHUB_TOKEN":"test-token","PATH":"/usr/bin"},clear=True):
+            env=qa_server._runtime_environment()
+            self.assertNotIn("GITHUB_TOKEN",env)
+            self.assertEqual(env["PATH"],"/usr/bin")
+
     def test_authenticated_download_refuses_external_hosts(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError,"restricted to the GitHub API"):
