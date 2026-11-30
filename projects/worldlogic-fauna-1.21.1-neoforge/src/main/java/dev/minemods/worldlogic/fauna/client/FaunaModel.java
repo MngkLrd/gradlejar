@@ -168,8 +168,8 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition head = root.addOrReplaceChild("head",CubeListBuilder.create().texOffs(70,29).addBox(-5,-5,-5,10,9,8),PartPose.offsetAndRotation(0,13,-10,0.12f,0,0));
         PartDefinition muzzle = head.addOrReplaceChild("muzzle",CubeListBuilder.create().texOffs(0,47).addBox(-3,-2,-6,6,5,7),PartPose.offset(0,0.95f,-5));
         PartDefinition jaw = head.addOrReplaceChild("jaw",CubeListBuilder.create().texOffs(27,47).addBox(-2.9f,0,-6,5.8f,2,6,new CubeDeformation(0,0,-0.05f)),PartPose.offset(0,3,-4.05f));
-        PartDefinition tusk_l = muzzle.addOrReplaceChild("tusk_l",CubeListBuilder.create().texOffs(52,47).addBox(0,-3,-1,1,4,2),PartPose.offsetAndRotation(3,1,-4.05f,0,0,0.25f));
-        PartDefinition tusk_r = muzzle.addOrReplaceChild("tusk_r",CubeListBuilder.create().texOffs(59,47).addBox(-1,-3,-1,1,4,2),PartPose.offsetAndRotation(-3,1,-4.05f,0,0,-0.25f));
+        PartDefinition tusk_l = muzzle.addOrReplaceChild("tusk_l",CubeListBuilder.create().texOffs(52,47).addBox(0,-3,-1,1,4,2),PartPose.offsetAndRotation(3,1,-4.1f,0,0,0.25f));
+        PartDefinition tusk_r = muzzle.addOrReplaceChild("tusk_r",CubeListBuilder.create().texOffs(59,47).addBox(-1,-3,-1,1,4,2),PartPose.offsetAndRotation(-3,1,-4.1f,0,0,-0.25f));
         PartDefinition ear_l = head.addOrReplaceChild("ear_l",CubeListBuilder.create().texOffs(66,47).addBox(-1,-4,-1,3,5,2),PartPose.offsetAndRotation(4,-4,1,0,0,0.4f));
         PartDefinition ear_r = head.addOrReplaceChild("ear_r",CubeListBuilder.create().texOffs(77,47).addBox(-2,-4,-1,3,5,2),PartPose.offsetAndRotation(-4,-4,1,0,0,-0.4f));
         PartDefinition tail = root.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(88,47).addBox(-1,-1,0,2,2,4),PartPose.offsetAndRotation(0,10,11,0.35f,0,0));
@@ -549,12 +549,12 @@ public final class FaunaModel extends HierarchicalModel<WildSpeciesEntity> {
         PartDefinition head = neck.addOrReplaceChild("head",CubeListBuilder.create().texOffs(40,28).addBox(-2.9f,-3,-5,5.8f,6,7),PartPose.offsetAndRotation(0,-4,-2,-0.25f,0,0));
         PartDefinition muzzle = head.addOrReplaceChild("muzzle",CubeListBuilder.create().texOffs(67,28).addBox(-2,-1,-4,4,4,5),PartPose.offset(0,1,-4));
         PartDefinition beard = head.addOrReplaceChild("beard",CubeListBuilder.create().texOffs(86,28).addBox(-1,0,-2,2,4,3),PartPose.offset(0,3,0));
-        PartDefinition ear_l = head.addOrReplaceChild("ear_l",CubeListBuilder.create().texOffs(97,28).addBox(0,-2,-1,3,2,2),PartPose.offset(3,-1,0.95f));
-        PartDefinition ear_r = head.addOrReplaceChild("ear_r",CubeListBuilder.create().texOffs(108,28).addBox(-3,-2,-1,3,2,2),PartPose.offset(-3,-1,0.95f));
+        PartDefinition ear_l = head.addOrReplaceChild("ear_l",CubeListBuilder.create().texOffs(97,28).addBox(0,-2,-1,3,2,2),PartPose.offset(3,-1,1));
+        PartDefinition ear_r = head.addOrReplaceChild("ear_r",CubeListBuilder.create().texOffs(108,28).addBox(-3,-2,-1,3,2,2),PartPose.offset(-3,-1,1));
         PartDefinition horn_l = head.addOrReplaceChild("horn_l",CubeListBuilder.create().texOffs(0,45).addBox(0,-1,-1,4,2,2),PartPose.offsetAndRotation(2,-2,0,0,0,0.2f));
         PartDefinition horn_r = head.addOrReplaceChild("horn_r",CubeListBuilder.create().texOffs(13,45).addBox(-4,-1,-1,4,2,2),PartPose.offsetAndRotation(-2,-2,0,0,0,-0.2f));
-        PartDefinition tip_l = horn_l.addOrReplaceChild("tip_l",CubeListBuilder.create().texOffs(26,45).addBox(0,-4,0,1,4,1,new CubeDeformation(0,0,-0.05f)),PartPose.offsetAndRotation(3,0,-0.05f,0,0,0.3f));
-        PartDefinition tip_r = horn_r.addOrReplaceChild("tip_r",CubeListBuilder.create().texOffs(31,45).addBox(-1,-4,0,1,4,1,new CubeDeformation(0,0,-0.05f)),PartPose.offsetAndRotation(-3,0,-0.05f,0,0,-0.3f));
+        PartDefinition tip_l = horn_l.addOrReplaceChild("tip_l",CubeListBuilder.create().texOffs(26,45).addBox(0,-4,0,1,4,1,new CubeDeformation(0,0,-0.05f)),PartPose.offsetAndRotation(3,0,0.05f,0,0,0.3f));
+        PartDefinition tip_r = horn_r.addOrReplaceChild("tip_r",CubeListBuilder.create().texOffs(31,45).addBox(-1,-4,0,1,4,1,new CubeDeformation(0,0,-0.05f)),PartPose.offsetAndRotation(-3,0,0.05f,0,0,-0.3f));
         PartDefinition tail = root.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(36,45).addBox(-1,0,-1,2,7,2),PartPose.offsetAndRotation(0,9,10,0.3f,0,0));
         PartDefinition tailtip = tail.addOrReplaceChild("tailtip",CubeListBuilder.create().texOffs(45,45).addBox(-1,0,-1,2,4,2,new CubeDeformation(-0.05f,0,-0.05f)),PartPose.offset(0,6,0));
         PartDefinition fl = root.addOrReplaceChild("fl",CubeListBuilder.create().texOffs(54,45).addBox(-0.99f,0,-1,3,7,3,new CubeDeformation(-0.01f,0,0)),PartPose.offset(3,13,-6));
