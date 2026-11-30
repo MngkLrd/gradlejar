@@ -35,7 +35,7 @@ public final class WeirLogic {
     private WeirLogic(){}
 
     public static boolean isJuteNet(ItemStack stack){
-        return !stack.isEmpty()&&JUTE_NET.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        return !stack.isEmpty()&&(JUTE_NET.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))||stack.getItem()==RiverWeirMod.NET_TWINE.get());
     }
     private static WeirPostBlockEntity post(ServerLevel level,BlockPos pos){
         return level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof WeirPostBlockEntity p?p:null;
