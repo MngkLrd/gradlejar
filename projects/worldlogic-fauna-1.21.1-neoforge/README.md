@@ -9,11 +9,17 @@ Minecraft 1.21.1 NeoForge / Java 21. Requires Core 1.5.8 with fauna_ecology v1 r
 - Saiga muzzle geometry is lowered and reshaped so the front eye pixels are not hidden by the snout. The geometry contract now traces each actual eye-texture pixel through the baked model and rejects cuboid occlusion.
 - Explicit vanilla spawn reasons remain untouched. Vanilla livestock are not removed. A separate Core-owned, configurable natural vanilla wildlife density policy is requested in issue #268; this addon does not install a competing global spawn veto.
 
-## Verification
+## Verification — 2026-11-30
 
-- 0.1.2 build, source contracts, model geometry and dedicated-server QA: pending this commit.
-- Real client rendering/motion review and formal Art Review Lock: still required; no graphical PASS is claimed.
-- This is an installable test candidate, not a release. The Build Hub profile remains draft.
+- Candidate workflow: run 46376229228; artifact 15356363197 (fauna-0.1.2-NOT-RELEASE).
+- JAR: worldlogic-fauna-neoforge-mc1.21.1-0.1.2.jar.
+- SHA-256: 909ca68adbeb9368f56d36374b68138ac2f96fa80ba2be10615110455ba01232.
+- Verified Core 1.5.8 dependency SHA-256: 4544e1647caa3548c2fbe5c96ec632421d8084062c5395b260b838f069638f2b.
+- Java 21 / Gradle 9.2.1 / NeoForge 21.1.262 / Minecraft 1.21.1.
+- Compile and contracts passed: eye texture (saiga pixels 89,7 and 90,7); baked geometry (17 species, 3,141 poses, including saiga eye-ray occlusion); motion (67 routines, 570 tracks, 119,838 samples); species and habitat-tag parity.
+- Dedicated-server Core 1.5.8 integration passed QA-4. All 17 species registered and summoned; Core lifecycle adapters passed.
+
+Real client rendering/motion review and formal Art Review Lock are still required; no graphical PASS is claimed. This is an installable test candidate, not a release. The Build Hub profile remains draft.
 
 ## Current content and ownership
 
