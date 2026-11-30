@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" I ", "IBI", " I "],
+  "key": {
+    "I": {"item": "tfc:metal/ingot/wrought_iron"},
+    "B": {"item": "riverweir:bronze_net_roll"}
+  },
+  "result": {"item": "riverweir:iron_net_roll", "count": 1}
+}
