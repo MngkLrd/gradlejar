@@ -65,3 +65,8 @@ For all 17 species the sampled result is zero exposed coplanar face intersection
 | spotted_hyena | 23 | 38 | 28 | 0.04 | 0 | 0 |
 
 This remains a source-space geometric audit, not a substitute for NeoForge render review. The baked-model animation contract test and CI run are the next verification step.
+
+
+### Baked-polygon correction
+
+The client-side polygon audit identified one remaining exposed same-facing seam on the red deer head/neck joint. The head's lateral width is inset by 0.02 model pixels on each side with negative CubeDeformation; the neck is kept as the continuous outer surface. The head remains embedded in the neck at the joint, so this removes the coincident side faces without opening a gap. The correction preserves the original UV box dimensions and pivots.
