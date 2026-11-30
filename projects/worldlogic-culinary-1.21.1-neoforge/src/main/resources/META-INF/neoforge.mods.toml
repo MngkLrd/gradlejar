@@ -4,9 +4,9 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="worldlogic_culinary"
-version="0.1.0"
+version="0.2.0"
 displayName="WorldLogic: Culinary"
-description="Food preparation and cooking stations for WorldLogic."
+description="Food preparation, cutting and cooking stations for WorldLogic."
 
 [[dependencies.worldlogic_culinary]]
 modId="neoforge"

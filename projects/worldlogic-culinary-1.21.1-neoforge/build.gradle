@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 group = 'dev.minemods.culinary'
-version = '0.1.0'
+version = '0.2.0'
 base.archivesName = 'worldlogic_culinary-neoforge-mc1.21.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 

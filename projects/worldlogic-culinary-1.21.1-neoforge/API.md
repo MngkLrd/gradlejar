@@ -1,31 +1,66 @@
-# WorldLogic Culinary API
+# Culinary Integration API
 
-Target: Minecraft 1.21.1 / NeoForge. API v1 revision 0.
+**Capability:** `worldlogic:culinary_processing`  
+**API version:** 1  
+**Revision:** 0  
+**Target:** Minecraft 1.21.1 / NeoForge
 
-Capability: `worldlogic:culinary_processing`.
+Culinary exposes food provenance and a safe extension point for cutting recipes. WorldLogic Core remains the owner of capability discovery and the shared read-only processing catalogue.
 
 ## Food provenance
 
-`CulinaryApi.foodProduct(ItemStack)` returns an optional immutable `FoodProduct` view: product ID, product category, detached source ingredient ItemStacks, servings, preparation and recipe ID. Source stacks preserve their native data components. This is required for Aqua portions with variable species and edible-gram data.
+`CulinaryApi.withFoodComposition(output, sourceIngredients, servings, preparation, category, recipeId)` attaches a `FoodComposition` data component to the output stack.
 
-`CulinaryApi.withFoodComposition(...)` attaches source provenance to a prepared output. It does not report ingestion or calculate nutrition, healing, hydration or stamina.
+The component preserves:
+- detached copies of the source ingredient ItemStacks, including their native data components;
+- preparation state (`RAW`, `COOKED`, `DRIED`, `FERMENTED`, `SMOKED`);
+- product category (`PREPARED_INGREDIENT`, `MEAL`, `PRESERVED_FOOD`);
+- serving count and recipe identity.
+
+Use `CulinaryApi.foodProduct(stack)` to read an immutable product view. The returned ingredient stacks are copies. Do not use this API as a nutrition calculator: Metabolism owns nutrition, digestion and ingestion.
 
 ## Cutting providers
 
-Register with `CulinaryApi.registerCuttingProvider(ResourceLocation providerId, CuttingProvider provider)`.
+Third-party mods can register a namespaced provider:
 
-A provider receives copies of the input and knife and returns an optional `CuttingResult`. Preview must be pure: no input, tool, inventory, player, world or nutrition mutation. Provider IDs are unique. Runtime/linkage failures are isolated and logged once per provider.
+```java
+CulinaryApi.registerCuttingProvider(providerId, (input, knife) -> {
+    if (!input.is(YourItems.WHOLE_FISH.get())) return Optional.empty();
 
-The result contains detached output stacks, a namespaced recipe ID, tool durability cost and `preserveOutputMetadata`. Set the latter when output stacks already contain authoritative provider-owned food identity (for example Aqua mass-bearing fish portions). Culinary then does not wrap them in a generic provenance component.
+    // Build output stacks with species, size, yield and other source metadata.
+    return Optional.of(new CulinaryApi.CuttingResult(
+        YourMod.id("cut_whole_fish"),
+        List.of(preparedFillet),
+        1,
+        true
+    ));
+});
+```
 
-Culinary owns board authorization, source consumption, output spawning and the one durability charge. A provider must never apply durability damage itself.
+Provider requirements:
+1. Return `Optional.empty()` for items the provider does not own.
+2. Treat the input and knife arguments as read-only preview copies.
+3. Return detached output stacks.
+4. Set `preserveOutputMetadata=true` only when the provider has already attached the required food provenance and domain-specific metadata.
+5. Keep species, mass and edible yield in the owning mod's data; do not replace them with a generic Culinary item.
 
-## Knife contract
+Culinary owns board authorization, input consumption, output spawning and one durability charge. `CulinaryApi.previewCut(input, knife)` is a pure query: it returns detached outputs and never consumes the input or damages the tool.
 
-The board consumes the common tag `c:tools/knife` (singular). Culinary registers no knife. Primitive or another legitimate tool addon owns actual knife items and contributes them to this tag. Swords, shears and arbitrary tools are not substitutes.
+## Common tags
 
-## Core and nutrition ownership
+- `c:tools/knife`: tool items accepted by the cutting board. Culinary intentionally registers no knife item.
+- `c:foods`: food ingredients accepted by Culinary stations and menus.
+- `c:foods/vegetables`, `c:foods/meat`, `c:foods/fish`, `c:foods/herbs`, `c:foods/fruits`: interoperable food groups.
 
-Culinary registers its capability through Core `WorldLogicCapabilities` and contributes descriptors through `WorldLogicRecipes.registerProcessingProvider`. It does not create a parallel catalog.
+The internal `worldlogic_culinary:base_meats` tag limits generic built-in meat cutting to vanilla meat. New animal or fish items should use their owning mod's provider when species-specific yield matters.
 
-Aqua owns fish mass/species/yield. Metabolism owns calories, BJU, micronutrients, digestion, absorption, toxins, recovery and the single ingestion event. Culinary stores provenance only.
+## Stations
+
+- Cutting board: one ingredient at a time; uses the common knife tag.
+- Stove: heat source for cooking pot and skillet.
+- Cooking pot: six input slots, up to three water units, heat required below the block, four initial meals.
+- Skillet: timed cooking of supported vanilla and Culinary ingredients on a heat source.
+
+## Ownership rules
+
+Aqua owns whole-catch identity, mass and edible yield. Fauna owns animals and drops. Primitive owns knives. Metabolism owns nutrition and ingestion. Trauma owns medical effects. Terrarian owns forage and fruit. Culinary transforms food and preserves source information without duplicating those systems.

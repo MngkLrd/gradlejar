@@ -1,27 +1,35 @@
-# WorldLogic Culinary
+# WorldLogic: Culinary
 
-WorldLogic food-preparation addon for Minecraft 1.21.1 / NeoForge 21.1.262. Requires WorldLogic Core 1.5.8+.
+**Version:** 0.2.0  
+**Target:** Minecraft 1.21.1 / NeoForge  
+**Reference:** Farmer's Delight 1.3.4
 
-## Product boundaries
+Culinary is the shared food-preparation and cooking layer of WorldLogic. It owns preparation stations, cooking transformations and the provenance of food created by those transformations. It does not own knives, whole-catch mass, animal drops, crop systems, nutrition calculations or medical effects.
 
-- Culinary owns preparation stations, preparation recipes, prepared-food provenance and serving.
-- Aqua owns fish species, catch mass, edible yield and fish preparation metadata.
-- Metabolism owns nutrient profiles, digestion, absorption, toxins, energy and the single ingestion event.
-- Terrarian owns plants, fruit and forage.
-- Trauma owns medical herbs and their effects.
-- Primitive owns knives and tool durability. Culinary does not register substitute knives.
+## Current implementation
 
-## Current foundation
+- **Cutting board:** holds one ingredient, displays it in-world and processes it only when the player uses an item from the common `c:tools/knife` tag. Built-in recipes cover vanilla fish, vegetables, vanilla meat, herbs and fruit. Third-party providers can add species-specific transformations.
+- **Stove:** a reusable heat source lit with flint and steel or a fire charge and extinguished with a shovel.
+- **Cooking pot:** six ingredient slots, three water units, heat-source detection and a server-authoritative cooking timer. The initial recipe set includes vegetable soup, fish stew, meat stew and herbal broth. A bowl collects one finished serving.
+- **Portable skillet:** cooks supported raw food when used on a heat source. The raw ingredient is held in the offhand while the skillet is used in the main hand, or vice versa.
+- **Food provenance:** prepared food retains source ItemStacks, native data components, preparation type, product category and recipe identity through the Culinary data component.
+- **Core integration:** Culinary registers its capability and processing descriptors through WorldLogic Core. It does not create a second capability or recipe registry.
 
-- Core capability `worldlogic:culinary_processing` v1 rev0.
-- Immutable food provenance with copied source ItemStacks and native data components.
-- Optional third-party cutting-provider contract; providers return pure previews and Culinary owns the eventual transaction.
-- Read-only processing descriptors published through Core's `worldlogic:field_processing`.
-- Initial ingredient/meal registry and bilingual names.
-- The common knife tag is exactly `c:tools/knife`; it is intentionally empty until a legitimate knife provider (Primitive or another addon) contributes items.
+## Cross-mod ownership
 
-This foundation is not yet a playable Farmer's Delight replacement. Preparation stations, executable custom recipes, serving vessels, complete content breadth, original final art and in-game client validation remain in progress.
+| System | Owner | Culinary contract |
+|---|---|---|
+| Knives | Primitive | Consumes `c:tools/knife`; does not register substitute knives |
+| Whole fish, species, mass and edible yield | Aqua | Uses cutting-provider API; Culinary does not flatten Aqua fish into generic fish |
+| Animal definitions and later drops | Fauna | Culinary accepts food ingredients after Fauna's drop contract is defined |
+| Nutrition and ingestion | Metabolism | Reads Culinary food provenance; owns nutritional calculations |
+| Medical herbs and effects | Trauma | Can provide herbs and consume prepared-ingredient metadata |
+| Forage and fruit | Terrarian | Can add food items through common tags or a provider |
 
-## Reference
+## Current scope boundary
 
-Farmer's Delight 1.21.1 1.3.4 is the behavioral and visual reference. The implementation is an independent WorldLogic addon; upstream code/assets are not silently copied. See API.md and REFERENCE-ADAPTATION.md.
+This is the first playable preparation loop, not a claim of full Farmer's Delight parity. The wider recipe catalogue, data-driven recipe loading, additional cookware, crop processing, more meals and cross-mod drop recipes remain open. Farmer's Delight is the behavioral and visual reference; its assets and code are not copied.
+
+## QA
+
+The server QA scenario covers the Core contract, provider isolation, provenance, recipe descriptors, station registration, recipe matching, heat detection and skillet transformations.
