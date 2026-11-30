@@ -39,6 +39,14 @@ final class AnimationChecks{
   }finally{cow.discard();}
  }
  static void verify(){
+  require(PlayerAnimationMath.fadeIn(0,3)==0&&Math.abs(PlayerAnimationMath.fadeIn(1.5f,3)-.5f)<1e-6&&PlayerAnimationMath.fadeIn(3,3)==1,
+   "smooth player action fade-in");
+  require(PlayerAnimationMath.fadeOut(0,4)==1&&Math.abs(PlayerAnimationMath.fadeOut(2,4)-.5f)<1e-6&&PlayerAnimationMath.fadeOut(4,4)==0,
+   "smooth player action fade-out");
+  require(PlayerAnimationMath.charge(0,20)==0&&Math.abs(PlayerAnimationMath.charge(10,20)-.5f)<1e-6&&PlayerAnimationMath.charge(20,20)==1,
+   "progressive bow, spear and crossbow charge curve");
+  require(PlayerAnimationMath.fadeIn(Float.NaN,3)==0&&PlayerAnimationMath.fadeOut(Float.NaN,3)==0,
+   "non-finite player transition guard");
   var api=WorldLogicCapabilities.find(WorldLogicAnimations.KEY,4).orElseThrow();
   var clip=api.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","animal/forage")).orElseThrow();
   var playerWalk=AnimationRuntime.clip(ResourceLocation.fromNamespaceAndPath("worldlogic","player/walk")).orElseThrow();
