@@ -8,6 +8,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import org.joml.Vector3f;
 import java.lang.reflect.Field;
 import java.util.*;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
 
 /** Checks the actual baked polygons, including CubeDeformation, in animated poses. */
 public final class FaunaGeometryContractTest {
@@ -182,6 +184,34 @@ public final class FaunaGeometryContractTest {
     private static void verify(Node root,String context)throws Exception{
         List<Box> boxes=boxes(root);noVisibleCoplanarOverlays(boxes,context);noJointGaps(root,boxes,context);checkedPoses++;
     }
+    private static Node find(Node node,String name){
+        if(node.name.equals(name))return node;
+        for(Node child:node.children){Node found=find(child,name);if(found!=null)return found;}
+        return null;
+    }
+    private static void verifySaigaEyeVisibility()throws Exception{
+        ModelPart root=FaunaModel.createLayer(FaunaSpecies.SAIGA).bakeRoot();
+        Node tree=tree(root,"root",null);List<Box> all=boxes(tree);
+        Node head=find(tree,"head");if(head==null)throw new AssertionError("Saiga head model part missing");
+        Box headBox=all.stream().filter(b->b.node==head).findFirst().orElseThrow();
+        try(InputStream stream=FaunaGeometryContractTest.class.getResourceAsStream("/assets/worldlogic_fauna/textures/entity/saiga.png")){
+            if(stream==null)throw new AssertionError("Saiga eye texture missing");
+            var image=ImageIO.read(stream);if(image==null)throw new AssertionError("Saiga eye texture unreadable");
+            List<int[]> eyes=new ArrayList<>();
+            for(int y=5;y<10;y++)for(int x=88;x<92;x++)if(image.getRGB(x,y)==0xff302a24)eyes.add(new int[]{x,y});
+            if(eyes.size()!=2)throw new AssertionError("Saiga front eye UV pixels expected 2, got "+eyes.size());
+            V outward=headBox.transform.axis(2).mul(-1).unit();
+            for(int[] pixel:eyes){
+                V local=new V(-2+(pixel[0]-88+.5),-2+(pixel[1]-5+.5),-3.01);
+                V eye=headBox.transform.point(local);
+                for(double distance=.02;distance<=8;distance+=.04){
+                    V sample=eye.add(outward.mul(distance));
+                    for(Box blocker:all)if(blocker.node!=head&&blocker.contains(sample))
+                        throw new AssertionError("Saiga eye UV "+pixel[0]+","+pixel[1]+" occluded by "+blocker.node.name);
+                }
+            }
+        }
+    }
     private static void reset(ModelPart root){root.getAllParts().forEach(ModelPart::resetPose);}
     private static void applyGait(FaunaModel model,Map<String,ModelPart> rig,float phase)throws IllegalAccessException{
         float amplitude=STEP_AMPLITUDE.getFloat(model),tailSwing=TAIL_SWING.getFloat(model);float[] offsets=(float[])GAIT_OFFSETS.get(model);
@@ -211,6 +241,7 @@ public final class FaunaGeometryContractTest {
         for(float tick:sampleTicks(clip))for(float phase:phases){reset(root);if(!resting)applyGait(model,rig,phase);applyClip(rig,clip,tick);verify(tree,context+"@"+tick+"/"+phase);}
     }
     public static void main(String[] args)throws Exception{
+        verifySaigaEyeVisibility();
         for(var profile:FaunaSpecies.all()){
             ModelPart root=FaunaModel.createLayer(profile).bakeRoot();FaunaModel model=new FaunaModel(root,profile);Map<String,ModelPart> rig=model.animationRig();Node tree=tree(root,"root",null);
             for(int i=0;i<16;i++){reset(root);applyGait(model,rig,i*(float)Math.PI/8);verify(tree,profile.path()+"/native-gait-"+i);}
