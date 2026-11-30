@@ -147,6 +147,58 @@ class ArtifactDependencyTests(unittest.TestCase):
                 install_dependency(dep,Path(tmp)/"mods")
         self.assertEqual(len(fake.requests),1)
 
+    def test_install_dependency_rejects_wrong_commit_before_download(self):
+        dep=self.dependency()
+        metadata={
+            "id":123,
+            "name":dep["actions_artifact"]["name"],
+            "expired":False,
+            "workflow_run":{"id":456,"head_sha":"b"*40}
+        }
+        class FakeOpener:
+            def __init__(self):
+                self.requests=[]
+            def open(self,request,timeout=30):
+                self.requests.append(request)
+                return io.BytesIO(json.dumps(metadata).encode())
+        fake=FakeOpener()
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            os.environ,{"GITHUB_TOKEN":"test-token"},clear=True
+        ), patch("tools.qa.server.urllib.request.build_opener",return_value=fake):
+            with self.assertRaisesRegex(ValueError,"source commit mismatch"):
+                install_dependency(dep,Path(tmp)/"mods")
+        self.assertEqual(len(fake.requests),1)
+
+    def test_install_dependency_rejects_changed_jar_bytes(self):
+        dep=self.dependency()
+        jar_buffer=io.BytesIO()
+        with zipfile.ZipFile(jar_buffer,"w") as jar:
+            jar.writestr("META-INF/MANIFEST.MF","Manifest-Version: 1.0\\n")
+        jar_bytes=jar_buffer.getvalue()
+        artifact_buffer=io.BytesIO()
+        with zipfile.ZipFile(artifact_buffer,"w") as archive:
+            archive.writestr(dep["name"],jar_bytes)
+        metadata={
+            "id":123,
+            "name":dep["actions_artifact"]["name"],
+            "expired":False,
+            "workflow_run":{"id":456,"head_sha":"a"*40}
+        }
+        class FakeOpener:
+            def __init__(self):
+                self.responses=[json.dumps(metadata).encode(),artifact_buffer.getvalue()]
+            def open(self,request,timeout=30):
+                return io.BytesIO(self.responses.pop(0))
+        fake=FakeOpener()
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            os.environ,{"GITHUB_TOKEN":"test-token"},clear=True
+        ), patch("tools.qa.server.urllib.request.build_opener",return_value=fake):
+            mods=Path(tmp)/"mods"
+            mods.mkdir()
+            with self.assertRaisesRegex(ValueError,"Dependency checksum mismatch"):
+                install_dependency(dep,mods)
+            self.assertFalse((mods/dep["name"]).exists())
+
     def test_cross_host_artifact_redirect_drops_authorization(self):
         request=urllib.request.Request(
             "https://api.github.com/repos/MngkLrd/gradlejar/actions/artifacts/123/zip",
