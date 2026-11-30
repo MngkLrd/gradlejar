@@ -40,7 +40,7 @@ Fauna only supplies species content and interaction hints. Vanilla prey percepti
 
 ## Surface and joint clearance audit — corrective geometry pass
 
-The previous uniform positive padding pass was discarded. This pass starts from the pre-padding 0.1.1 model source and changes only local face clearance. It samples neutral, 16 native gait phases, 9 head-look combinations, four REST blend weights, and authored IDLE/FORAGE/GUARD/RIVAL poses. The audit checks exposed, same-facing coplanar face intersections and parent-chain volume continuity using oriented-box SAT.
+The previous uniform positive padding pass was discarded. This pass starts from the pre-padding 0.1.1 model source and changes only local face clearance. It samples neutral, 16 native gait phases, 9 head-look combinations and four REST blend weights, plus authored IDLE/FORAGE/GUARD/RIVAL poses. The audit checks exposed, same-facing coplanar face intersections and parent-chain volume continuity using oriented-box SAT.
 
 For all 17 species the sampled result is zero exposed coplanar face intersections and zero parent-chain separations greater than 0.005 model pixels. Face insets are 0.02–0.16 model pixels and are encoded with negative CubeDeformation plus a half-offset base origin. This keeps the original box dimensions used by UV unwrapping unchanged; texture atlas pixels, UV rectangles, part pivots, child offsets and animation timing are not edited. Hidden internal volume intersection at articulated joints is intentional and necessary to keep moving parts connected; it is not an exposed/rendered overlap.
 
@@ -64,4 +64,4 @@ For all 17 species the sampled result is zero exposed coplanar face intersection
 | wildebeest | 28 | 46 | 25 | 0.06 | 0 | 0 |
 | spotted_hyena | 23 | 38 | 28 | 0.04 | 0 | 0 |
 
-This remains a source-space geometric audit, not a substitute for NeoForge render review. The repeatable baked-model contract test and CI run are the next verification step.
+This remains a source-space geometric audit, not a substitute for NeoForge render review. The baked-model animation contract test and CI run are the next verification step.
