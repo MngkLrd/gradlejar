@@ -54,6 +54,8 @@ class Showcase:
         self.guide_pages = []
         self.item_tooltips = []
         self.world_reference = None
+        self.world_entered = False
+        self.world_log_marker = None
 
     def say(self, message):
         print(f"[showcase] {message}", flush=True)
@@ -194,12 +196,24 @@ class Showcase:
             time.sleep(2)
         raise TimeoutError("No visible Minecraft client window appeared")
 
+    def window_bounds(self):
+        p = run(["xdotool", "getwindowgeometry", "--shell", self.wid], check=False)
+        vals = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(\\d+)$", p.stdout, re.M))
+        if not all(k in vals for k in ("X", "Y", "WIDTH", "HEIGHT")):
+            raise RuntimeError(f"Cannot read Minecraft X11 window bounds: {p.stdout!r}")
+        return tuple(int(vals[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
+
     def move(self, x, y):
-        run(["xdotool", "mousemove", "--sync", "--window", self.wid, str(int(x)), str(int(y))])
+        # Screenshot pixels and X11 input coordinates can use different
+        # scales on hosted runners. Map through the real client-window bounds.
+        wx, wy, ww, wh = self.window_bounds()
+        px = wx + round(float(x) * ww / max(1, self.width))
+        py = wy + round(float(y) * wh / max(1, self.height))
+        run(["xdotool", "mousemove", "--sync", str(px), str(py)])
 
     def click(self, x, y, button=1):
         self.move(x, y)
-        run(["xdotool", "click", str(button)])
+        run(["xdotool", "click", "--clearmodifiers", str(button)])
 
     def key(self, key):
         run(["xdotool", "key", "--clearmodifiers", key])
@@ -224,6 +238,9 @@ class Showcase:
             raise RuntimeError(f"Minecraft screenshot capture produced an invalid image: {exc}") from exc
         if width < 900 or height < 500:
             raise RuntimeError(f"Minecraft screenshot capture is too small: {width}x{height}")
+        self.width, self.height = width, height
+        self.gui_w = round(width / self.scale)
+        self.gui_h = round(height / self.scale)
         return self.tmp
 
     @staticmethod
@@ -238,9 +255,12 @@ class Showcase:
             return sum(stats.mean) / (3.0 * 255.0)
 
     def assert_overlay(self, label, threshold=.02):
+        if not self.world_entered:
+            raise RuntimeError("Cannot validate " + label + ": singleplayer world was not verified")
         if not self.world_reference or not self.world_reference.is_file():
-            raise RuntimeError("Cannot validate the " + label + ": no in-world reference screenshot")
+            raise RuntimeError("Cannot validate the " + label + ": no verified in-world reference screenshot")
         current = self.capture_temp()
+        self.assert_gameplay_frame(current, label)
         difference = self.image_diff(self.world_reference, current)
         if difference < threshold:
             raise RuntimeError(
@@ -250,18 +270,30 @@ class Showcase:
 
     def capture(self, name, description="", tags=None):
         self.find_window()
+        tags = tags or []
+        gameplay_tags = {
+            "Gameplay", "HUD", "Sleep Journal", "Field Guide", "Items", "JEI", "Item",
+            "Recipe", "Coffee Maker", "Camp", "Bedroll", "Incense", "Block", "Crop", "Equipment"
+        }
         slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
         path = self.shots / f"{len(self.records)+1:03d}_{slug}.png"
         run(["import", "-window", self.wid, str(path)], timeout=30)
         with Image.open(path) as im:
             w, h = im.size
             if w < 900 or h < 500:
+                path.unlink(missing_ok=True)
                 raise RuntimeError(f"Captured window is unexpectedly small: {im.size}")
+        if gameplay_tags.intersection(tags):
+            try:
+                self.assert_gameplay_frame(path, name)
+            except Exception:
+                path.unlink(missing_ok=True)
+                raise
         self.records.append({
             "file": f"screenshots/{path.name}",
             "title": name.replace("_", " ").title(),
             "description": description,
-            "tags": tags or [],
+            "tags": tags,
             "width": w,
             "height": h,
         })
@@ -302,6 +334,33 @@ class Showcase:
 
     def ocr_text(self, path=None):
         return " ".join(x[0] for x in self.ocr_rows(path))
+
+    def screen_text(self, path=None):
+        path = path or self.capture_temp()
+        p = run(["tesseract", str(path), "stdout", "--psm", "6"], timeout=25, check=False)
+        return norm(p.stdout)
+
+    def assert_gameplay_frame(self, path, label):
+        if not self.world_entered:
+            raise RuntimeError(f"Refusing gameplay capture {label!r}: integrated world was never verified")
+        text = self.screen_text(path)
+        forbidden = (
+            "caution third party online play",
+            "caution online play is offered",
+            "world name",
+            "allow commands off",
+            "create new world",
+            "preparing for world creation",
+            "copyright mojang",
+            "do not distribute",
+        )
+        found = [marker for marker in forbidden if marker in text]
+        if found:
+            raise RuntimeError(
+                f"Refusing mislabeled gameplay capture {label!r}; screen still looks like a menu: "
+                f"{found}; OCR={text[:500]}"
+            )
+        return text
 
     def wait_text(self, text, timeout=30):
         target = norm(text)
@@ -411,30 +470,80 @@ class Showcase:
             raise RuntimeError("Minecraft did not finish loading its title screen")
         self.capture("startup_screen", "Stable Minecraft title screen; ready for singleplayer navigation")
 
+    def wait_for_world(self, timeout=240):
+        self.say("Waiting for integrated-server startup and local player join confirmation")
+        end = time.time() + timeout
+        text = ""
+        while time.time() < end:
+            if self.proc and self.proc.poll() is not None:
+                raise RuntimeError("Minecraft exited while creating the singleplayer world")
+            text = self.log.read_text(errors="replace") if self.log.is_file() else ""
+            joined = re.search(r"\\bDev joined the game\\b", text, re.I)
+            integrated = re.search(r"Starting integrated minecraft server|IntegratedServer", text, re.I)
+            if joined and integrated:
+                self.world_entered = True
+                self.world_log_marker = joined.group(0)
+                time.sleep(5)
+                frame = self.capture_temp()
+                self.assert_gameplay_frame(frame, "singleplayer spawn")
+                self.say("Verified real singleplayer world: integrated server started and Dev joined")
+                return
+            time.sleep(2)
+        raise TimeoutError(
+            "Singleplayer world was not verified: expected integrated-server startup and "
+            f"'Dev joined the game'. Last client log lines:\\n{text[-5000:]}"
+        )
+
     def create_world(self):
         self.capture("00_main_menu", "Minecraft main menu. Client locale is en_us.")
-        # Minecraft's bitmap font is not reliably OCR-readable. Use the
-        # measured vanilla button centres at 1600x900 instead.
+        # Coordinates refer to screenshot pixels; move() converts them to X11.
         self.click(self.width//2, int(self.height*.39))
         time.sleep(2)
-        self.capture("01_world_selection", "World selection screen after selecting Singleplayer")
-        self.click(self.width//2, int(self.height*.94))
-        time.sleep(2)
-        self.capture("02_world_creation", "New world setup before enabling cheats")
-        # In the Game tab, Allow Commands is the lower toggle in the left
-        # settings column. Keep this click independent from font OCR.
-        self.click(self.width//2, int(self.height*.72))
-        time.sleep(.7)
-        self.capture("03_world_creation_cheats_on", "World setup after enabling commands")
-        self.click(int(self.width*.88), int(self.height*.94))
-        self.say("Waiting 60 seconds for the integrated world to finish loading")
-        for _ in range(60):
-            if self.proc.poll() is not None:
-                raise RuntimeError("Minecraft exited during world creation")
-            time.sleep(1)
-        if self.proc.poll() is not None:
-            raise RuntimeError("Minecraft exited during world creation")
-        self.world_reference = self.capture("04_world_spawn", "First-person view in the newly created singleplayer world")
+        probe = self.capture_temp()
+        probe_text = self.screen_text(probe)
+        if "caution third party online play" in probe_text:
+            self.capture("navigation_error_multiplayer_warning",
+                         "Navigation diagnostic: multiplayer warning appeared instead of Singleplayer",
+                         ["Diagnostics"])
+            raise RuntimeError(
+                "Singleplayer navigation opened the multiplayer warning. "
+                f"Refusing subsequent gameplay labels. OCR={probe_text[:500]}"
+            )
+        if "copyright mojang" in probe_text or "do not distribute" in probe_text:
+            self.capture("navigation_error_title_menu",
+                         "Navigation diagnostic: title menu remained open after the Singleplayer click",
+                         ["Diagnostics"])
+            raise RuntimeError("Singleplayer click did not leave the title menu")
+        self.capture("01_world_selection", "Singleplayer world selection screen")
+        # Create New World is the left bottom button.
+        self.click(int(self.width*.35), int(self.height*.94))
+        if not self.wait_text("Allow Commands", 45):
+            probe = self.capture_temp()
+            self.capture("navigation_error_world_creation",
+                         "Navigation diagnostic: New World setup did not open",
+                         ["Diagnostics"])
+            raise RuntimeError(f"New World setup was not reached. OCR={self.screen_text(probe)[:500]}")
+        probe = self.capture_temp()
+        probe_text = self.screen_text(probe)
+        if "world name" not in probe_text and "allow commands" not in probe_text:
+            raise RuntimeError(f"Unexpected screen instead of New World setup: {probe_text[:500]}")
+        self.capture("02_world_creation", "New world setup before enabling commands")
+        self.click(self.width//2, int(self.height*.51))
+        time.sleep(.8)
+        probe = self.capture_temp()
+        probe_text = self.screen_text(probe)
+        if "allow commands off" in probe_text:
+            raise RuntimeError("Allow Commands toggle did not switch ON")
+        if "allow commands" not in probe_text:
+            raise RuntimeError(f"Could not verify Allow Commands setting. OCR={probe_text[:500]}")
+        self.capture("03_world_creation_cheats_on", "New world setup with Allow Commands enabled")
+        self.click(int(self.width*.35), int(self.height*.94))
+        self.wait_for_world(240)
+        self.world_reference = self.capture(
+            "04_world_spawn",
+            "Verified first-person view in the newly created singleplayer world",
+            ["Gameplay"]
+        )
         self.command("/gamemode creative")
         self.command("/time set day")
         self.command("/weather clear")
@@ -446,7 +555,7 @@ class Showcase:
         self.command("/execute at @s run fill ~-12 ~ ~-12 ~12 ~5 ~12 minecraft:air")
         self.command("/sleepdebt debug preset rested")
         time.sleep(1)
-        self.capture("05_hud_rested", "Sleep Debt HUD in the rested state")
+        self.capture("05_hud_rested", "Sleep Debt HUD in the rested state", ["Gameplay","HUD","Rested"])
         for state in ("tired", "exhausted", "critical"):
             self.command(f"/sleepdebt debug preset {state}")
             time.sleep(1)
@@ -455,9 +564,9 @@ class Showcase:
         time.sleep(2)
         self.command("/tp @s ~ ~ ~ -53 12")
         time.sleep(1)
-        self.capture("camp_showcase_first_person", "Bedroll, awning, rest lantern and coffee maker placed by the mod showcase command")
+        self.capture("camp_showcase_first_person", "Bedroll, awning, rest lantern and coffee maker placed by the mod showcase command", ["Gameplay","Camp"])
         self.key("F5"); time.sleep(.8)
-        self.capture("camp_showcase_third_person", "Third-person view of the complete camp setup")
+        self.capture("camp_showcase_third_person", "Third-person view of the complete camp setup", ["Gameplay","Camp"])
         self.key("F5"); time.sleep(.5)
     def prepare_journal_data(self):
         """Generate real survival activity, a sleep record and caffeine data."""
@@ -907,8 +1016,16 @@ def main():
         if app.log.is_file():
             tail=app.log.read_text(errors="replace")[-12000:]
             (app.out/"failure-tail.txt").write_text(tail,encoding="utf-8")
-        try: app.write_delivery()
-        except Exception: pass
+        failure = {
+            "qa_status":"failed",
+            "error":str(exc),
+            "world_entered":app.world_entered,
+            "world_log_marker":app.world_log_marker,
+            "screenshots_captured":len(app.records),
+            "capture_records":app.records,
+        }
+        (app.out/"failure-report.json").write_text(json.dumps(failure,indent=2),encoding="utf-8")
+        # A failed run must never create a gallery ZIP or a success manifest.
         raise
     finally:
         app.stop()
