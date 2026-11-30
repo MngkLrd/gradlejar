@@ -281,7 +281,8 @@ def run(p,q,jar,work,report,*,extra_jars=(),scenarios=None,after_suites=None,dia
                 "artifact_id":dep["actions_artifact"]["id"],
                 "run_id":dep["actions_artifact"]["run_id"],
                 "head_sha":dep["actions_artifact"]["head_sha"],
-                "artifact_name":dep["actions_artifact"]["name"]
+                "artifact_name":dep["actions_artifact"]["name"],
+                "repository_full_name":dep["actions_artifact"]["repository_full_name"]
             })
     report["installed_jars"]=installed
     if dependency_provenance:
