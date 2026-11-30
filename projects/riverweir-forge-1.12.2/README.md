@@ -9,7 +9,7 @@ This module is the Forge 1.12.2 target; the companion NeoForge 1.21.1 target liv
 ## Required environment
 
 - Minecraft 1.12.2
-- Forge 14.23.5.2838 (pinned build)
+- Forge 14.23.5.2859 (pinned build)
 - TerraFirmaCraft 1.7.23.181 or newer 1.12.2 release
 - Java 17 for building (Java 8 bytecode output); Java 8 recommended for running Minecraft 1.12.2
 - Gradle 9.7.0
