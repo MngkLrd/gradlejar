@@ -20,7 +20,7 @@ final class MediaLibraryScreen extends StudioBaseScreen{
     private String status="Loading media",name="";
     MediaLibraryScreen(Screen parent,List<Path> initial){super(Component.literal("Library 2.0"));this.parent=parent;this.initial=initial;}
     @Override protected void init(){
-        alive=true;input=new EditBox(font,8,height-53,Math.max(50,width-16),16,Component.literal("Rename selected media"));input.setValue(name);input.setMaxLength(100);input.setHint(Component.literal("New file name"));input.setResponder(v->name=v);addRenderableWidget(input);setFocused(null);scan();
+        alive=true;input=new EditBox(font,8,height-53,Math.max(50,width-16),16,Component.literal("Rename selected media"));input.setValue(name);input.setMaxLength(100);input.setSuggestion("New file name");input.setResponder(v->name=v);addRenderableWidget(input);setFocused(null);scan();
     }
     private void scan(){
         if(busy)return;busy=true;
@@ -59,7 +59,7 @@ final class MediaLibraryScreen extends StudioBaseScreen{
         });
         StudioUi.label(g,font,status+" | "+list.size()+" results",8,height-14,width-16,StudioUi.MUTED);
     }
-    @Override public boolean mouseClicked(double x,double y,int button){if(button==0&&input.isMouseOver(x,y))return super.mouseClicked(x,y,button);input.setFocused(false);setFocused(null);if(button==0)for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}return super.mouseClicked(x,y,button);}
+    @Override public boolean mouseClicked(double x,double y,int button){if(button==0&&input.isMouseOver(x,y))return super.mouseClicked(x,y,button);setFocused(null);if(button==0)for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}return super.mouseClicked(x,y,button);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){Minecraft.getInstance().setScreen(parent);}
     @Override public void removed(){alive=false;}
