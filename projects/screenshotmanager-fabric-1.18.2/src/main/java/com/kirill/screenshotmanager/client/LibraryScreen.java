@@ -37,9 +37,9 @@ public final class LibraryScreen extends StudioBaseScreen {
         search.setMaxLength(100);search.setValue(query);search.setResponder(v->{query=v;page=0;filter();});
         addRenderableWidget(search);
         albumInput=new EditBox(font,8,72,Math.max(65,width/2-14),17,Component.literal("Album name"));
-        albumInput.setMaxLength(64);albumInput.setValue(albumDraft);albumInput.setHint(Component.literal("Type album name"));
+        albumInput.setMaxLength(64);albumInput.setValue(albumDraft);albumInput.setSuggestion("Type album name");
         albumInput.setResponder(v->albumDraft=v);addRenderableWidget(albumInput);
-        search.setFocused(false);albumInput.setFocused(false);setFocused(null);
+        setFocused(null);
         refresh();
     }
     private void refresh(){
@@ -180,7 +180,7 @@ public final class LibraryScreen extends StudioBaseScreen {
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
         if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE){
-            if(search.isFocused()||albumInput.isFocused()){search.setFocused(false);albumInput.setFocused(false);setFocused(null);return true;}
+            if(search.isFocused()||albumInput.isFocused()){setFocused(null);return true;}
             onClose();return true;
         }return super.keyPressed(key,scan,mods);
     }
