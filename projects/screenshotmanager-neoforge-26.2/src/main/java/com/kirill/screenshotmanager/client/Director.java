@@ -23,14 +23,14 @@ public final class Director {
     static void clear(){if(!running){start=null;world=null;}}
     static String add(Minecraft mc){
         if(mc.level==null||mc.player==null)return "Enter a world";
-        Camera camera=mc.gameRenderer.getMainCamera();
+        Camera camera=mc.gameRenderer.mainCamera();
         if(!camera.isInitialized())return "Camera not ready";
-        var v=camera.getPosition();
-        world=mc.level;start=new Pose(v.x,v.y,v.z,camera.getYRot(),camera.getXRot());
+        var v=camera.position();
+        world=mc.level;start=new Pose(v.x,v.y,v.z,camera.yRot(),camera.xRot());
         return "Flyby start saved. Move to the destination and press Play.";
     }
     private static boolean free(Minecraft mc,Vec v){
-        if(mc.level==null||mc.player==null||v.y()<mc.level.getMinBuildHeight()+CLEARANCE||v.y()>mc.level.getMaxBuildHeight()-CLEARANCE)return false;
+        if(mc.level==null||mc.player==null||v.y()<mc.level.getMinY()+CLEARANCE||v.y()>mc.level.getMaxY()-CLEARANCE)return false;
         if(v.distance(new Vec(mc.player.getX(),mc.player.getEyeY(),mc.player.getZ()))>MAX_DISTANCE)return false;
         AABB box=new AABB(v.x()-CLEARANCE,v.y()-CLEARANCE,v.z()-CLEARANCE,v.x()+CLEARANCE,v.y()+CLEARANCE,v.z()+CLEARANCE);
         if(!mc.level.hasChunkAt(BlockPos.containing(box.minX,box.minY,box.minZ))||!mc.level.hasChunkAt(BlockPos.containing(box.maxX,box.maxY,box.maxZ)))return false;
@@ -58,7 +58,7 @@ public final class Director {
             path=FlybyPath.plan(origin,endpoints.get(i),v->System.nanoTime()<deadline&&free(mc,v));
         }
         if(path==null)return "No safe flyby route. Move closer or choose a clearer start.";
-        oldHide=mc.options.hideGui;mc.options.hideGui=true;
+        oldHide=mc.gui.hud.isHidden();Minecraft26Compat.setHudHidden(mc,true);
         last=origin;recording=capture;started=System.nanoTime();running=true;
         if(capture)recorder.start();
         return null;
@@ -67,7 +67,7 @@ public final class Director {
     public static Pose currentPose(){
         if(!running||path==null)return null;
         Minecraft mc=Minecraft.getInstance();
-        if(mc.level!=world||mc.screen!=null||mc.player==null)return null;
+        if(mc.level!=world||mc.gui.screen()!=null||mc.player==null)return null;
         if(focus.distance(new Vec(mc.player.getX(),mc.player.getEyeY()-.2,mc.player.getZ()))>1.5)return null;
         double t=Math.max(0,Math.min(1,(System.nanoTime()-started)/(double)DURATION));
         double eased=t*t*(3-2*t);
@@ -90,13 +90,13 @@ public final class Director {
         return true;
     }
     static void checkWorld(Minecraft mc,ClipRecorder recorder){
-        if(running&&(mc.level!=world||mc.screen!=null||currentPose()==null))stop(mc,recorder,false);
+        if(running&&(mc.level!=world||mc.gui.screen()!=null||currentPose()==null))stop(mc,recorder,false);
         if(world!=mc.level&&!running)clear();
     }
     static void stop(Minecraft mc,ClipRecorder recorder,boolean keep){
         if(!running)return;
         running=false;path=null;last=null;
-        mc.options.hideGui=oldHide;
+        Minecraft26Compat.setHudHidden(mc,oldHide);
         if(recording&&recorder.active())recorder.finish(keep);
         recording=false;
     }

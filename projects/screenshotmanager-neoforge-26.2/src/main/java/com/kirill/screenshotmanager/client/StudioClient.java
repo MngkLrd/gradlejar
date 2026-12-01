@@ -63,7 +63,7 @@ public final class StudioClient {
         edit=key("edit",InputConstants.KEY_O,category);library=key("gallery",InputConstants.KEY_P,category);copy=key("copy",InputConstants.KEY_K,category);capture=key("capture",InputConstants.KEY_F8,category);
         e.register(edit);e.register(library);e.register(copy);e.register(capture);
         photo=key("photo",InputConstants.KEY_F9,category);clean=key("clean",InputConstants.KEY_F10,category);
-        zoomIn=key("zoom_in",InputConstants.KEY_LEFT_BRACKET,category);zoomOut=key("zoom_out",InputConstants.KEY_RIGHT_BRACKET,category);
+        zoomIn=key("zoom_in",47 /* SDL_SCANCODE_LEFTBRACKET */,category);zoomOut=key("zoom_out",48 /* SDL_SCANCODE_RIGHTBRACKET */,category);
         e.register(photo);e.register(clean);e.register(zoomIn);e.register(zoomOut);
         record=key("record",InputConstants.KEY_F6,category);burst=key("burst",InputConstants.KEY_F7,category);e.register(record);e.register(burst);
         keyframe=key("keyframe",InputConstants.KEY_J,category);directorPlay=key("director_play",InputConstants.KEY_L,category);directorClear=key("director_clear",InputConstants.KEY_H,category);
@@ -88,9 +88,9 @@ public final class StudioClient {
     }
     private static void beginClean(Minecraft mc){
         if(cleanPending||mc.level==null||mc.gui.screen()!=null)return;
-        oldHide=mc.options.hideGui;mc.options.hideGui=true;cleanPending=true;cleanStarted=System.currentTimeMillis();
+        oldHide=mc.gui.hud.isHidden();Minecraft26Compat.setHudHidden(mc,true);cleanPending=true;cleanStarted=System.currentTimeMillis();
     }
-    private static void restoreClean(Minecraft mc){if(cleanPending){mc.options.hideGui=oldHide;cleanPending=false;}depthRequested=false;depthAttempted=false;pendingDepth=null;grabDepth=null;}
+    private static void restoreClean(Minecraft mc){if(cleanPending){Minecraft26Compat.setHudHidden(mc,oldHide);cleanPending=false;}depthRequested=false;depthAttempted=false;pendingDepth=null;grabDepth=null;}
     private static void worldRendered(RenderLevelStageEvent.AfterLevel event){
         if(!depthRequested||!cleanPending||depthAttempted)return;
         depthAttempted=true;pendingDepth=DepthCapture.read(Minecraft.getInstance());
@@ -106,13 +106,13 @@ public final class StudioClient {
         }
         if(burstRemaining>0&&mc.gui.screen()==null&&mc.level!=null&&System.nanoTime()>=burstNext){
             burstRemaining--;burstNext=System.nanoTime()+350_000_000L;
-            Screenshot.grab(mc.gameDirectory,mc.getMainRenderTarget(),message->{});
+            Screenshot.grab(mc.gameDirectory,mc.gameRenderer.mainRenderTarget(),message->{});
         }
         if(!cleanPending)return;
         if(mc.gui.screen()!=null||mc.level==null){restoreClean(mc);return;}
         try{
             grabDepth=depthRequested?pendingDepth:null;
-            Screenshot.grab(mc.gameDirectory,mc.getMainRenderTarget(),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
+            Screenshot.grab(mc.gameDirectory,mc.gameRenderer.mainRenderTarget(),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
             if(depthRequested&&grabDepth==null)notice("Depth unavailable: normal screenshot saved");
         }catch(Exception ex){notice("Clean capture failed");}
         finally{restoreClean(mc);}
@@ -137,7 +137,7 @@ public final class StudioClient {
         while(directorPlay.consumeClick()){
             if(Director.active())Director.stop(mc,recorder,true);
             else if(mc.gui.screen()==null&&mc.level!=null&&!recorder.active()&&!cleanPending&&burstRemaining==0){
-                boolean export=net.minecraft.client.gui.screens.Screen.hasShiftDown();
+                boolean export=false;
                 String result=Director.start(mc,recorder,export);if(result!=null)notice(result);
             }
         }
@@ -167,11 +167,11 @@ public final class StudioClient {
         while(photo.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null){
             if(photoMode)stopPhoto(mc);else{savedFov=mc.options.fov().get();photoMode=true;notice("Photo mode enabled");}
         }}
-        while(presetKey.consumeClick()){if(photoMode&&mc.gui.screen()==null&&mc.level!=null){int step=net.minecraft.client.gui.screens.Screen.hasShiftDown()?-1:1;photoPreset=Math.floorMod(photoPreset+step,PHOTO_PRESETS.length);var preset=PHOTO_PRESETS[photoPreset];mc.options.fov().set(preset.fov);notice(preset.title+" | FOV "+preset.fov+" | "+preset.hint);}}
+        while(presetKey.consumeClick()){if(photoMode&&mc.gui.screen()==null&&mc.level!=null){int step=false?-1:1;photoPreset=Math.floorMod(photoPreset+step,PHOTO_PRESETS.length);var preset=PHOTO_PRESETS[photoPreset];mc.options.fov().set(preset.fov);notice(preset.title+" | FOV "+preset.fov+" | "+preset.hint);}}
         while(zoomIn.consumeClick()){if(photoMode&&mc.gui.screen()==null)mc.options.fov().set(Math.max(30,mc.options.fov().get()-5));}
         while(zoomOut.consumeClick()){if(photoMode&&mc.gui.screen()==null)mc.options.fov().set(Math.min(110,mc.options.fov().get()+5));}
         while(ghostKey.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null)AdvancedCapture.toggleGhost(latest);}
-        while(rollKey.consumeClick()){if(photoMode&&mc.gui.screen()==null)AdvancedCapture.cycleRoll(net.minecraft.client.gui.screens.Screen.hasShiftDown());}
+        while(rollKey.consumeClick()){if(photoMode&&mc.gui.screen()==null)AdvancedCapture.cycleRoll(false);}
         while(panoKey.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null&&!cleanPending&&burstRemaining==0)AdvancedCapture.begin(mc,true);}
         while(superKey.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null&&!cleanPending&&burstRemaining==0&&!AdvancedCapture.active())AdvancedCapture.begin(mc,false);}
         if(AdvancedCapture.active())return;
@@ -186,7 +186,7 @@ public final class StudioClient {
         while(clean.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null)beginClean(mc);}
         while(capture.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null){
             copyUntil=System.currentTimeMillis()+5000;
-            Screenshot.grab(mc.gameDirectory,mc.getMainRenderTarget(),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
+            Screenshot.grab(mc.gameDirectory,mc.gameRenderer.mainRenderTarget(),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
         }}
     }
     private static void copy(Shot shot){
@@ -196,9 +196,9 @@ public final class StudioClient {
     }
     private static com.kirill.screenshotmanager.core.WorldCapture.Scene sceneSnapshot(Minecraft mc){
         if(mc.level==null||mc.player==null)return null;
-        var cam=mc.gameRenderer.getMainCamera();if(!cam.isInitialized())return null;
-        var p=cam.getPosition();
-        return new com.kirill.screenshotmanager.core.WorldCapture.Scene(mc.level.dimension().location().toString(),p.x,p.y,p.z,cam.getYRot(),cam.getXRot(),mc.options.fov().get(),mc.level.getDayTime(),mc.level.isRaining(),mc.level.isThundering(),mc.options.hideGui,System.currentTimeMillis());
+        var cam=mc.gameRenderer.mainCamera();if(!cam.isInitialized())return null;
+        var p=cam.position();
+        return new com.kirill.screenshotmanager.core.WorldCapture.Scene(mc.level.dimension().toString(),p.x,p.y,p.z,cam.yRot(),cam.xRot(),mc.options.fov().get(),mc.level.getGameTime(),mc.level.isRaining(),mc.level.isThundering(),mc.gui.hud.isHidden(),System.currentTimeMillis());
     }
     private static void captured(ScreenshotEvent e){
         if(e.isCanceled())return;
@@ -238,8 +238,8 @@ public final class StudioClient {
     }
     private static void hud(RenderGuiEvent.Post e){
         Minecraft mc=Minecraft.getInstance();
-        if(mc.gui.screen()!=null||mc.options.hideGui||cleanPending||edit==null||recorder.active()||burstRemaining>0||AdvancedCapture.active())return;
-        GuiGraphicsExtractor g=e.getGuiGraphicsExtractor();
+        if(mc.gui.screen()!=null||mc.gui.hud.isHidden()||cleanPending||edit==null||recorder.active()||burstRemaining>0||AdvancedCapture.active())return;
+        GuiGraphicsExtractor g=e.getGuiGraphics();
         int sw=mc.getWindow().getGuiScaledWidth(),sh=mc.getWindow().getGuiScaledHeight();
         AdvancedCapture.drawGhost(g,sw,sh);
         if(photoMode){

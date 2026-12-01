@@ -70,11 +70,11 @@ final class ClipScreen extends StudioBaseScreen {
         if(button==0){
             for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}
             if(y>=height-104&&y<=height-87){seek((int)Math.round((x-10)/Math.max(1,width-20)*(frames.size()-1)));return true;}
-        }return super.mouseClicked(x,y,button);
+        }return super.mouseClicked(event,doubleClick);
     }
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
         if(button==0&&y>=height-104&&y<=height-87){seek((int)Math.round((x-10)/Math.max(1,width-20)*(frames.size()-1)));return true;}
-        return super.mouseDragged(x,y,button,dx,dy);
+        return super.mouseDragged(event,dx,dy);
     }
     @Override public boolean isPauseScreen(){return false;}
     @Override public void removed(){alive=false;playing=false;if(texture!=null){texture.close();texture=null;}displayed=-1;}

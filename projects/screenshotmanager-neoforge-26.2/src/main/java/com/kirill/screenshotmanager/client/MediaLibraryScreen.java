@@ -56,7 +56,7 @@ final class MediaLibraryScreen extends StudioBaseScreen{
         button(g,tab==2?"Restore":"Trash",8+q*3,y,q-2,14,mx,my,()->change(false));
         button(g,"Open",8+q*4,y,q-2,14,mx,my,()->{
             if(selected==null||selected.trash())return;var path=selected.path();
-            if(path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".gif"))net.minecraft.Util.getPlatform().openFile(path.toFile());
+            if(path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".gif"))java.awt.Desktop.getDesktop().open(path.toFile());
             else Minecraft.getInstance().gui.setScreen(new StudioScreen(new ShotFiles.Shot(path,System.currentTimeMillis()),this));
         });
         StudioUi.label(g,font,status+" | "+list.size()+" results",8,height-14,width-16,StudioUi.MUTED);

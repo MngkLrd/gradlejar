@@ -16,6 +16,10 @@ repositories {
     mavenCentral()
 }
 
+dependencies {
+    testRuntimeOnly 'com.google.code.gson:gson:2.10.1'
+}
+
 legacyForge {
     enable {
         neoForgeVersion = '1.20.1-47.1.106'

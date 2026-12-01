@@ -130,7 +130,7 @@ public final class LibraryScreen extends StudioBaseScreen {
         button(g,ascending?"Oldest":"Newest",6+4*w,50,w-3,18,mx,my,false,()->{ascending=!ascending;filter();});
         button(g,"Refresh",6+5*w,50,w-3,18,mx,my,false,this::refresh);
         button(g,"Folder",6+6*w,50,w-3,18,mx,my,false,()->{
-            try{Files.createDirectories(StudioClient.directory());Util.getPlatform().openFile(StudioClient.directory().toFile());}catch(Exception e){status="Unable to open folder";}
+            try{Files.createDirectories(StudioClient.directory());java.awt.Desktop.getDesktop().open(StudioClient.directory().toFile());}catch(Exception e){status="Unable to open folder";}
         });
         button(g,albumFilter.isEmpty()?"All albums":"Album: "+albumFilter,width/2,72,Math.max(30,width/2-63),17,mx,my,!albumFilter.isEmpty(),this::cycleAlbum);
         button(g,"Settings",width-59,72,53,17,mx,my,false,()->Minecraft.getInstance().gui.setScreen(new StudioSettingsScreen(this)));
@@ -174,17 +174,17 @@ public final class LibraryScreen extends StudioBaseScreen {
         albumInput.extractRenderState(g,mx,my,dt);
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
-        if(button==0&&(search.isMouseOver(x,y)||albumInput.isMouseOver(x,y)))return super.mouseClicked(x,y,button);
+        if(button==0&&(search.isMouseOver(x,y)||albumInput.isMouseOver(x,y)))return super.mouseClicked(event,doubleClick);
         search.setFocused(false);albumInput.setFocused(false);setFocused(null);
         if(button==1)for(var entry:tiles.entrySet())if(entry.getKey().contains(x,y)){toggleChoice(entry.getValue());return true;}
         if(button==0)for(StudioUi.Hit h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}
-        return super.mouseClicked(x,y,button);
+        return super.mouseClicked(event,doubleClick);
     }
     @Override public boolean keyPressed(KeyEvent event){
         if(event.isEscape()){
             if(search.isFocused()||albumInput.isFocused()){search.setFocused(false);albumInput.setFocused(false);setFocused(null);return true;}
             onClose();return true;
-        }return super.keyPressed(key,scan,mods);
+        }return super.keyPressed(event);
     }
     @Override public boolean isPauseScreen(){return false;}
     @Override public void removed(){alive=false;scanToken++;clearThumbs();}

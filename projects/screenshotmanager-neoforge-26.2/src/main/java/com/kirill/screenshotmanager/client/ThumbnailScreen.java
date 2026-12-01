@@ -77,15 +77,15 @@ final class ThumbnailScreen extends StudioBaseScreen{
         }));
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
-        if(button==0&&(title.isMouseOver(x,y)||subtitle.isMouseOver(x,y)))return super.mouseClicked(x,y,button);
+        if(button==0&&(title.isMouseOver(x,y)||subtitle.isMouseOver(x,y)))return super.mouseClicked(event,doubleClick);
         setFocused(null);title.setFocused(false);subtitle.setFocused(false);
         if(button==0){for(var slider:sliders)if(slider.contains(x,y)){active=slider;slider.update(x);setDragging(true);return true;}
             for(var hit:List.copyOf(hits))if(hit.contains(x,y)){hit.action().run();return true;}
             if(preview!=null&&x>=bx&&x<bx+bw&&y>=by&&y<by+bh){tx=Math.max(3,Math.min(75,(int)((x-bx)*100/bw)));ty=Math.max(10,Math.min(88,(int)((y-by)*100/bh)));dirty=true;return true;}}
-        return super.mouseClicked(x,y,button);
+        return super.mouseClicked(event,doubleClick);
     }
-    @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(active!=null&&button==0){active.update(x);return true;}return super.mouseDragged(x,y,button,dx,dy);}
-    @Override public boolean mouseReleased(MouseButtonEvent event){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(active!=null){active.update(x);active=null;setDragging(false);return true;}return super.mouseReleased(x,y,button);}
+    @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(active!=null&&button==0){active.update(x);return true;}return super.mouseDragged(event,dx,dy);}
+    @Override public boolean mouseReleased(MouseButtonEvent event){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(active!=null){active.update(x);active=null;setDragging(false);return true;}return super.mouseReleased(event);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){Minecraft.getInstance().gui.setScreen(parent);}
     @Override public void removed(){alive=false;if(preview!=null){preview.close();preview=null;}dirty=true;active=null;}

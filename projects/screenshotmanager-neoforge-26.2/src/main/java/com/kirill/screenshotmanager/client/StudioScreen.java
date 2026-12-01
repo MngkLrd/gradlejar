@@ -714,7 +714,7 @@ public final class StudioScreen extends StudioBaseScreen {
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
         double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
-        if(button==0&&((text.visible&&text.isMouseOver(x,y))||(hexBox.visible&&hexBox.isMouseOver(x,y))))return super.mouseClicked(x,y,button);
+        if(button==0&&((text.visible&&text.isMouseOver(x,y))||(hexBox.visible&&hexBox.isMouseOver(x,y))))return super.mouseClicked(event,doubleClick);
         if(button==0&&!workspaceWide&&Math.abs(x-sideX)<=4&&y>=66&&y<height-23){resizePanel=true;setDragging(true);return true;}
         if(panel==2&&gradeMode==8&&graphW>0&&x>=graphX-4&&x<=graphX+graphW+4&&y>=graphY-4&&y<=graphY+graphH+4){if(button==0){curveNode=Math.max(0,Math.min(WorkspacePhoto.CURVE_POINTS-1,(int)Math.round((x-graphX)/graphW*(WorkspacePhoto.CURVE_POINTS-1))));updateCurve(y);setDragging(true);return true;}}
         if(panel==2&&gradeMode==9&&wheelR>0&&Math.hypot(x-wheelX,y-wheelY)<=wheelR+3){if(button==0){wheelDrag=true;updateWheel(x,y);setDragging(true);return true;}if(button==1){wheels[wheelChannel*3]=wheels[wheelChannel*3+1]=0;requestPreview();return true;}}
@@ -741,7 +741,7 @@ public final class StudioScreen extends StudioBaseScreen {
             if(tool==Tool.NUMBER||tool==Tool.FOCUS||tool==Tool.FOCUS_SHADE||tool==Tool.DEPTH_FOCUS||tool==Tool.EYEDROPPER){commitMark();return true;}
             dragging=true;setDragging(true);return true;
         }
-        return super.mouseClicked(x,y,button);
+        return super.mouseClicked(event,doubleClick);
     }
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
         double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
@@ -750,7 +750,7 @@ public final class StudioScreen extends StudioBaseScreen {
         if(movingLayer)return true;
         if(panning){panX+=dx;panY+=dy;imageBounds();return true;}
         if(dragging&&button==0){bx=px(x);by=py(y);if(brush()&&points.size()<4096)points.add(new Point(bx,by));return true;}
-        return super.mouseDragged(x,y,button,dx,dy);
+        return super.mouseDragged(event,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
         double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
@@ -759,7 +759,7 @@ public final class StudioScreen extends StudioBaseScreen {
         if(movingLayer){movingLayer=false;if(!busy&&doc!=null)changed(doc.translate(selected,px(x)-moveX,py(y)-moveY));return true;}
         if(panning){panning=false;setDragging(false);return true;}
         if(dragging&&button==0){bx=px(x);by=py(y);dragging=false;setDragging(false);commitMark();return true;}
-        return super.mouseReleased(x,y,button);
+        return super.mouseReleased(event);
     }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
         if(x<toolW&&y>=47){toolScroll=Math.max(0,toolScroll-(int)Math.signum(vertical));return true;}
