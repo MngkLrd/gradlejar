@@ -3,6 +3,7 @@ import io
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 from tools.qa.scaffold import generate
@@ -47,6 +48,28 @@ class P5Tests(unittest.TestCase):
             self.assertEqual((p116["java"],p116["build_java"]),("8","21"))
             self.assertIn("options.release = 8",(out/by_target["fabric-mc1.16.5"]["directory"]/"build.gradle").read_text())
             self.assertNotIn("fabric-mc1.12.2",by_target)
+
+    def test_build_jdk_is_separate_from_runtime_java(self):
+        from tools.resolve_project import read_profile
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            project=root/"projects"/"runtime8-build21"
+            project.mkdir(parents=True)
+            (project/"settings.gradle").write_text("rootProject.name='fixture'")
+            (project/"build.gradle").write_text("plugins { id 'java' }")
+            profile={
+                "slug":"fixture","version":"1.0.0","minecraft":"1.16.5","loader":"fabric",
+                "java":"8","build_java":"21","gradle":"8.14.3",
+                "jar_glob":"fixture-fabric-mc1.16.5-1.0.0.jar"
+            }
+            (project/"build-profile.json").write_text(json.dumps(profile))
+            with patch("tools.resolve_project.REPO",root):
+                resolved=read_profile("projects/runtime8-build21")
+                self.assertEqual((resolved["java"],resolved["build_java"]),("8","21"))
+                profile["build_java"]="8"
+                (project/"build-profile.json").write_text(json.dumps(profile))
+                with self.assertRaisesRegex(ValueError,"older than the target runtime"):
+                    read_profile("projects/runtime8-build21")
 
     def test_scenario_no_empty_assertion(self):
         with self.assertRaisesRegex(ValueError,"No gameplay"):
