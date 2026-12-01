@@ -1,6 +1,5 @@
 package com.kirill.screenshotmanager.client;
 import com.kirill.screenshotmanager.core.WorkspacePhoto;
-import net.minecraft.client.gui.GuiGraphics;
 import java.awt.Color;
 
 final class WorkspaceControls{
