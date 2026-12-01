@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 public final class AdvancedCapture{
     private static int mode,face,settle,oldW,oldH,roll;
     private static long started,ghostEpoch;
-    private static boolean oldHide,resized;
+    private static boolean oldHide,resized,capturePending;
     private static ClientLevel world;
     private static Pose origin;
     private static final List<BufferedImage> faces=new ArrayList<>();
@@ -67,32 +67,36 @@ public final class AdvancedCapture{
         if(oldW*2>max||oldH*2>max||(long)oldW*oldH*4>16_000_000L){finish(mc);StudioClient.notice("2x capture exceeds 16 MP / GPU limit");return;}
         try{
             resized=true;target.resize(oldW*2,oldH*2);
-            mc.gameRenderer.resize(oldW*2,oldH*2);target.bindWrite(true);
+            mc.gameRenderer.resize(oldW*2,oldH*2);
         }catch(RuntimeException e2){finish(mc);StudioClient.notice("2x framebuffer unavailable");}
     }
-    private static BufferedImage read(Minecraft mc,boolean square){
-        try(NativeImage image=Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget())){
-            int w=image.getWidth(),h=image.getHeight(),side=Math.min(w,h),outW=square?Math.min(side,1024):w,outH=square?outW:h;
-            var out=new BufferedImage(outW,outH,BufferedImage.TYPE_INT_RGB);int[] row=new int[outW];
-            for(int y=0;y<outH;y++){
-                for(int x=0;x<outW;x++){
-                    int ix=square?(w-side)/2+x*side/outW:x,iy=square?(h-side)/2+y*side/outH:y;
-                    int c=image.getPixel(ix,iy);row[x]=0xff000000|(c&0x00ffffff);
-                }out.setRGB(0,y,outW,1,row,0,outW);
-            }return out;
-        }
+    private static BufferedImage read(NativeImage image,boolean square){
+        int w=image.getWidth(),h=image.getHeight(),side=Math.min(w,h),outW=square?Math.min(side,1024):w,outH=square?outW:h;
+        var out=new BufferedImage(outW,outH,BufferedImage.TYPE_INT_RGB);int[] row=new int[outW];
+        for(int y=0;y<outH;y++){
+            for(int x=0;x<outW;x++){
+                int ix=square?(w-side)/2+x*side/outW:x,iy=square?(h-side)/2+y*side/outH:y;
+                int c=image.getPixel(ix,iy);row[x]=0xff000000|(c&0x00ffffff);
+            }out.setRGB(0,y,outW,1,row,0,outW);
+        }return out;
     }
     static boolean afterFrame(Minecraft mc){
         if(!active())return false;
         if(mc.level!=world||mc.gui.screen()!=null){finish(mc);return true;}
+        if(capturePending)return true;
+        if(mode==2&&!resized){finish(mc);return true;}
+        if(mode==1&&++settle<3)return true;
+        if(mode==1)settle=0;
+        capturePending=true;
         try{
-            if(mode==2){
-                if(!resized){finish(mc);return true;}
-                var img=read(mc,false);finish(mc);save(mc,img,null);return true;
-            }
-            if(++settle<3)return true;settle=0;faces.add(read(mc,true));face++;
-            if(face>=6){var copy=List.copyOf(faces);finish(mc);save(mc,null,copy);}
-        }catch(RuntimeException|LinkageError e){finish(mc);StudioClient.notice("Advanced capture failed");}
+            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(),image->mc.execute(()->{
+                try{
+                    if(mode==2){var output=read(image,false);finish(mc);save(mc,output,null);}
+                    else if(mode==1){faces.add(read(image,true));face++;if(face>=6){var copy=List.copyOf(faces);finish(mc);save(mc,null,copy);}}
+                }catch(RuntimeException|LinkageError ex){finish(mc);StudioClient.notice("Advanced capture failed");}
+                finally{image.close();capturePending=false;}
+            }));
+        }catch(RuntimeException|LinkageError ex){capturePending=false;finish(mc);StudioClient.notice("Advanced capture failed");}
         return true;
     }
     static void check(Minecraft mc){
@@ -103,7 +107,7 @@ public final class AdvancedCapture{
         if(mode==0)return;
         try{
             if(resized){mc.gameRenderer.mainRenderTarget().resize(oldW,oldH);mc.gameRenderer.resize(oldW,oldH);}
-        }finally{resized=false;mode=0;face=0;faces.clear();world=null;origin=null;Minecraft26Compat.setHudHidden(mc,oldHide);}
+        }finally{resized=false;capturePending=false;mode=0;face=0;faces.clear();world=null;origin=null;Minecraft26Compat.setHudHidden(mc,oldHide);}
     }
     private static void save(Minecraft mc,BufferedImage image,List<BufferedImage> cube){
         CompletableFuture.supplyAsync(()->{
