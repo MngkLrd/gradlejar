@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "name": "Fresh Start resolution progression regression",
+  "steps": [
+    {
+      "command": "freshstart selftest book",
+      "expect": "FRESHSTART_BOOK_OK",
+      "assertion": true,
+      "name": "Resolution journal starts, reports and abandons a personal goal"
+    },
+    {
+      "command": "freshstart selftest progress",
+      "expect": "FRESHSTART_PROGRESS_OK",
+      "assertion": true,
+      "name": "Unique biome, ore, placement, hostile and clone progression"
+    },
+    {
+      "command": "freshstart selftest reward",
+      "expect": "FRESHSTART_REWARD_OK",
+      "assertion": true,
+      "name": "Goal completion grants and consumes the Star of Hope correctly"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "resolution-journal",
+      "kind": "item",
+      "subject": "The Resolution Journal starts one personal goal, reports progress without replacing it, and can abandon it on sneak-use",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Resolution journal starts, reports and abandons a personal goal"
+        }
+      ]
+    },
+    {
+      "id": "resolution-progression",
+      "kind": "mechanic",
+      "subject": "Exploration counts unique biome IDs; mining, building and hostile-kill goals progress independently; player data survives clone/respawn",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Unique biome, ore, placement, hostile and clone progression"
+        }
+      ]
+    },
+    {
+      "id": "wish-star",
+      "kind": "item",
+      "subject": "Completing a resolution grants a consumable Star of Hope with Luck and Absorption effects",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Goal completion grants and consumes the Star of Hope correctly"
+        }
+      ]
+    }
+  ]
+}
