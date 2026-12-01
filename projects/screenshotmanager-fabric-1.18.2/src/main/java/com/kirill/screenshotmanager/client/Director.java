@@ -33,7 +33,7 @@ public final class Director {
         if(mc.level==null||mc.player==null||v.y()<mc.level.getMinBuildHeight()+CLEARANCE||v.y()>mc.level.getMaxBuildHeight()-CLEARANCE)return false;
         if(v.distance(new Vec(mc.player.getX(),mc.player.getEyeY(),mc.player.getZ()))>MAX_DISTANCE)return false;
         AABB box=new AABB(v.x()-CLEARANCE,v.y()-CLEARANCE,v.z()-CLEARANCE,v.x()+CLEARANCE,v.y()+CLEARANCE,v.z()+CLEARANCE);
-        if(!mc.level.hasChunkAt(BlockPos.containing(box.minX,box.minY,box.minZ))||!mc.level.hasChunkAt(BlockPos.containing(box.maxX,box.maxY,box.maxZ)))return false;
+        if(!mc.level.hasChunkAt(new BlockPos((int)Math.floor(box.minX),(int)Math.floor(box.minY),(int)Math.floor(box.minZ)))||!mc.level.hasChunkAt(new BlockPos((int)Math.floor(box.maxX),(int)Math.floor(box.maxY),(int)Math.floor(box.maxZ))))return false;
         return !mc.level.getBlockCollisions(null,box).iterator().hasNext();
     }
     static String start(Minecraft mc,ClipRecorder recorder,boolean capture){
