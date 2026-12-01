@@ -1,0 +1,38 @@
+{
+  "slug": "buildundo",
+  "version": "0.1.0",
+  "minecraft": "1.18.2",
+  "loader": "fabric",
+  "java": "17",
+  "build_java": "21",
+  "gradle": "8.14.3",
+  "jar_glob": "buildundo-fabric-mc1.18.2-0.1.0.jar",
+  "qa": {
+    "mode": "server",
+    "loader_version": "0.17.3",
+    "scenario": "tools/qa/scenarios/buildundo.json",
+    "release_targets": [
+      "forge-mc1.12.2",
+      "forge-mc1.16.5",
+      "fabric-mc1.16.5",
+      "forge-mc1.18.2",
+      "fabric-mc1.18.2",
+      "forge-mc1.19.2",
+      "fabric-mc1.19.2",
+      "forge-mc1.20.1",
+      "neoforge-mc1.20.1",
+      "fabric-mc1.20.1",
+      "neoforge-mc1.21.1",
+      "fabric-mc1.21.1",
+      "neoforge-mc26.1.2",
+      "fabric-mc26.1.2",
+      "neoforge-mc26.2",
+      "fabric-mc26.2",
+      "neoforge-mc26.3",
+      "fabric-mc26.3"
+    ],
+    "watch_paths": [
+      "tools/qa/scenarios/buildundo.json"
+    ]
+  }
+}
