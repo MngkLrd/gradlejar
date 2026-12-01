@@ -19,7 +19,7 @@ from tools.qa.bundle import build
 from tools.qa.client_approval import approved_candidates
 from tools.qa.crash import analyze
 from tools.qa.dashboard import render
-from tools import plan_builds
+from tools import plan_builds, verify_build_output
 
 class StaticTests(unittest.TestCase):
     def test_pack_formats(self):
@@ -45,6 +45,29 @@ class StaticTests(unittest.TestCase):
                 with self.subTest(bad=bad):
                     self.jar(path,bad)
                     with self.assertRaises(ValueError):validate_jar(path,p)
+    def test_legacy_forge_release_verifier_accepts_mcmod_info(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            project=root/"legacyfixture"
+            libs=project/"build"/"libs"
+            libs.mkdir(parents=True)
+            profile={
+                "slug":"legacyfixture","version":"1.0.0","minecraft":"1.12.2",
+                "loader":"forge","jar_glob":"legacyfixture-forge-mc1.12.2-1.0.0.jar"
+            }
+            (project/"build-profile.json").write_text(json.dumps(profile))
+            jar=libs/profile["jar_glob"]
+            with zipfile.ZipFile(jar,"w") as archive:
+                archive.writestr("META-INF/mcmod.info",json.dumps([{
+                    "modid":"legacyfixture","name":"Legacy Fixture","version":"1.0.0",
+                    "mcversion":"1.12.2"
+                }]))
+                archive.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3}}))
+                archive.writestr("legacyfixture/Fixture.class",b"\xca\xfe\xba\xbe"+struct.pack(">HH",0,52))
+            with patch("tools.verify_build_output.REPO",root):
+                verify_build_output.verify("legacyfixture")
+            self.assertTrue(jar.with_name(jar.name+".sha256").is_file())
+
     def test_legacy_forge_112_mcmod_info_and_java8(self):
         profile={"slug":"legacyfixture","version":"1.0.0","minecraft":"1.12.2","loader":"forge"}
         with tempfile.TemporaryDirectory() as tmp:
