@@ -4,7 +4,7 @@
   "minecraft": "1.16.5",
   "loader": "forge",
   "java": "8",
-  "build_java": "8",
+  "build_java": "17",
   "gradle": "7.3.3",
   "jar_glob": "buildundo-forge-mc1.16.5-0.1.0.jar",
   "qa": {

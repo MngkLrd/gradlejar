@@ -1,9 +1,33 @@
 package com.minemods.buildundo.fabric;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
-public final class BuildUndoClient implements ClientModInitializer{
- private boolean wasZ,wasY;
- @Override public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(mc->{if(mc.player==null||mc.getConnection()==null){wasZ=false;wasY=false;return;}long w=mc.getWindow().getWindow();boolean ctrl=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_LEFT_CONTROL)==GLFW.GLFW_PRESS||GLFW.glfwGetKey(w,GLFW.GLFW_KEY_RIGHT_CONTROL)==GLFW.GLFW_PRESS;boolean z=ctrl&&GLFW.glfwGetKey(w,GLFW.GLFW_KEY_Z)==GLFW.GLFW_PRESS;boolean y=ctrl&&GLFW.glfwGetKey(w,GLFW.GLFW_KEY_Y)==GLFW.GLFW_PRESS;if(z&&!wasZ)mc.getConnection().sendCommand("buildundo undo");if(y&&!wasY)mc.getConnection().sendCommand("buildundo redo");wasZ=z;wasY=y;});}
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
+
+public final class BuildUndoClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("buildundo", "general"));
+        KeyMapping undo = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.buildundo.undo", InputConstants.KEY_Z, category));
+        KeyMapping redo = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.buildundo.redo", InputConstants.KEY_Y, category));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null || client.getConnection() == null) {
+                undo.consumeClick();
+                redo.consumeClick();
+                return;
+            }
+            boolean control = InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
+                    || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
+            boolean undoPressed = undo.consumeClick();
+            boolean redoPressed = redo.consumeClick();
+            if (control && undoPressed) client.getConnection().sendCommand("buildundo undo");
+            if (control && redoPressed) client.getConnection().sendCommand("buildundo redo");
+        });
+    }
 }

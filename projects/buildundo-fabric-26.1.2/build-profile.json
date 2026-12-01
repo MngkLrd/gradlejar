@@ -5,7 +5,7 @@
   "loader": "fabric",
   "java": "25",
   "build_java": "25",
-  "gradle": "9.2.1",
+  "gradle": "9.5.1",
   "jar_glob": "buildundo-fabric-mc26.1.2-0.1.0.jar",
   "qa": {
     "mode": "server",

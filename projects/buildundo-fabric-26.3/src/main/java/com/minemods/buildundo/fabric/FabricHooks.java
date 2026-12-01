@@ -1,13 +1,122 @@
 package com.minemods.buildundo.fabric;
-import java.util.ArrayList;import java.util.List;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;import com.minemods.buildundo.history.UndoManager;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;import net.minecraft.core.BlockPos;import net.minecraft.server.level.ServerLevel;import net.minecraft.server.level.ServerPlayer;import net.minecraft.world.InteractionHand;import net.minecraft.world.InteractionResult;import net.minecraft.world.item.BlockItem;import net.minecraft.world.item.ItemStack;import net.minecraft.world.level.Level;import net.minecraft.world.level.block.state.BlockState;import net.minecraft.world.phys.BlockHitResult;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;import net.minecraft.commands.CommandSourceStack;import net.minecraft.commands.Commands;import net.minecraft.network.chat.Component;
-public final class FabricHooks{
- private static final List<Pending>PENDING=new ArrayList<>();private FabricHooks(){}
- public static void register(){UseBlockCallback.EVENT.register((player,level,hand,hit)->{if(level.isClientSide||!(player instanceof ServerPlayer)||!(level instanceof ServerLevel))return InteractionResult.PASS;ItemStack held=player.getItemInHand(hand);if(!(held.getItem() instanceof BlockItem))return InteractionResult.PASS;BlockPos clicked=hit.getBlockPos();BlockPos target=level.getBlockState(clicked).canBeReplaced()?clicked:clicked.relative(hit.getDirection());PENDING.add(new Pending((ServerPlayer)player,(ServerLevel)level,target,level.getBlockState(target),held.copy(),player.getAbilities().instabuild));return InteractionResult.PASS;});ServerTickEvents.END_SERVER_TICK.register(s->process());ServerLifecycleEvents.SERVER_STOPPING.register(s->{PENDING.clear();UndoManager.clearAll();});CommandRegistrationCallback.EVENT.register((dispatcher,context,selection)->dispatcher.register(Commands.literal("buildundo").then(Commands.literal("undo").executes(c->run(c.getSource(),true))).then(Commands.literal("redo").executes(c->run(c.getSource(),false))).then(Commands.literal("status").executes(c->{c.getSource().getPlayerOrException();c.getSource().sendSuccess(()->Component.literal("Build Undo history is session-only."),false);return 1;})).then(Commands.literal("selftest").requires(s->s.hasPermission(2)).executes(c->test(c.getSource())))));}
- private static void process(){for(Pending p:PENDING){BlockState after=p.level.getBlockState(p.pos);if(after.equals(p.before)||after.isAir()||p.level.getBlockEntity(p.pos)!=null||!(p.item.getItem() instanceof BlockItem)||((BlockItem)p.item.getItem()).getBlock()!=after.getBlock())continue;ItemStack used=p.item.copy();used.setCount(1);UndoManager.record(p.player,new UndoManager.PlacementAction(p.level.dimension(),p.pos,p.before,after,used,p.creative));}PENDING.clear();}
- private static int run(CommandSourceStack s,boolean undo)throws CommandSyntaxException{ServerPlayer p=s.getPlayerOrException();UndoManager.Result r=undo?UndoManager.undo(p):UndoManager.redo(p);if(r.success)s.sendSuccess(()->Component.literal(r.message),false);else s.sendFailure(Component.literal(r.message));return r.success?1:0;}
- private static int test(CommandSourceStack s)throws CommandSyntaxException{UndoManager.Result r;try{r=UndoManager.selfTest(s.getPlayerOrException());}catch(RuntimeException x){r=UndoManager.Result.fail("BUILD_UNDO_SELFTEST_FAILED: "+x.getMessage());}if(r.success)s.sendSuccess(()->Component.literal(r.message),false);else s.sendFailure(Component.literal(r.message));return r.success?1:0;}
- private static final class Pending{final ServerPlayer player;final ServerLevel level;final BlockPos pos;final BlockState before;final ItemStack item;final boolean creative;Pending(ServerPlayer p,ServerLevel l,BlockPos pos,BlockState b,ItemStack i,boolean c){player=p;level=l;this.pos=pos;before=b;item=i;creative=c;}}
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.minemods.buildundo.history.UndoManager;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+public final class FabricHooks {
+    private static final List<Pending> PENDING = new ArrayList<>();
+    private FabricHooks() {}
+
+    public static void register() {
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide() || !(player instanceof ServerPlayer) || !(level instanceof ServerLevel)) {
+                return InteractionResult.PASS;
+            }
+            ItemStack held = player.getItemInHand(hand);
+            if (!(held.getItem() instanceof BlockItem)) return InteractionResult.PASS;
+            BlockPos clicked = hit.getBlockPos();
+            BlockPos target = level.getBlockState(clicked).canBeReplaced()
+                    ? clicked : clicked.relative(hit.getDirection());
+            PENDING.add(new Pending((ServerPlayer) player, (ServerLevel) level, target,
+                    level.getBlockState(target), held.copy(), player.getAbilities().instabuild));
+            return InteractionResult.PASS;
+        });
+
+        ServerTickEvents.END_SERVER_TICK.register(server -> process());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            PENDING.clear();
+            UndoManager.clearAll();
+        });
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->
+                dispatcher.register(Commands.literal("buildundo")
+                        .then(Commands.literal("undo").executes(c -> run(c.getSource(), true)))
+                        .then(Commands.literal("redo").executes(c -> run(c.getSource(), false)))
+                        .then(Commands.literal("status").executes(c -> {
+                            c.getSource().getPlayerOrException();
+                            c.getSource().sendSuccess(
+                                    () -> Component.literal("Build Undo history is session-only."), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("selftest")
+                                .requires(source -> source.getEntity() == null)
+                                .executes(c -> test(c.getSource())))));
+    }
+
+    private static void process() {
+        for (Pending pending : PENDING) {
+            BlockState after = pending.level.getBlockState(pending.pos);
+            if (after.equals(pending.before) || after.isAir() || pending.level.getBlockEntity(pending.pos) != null
+                    || !(pending.item.getItem() instanceof BlockItem)
+                    || ((BlockItem) pending.item.getItem()).getBlock() != after.getBlock()) continue;
+            ItemStack used = pending.item.copy();
+            used.setCount(1);
+            UndoManager.record(pending.player, new UndoManager.PlacementAction(
+                    pending.level.dimension(), pending.pos, pending.before, after, used, pending.creative));
+        }
+        PENDING.clear();
+    }
+
+    private static int run(CommandSourceStack source, boolean undo) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        UndoManager.Result result = undo ? UndoManager.undo(player) : UndoManager.redo(player);
+        if (result.success) source.sendSuccess(() -> Component.literal(result.message), false);
+        else source.sendFailure(Component.literal(result.message));
+        return result.success ? 1 : 0;
+    }
+
+    private static int test(CommandSourceStack source) {
+        try {
+            FakePlayer fake = FakePlayer.get(source.getLevel(),
+                    new GameProfile(UUID.nameUUIDFromBytes("buildundo-selftest".getBytes(StandardCharsets.UTF_8)),
+                            "BuildUndoTest"));
+            fake.setPos(128.5, 250.0, 128.5);
+            UndoManager.Result result = UndoManager.selfTest(fake);
+            if (result.success) source.sendSuccess(() -> Component.literal(result.message), false);
+            else source.sendFailure(Component.literal(result.message));
+            return result.success ? 1 : 0;
+        } catch (RuntimeException exception) {
+            source.sendFailure(Component.literal("BUILD_UNDO_SELFTEST_FAILED: " + exception.getMessage()));
+            return 0;
+        }
+    }
+
+    private static final class Pending {
+        final ServerPlayer player;
+        final ServerLevel level;
+        final BlockPos pos;
+        final BlockState before;
+        final ItemStack item;
+        final boolean creative;
+        Pending(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState before,
+                ItemStack item, boolean creative) {
+            this.player = player;
+            this.level = level;
+            this.pos = pos;
+            this.before = before;
+            this.item = item;
+            this.creative = creative;
+        }
+    }
 }
