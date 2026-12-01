@@ -173,7 +173,7 @@ public final class LibraryScreen extends StudioBaseScreen {
     }
     @Override public boolean mouseClicked(double x,double y,int button){
         if(button==0&&(search.isMouseOver(x,y)||albumInput.isMouseOver(x,y)))return super.mouseClicked(x,y,button);
-        search.setFocused(false);albumInput.setFocused(false);setFocused(null);
+        setFocused(null);
         if(button==1)for(var entry:tiles.entrySet())if(entry.getKey().contains(x,y)){toggleChoice(entry.getValue());return true;}
         if(button==0)for(StudioUi.Hit h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}
         return super.mouseClicked(x,y,button);
