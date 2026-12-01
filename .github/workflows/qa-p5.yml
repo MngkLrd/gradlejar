@@ -1,10 +1,20 @@
 name: QA v2 P5 project factory
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/qa/compatibility.json
+      - tools/qa/scaffold.py
+      - tools/qa/static.py
+      - tools/resolve_project.py
+      - .github/workflows/qa-p5.yml
   push:
     branches: [main]
     paths:
+      - tools/qa/compatibility.json
       - tools/qa/scaffold.py
+      - tools/qa/static.py
+      - tools/resolve_project.py
       - tools/qa/port_plan.py
       - tools/qa/scenario_gen.py
       - tools/qa/release_prep.py
@@ -88,6 +98,7 @@ jobs:
           print(validate_jar(p/'build/libs'/os.environ['JAR'],profile))
           PY
   benchmark:
+    if: github.event_name != 'pull_request'
     env:
       MINEMODS_OFFICIAL_CACHE: /home/runner/.cache/minemods/official
     runs-on: ubuntu-latest
@@ -123,6 +134,7 @@ jobs:
             p5-performance/*/logs/
           if-no-files-found: warn
   release-prep:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
