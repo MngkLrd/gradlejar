@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="MIT"
+[[mods]]
+modId="screenshotmanager"
+version="${version}"
+displayName="Screenshot Manager"
+description='''Classic screenshot preview and clipboard utility.'''
