@@ -45,7 +45,7 @@ public final class StudioClient {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
         WorldRenderEvents.START.register(context -> AdvancedCapture.beforeFrame());
         WorldRenderEvents.END.register(context -> { worldRendered(); afterFrame(); });
-        HudRenderCallback.EVENT.register((graphics, tickCounter) -> hud(graphics));
+        HudRenderCallback.EVENT.register((graphics, tickCounter) -> hud(new GuiGraphics(graphics)));
     }
     private static KeyMapping key(String name,int code){return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.screenshotmanager."+name,InputConstants.Type.KEYSYM,code,"key.categories.screenshotmanager"));}
     private static void keys(){
