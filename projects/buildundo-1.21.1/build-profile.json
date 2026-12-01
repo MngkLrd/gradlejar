@@ -1,0 +1,16 @@
+{
+  "slug": "buildundo",
+  "version": "0.1.0",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "java": "21",
+  "gradle": "9.2.1",
+  "jar_glob": "buildundo-neoforge-mc1.21.1-0.1.0.jar",
+  "qa": {
+    "mode": "server",
+    "loader_version": "21.1.262",
+    "scenario": "tools/qa/scenarios/buildundo.json",
+    "release_targets": ["neoforge-mc1.21.1"],
+    "watch_paths": ["tools/qa/scenarios/buildundo.json"]
+  }
+}
