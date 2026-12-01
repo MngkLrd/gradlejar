@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
@@ -30,13 +31,13 @@ public final class LibraryScreen extends StudioBaseScreen {
     private int page,cols=3,rows=2,tab;
     private boolean alive,ascending;
     private long epoch,scanToken;
-    public LibraryScreen(){super(Component.literal("Screenshot Library"));}
+    public LibraryScreen(){super(new TextComponent("Screenshot Library"));}
     @Override protected void init(){
         alive=true;
-        search=new EditBox(font,8,26,Math.max(80,width-16),18,Component.literal("Search screenshots"));
+        search=new EditBox(font,8,26,Math.max(80,width-16),18,new TextComponent("Search screenshots"));
         search.setMaxLength(100);search.setValue(query);search.setResponder(v->{query=v;page=0;filter();});
         addRenderableWidget(search);
-        albumInput=new EditBox(font,8,72,Math.max(65,width/2-14),17,Component.literal("Album name"));
+        albumInput=new EditBox(font,8,72,Math.max(65,width/2-14),17,new TextComponent("Album name"));
         albumInput.setMaxLength(64);albumInput.setValue(albumDraft);albumInput.setSuggestion("Type album name");
         albumInput.setResponder(v->albumDraft=v);addRenderableWidget(albumInput);
         setFocused(null);
