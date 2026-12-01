@@ -2,16 +2,16 @@ package com.kirill.screenshotmanager.client;
 
 import com.kirill.screenshotmanager.legacy.LegacyImageOps;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.button.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.TextComponent;
 
 public final class LegacyPreviewScreen extends Screen {
     private final File file;
@@ -22,7 +22,7 @@ public final class LegacyPreviewScreen extends Screen {
     private String status = "F2 capture preview  |  O opens the latest screenshot";
 
     public LegacyPreviewScreen(File file) {
-        super(new StringTextComponent("Screenshot Manager"));
+        super(new TextComponent("Screenshot Manager"));
         this.file = file;
     }
 
@@ -33,7 +33,7 @@ public final class LegacyPreviewScreen extends Screen {
             imageHeight = image.getHeight();
             texture = new DynamicTexture(image);
             textureLocation = Minecraft.getInstance().getTextureManager()
-                    .getDynamicTextureLocation("screenshotmanager_preview", texture);
+                    .register("screenshotmanager_preview", texture);
         } catch (Exception exception) {
             status = "Could not load screenshot: " + exception.getMessage();
         }
@@ -49,7 +49,7 @@ public final class LegacyPreviewScreen extends Screen {
         this.addButton(new Button(this.width / 2 + 56, y, 92, 20, new StringTextComponent("Close"), b -> this.onClose()));
     }
 
-    @Override public void render(MatrixStack matrices, int mouseX, int mouseY, float partialTicks) {
+    @Override public void render(PoseStack matrices, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrices);
         drawCenteredString(matrices, this.font, this.title, this.width / 2, 10, 0xFFFFFF);
         if (textureLocation != null) {
