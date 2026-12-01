@@ -57,6 +57,20 @@ def validate_jar(jar,p):
             for mix in meta.get("mixins",[]):
                 path=mix if isinstance(mix,str) else mix.get("config","")
                 require(path in docs,"Missing mixin configuration "+path)
+        elif p["loader"]=="forge" and p["minecraft"]=="1.12.2":
+            key="META-INF/mcmod.info"
+            require(key in names,"Missing "+key)
+            try:
+                legacy_meta=json.loads(z.read(key).decode("utf-8-sig"))
+            except (UnicodeDecodeError,ValueError) as exc:
+                raise ValueError("Malformed legacy Forge metadata "+key+": "+str(exc)) from exc
+            require(isinstance(legacy_meta,list) and len(legacy_meta)==1,
+                    "META-INF/mcmod.info must contain exactly one mod entry")
+            entry=legacy_meta[0]
+            require(entry.get("modid")==p["slug"] and entry.get("version")==p["version"],
+                    "Legacy Forge mcmod.info ID/version mismatch")
+            require(entry.get("mcversion")==p["minecraft"],
+                    "Legacy Forge mcmod.info Minecraft version mismatch")
         else:
             key="META-INF/mods.toml" if p["loader"]=="forge" or p["minecraft"]=="1.20.1" else "META-INF/neoforge.mods.toml"
             require(key in names,"Missing "+key)

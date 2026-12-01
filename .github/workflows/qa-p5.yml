@@ -1,10 +1,20 @@
 name: QA v2 P5 project factory
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/qa/compatibility.json
+      - tools/qa/scaffold.py
+      - tools/qa/static.py
+      - tools/resolve_project.py
+      - .github/workflows/qa-p5.yml
   push:
     branches: [main]
     paths:
+      - tools/qa/compatibility.json
       - tools/qa/scaffold.py
+      - tools/qa/static.py
+      - tools/resolve_project.py
       - tools/qa/port_plan.py
       - tools/qa/scenario_gen.py
       - tools/qa/release_prep.py
@@ -33,10 +43,10 @@ jobs:
           python3 - <<'PY'
           import json,os
           rows=json.load(open('p5-drafts/scaffold-manifest.json'))['ports']
-          assert len(rows)==11
+          assert len(rows)==18
           print('Generated draft matrix:',len(rows))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              f.write('ports='+json.dumps([{'directory':r['directory'],'java':r['profile']['java'],'gradle':r['profile']['gradle'],'jar':r['profile']['jar_glob']} for r in rows],separators=(',',':'))+'\n')
+              f.write('ports='+json.dumps([{'directory':r['directory'],'java':r['profile']['java'],'build_java':r['profile'].get('build_java',r['profile']['java']),'gradle':r['profile']['gradle'],'jar':r['profile']['jar_glob']} for r in rows],separators=(',',':'))+'\n')
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -60,7 +70,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.port.java }}
+          java-version: ${{ matrix.port.build_java }}
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ matrix.port.gradle }}
@@ -88,6 +98,7 @@ jobs:
           print(validate_jar(p/'build/libs'/os.environ['JAR'],profile))
           PY
   benchmark:
+    if: github.event_name != 'pull_request'
     env:
       MINEMODS_OFFICIAL_CACHE: /home/runner/.cache/minemods/official
     runs-on: ubuntu-latest
@@ -123,6 +134,7 @@ jobs:
             p5-performance/*/logs/
           if-no-files-found: warn
   release-prep:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -33,12 +33,22 @@ def verify(relative):
         if z.testzip():
             raise ValueError("Corrupt JAR ZIP entry")
         names = set(z.namelist())
-        meta = ("META-INF/mods.toml" if profile["loader"] == "neoforge"
-                and profile["minecraft"] == "1.20.1"
+        legacy_forge_112 = profile["loader"] == "forge" and profile["minecraft"] == "1.12.2"
+        meta = ("META-INF/mcmod.info" if legacy_forge_112 else
+                "META-INF/mods.toml" if profile["minecraft"] == "1.20.1" and profile["loader"] in ("forge", "neoforge")
                 else MOD_META[profile["loader"]])
         if meta not in names:
             raise ValueError(f"Missing {meta}")
-        if profile["loader"] in ("neoforge", "forge"):
+        if legacy_forge_112:
+            legacy_info = json.loads(z.read(meta).decode("utf-8-sig"))
+            if not isinstance(legacy_info, list) or len(legacy_info) != 1:
+                raise ValueError(f"{meta}: expected exactly one mod entry")
+            info = legacy_info[0]
+            if info.get("modid") != profile["slug"] or info.get("version") != profile["version"]:
+                raise ValueError(f"{meta}: wrong mod ID/version")
+            if info.get("mcversion") != profile["minecraft"]:
+                raise ValueError(f"{meta}: wrong Minecraft version")
+        elif profile["loader"] in ("neoforge", "forge"):
             manifest = tomllib.loads(z.read(meta).decode("utf-8-sig"))
             if manifest.get("license") is None:
                 raise ValueError(f"{meta}: missing license")

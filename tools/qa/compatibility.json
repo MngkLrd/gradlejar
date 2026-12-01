@@ -8,9 +8,113 @@
     "https://minecraft.wiki/w/Pack_format",
     "https://fabricmc.net/use/server/",
     "https://docs.neoforged.net/user/docs/server/",
-    "https://feedback.minecraft.net/hc/en-us/articles/32385811139085-Minecraft-Java-Edition-1-21-4-The-Garden-Awakens"
+    "https://feedback.minecraft.net/hc/en-us/articles/32385811139085-Minecraft-Java-Edition-1-21-4-The-Garden-Awakens",
+    "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html",
+    "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.16.5.html",
+    "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.18.2.html",
+    "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.19.2.html",
+    "https://github.com/FabricMC/fabric-loom/releases",
+    "https://docs.fabricmc.net/develop/loom/"
   ],
   "minecraft": {
+    "1.12.2": {
+      "java": 8,
+      "resource": [
+        3,
+        0
+      ],
+      "data": [
+        3,
+        0
+      ],
+      "data_layout": "plural",
+      "loaders": {
+        "forge": {
+          "version": "14.23.5.2864",
+          "gradle": "5.6.4",
+          "forge_gradle": "3.+",
+          "mappings": "20171003-1.12"
+        }
+      }
+    },
+    "1.16.5": {
+      "java": 8,
+      "resource": [
+        6,
+        0
+      ],
+      "data": [
+        6,
+        0
+      ],
+      "data_layout": "plural",
+      "loaders": {
+        "forge": {
+          "version": "36.2.42",
+          "gradle": "7.3.3",
+          "forge_gradle": "[5.1,5.2)",
+          "mappings": "official"
+        },
+        "fabric": {
+          "version": "0.17.3",
+          "gradle": "8.14.3",
+          "build_java": 21,
+          "loom": "1.11.8"
+        }
+      }
+    },
+    "1.18.2": {
+      "java": 17,
+      "resource": [
+        8,
+        0
+      ],
+      "data": [
+        9,
+        0
+      ],
+      "data_layout": "plural",
+      "loaders": {
+        "forge": {
+          "version": "40.3.12",
+          "gradle": "8.8",
+          "forge_gradle": "[6.0,6.2)",
+          "mappings": "official"
+        },
+        "fabric": {
+          "version": "0.17.3",
+          "gradle": "8.14.3",
+          "build_java": 21,
+          "loom": "1.11.8"
+        }
+      }
+    },
+    "1.19.2": {
+      "java": 17,
+      "resource": [
+        9,
+        0
+      ],
+      "data": [
+        10,
+        0
+      ],
+      "data_layout": "plural",
+      "loaders": {
+        "forge": {
+          "version": "43.5.2",
+          "gradle": "8.8",
+          "forge_gradle": "[6.0,6.2)",
+          "mappings": "official"
+        },
+        "fabric": {
+          "version": "0.17.3",
+          "gradle": "8.14.3",
+          "build_java": 21,
+          "loom": "1.11.8"
+        }
+      }
+    },
     "1.20.1": {
       "java": 17,
       "resource": [

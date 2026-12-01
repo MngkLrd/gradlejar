@@ -274,7 +274,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ steps.profile.outputs.java }}
+          java-version: ${{ steps.profile.outputs.build_java }}
       - name: Install project Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -471,7 +471,7 @@ jobs:
           PROJECT_DIR: ${{ matrix.project_dir }}
         run: python3 -m tools.qa.prepare "$PROJECT_DIR" >> "$GITHUB_OUTPUT"
       - name: Install exact runtime Java for production test
-        if: steps.qa-policy.outputs.mode == 'server' && steps.qa-policy.outputs.runtime_java != steps.profile.outputs.java
+        if: steps.qa-policy.outputs.mode == 'server' && steps.qa-policy.outputs.runtime_java != steps.profile.outputs.build_java
         uses: actions/setup-java@v4
         with:
           distribution: temurin

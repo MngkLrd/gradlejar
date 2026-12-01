@@ -19,6 +19,6 @@ class P7Tests(unittest.TestCase):
 
     def test_standard_and_extended_matrix(self):
         from tools.qa.scaffold import select
-        self.assertEqual(len(select(["all"])),11)
+        self.assertEqual(len(select(["all"])),18)
         self.assertIn(("1.21.4","fabric"),select(["extended"]))
         self.assertEqual(select(["fabric-mc1.21.4"]),[("1.21.4","fabric")])

@@ -19,7 +19,7 @@ from tools.qa.bundle import build
 from tools.qa.client_approval import approved_candidates
 from tools.qa.crash import analyze
 from tools.qa.dashboard import render
-from tools import plan_builds
+from tools import plan_builds, verify_build_output
 
 class StaticTests(unittest.TestCase):
     def test_pack_formats(self):
@@ -45,6 +45,48 @@ class StaticTests(unittest.TestCase):
                 with self.subTest(bad=bad):
                     self.jar(path,bad)
                     with self.assertRaises(ValueError):validate_jar(path,p)
+    def test_legacy_forge_release_verifier_accepts_mcmod_info(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            project=root/"legacyfixture"
+            libs=project/"build"/"libs"
+            libs.mkdir(parents=True)
+            profile={
+                "slug":"legacyfixture","version":"1.0.0","minecraft":"1.12.2",
+                "loader":"forge","jar_glob":"legacyfixture-forge-mc1.12.2-1.0.0.jar"
+            }
+            (project/"build-profile.json").write_text(json.dumps(profile))
+            jar=libs/profile["jar_glob"]
+            with zipfile.ZipFile(jar,"w") as archive:
+                archive.writestr("META-INF/mcmod.info",json.dumps([{
+                    "modid":"legacyfixture","name":"Legacy Fixture","version":"1.0.0",
+                    "mcversion":"1.12.2"
+                }]))
+                archive.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3}}))
+                archive.writestr("legacyfixture/Fixture.class",b"\xca\xfe\xba\xbe"+struct.pack(">HH",0,52))
+            with patch("tools.verify_build_output.REPO",root):
+                verify_build_output.verify("legacyfixture")
+            self.assertTrue(jar.with_name(jar.name+".sha256").is_file())
+
+    def test_legacy_forge_112_mcmod_info_and_java8(self):
+        profile={"slug":"legacyfixture","version":"1.0.0","minecraft":"1.12.2","loader":"forge"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"legacyfixture-forge-mc1.12.2-1.0.0.jar"
+            with zipfile.ZipFile(path,"w") as jar:
+                jar.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3,"description":"fixture"}}))
+                jar.writestr("META-INF/mcmod.info",json.dumps([{
+                    "modid":"legacyfixture","name":"Legacy Fixture","version":"1.0.0",
+                    "mcversion":"1.12.2","description":"fixture"
+                }]))
+                jar.writestr("legacyfixture/Fixture.class",b"\xca\xfe\xba\xbe"+struct.pack(">HH",0,52))
+            self.assertEqual(validate_jar(path,profile)["classes"],1)
+            with zipfile.ZipFile(path,"w") as jar:
+                jar.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3}}))
+                jar.writestr("META-INF/mcmod.info",json.dumps([{"modid":"wrong","version":"1.0.0","mcversion":"1.12.2"}]))
+                jar.writestr("legacyfixture/Fixture.class",b"\xca\xfe\xba\xbe"+struct.pack(">HH",0,52))
+            with self.assertRaisesRegex(ValueError,"mcmod.info ID/version"):
+                validate_jar(path,profile)
+
     def test_new_profile_cannot_skip_policy(self):
         with self.assertRaisesRegex(ValueError,"New project"):
             qa_config({"project_dir":"projects/never-enrolled-test-fixture"})
@@ -252,6 +294,28 @@ class ArtifactDependencyTests(unittest.TestCase):
         self.assertIsNotNone(redirected)
         self.assertIsNone(redirected.get_header("Authorization"))
 
+
+class LegacyForgeServerTests(unittest.TestCase):
+    def test_pre_117_forge_launch_uses_installed_server_jar_not_installer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"installer.jar").write_bytes(b"installer")
+            (root/"forge-1.12.2-14.23.5.2864-universal.jar").write_bytes(b"universal")
+            (root/"forge-1.12.2-14.23.5.2864.jar").write_bytes(b"server")
+            command=qa_server.legacy_forge_command(root,"1.12.2","14.23.5.2864")
+            self.assertEqual(command,[
+                "java","-Xmx2G","-jar","forge-1.12.2-14.23.5.2864.jar","nogui"
+            ])
+
+    def test_pre_117_forge_universal_fallback_and_missing_jar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"forge-1.16.5-36.2.42-universal.jar").write_bytes(b"universal")
+            self.assertEqual(
+                qa_server.legacy_forge_command(root,"1.16.5","36.2.42"),
+                ["java","-Xmx2G","-jar","forge-1.16.5-36.2.42-universal.jar","nogui"]
+            )
+            self.assertIsNone(qa_server.legacy_forge_command(root,"1.12.2","14.23.5.2864"))
 
 class ScenarioTests(unittest.TestCase):
     def test_no_vacuous_pass(self):

@@ -38,8 +38,14 @@ def read_profile(relative):
         raise ValueError("Invalid Minecraft version")
     if p["loader"] not in ("neoforge", "forge", "fabric"):
         raise ValueError("Loader must be neoforge, forge, or fabric")
-    if p["java"] not in ("17", "21", "25"):
-        raise ValueError("Java must be 17, 21, or 25")
+    if p["java"] not in ("8", "17", "21", "25"):
+        raise ValueError("Runtime Java must be 8, 17, 21, or 25")
+    build_java = p.get("build_java", p["java"])
+    if not isinstance(build_java, str) or build_java not in ("8", "17", "21", "25"):
+        raise ValueError("build_java must be 8, 17, 21, or 25")
+    if int(build_java) < int(p["java"]):
+        raise ValueError("Build JDK cannot be older than the target runtime Java")
+    p["build_java"] = build_java
     if not GRADLE.fullmatch(p["gradle"]):
         raise ValueError("Invalid Gradle version")
     glob = p["jar_glob"]
@@ -54,7 +60,7 @@ def read_profile(relative):
 def main():
     project = sys.argv[1] if len(sys.argv) > 1 else "."
     p = read_profile(project)
-    fields = ("slug", "version", "minecraft", "loader", "java", "gradle", "jar_glob", "project_dir")
+    fields = ("slug", "version", "minecraft", "loader", "java", "build_java", "gradle", "jar_glob", "project_dir")
     for k in fields:
         print(f"{k}={p[k]}")
     print(f"Validated profile: {p['slug']} / Minecraft {p['minecraft']} / {p['loader']}", file=sys.stderr)
