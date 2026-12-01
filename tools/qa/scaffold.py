@@ -70,27 +70,39 @@ def forge_112_build(slug, archive, package, version, mc, loader_version, mapping
         mavenCentral()
     }}
     dependencies {{
-        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
     }}
 }}
 
-apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'eclipse'
+apply plugin: 'maven-publish'
 
 group = '{package}'
 version = '{version}'
 archivesBaseName = '{archive}'
-sourceCompatibility = targetCompatibility = '1.8'
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
 
 minecraft {{
-    version = '{mc}-{loader_version}'
-    runDir = 'run'
-    mappings = '{mappings}'
+    mappings channel: 'snapshot', version: '{mappings}'
+    runs {{
+        client {{
+            workingDirectory project.file('run')
+        }}
+        server {{
+            workingDirectory project.file('run')
+            args '--nogui'
+        }}
+    }}
 }}
 
-tasks.withType(JavaCompile).all {{
+dependencies {{
+    minecraft 'net.minecraftforge:forge:{mc}-{loader_version}'
+}}
+
+tasks.withType(JavaCompile).configureEach {{
     options.encoding = 'UTF-8'
 }}
-"""
 
 
 def forge_legacy_build(slug, archive, package, version, mc, cfg, loader_version, runtime_java, build_java):
