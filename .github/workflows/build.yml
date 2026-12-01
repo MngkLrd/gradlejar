@@ -274,7 +274,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ steps.profile.outputs.java }}
+          java-version: ${{ steps.profile.outputs.build_java }}
       - name: Install project Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
