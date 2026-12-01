@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.world.entity.LivingEntity;
 import org.lwjgl.opengl.GL11;
 import java.awt.image.BufferedImage;
@@ -21,7 +22,7 @@ final class EntityCutoutScreen extends StudioBaseScreen {
     private final LivingEntity subject;
     private boolean captured,alive=true;
     private String status="Rendering entity portrait...";
-    EntityCutoutScreen(LivingEntity subject){super(Component.literal("Entity Cutout"));this.subject=subject;}
+    EntityCutoutScreen(LivingEntity subject){super(new TextComponent("Entity Cutout"));this.subject=subject;}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void removed(){alive=false;}
     @Override public void render(GuiGraphics g,int mx,int my,float dt){
