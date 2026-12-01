@@ -134,7 +134,7 @@ jobs:
             p5-performance/*/logs/
           if-no-files-found: warn
   release-prep:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
