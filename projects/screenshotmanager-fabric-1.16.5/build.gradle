@@ -1,0 +1,34 @@
+plugins {
+    id 'fabric-loom' version '1.11.8'
+}
+
+group = mod_group_id
+version = mod_version
+base.archivesName = 'screenshotmanager-fabric-mc1.16.5'
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.16.5'
+    mappings 'net.fabricmc:yarn:1.16.5+build.10:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.17.3'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.42.0+1.16'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 8
+}
+
+task coreSmoke(type: JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kirill.screenshotmanager.legacy.LegacySmoke'
+    systemProperty 'java.awt.headless', 'true'
+}
+check.dependsOn coreSmoke

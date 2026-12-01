@@ -1,0 +1,21 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.17.13' }
+group = 'com.kirill.screenshotmanager'
+version = '0.10.0'
+base.archivesName = 'screenshotmanager-fabric-mc26.1.2'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+dependencies {
+    minecraft 'com.mojang:minecraft:26.1.2'
+    implementation 'net.fabricmc:fabric-loader:0.19.5'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.155.3+26.1.2'
+    testRuntimeOnly 'com.google.code.gson:gson:2.10.1'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+tasks.register('coreSmoke', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kirill.screenshotmanager.core.CoreSmoke'
+    systemProperty 'java.awt.headless', 'true'
+}
+tasks.named('check') { dependsOn 'coreSmoke' }
+
+tasks.named('test', Test) { failOnNoDiscoveredTests = false }

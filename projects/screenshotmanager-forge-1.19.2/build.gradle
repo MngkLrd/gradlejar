@@ -1,0 +1,65 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+    id 'java'
+}
+
+group = mod_group_id
+version = mod_version
+base.archivesName = 'screenshotmanager-forge-mc1.19.2'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.19.2'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods { screenshotmanager { source sourceSets.main } }
+        }
+        server {
+            workingDirectory project.file('run')
+            args '--nogui'
+            mods { screenshotmanager { source sourceSets.main } }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.19.2-43.5.2'
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, 'screenshotmanager.refmap.json'
+    config 'screenshotmanager.mixins.json'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+var replaceProperties = [mod_version: mod_version]
+tasks.named('processResources', ProcessResources).configure {
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml']) { expand replaceProperties }
+}
+
+jar {
+    manifest { attributes(['MixinConfigs': 'screenshotmanager.mixins.json']) }
+}
+
+tasks.register('coreSmoke', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kirill.screenshotmanager.core.CoreSmoke'
+    systemProperty 'java.awt.headless', 'true'
+}
+tasks.named('check') { dependsOn 'coreSmoke' }
+tasks.named('test', Test) { filter { failOnNoMatchingTests = false } }

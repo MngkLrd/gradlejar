@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.kirill.screenshotmanager.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "DirectorCameraFabricMixin",
+    "ScreenshotCaptureMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
