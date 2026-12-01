@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.fabricmc.loader.api.FabricLoader;
 import org.lwjgl.opengl.GL11;
@@ -39,8 +40,8 @@ public final class AdvancedCapture{
     static void drawGhost(GuiGraphics g,int w,int h){
         if(ghost==null||active())return;
         float[] old=com.mojang.blaze3d.systems.RenderSystem.getShaderColor().clone();
-        try{g.setColor(1f,1f,1f,.34f);double k=Math.min(w/(double)ghost.width,h/(double)ghost.height);int dw=(int)(ghost.width*k),dh=(int)(ghost.height*k);ghost.draw(g,(w-dw)/2,(h-dh)/2,dw,dh);g.flush();}
-        finally{g.setColor(old[0],old[1],old[2],old[3]);}
+        try{RenderSystem.setShaderColor(1f,1f,1f,.34f);double k=Math.min(w/(double)ghost.width,h/(double)ghost.height);int dw=(int)(ghost.width*k),dh=(int)(ghost.height*k);ghost.draw(g,(w-dw)/2,(h-dh)/2,dw,dh);g.flush();}
+        finally{RenderSystem.setShaderColor(old[0],old[1],old[2],old[3]);}
     }
     static void begin(Minecraft mc,boolean panorama){
         if(active()||mc.level==null||mc.player==null||mc.screen!=null)return;
@@ -58,7 +59,7 @@ public final class AdvancedCapture{
         oldW=target.width;oldH=target.height;int max=GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE);
         if(oldW*2>max||oldH*2>max||(long)oldW*oldH*4>16_000_000L){finish(mc);StudioClient.notice("2x capture exceeds 16 MP / GPU limit");return;}
         try{
-            resized=true;target.resize(oldW*2,oldH*2,Minecraft.ON_OSX);
+            resized=true;target.resize(oldW*2,oldH*2);
             mc.gameRenderer.resize(oldW*2,oldH*2);target.bindWrite(true);
         }catch(RuntimeException e2){finish(mc);StudioClient.notice("2x framebuffer unavailable");}
     }
@@ -69,7 +70,7 @@ public final class AdvancedCapture{
             for(int y=0;y<outH;y++){
                 for(int x=0;x<outW;x++){
                     int ix=square?(w-side)/2+x*side/outW:x,iy=square?(h-side)/2+y*side/outH:y;
-                    int c=image.getPixelRGBA(ix,iy);row[x]=0xff000000|(c&0xff00)|((c&255)<<16)|((c>>>16)&255);
+                    int c=image.getPixel(ix,iy);row[x]=0xff000000|(c&0xff00)|((c&255)<<16)|((c>>>16)&255);
                 }out.setRGB(0,y,outW,1,row,0,outW);
             }return out;
         }
@@ -94,7 +95,7 @@ public final class AdvancedCapture{
     private static void finish(Minecraft mc){
         if(mode==0)return;
         try{
-            if(resized){mc.getMainRenderTarget().resize(oldW,oldH,Minecraft.ON_OSX);mc.gameRenderer.resize(oldW,oldH);}
+            if(resized){mc.getMainRenderTarget().resize(oldW,oldH);mc.gameRenderer.resize(oldW,oldH);}
         }finally{resized=false;mode=0;face=0;faces.clear();world=null;origin=null;mc.options.hideGui=oldHide;mc.options.fov().set(oldFov);}
     }
     private static void save(Minecraft mc,BufferedImage image,List<BufferedImage> cube){

@@ -30,7 +30,7 @@ public final class Director {
         return "Flyby start saved. Move to the destination and press Play.";
     }
     private static boolean free(Minecraft mc,Vec v){
-        if(mc.level==null||mc.player==null||v.y()<mc.level.getMinBuildHeight()+CLEARANCE||v.y()>mc.level.getMaxBuildHeight()-CLEARANCE)return false;
+        if(mc.level==null||mc.player==null||v.y()<mc.level.getMinY()+CLEARANCE||v.y()>mc.level.getMaxY()-CLEARANCE)return false;
         if(v.distance(new Vec(mc.player.getX(),mc.player.getEyeY(),mc.player.getZ()))>MAX_DISTANCE)return false;
         AABB box=new AABB(v.x()-CLEARANCE,v.y()-CLEARANCE,v.z()-CLEARANCE,v.x()+CLEARANCE,v.y()+CLEARANCE,v.z()+CLEARANCE);
         if(!mc.level.hasChunkAt(BlockPos.containing(box.minX,box.minY,box.minZ))||!mc.level.hasChunkAt(BlockPos.containing(box.maxX,box.maxY,box.maxZ)))return false;
