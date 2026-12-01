@@ -73,7 +73,7 @@ final class ThumbnailScreen extends StudioBaseScreen{
             catch(Exception e){throw new RuntimeException(e);}
         },ShotFiles.IO).whenComplete((path,e)->Minecraft.getInstance().execute(()->{
             busy=false;if(!alive)return;if(e!=null){status="Export failed";return;}
-            status="Saved "+path.getFileName();if(edit)Minecraft.getInstance().gui.setScreen(new StudioScreen(new ShotFiles.Shot(path,System.currentTimeMillis()),parent));
+            status="Saved "+path.getFileName();if(edit)Minecraft26Compat.setScreen(Minecraft.getInstance(), new StudioScreen(new ShotFiles.Shot(path,System.currentTimeMillis()),parent));
         }));
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
@@ -87,6 +87,6 @@ final class ThumbnailScreen extends StudioBaseScreen{
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(active!=null&&button==0){active.update(x);return true;}return super.mouseDragged(event,dx,dy);}
     @Override public boolean mouseReleased(MouseButtonEvent event){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(active!=null){active.update(x);active=null;setDragging(false);return true;}return super.mouseReleased(event);}
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void onClose(){Minecraft.getInstance().gui.setScreen(parent);}
+    @Override public void onClose(){Minecraft26Compat.setScreen(Minecraft.getInstance(), parent);}
     @Override public void removed(){alive=false;if(preview!=null){preview.close();preview=null;}dirty=true;active=null;}
 }

@@ -36,6 +36,6 @@ public final class StudioSettingsScreen extends StudioBaseScreen {
         button(g,"Back",width/2-45,height-22,90,17,mx,my,this::onClose);
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(button==0)for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}return super.mouseClicked(event,doubleClick);}
-    @Override public void onClose(){Minecraft.getInstance().gui.setScreen(parent);}
+    @Override public void onClose(){Minecraft26Compat.setScreen(Minecraft.getInstance(), parent);}
     @Override public boolean isPauseScreen(){return false;}
 }

@@ -57,12 +57,12 @@ final class MediaLibraryScreen extends StudioBaseScreen{
         button(g,"Open",8+q*4,y,q-2,14,mx,my,()->{
             if(selected==null||selected.trash())return;var path=selected.path();
             if(path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".gif")){try{if(java.awt.Desktop.isDesktopSupported())java.awt.Desktop.getDesktop().open(path.toFile());else status="No desktop file handler available";}catch(java.io.IOException|UnsupportedOperationException ex){status="Could not open GIF: "+ex.getMessage();}}
-            else Minecraft.getInstance().gui.setScreen(new StudioScreen(new ShotFiles.Shot(path,System.currentTimeMillis()),this));
+            else Minecraft26Compat.setScreen(Minecraft.getInstance(), new StudioScreen(new ShotFiles.Shot(path,System.currentTimeMillis()),this));
         });
         StudioUi.label(g,font,status+" | "+list.size()+" results",8,height-14,width-16,StudioUi.MUTED);
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(button==0&&input.isMouseOver(x,y))return super.mouseClicked(event,doubleClick);input.setFocused(false);setFocused(null);if(button==0)for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}return super.mouseClicked(event,doubleClick);}
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void onClose(){Minecraft.getInstance().gui.setScreen(parent);}
+    @Override public void onClose(){Minecraft26Compat.setScreen(Minecraft.getInstance(), parent);}
     @Override public void removed(){alive=false;}
 }
