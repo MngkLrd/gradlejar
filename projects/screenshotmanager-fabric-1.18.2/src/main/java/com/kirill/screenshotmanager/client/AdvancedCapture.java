@@ -47,8 +47,8 @@ public final class AdvancedCapture{
         var cam=mc.gameRenderer.getMainCamera();if(!cam.isInitialized())return;
         if(panorama&&mc.getWindow().getWidth()<mc.getWindow().getHeight()){StudioClient.notice("Panorama requires a landscape viewport");return;}
         var v=cam.getPosition();origin=new Pose(v.x,v.y,v.z,cam.getYRot(),cam.getXRot());
-        world=mc.level;oldHide=mc.options.hideGui;oldFov=mc.options.fov().get();mc.options.hideGui=true;
-        if(panorama)mc.options.fov().set(90);
+        world=mc.level;oldHide=mc.options.hideGui;oldFov=(int)mc.options.fov;mc.options.hideGui=true;
+        if(panorama)mc.options.fov=90;
         mode=panorama?1:2;face=settle=0;faces.clear();started=System.nanoTime();
     }
     public static Pose panoramaPose(){return mode==1&&origin!=null?new Pose(origin.x(),origin.y(),origin.z(),Panorama.YAW[face],Panorama.PITCH[face]):null;}
@@ -94,7 +94,7 @@ public final class AdvancedCapture{
         if(mode==0)return;
         try{
             if(resized){mc.getMainRenderTarget().resize(oldW,oldH,Minecraft.ON_OSX);mc.gameRenderer.resize(oldW,oldH);}
-        }finally{resized=false;mode=0;face=0;faces.clear();world=null;origin=null;mc.options.hideGui=oldHide;mc.options.fov().set(oldFov);}
+        }finally{resized=false;mode=0;face=0;faces.clear();world=null;origin=null;mc.options.hideGui=oldHide;mc.options.fov=oldFov;}
     }
     private static void save(Minecraft mc,BufferedImage image,List<BufferedImage> cube){
         CompletableFuture.supplyAsync(()->{
