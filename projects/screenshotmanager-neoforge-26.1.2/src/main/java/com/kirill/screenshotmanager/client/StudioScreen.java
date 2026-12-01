@@ -206,7 +206,7 @@ public final class StudioScreen extends StudioBaseScreen {
     }
     private void toolbar(GuiGraphicsExtractor g,int mx,int my){
         String[] names={"Library","Undo","Redo","Undo all","Fit","Copy","PNG","JPG","Compare","1080"};
-        Runnable[] actions={()->Minecraft.getInstance().gui.setScreen(new LibraryScreen()),this::undo,this::redo,this::reset,()->{zoom=1;panX=panY=0;imageBounds();},()->output(true,false,0),()->output(false,false,0),()->output(false,true,0),this::compare,()->output(false,false,1920)};
+        Runnable[] actions={()->Minecraft26Compat.setScreen(Minecraft.getInstance(), new LibraryScreen()),this::undo,this::redo,this::reset,()->{zoom=1;panX=panY=0;imageBounds();},()->output(true,false,0),()->output(false,false,0),()->output(false,true,0),this::compare,()->output(false,false,1920)};
         int w=Math.max(12,(width-12)/names.length);
         for(int i=0;i<names.length;i++)action(g,names[i],6+i*w,25,w-3,17,mx,my,false,actions[i]);
     }
@@ -595,7 +595,7 @@ public final class StudioScreen extends StudioBaseScreen {
         action(g,importPath==null?"Pick import":importPath.getFileName().toString(),sx,y+=step,sw,h,mx,my,false,this::pickImport);
         action(g,"Add image",sx,y+=step,sw,h,mx,my,false,this::importImage);
         action(g,"Scene info",sx,y+=step,sw,h,mx,my,false,this::sceneInfo);
-        action(g,"Thumbnail Studio",sx,y+=step,sw,h,mx,my,false,()->{if(!busy&&rendered!=null&&!draftDirty)Minecraft.getInstance().gui.setScreen(new ThumbnailScreen(shot,rendered,new StudioScreen(shot,parent)));});
+        action(g,"Thumbnail Studio",sx,y+=step,sw,h,mx,my,false,()->{if(!busy&&rendered!=null&&!draftDirty)Minecraft26Compat.setScreen(Minecraft.getInstance(), new ThumbnailScreen(shot,rendered,new StudioScreen(shot,parent)));});
         int[] wh=CANVAS[canvasPreset];action(g,"Canvas "+wh[0]+"x"+wh[1],sx,y+=step,sw,h,mx,my,false,()->canvasPreset=(canvasPreset+1)%CANVAS.length);
         action(g,"Resize / fit",sx,y+=step,sw,h,mx,my,false,()->apply(new AdvancedPhoto.Canvas(wh[0],wh[1],false),true));
     }
@@ -797,6 +797,6 @@ public final class StudioScreen extends StudioBaseScreen {
         }));
     }
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void onClose(){Minecraft.getInstance().gui.setScreen(parent);}
+    @Override public void onClose(){Minecraft26Compat.setScreen(Minecraft.getInstance(), parent);}
     @Override public void removed(){clearPreview();alive=false;epoch++;busy=false;dragging=panning=false;if(texture!=null){texture.close();texture=null;}if(comparisonTexture!=null){comparisonTexture.close();comparisonTexture=null;}doc=null;rendered=null;compareMode=false;movingLayer=false;activeSlider=null;textPending=false;}
 }

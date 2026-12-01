@@ -133,10 +133,10 @@ public final class LibraryScreen extends StudioBaseScreen {
             try{Files.createDirectories(StudioClient.directory());java.awt.Desktop.getDesktop().open(StudioClient.directory().toFile());}catch(Exception e){status="Unable to open folder";}
         });
         button(g,albumFilter.isEmpty()?"All albums":"Album: "+albumFilter,width/2,72,Math.max(30,width/2-63),17,mx,my,!albumFilter.isEmpty(),this::cycleAlbum);
-        button(g,"Settings",width-59,72,53,17,mx,my,false,()->Minecraft.getInstance().gui.setScreen(new StudioSettingsScreen(this)));
+        button(g,"Settings",width-59,72,53,17,mx,my,false,()->Minecraft26Compat.setScreen(Minecraft.getInstance(), new StudioSettingsScreen(this)));
         button(g,"Collage ("+chosen.size()+")",8,94,Math.max(52,width/2-10),16,mx,my,false,this::collage);
         button(g,verticalCollage?"Vertical":"Grid",width/2,94,Math.max(40,width/4-4),16,mx,my,verticalCollage,()->verticalCollage=!verticalCollage);
-        button(g,"Manage",width*3/4,94,Math.max(35,width/4-8),16,mx,my,false,()->Minecraft.getInstance().gui.setScreen(new MediaLibraryScreen(this,List.copyOf(chosen))));
+        button(g,"Manage",width*3/4,94,Math.max(35,width/4-8),16,mx,my,false,()->Minecraft26Compat.setScreen(Minecraft.getInstance(), new MediaLibraryScreen(this,List.copyOf(chosen))));
         int newCols=Math.max(2,Math.min(5,(width-12)/116));
         int newRows=Math.max(1,Math.min(4,(height-143)/100));
         if(newCols!=cols||newRows!=rows){cols=newCols;rows=newRows;page=Math.min(page,maxPage());clearThumbs();}
@@ -158,7 +158,7 @@ public final class LibraryScreen extends StudioBaseScreen {
             StudioUi.label(g,font,shot.name(),x+3,y+previewH+3,tw-6,StudioUi.TEXT);
             String album=StudioClient.preferences().album(shot.path());
             StudioUi.label(g,font,album.isEmpty()?DATE.format(Instant.ofEpochMilli(shot.time())):album,x+3,y+previewH+14,tw-6,StudioUi.MUTED);
-            var tile=new StudioUi.Hit(x,y,tw,previewH+25,()->Minecraft.getInstance().gui.setScreen(new StudioScreen(shot,this)));
+            var tile=new StudioUi.Hit(x,y,tw,previewH+25,()->Minecraft26Compat.setScreen(Minecraft.getInstance(), new StudioScreen(shot,this)));
             hits.add(tile);tiles.put(tile,shot.path());
             if(chosen.contains(shot.path()))g.text(font,"SELECTED",x+4,y+4,0xffffffff,true);
             boolean fav=StudioClient.preferences().favorite(shot.path());

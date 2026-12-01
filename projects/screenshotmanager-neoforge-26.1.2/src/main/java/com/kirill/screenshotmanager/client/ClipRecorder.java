@@ -18,7 +18,7 @@ final class ClipRecorder {
         if(now-start>=8_000_000_000L||frames.size()>=80){finish(true);return;}
         if(now<next)return;next=now+100_000_000L;capturePending=true;
         try{
-            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(),nativeImage->mc.execute(()->{
+            Screenshot.takeScreenshot(Minecraft26Compat.mainRenderTarget(mc),nativeImage->mc.execute(()->{
                 try{
                     if(!recording)return;
                     int nw=nativeImage.getWidth(),nh=nativeImage.getHeight();
@@ -44,7 +44,7 @@ final class ClipRecorder {
         if(!recording)return;recording=false;capturePending=false;
         var result=List.copyOf(frames);frames.clear();pixels=0;
         if(open&&!result.isEmpty())Minecraft.getInstance().execute(()->{
-            if(Minecraft.getInstance().gui.screen()==null)Minecraft.getInstance().gui.setScreen(new ClipScreen(result));
+            if(!Minecraft26Compat.screenOpen(Minecraft.getInstance()))Minecraft26Compat.setScreen(Minecraft.getInstance(), new ClipScreen(result));
         });
     }
 }
