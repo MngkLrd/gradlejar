@@ -76,7 +76,7 @@
       "data_layout": "plural",
       "loaders": {
         "forge": {
-          "version": "40.2.24",
+          "version": "40.3.12",
           "gradle": "8.8",
           "forge_gradle": "[6.0,6.2)",
           "mappings": "official"
