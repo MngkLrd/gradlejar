@@ -4,6 +4,7 @@ import com.kirill.screenshotmanager.core.ShotFiles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
@@ -15,7 +16,7 @@ final class ClipScreen extends StudioBaseScreen {
     private long next;
     private StudioTexture texture;
     private String status="Drag or click timeline; set start / end, then export";
-    ClipScreen(List<ClipCodec.Frame> frames){super(Component.literal("GIF Studio"));this.frames=frames;last=frames.size()-1;}
+    ClipScreen(List<ClipCodec.Frame> frames){super(new TextComponent("GIF Studio"));this.frames=frames;last=frames.size()-1;}
     @Override protected void init(){alive=true;}
     private void button(GuiGraphics g,String name,int x,int y,int w,int h,int mx,int my,boolean active,Runnable action){
         StudioUi.button(g,font,name,x,y,w,h,mx,my,active);hits.add(new StudioUi.Hit(x,y,w,h,action));
