@@ -1,0 +1,2 @@
+pluginManagement { repositories { maven { url = 'https://maven.minecraftforge.net' }; gradlePluginPortal(); mavenCentral() } }
+rootProject.name = 'buildundo-forge-mc1.12.2'
