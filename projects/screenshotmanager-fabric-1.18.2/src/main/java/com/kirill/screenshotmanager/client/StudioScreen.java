@@ -14,7 +14,6 @@ import com.kirill.screenshotmanager.core.ImageDocument.Filter;
 import com.kirill.screenshotmanager.core.ShotFiles;
 import com.kirill.screenshotmanager.core.ShotFiles.Shot;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -265,13 +264,13 @@ public final class StudioScreen extends StudioBaseScreen {
         }
         text.visible=!workspaceWide&&panel==0&&optionsPage==0&&!compareMode&&needsText();
         hexBox.visible=!workspaceWide&&panel==0&&optionsPage==1&&!compareMode&&!(selected>=0&&doc!=null&&selected<doc.count()&&ImageDocument.unwrap(doc.snapshot().get(selected)) instanceof ProPhoto.ImageLayer);
-        if(hexBox.visible){syncHex();hexBox.render(g,mx,my,dt);}else if(hexBox.isFocused())clearTextFocus();
+        if(hexBox.visible){syncHex();hexBox.render(g.pose(),mx,my,dt);}else if(hexBox.isFocused())clearTextFocus();
         if(!text.visible&&text.isFocused())clearTextFocus();
         StudioUi.box(g,0,height-21,width,21,glass?0x951b2736:StudioUi.PANEL);
         String info=rendered==null?"":rendered.getWidth()+" x "+rendered.getHeight()+"  |  "+Math.round(scale*100)+"%";
         StudioUi.label(g,font,status,7,height-15,Math.max(40,width-font.width(info)-22),StudioUi.MUTED);
         g.drawString(font,info,width-font.width(info)-7,height-15,StudioUi.ACCENT,false);
-        if(text.visible)text.render(g,mx,my,dt);
+        if(text.visible)text.render(g.pose(),mx,my,dt);
         if(!workspaceWide&&panel==2&&gradeMode<8&&height>=290){WorkspaceControls.histogram(g,sideX+7,height-89,sideW-14,18,liveHistogram==null?histogram:liveHistogram,0);}
     }
     private void selectTool(Tool chosen){clearPreview();layerEditing=-1;tool=chosen;selected=-1;dragging=false;textPending=false;panel=0;optionsPage=0;clearTextFocus();for(int i=0;i<GROUP_TOOLS.length;i++)for(int id:GROUP_TOOLS[i])if(id==chosen.ordinal()){toolPage=i;toolScroll=0;}}

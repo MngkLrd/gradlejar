@@ -1,7 +1,6 @@
 package com.kirill.screenshotmanager.client;
 import com.kirill.screenshotmanager.core.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -48,7 +47,7 @@ final class ThumbnailScreen extends StudioBaseScreen{
         button(g,"X",width-22,4,18,17,mx,my,this::onClose);
         int x=width-side+6,w=side-12;
         button(g,ThumbnailComposer.NAMES[format],x,27,w,17,mx,my,()->{format=(format+1)%ThumbnailComposer.NAMES.length;dirty=true;});
-        title.render(g,mx,my,dt);subtitle.render(g,mx,my,dt);
+        title.render(g.pose(),mx,my,dt);subtitle.render(g.pose(),mx,my,dt);
         button(g,new String[]{"Clean","Cinematic","Showcase","Left fade"}[layout],x,99,w,16,mx,my,()->{layout=(layout+1)%4;dirty=true;});
         int[] colors={0xffffffff,0xffffda68,0xff89d6ff,0xffff7777};int cell=w/4;
         for(int i=0;i<4;i++){int c=colors[i],xx=x+i*cell;StudioUi.box(g,xx,119,cell-2,10,c);hits.add(new StudioUi.Hit(xx,119,cell-2,10,()->{color=c;dirty=true;}));}

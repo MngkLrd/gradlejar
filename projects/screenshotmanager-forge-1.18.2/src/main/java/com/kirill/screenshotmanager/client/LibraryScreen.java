@@ -3,7 +3,6 @@ import com.kirill.screenshotmanager.core.ShotFiles;
 import com.kirill.screenshotmanager.core.ShotFiles.Shot;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -169,8 +168,8 @@ public final class LibraryScreen extends StudioBaseScreen {
         button(g,"< Prev",6,height-20,55,17,mx,my,false,()->{if(page>0){page--;clearThumbs();}});
         g.drawCenteredString(font,"Page "+(page+1)+" / "+(maxPage()+1)+"  |  "+filtered.size(),width/2,height-16,StudioUi.MUTED);
         button(g,"Next >",width-61,height-20,55,17,mx,my,false,()->{if(page<maxPage()){page++;clearThumbs();}});
-        search.render(g,mx,my,dt);
-        albumInput.render(g,mx,my,dt);
+        search.render(g.pose(),mx,my,dt);
+        albumInput.render(g.pose(),mx,my,dt);
     }
     @Override public boolean mouseClicked(double x,double y,int button){
         if(button==0&&(search.isMouseOver(x,y)||albumInput.isMouseOver(x,y)))return super.mouseClicked(x,y,button);

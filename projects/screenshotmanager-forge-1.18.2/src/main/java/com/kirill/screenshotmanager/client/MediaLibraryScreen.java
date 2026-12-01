@@ -1,7 +1,6 @@
 package com.kirill.screenshotmanager.client;
 import com.kirill.screenshotmanager.core.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -47,7 +46,7 @@ final class MediaLibraryScreen extends StudioBaseScreen{
         var list=entries.stream().filter(e->tab==2?e.trash():!e.trash()&&(tab==1)==e.path().getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".gif")).toList();
         int slots=Math.max(1,(height-114)/18);page=Math.max(0,Math.min(page,Math.max(0,(list.size()-1)/slots)));
         for(int i=page*slots;i<Math.min(list.size(),(page+1)*slots);i++){var e=list.get(i);int y=45+(i-page*slots)*18;StudioUi.button(g,font,e.path().getFileName().toString(),8,y,width-16,16,mx,my,e.equals(selected));hits.add(new StudioUi.Hit(8,y,width-16,16,()->{selected=e;input.setValue(e.path().getFileName().toString());}));}
-        input.render(g,mx,my,dt);
+        input.render(g.pose(),mx,my,dt);
         int q=(width-16)/5,y=height-33;
         button(g,"Prev",8,y,q-2,14,mx,my,()->page=Math.max(0,page-1));
         button(g,"Next",8+q,y,q-2,14,mx,my,()->page++);
