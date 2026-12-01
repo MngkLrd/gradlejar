@@ -148,6 +148,20 @@ def install_dependency(dep,mods):
     finally:
         archive_path.unlink(missing_ok=True)
 
+def legacy_forge_command(root, minecraft, loader_version):
+    """Launch the pre-1.17 Forge server JAR produced by the official installer."""
+    root = Path(root)
+    prefix = f"forge-{minecraft}-{loader_version}"
+    candidates = [
+        path for path in root.glob(prefix + "*.jar")
+        if not path.name.endswith(("-installer.jar", "-sources.jar"))
+    ]
+    if not candidates:
+        return None
+    candidates.sort(key=lambda path: ("-universal" in path.stem, path.name))
+    return ["java", "-Xmx2G", "-jar", candidates[0].name, "nogui"]
+
+
 def install(p,q,root,log):
     mc,l,v=p["minecraft"],p["loader"],q["loader_version"]
     if l=="fabric":
@@ -166,7 +180,11 @@ def install(p,q,root,log):
     installer=download(f"{repo}/{group}/{coord}/{artifact}-{coord}-installer.jar",root/"installer.jar")
     with (log/"installer.log").open("w") as out:
         subprocess.run(["java","-jar",str(installer),"--installServer"],cwd=root,stdout=out,stderr=subprocess.STDOUT,check=True,timeout=420,env=_runtime_environment())
-    # The official installer writes run.sh and its version-specific argument file.
+    # Forge through 1.16.5 still ships a directly executable server JAR.
+    if l=="forge" and mc in ("1.12.2","1.16.5"):
+        legacy_command=legacy_forge_command(root,mc,v)
+        if legacy_command is not None: return legacy_command
+    # Newer official installers write run.sh and a version-specific argument file.
     args=root/"libraries"/group/coord/"unix_args.txt"
     if args.is_file(): return ["java","-Xmx2G","@"+str(args.relative_to(root)),"nogui"]
     run=root/"run.sh"
