@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.Window;
+import com.mojang.blaze3d.platform.Window;
 
 /** Small rendering adapter matching the subset of GuiGraphics used by the studio. */
 final class GuiGraphics {
