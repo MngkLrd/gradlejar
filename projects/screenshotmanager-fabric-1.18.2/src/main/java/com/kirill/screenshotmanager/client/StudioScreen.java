@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import org.lwjgl.glfw.GLFW;
 
 import java.awt.Point;
@@ -100,17 +101,17 @@ public final class StudioScreen extends StudioBaseScreen {
     private int ax,ay,bx,by;
     private final ArrayList<Point> points=new ArrayList<>();
     private long epoch;
-    public StudioScreen(Shot shot,Screen parent){super(Component.literal("Screenshot Studio"));this.shot=shot;this.parent=parent;}
+    public StudioScreen(Shot shot,Screen parent){super(new TextComponent("Screenshot Studio"));this.shot=shot;this.parent=parent;}
 
     @Override protected void init(){
         alive=true;
         glass=StudioClient.preferences().number("studio.glass",0,0,1)==1;
         layout();
         if(text!=null)draft=text.getValue();
-        text=new EditBox(font,sideX+7,151,Math.max(20,sideW-14),18,Component.literal("Annotation text"));
+        text=new EditBox(font,sideX+7,151,Math.max(20,sideW-14),18,new TextComponent("Annotation text"));
         text.setMaxLength(160);text.setSuggestion("Type annotation");text.setValue(draft);text.setResponder(v->draft=v);
         addRenderableWidget(text);setFocused(null);
-        hexBox=new EditBox(font,sideX+6,112,Math.max(30,sideW-12),17,Component.literal("HEX color"));
+        hexBox=new EditBox(font,sideX+6,112,Math.max(30,sideW-12),17,new TextComponent("HEX color"));
         hexBox.setMaxLength(7);hexBox.setValue(String.format("#%06X",color&0xffffff));hexBox.visible=false;addRenderableWidget(hexBox);
         if(!fontsLoaded){fontsLoaded=true;try{var names=java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();var all=new java.util.LinkedHashSet<String>(java.util.List.of(fonts));all.addAll(java.util.Arrays.asList(names));fonts=all.toArray(String[]::new);}catch(Exception ignored){}}
         if(doc==null&&!busy)load();
