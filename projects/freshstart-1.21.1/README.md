@@ -1,4 +1,4 @@
-# Fresh Start 0.1.0
+# Fresh Start 0.1.1
 
 A small New Year-themed progression mod for Minecraft 1.21.1 NeoForge.
 
@@ -33,4 +33,4 @@ Install on the server and every client. In singleplayer, install it in the local
 
 ## Build
 
-Run gradle build. The JAR is written to build/libs/freshstart-neoforge-mc1.21.1-0.1.0.jar.
+Run gradle build. The JAR is written to build/libs/freshstart-neoforge-mc1.21.1-0.1.1.jar.
