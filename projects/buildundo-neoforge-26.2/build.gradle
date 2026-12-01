@@ -1,0 +1,10 @@
+plugins { id 'java-library'; id 'idea'; id 'net.neoforged.moddev' version '2.0.148' }
+group='com.minemods.buildundo'
+version='0.1.0'
+base.archivesName='buildundo-neoforge-mc26.2'
+java.toolchain.languageVersion=JavaLanguageVersion.of(25)
+neoForge { version='26.2.0.90'; runs { client { client() }; server { server(); programArgument '--nogui' } }; mods { buildundo { sourceSet(sourceSets.main) } } }
+tasks.register('generateModMetadata',ProcessResources){def replacements=[mod_id:'buildundo',mod_version:'0.1.0'];inputs.properties replacements;expand replacements;from 'src/main/templates';into 'build/generated/sources/modMetadata'}
+sourceSets.main.resources.srcDir tasks.named('generateModMetadata')
+neoForge.ideSyncTask tasks.named('generateModMetadata')
+tasks.withType(JavaCompile).configureEach{options.encoding='UTF-8';options.release=25}

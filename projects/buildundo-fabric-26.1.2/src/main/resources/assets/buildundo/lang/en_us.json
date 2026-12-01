@@ -1,0 +1,5 @@
+{
+  "key.categories.buildundo": "Build Undo",
+  "key.buildundo.undo": "Undo block placement",
+  "key.buildundo.redo": "Redo block placement"
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "modid": "buildundo",
+    "name": "Build Undo",
+    "description": "Undo and redo recent block placements.",
+    "version": "0.1.0",
+    "mcversion": "1.12.2"
+  }
+]
