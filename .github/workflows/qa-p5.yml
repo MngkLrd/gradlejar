@@ -33,10 +33,10 @@ jobs:
           python3 - <<'PY'
           import json,os
           rows=json.load(open('p5-drafts/scaffold-manifest.json'))['ports']
-          assert len(rows)==11
+          assert len(rows)==18
           print('Generated draft matrix:',len(rows))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              f.write('ports='+json.dumps([{'directory':r['directory'],'java':r['profile']['java'],'gradle':r['profile']['gradle'],'jar':r['profile']['jar_glob']} for r in rows],separators=(',',':'))+'\n')
+              f.write('ports='+json.dumps([{'directory':r['directory'],'java':r['profile']['java'],'build_java':r['profile'].get('build_java',r['profile']['java']),'gradle':r['profile']['gradle'],'jar':r['profile']['jar_glob']} for r in rows],separators=(',',':'))+'\n')
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.port.java }}
+          java-version: ${{ matrix.port.build_java }}
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ matrix.port.gradle }}
