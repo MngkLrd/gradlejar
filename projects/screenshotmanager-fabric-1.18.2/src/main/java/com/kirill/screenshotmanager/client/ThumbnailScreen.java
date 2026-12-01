@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -21,11 +22,11 @@ final class ThumbnailScreen extends StudioBaseScreen{
     private boolean dirty=true,alive,busy,guides=true,rendering;
     private StudioTexture preview;
     private int bx,by,bw,bh,side;
-    ThumbnailScreen(ShotFiles.Shot shot,BufferedImage source,Screen parent){super(Component.literal("Thumbnail Studio"));this.shot=shot;this.source=source;this.parent=parent;}
+    ThumbnailScreen(ShotFiles.Shot shot,BufferedImage source,Screen parent){super(new TextComponent("Thumbnail Studio"));this.shot=shot;this.source=source;this.parent=parent;}
     @Override protected void init(){
         alive=true;side=Math.max(104,Math.min(160,width/3));
-        title=new EditBox(font,width-side+6,55,side-12,17,Component.literal("Title"));title.setMaxLength(100);title.setValue(heading);title.setSuggestion("Title");title.setResponder(v->{heading=v;dirty=true;});addRenderableWidget(title);
-        subtitle=new EditBox(font,width-side+6,77,side-12,17,Component.literal("Subtitle"));subtitle.setMaxLength(140);subtitle.setValue(sub);subtitle.setSuggestion("Subtitle");subtitle.setResponder(v->{sub=v;dirty=true;});addRenderableWidget(subtitle);
+        title=new EditBox(font,width-side+6,55,side-12,17,new TextComponent("Title"));title.setMaxLength(100);title.setValue(heading);title.setSuggestion("Title");title.setResponder(v->{heading=v;dirty=true;});addRenderableWidget(title);
+        subtitle=new EditBox(font,width-side+6,77,side-12,17,new TextComponent("Subtitle"));subtitle.setMaxLength(140);subtitle.setValue(sub);subtitle.setSuggestion("Subtitle");subtitle.setResponder(v->{sub=v;dirty=true;});addRenderableWidget(subtitle);
         setFocused(null);dirty=true;
     }
     private ThumbnailComposer.Settings settings(){return new ThumbnailComposer.Settings(format,layout,heading,sub,color,tx,ty,size,guides);}
