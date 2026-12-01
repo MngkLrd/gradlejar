@@ -2,6 +2,7 @@ package com.kirill.screenshotmanager.client;
 import com.kirill.screenshotmanager.core.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -60,7 +61,7 @@ final class MediaLibraryScreen extends StudioBaseScreen{
         });
         StudioUi.label(g,font,status+" | "+list.size()+" results",8,height-14,width-16,StudioUi.MUTED);
     }
-    @Override public boolean mouseClicked(double x,double y,int button){if(button==0&&input.isMouseOver(x,y))return super.mouseClicked(x,y,button);input.setFocused(false);setFocused(null);if(button==0)for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}return super.mouseClicked(x,y,button);}
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(button==0&&input.isMouseOver(x,y))return super.mouseClicked(event,doubleClick);input.setFocused(false);setFocused(null);if(button==0)for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}return super.mouseClicked(event,doubleClick);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){Minecraft.getInstance().gui.setScreen(parent);}
     @Override public void removed(){alive=false;}

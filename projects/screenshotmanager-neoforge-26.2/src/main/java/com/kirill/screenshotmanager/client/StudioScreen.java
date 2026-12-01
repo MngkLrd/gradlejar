@@ -15,6 +15,9 @@ import com.kirill.screenshotmanager.core.ShotFiles;
 import com.kirill.screenshotmanager.core.ShotFiles.Shot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -709,7 +712,8 @@ public final class StudioScreen extends StudioBaseScreen {
         String value=tool==Tool.NUMBER?Integer.toString(number++):tool==Tool.TEXT?draft:"";
         apply(ImageDocument.mark(new ImageDocument.Mark(tool,ax,ay,bx,by,markColor(tool),thickness,strength,value,List.copyOf(points))),tool==Tool.CROP);
     }
-    @Override public boolean mouseClicked(double x,double y,int button){
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
+        double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
         if(button==0&&((text.visible&&text.isMouseOver(x,y))||(hexBox.visible&&hexBox.isMouseOver(x,y))))return super.mouseClicked(x,y,button);
         if(button==0&&!workspaceWide&&Math.abs(x-sideX)<=4&&y>=66&&y<height-23){resizePanel=true;setDragging(true);return true;}
         if(panel==2&&gradeMode==8&&graphW>0&&x>=graphX-4&&x<=graphX+graphW+4&&y>=graphY-4&&y<=graphY+graphH+4){if(button==0){curveNode=Math.max(0,Math.min(WorkspacePhoto.CURVE_POINTS-1,(int)Math.round((x-graphX)/graphW*(WorkspacePhoto.CURVE_POINTS-1))));updateCurve(y);setDragging(true);return true;}}
@@ -739,7 +743,8 @@ public final class StudioScreen extends StudioBaseScreen {
         }
         return super.mouseClicked(x,y,button);
     }
-    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){
+    @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
+        double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
         if(button==0){if(resizePanel){preferredSide=(int)(width-x);layout();return true;}if(compareDrag){split=Math.max(0,Math.min(1,(x-cx)/cw));return true;}if(curveNode>=0){updateCurve(y);return true;}if(wheelDrag){updateWheel(x,y);return true;}}
         if(activeSlider!=null&&button==0){activeSlider.update(x);return true;}
         if(movingLayer)return true;
@@ -747,7 +752,8 @@ public final class StudioScreen extends StudioBaseScreen {
         if(dragging&&button==0){bx=px(x);by=py(y);if(brush()&&points.size()<4096)points.add(new Point(bx,by));return true;}
         return super.mouseDragged(x,y,button,dx,dy);
     }
-    @Override public boolean mouseReleased(double x,double y,int button){
+    @Override public boolean mouseReleased(MouseButtonEvent event){
+        double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
         if(button==0&&(resizePanel||compareDrag||curveNode>=0||wheelDrag)){resizePanel=compareDrag=wheelDrag=false;curveNode=-1;setDragging(false);return true;}
         if(activeSlider!=null&&button==0){activeSlider.update(x);activeSlider=null;setDragging(false);return true;}
         if(movingLayer){movingLayer=false;if(!busy&&doc!=null)changed(doc.translate(selected,px(x)-moveX,py(y)-moveY));return true;}
@@ -764,24 +770,25 @@ public final class StudioScreen extends StudioBaseScreen {
         zoom=Math.max(.2,Math.min(12,zoom*Math.pow(1.18,vertical)));
         imageBounds();panX+=x-(ix+fx*scale);panY+=y-(iy+fy*scale);imageBounds();return true;
     }
-    @Override public boolean keyPressed(int key,int scancode,int mods){
-        if(hexBox.visible&&hexBox.isFocused()){if(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_KP_ENTER){applyHex();return true;}if(key==GLFW.GLFW_KEY_ESCAPE){clearTextFocus();syncHex();return true;}return super.keyPressed(key,scancode,mods);}
-        if(key==GLFW.GLFW_KEY_TAB&&!text.isFocused()){workspaceWide=!workspaceWide;clearTextFocus();return true;}
-        if(key==GLFW.GLFW_KEY_ESCAPE){if(draftDirty){clearPreview();layerEditing=-1;status="Preview cancelled";return true;}if(textPending||text.isFocused()){textPending=false;clearTextFocus();return true;}onClose();return true;}
-        if(textPending&&(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_KP_ENTER)){if(draft.isBlank()){status="Type text first";return true;}ax=bx=textX;ay=by=textY;points.clear();textPending=false;clearTextFocus();commitMark();return true;}
-        if(text.visible&&text.isFocused())return super.keyPressed(key,scancode,mods);
-        if(!hasControlDown()&&(mods&GLFW.GLFW_MOD_ALT)==0){
-            Tool shortcut=switch(key){case GLFW.GLFW_KEY_B->Tool.PEN;case GLFW.GLFW_KEY_E->Tool.ERASER;case GLFW.GLFW_KEY_T->Tool.TEXT;case GLFW.GLFW_KEY_C->Tool.CROP;case GLFW.GLFW_KEY_I->Tool.EYEDROPPER;case GLFW.GLFW_KEY_V->Tool.PAN;default->null;};
+    @Override public boolean keyPressed(KeyEvent event){
+        int key=event.key();
+        if(hexBox.visible&&hexBox.isFocused()){if(event.isConfirmation()){applyHex();return true;}if(event.isEscape()){clearTextFocus();syncHex();return true;}return super.keyPressed(event);}
+        if(key==InputConstants.KEY_TAB&&!text.isFocused()){workspaceWide=!workspaceWide;clearTextFocus();return true;}
+        if(event.isEscape()){if(draftDirty){clearPreview();layerEditing=-1;status="Preview cancelled";return true;}if(textPending||text.isFocused()){textPending=false;clearTextFocus();return true;}onClose();return true;}
+        if(textPending&&event.isConfirmation()){if(draft.isBlank()){status="Type text first";return true;}ax=bx=textX;ay=by=textY;points.clear();textPending=false;clearTextFocus();commitMark();return true;}
+        if(text.visible&&text.isFocused())return super.keyPressed(event);
+        if(!event.hasControlDown()&&!event.hasAltDown()){
+            Tool shortcut=switch(key){case InputConstants.KEY_B->Tool.PEN;case InputConstants.KEY_E->Tool.ERASER;case InputConstants.KEY_T->Tool.TEXT;case InputConstants.KEY_C->Tool.CROP;case InputConstants.KEY_I->Tool.EYEDROPPER;case InputConstants.KEY_V->Tool.PAN;default->null;};
             if(shortcut!=null){selectTool(shortcut);return true;}
         }
-        if(hasControlDown()){
-            if(key==GLFW.GLFW_KEY_V){pasteImage();return true;}
-            if(key==GLFW.GLFW_KEY_Z){if(hasShiftDown())redo();else undo();return true;}
-            if(key==GLFW.GLFW_KEY_Y){redo();return true;}
-            if(key==GLFW.GLFW_KEY_S){if(hasShiftDown())exportCompare();else output(false,false,0);return true;}
-            if(key==GLFW.GLFW_KEY_C&&!text.isFocused()){output(true,false,0);return true;}
+        if(event.hasControlDown()){
+            if(key==InputConstants.KEY_V){pasteImage();return true;}
+            if(key==InputConstants.KEY_Z){if(event.hasShiftDown())redo();else undo();return true;}
+            if(key==InputConstants.KEY_Y){redo();return true;}
+            if(key==InputConstants.KEY_S){if(event.hasShiftDown())exportCompare();else output(false,false,0);return true;}
+            if(key==InputConstants.KEY_C&&!text.isFocused()){output(true,false,0);return true;}
         }
-        return super.keyPressed(key,scancode,mods);
+        return super.keyPressed(event);
     }
     private void pasteImage(){
         if(busy||doc==null||rendered==null)return;busy=true;long token=++epoch;int x=rendered.getWidth()/2,y=rendered.getHeight()/2;

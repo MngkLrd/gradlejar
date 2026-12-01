@@ -1,6 +1,7 @@
 package com.kirill.screenshotmanager.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ public final class StudioSettingsScreen extends StudioBaseScreen {
         g.centeredText(font,status,width/2,height-31,StudioUi.MUTED);
         button(g,"Back",width/2-45,height-22,90,17,mx,my,this::onClose);
     }
-    @Override public boolean mouseClicked(double x,double y,int button){if(button==0)for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}return super.mouseClicked(x,y,button);}
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);if(button==0)for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}return super.mouseClicked(event,doubleClick);}
     @Override public void onClose(){Minecraft.getInstance().gui.setScreen(parent);}
     @Override public boolean isPauseScreen(){return false;}
 }

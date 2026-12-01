@@ -3,6 +3,7 @@ import com.kirill.screenshotmanager.core.ClipCodec;
 import com.kirill.screenshotmanager.core.ShotFiles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import java.util.*;
@@ -65,13 +66,13 @@ final class ClipScreen extends StudioBaseScreen {
         button(g,busy?"Encoding":"Export GIF",6+4*bw,y+36,bw-2,16,mx,my,false,this::export);
         StudioUi.label(g,font,status,8,height-18,width-16,StudioUi.MUTED);
     }
-    @Override public boolean mouseClicked(double x,double y,int button){
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
         if(button==0){
             for(var h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}
             if(y>=height-104&&y<=height-87){seek((int)Math.round((x-10)/Math.max(1,width-20)*(frames.size()-1)));return true;}
         }return super.mouseClicked(x,y,button);
     }
-    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){
+    @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
         if(button==0&&y>=height-104&&y<=height-87){seek((int)Math.round((x-10)/Math.max(1,width-20)*(frames.size()-1)));return true;}
         return super.mouseDragged(x,y,button,dx,dy);
     }

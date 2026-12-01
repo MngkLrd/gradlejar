@@ -1,7 +1,8 @@
 package com.kirill.screenshotmanager.client;
 import com.kirill.screenshotmanager.core.ShotFiles;
 import com.kirill.screenshotmanager.core.ShotFiles.Shot;
-import net.minecraft.Util;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -172,15 +173,15 @@ public final class LibraryScreen extends StudioBaseScreen {
         search.extractRenderState(g,mx,my,dt);
         albumInput.extractRenderState(g,mx,my,dt);
     }
-    @Override public boolean mouseClicked(double x,double y,int button){
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){double x=event.x(),y=event.y();int button=Minecraft26Compat.mouseButton(event);
         if(button==0&&(search.isMouseOver(x,y)||albumInput.isMouseOver(x,y)))return super.mouseClicked(x,y,button);
         search.setFocused(false);albumInput.setFocused(false);setFocused(null);
         if(button==1)for(var entry:tiles.entrySet())if(entry.getKey().contains(x,y)){toggleChoice(entry.getValue());return true;}
         if(button==0)for(StudioUi.Hit h:List.copyOf(hits))if(h.contains(x,y)){h.action().run();return true;}
         return super.mouseClicked(x,y,button);
     }
-    @Override public boolean keyPressed(int key,int scan,int mods){
-        if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE){
+    @Override public boolean keyPressed(KeyEvent event){
+        if(event.isEscape()){
             if(search.isFocused()||albumInput.isFocused()){search.setFocused(false);albumInput.setFocused(false);setFocused(null);return true;}
             onClose();return true;
         }return super.keyPressed(key,scan,mods);
