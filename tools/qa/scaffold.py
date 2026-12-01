@@ -31,8 +31,8 @@ def tomlstr(value):
     return json.dumps(value, ensure_ascii=False)
 
 
-def write(root, path, content):
-    file = root / path
+def write(path, content):
+    file = Path(path)
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(content, encoding="utf-8")
 
