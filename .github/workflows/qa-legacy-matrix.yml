@@ -1,0 +1,130 @@
+name: QA Legacy Minecraft Matrix
+
+on:
+  pull_request:
+    paths:
+      - tools/qa/compatibility.json
+      - tools/qa/scaffold.py
+      - tools/qa/static.py
+      - tools/resolve_project.py
+      - .github/workflows/qa-legacy-matrix.yml
+  push:
+    branches: [main]
+    paths:
+      - tools/qa/compatibility.json
+      - tools/qa/scaffold.py
+      - tools/qa/static.py
+      - tools/resolve_project.py
+      - .github/workflows/qa-legacy-matrix.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.matrix.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Derive supported historical targets from the compatibility registry
+        id: matrix
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          registry = json.loads(Path("tools/qa/compatibility.json").read_text("utf-8"))
+          historical = {"1.12.2", "1.16.5", "1.18.2", "1.19.2"}
+          targets = [
+              loader + "-mc" + mc
+              for mc, entry in registry["minecraft"].items()
+              if mc in historical
+              for loader in entry["loaders"]
+          ]
+          expected = {
+              "forge-mc1.12.2", "forge-mc1.16.5", "fabric-mc1.16.5",
+              "forge-mc1.18.2", "fabric-mc1.18.2",
+              "forge-mc1.19.2", "fabric-mc1.19.2"
+          }
+          if set(targets) != expected:
+              raise SystemExit(f"Historical matrix mismatch: {sorted(targets)}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("targets=" + json.dumps(targets, separators=(",", ":")) + "\n")
+          print("Historical build targets:", ", ".join(targets))
+          PY
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate one real registry-backed draft project
+        id: profile
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tools.qa.scaffold import generate
+          rows = generate({
+              "id": "legacysmoke",
+              "version": "0.1.0",
+              "name": "Legacy Build Smoke",
+              "description": "BuildHub historical toolchain smoke fixture.",
+              "mode": "client",
+              "targets": [os.environ["TARGET"]]
+          }, Path("legacy-smoke-drafts"))
+          profile = rows[0]["profile"]
+          values = {
+              "directory": rows[0]["directory"],
+              "java": profile["java"],
+              "build_java": profile.get("build_java", profile["java"]),
+              "gradle": profile["gradle"],
+              "jar": profile["jar_glob"]
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for key, value in values.items():
+                  output.write(f"{key}={value}\n")
+          print(json.dumps(values, indent=2))
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ steps.profile.outputs.build_java }}
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ steps.profile.outputs.gradle }}
+          cache-disabled: true
+      - name: Compile generated historical project
+        env:
+          PROJECT: ${{ steps.profile.outputs.directory }}
+        run: |
+          cd "legacy-smoke-drafts/$PROJECT"
+          gradle --no-daemon --stacktrace clean build
+      - name: Validate exact production-shaped JAR metadata and bytecode
+        env:
+          PROJECT: ${{ steps.profile.outputs.directory }}
+          JAR: ${{ steps.profile.outputs.jar }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tools.qa.static import validate_jar
+          project = Path("legacy-smoke-drafts") / os.environ["PROJECT"]
+          profile = json.loads((project / "build-profile.json").read_text("utf-8"))
+          jar = project / "build" / "libs" / os.environ["JAR"]
+          if not jar.is_file():
+              raise SystemExit(f"Expected JAR missing: {jar}")
+          print(json.dumps(validate_jar(jar, profile), indent=2))
+          PY
