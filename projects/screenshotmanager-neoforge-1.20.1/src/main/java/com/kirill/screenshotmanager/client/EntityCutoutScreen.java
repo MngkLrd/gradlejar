@@ -59,7 +59,7 @@ final class EntityCutoutScreen extends StudioBaseScreen {
         g.flush();RenderSystem.depthMask(true);RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT,Minecraft.ON_OSX);
         g.fill(0,0,width,height,color);g.flush();
         RenderSystem.depthMask(true);RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT,Minecraft.ON_OSX);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g,2,2,width-2,height-2,size,0f,width/2f-15,height/2f,subject);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(g,width/2,height/2,size,0f,width/2f-15,subject);
         g.flush();
         try(NativeImage image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){
             int nw=image.getWidth(),nh=image.getHeight();double k=Math.min(1.0,1024.0/Math.max(nw,nh));

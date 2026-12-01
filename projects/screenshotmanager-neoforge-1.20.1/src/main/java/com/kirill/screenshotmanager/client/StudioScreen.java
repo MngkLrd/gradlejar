@@ -755,11 +755,11 @@ public final class StudioScreen extends StudioBaseScreen {
         if(dragging&&button==0){bx=px(x);by=py(y);dragging=false;setDragging(false);commitMark();return true;}
         return super.mouseReleased(x,y,button);
     }
-    @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
+    @Override public boolean mouseScrolled(double x,double y,double vertical){
         if(x<toolW&&y>=47){toolScroll=Math.max(0,toolScroll-(int)Math.signum(vertical));return true;}
         if(x>=sideX&&y>=65){if(panel==1)layerScroll=Math.max(0,layerScroll-(int)Math.signum(vertical));else if(panel==2)adjustScroll=Math.max(0,adjustScroll-(int)Math.signum(vertical));return true;}
         if(compareMode)return true;
-        if(!canvas(x,y)||rendered==null)return super.mouseScrolled(x,y,horizontal,vertical);
+        if(!canvas(x,y)||rendered==null)return super.mouseScrolled(x,y,vertical);
         double fx=(x-ix)/scale,fy=(y-iy)/scale;
         zoom=Math.max(.2,Math.min(12,zoom*Math.pow(1.18,vertical)));
         imageBounds();panX+=x-(ix+fx*scale);panY+=y-(iy+fy*scale);imageBounds();return true;

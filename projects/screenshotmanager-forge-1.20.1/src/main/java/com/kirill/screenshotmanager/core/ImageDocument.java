@@ -51,7 +51,7 @@ public final class ImageDocument {
     private boolean commit(List<Operation> next){
         revisions.subList(cursor+1,revisions.size()).clear();
         revisions.add(List.copyOf(next));cursor++;
-        if(revisions.size()>101){revisions.removeFirst();cursor--;}
+        if(revisions.size()>101){revisions.remove(0);cursor--;}
         return true;
     }
     public boolean duplicate(int i){
