@@ -1,0 +1,27 @@
+{
+  "slug": "screenshotmanager",
+  "version": "0.10.0",
+  "minecraft": "26.3",
+  "loader": "neoforge",
+  "java": "25",
+  "gradle": "9.2.1",
+  "jar_glob": "screenshotmanager-neoforge-mc26.3-0.10.0.jar",
+  "qa": {
+    "mode": "client",
+    "loader_version": "26.3.0.101",
+    "release_targets": [
+      "forge-mc1.20.1",
+      "neoforge-mc1.20.1",
+      "fabric-mc1.20.1",
+      "neoforge-mc1.21.1",
+      "fabric-mc1.21.1",
+      "fabric-mc1.21.4",
+      "neoforge-mc26.1.2",
+      "fabric-mc26.1.2",
+      "neoforge-mc26.2",
+      "fabric-mc26.2",
+      "neoforge-mc26.3",
+      "fabric-mc26.3"
+    ]
+  }
+}

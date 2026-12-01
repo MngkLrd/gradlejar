@@ -1,0 +1,28 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+version=mod_version
+group=mod_group_id
+base { archivesName='screenshotmanager-neoforge-mc26.3' }
+java.toolchain.languageVersion=JavaLanguageVersion.of(25)
+repositories { mavenCentral() }
+dependencies { testRuntimeOnly 'com.google.code.gson:gson:2.10.1' }
+neoForge {
+    version=project.neo_version
+    runs { client { client() } }
+    mods { screenshotmanager { sourceSet(sourceSets.main) } }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.release=25 }
+processResources {
+    inputs.properties([minecraft_version:minecraft_version,minecraft_version_range:minecraft_version_range,neo_version:neo_version,neo_version_range:neo_version_range,loader_version_range:loader_version_range,mod_id:mod_id,mod_name:mod_name,mod_license:mod_license,mod_version:mod_version,mod_authors:mod_authors,mod_description:mod_description])
+    filesMatching(['META-INF/neoforge.mods.toml','pack.mcmeta']) { expand minecraft_version:minecraft_version,minecraft_version_range:minecraft_version_range,neo_version:neo_version,neo_version_range:neo_version_range,loader_version_range:loader_version_range,mod_id:mod_id,mod_name:mod_name,mod_license:mod_license,mod_version:mod_version,mod_authors:mod_authors,mod_description:mod_description }
+}
+tasks.register('coreSmoke', JavaExec) {
+    dependsOn testClasses
+    classpath=sourceSets.test.runtimeClasspath
+    mainClass='com.kirill.screenshotmanager.core.CoreSmoke'
+    systemProperty 'java.awt.headless','true'
+}
+tasks.named('check') { dependsOn 'coreSmoke' }
+tasks.named('test', Test) { failOnNoDiscoveredTests=false }
