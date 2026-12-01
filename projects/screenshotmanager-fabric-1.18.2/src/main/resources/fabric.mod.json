@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "screenshotmanager",
+  "version": "0.10.0",
+  "name": "Screenshot Manager",
+  "description": "In-game screenshot editor, photo mode, color grading and capture studio.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.kirill.screenshotmanager.ScreenshotManagerFabricClient"
+    ]
+  },
+  "mixins": [
+    "screenshotmanager.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.17.3",
+    "minecraft": "1.18.2",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
