@@ -272,6 +272,28 @@ class ArtifactDependencyTests(unittest.TestCase):
         self.assertIsNone(redirected.get_header("Authorization"))
 
 
+class LegacyForgeServerTests(unittest.TestCase):
+    def test_pre_117_forge_launch_uses_installed_server_jar_not_installer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"installer.jar").write_bytes(b"installer")
+            (root/"forge-1.12.2-14.23.5.2864-universal.jar").write_bytes(b"universal")
+            (root/"forge-1.12.2-14.23.5.2864.jar").write_bytes(b"server")
+            command=qa_server.legacy_forge_command(root,"1.12.2","14.23.5.2864")
+            self.assertEqual(command,[
+                "java","-Xmx2G","-jar","forge-1.12.2-14.23.5.2864.jar","nogui"
+            ])
+
+    def test_pre_117_forge_universal_fallback_and_missing_jar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"forge-1.16.5-36.2.42-universal.jar").write_bytes(b"universal")
+            self.assertEqual(
+                qa_server.legacy_forge_command(root,"1.16.5","36.2.42"),
+                ["java","-Xmx2G","-jar","forge-1.16.5-36.2.42-universal.jar","nogui"]
+            )
+            self.assertIsNone(qa_server.legacy_forge_command(root,"1.12.2","14.23.5.2864"))
+
 class ScenarioTests(unittest.TestCase):
     def test_no_vacuous_pass(self):
         with self.assertRaisesRegex(ValueError,"positive gameplay"):
