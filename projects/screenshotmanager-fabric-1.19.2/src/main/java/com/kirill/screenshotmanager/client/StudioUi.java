@@ -1,5 +1,4 @@
 package com.kirill.screenshotmanager.client;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 
 final class StudioUi {

@@ -1,10 +1,17 @@
 package com.kirill.screenshotmanager.client;
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Studio draws its own opaque background; never run vanilla menu blur over its canvas. */
+/** Compatibility bridge for pre-1.19.3 PoseStack-based screens. */
 abstract class StudioBaseScreen extends Screen {
     protected StudioBaseScreen(Component title){super(title);}
-    @Override public final void renderBackground(GuiGraphics g){}
+    public void render(GuiGraphics g,int mouseX,int mouseY,float partialTick){}
+    @Override public final void render(PoseStack pose,int mouseX,int mouseY,float partialTick){
+        render(new GuiGraphics(pose),mouseX,mouseY,partialTick);
+    }
+    @Override public final void renderBackground(PoseStack pose){}
 }

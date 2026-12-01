@@ -1,6 +1,5 @@
 package com.kirill.screenshotmanager.client;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.platform.NativeImage;
