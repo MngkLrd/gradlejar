@@ -1,0 +1,15 @@
+{
+  "itemGroup.freshstart": "Fresh Start",
+  "item.freshstart.resolution_book": "Resolution Journal",
+  "item.freshstart.wish_star": "Star of Hope",
+  "resolution.freshstart.explorer": "Explore 5 different biomes",
+  "resolution.freshstart.miner": "Mine 24 ore blocks",
+  "resolution.freshstart.builder": "Place 64 blocks",
+  "resolution.freshstart.guardian": "Defeat 15 hostile mobs",
+  "message.freshstart.started": "Your New Year's resolution: %s. Complete it to earn a Star of Hope!",
+  "message.freshstart.progress": "%s: %s / %s",
+  "message.freshstart.completed": "Resolution complete: %s! You earned a Star of Hope.",
+  "message.freshstart.abandoned": "Your active resolution has been abandoned.",
+  "message.freshstart.no_active": "You have no active resolution. Use the Resolution Journal to begin one.",
+  "message.freshstart.star_used": "The Star of Hope grants you a moment of good fortune."
+}
