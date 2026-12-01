@@ -7,7 +7,9 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.awt.image.BufferedImage;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.lwjgl.opengl.GL11;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
@@ -28,6 +30,8 @@ public final class AdvancedCapture{
     public static boolean panoramaActive(){return mode==1;}
     static void resetRoll(){roll=0;}
     static void cycleRoll(boolean reverse){roll+=reverse?-5:5;if(roll>45)roll=-45;if(roll<-45)roll=45;StudioClient.notice("Camera roll "+roll+" degrees");}
+    static void angles(ViewportEvent.ComputeCameraAngles e){if(mode==1)e.setRoll(0);else if(roll!=0)e.setRoll(e.getRoll()+roll);}
+    static void fov(ViewportEvent.ComputeFov e){if(mode==1)e.setFOV(90);}
     static void toggleGhost(ShotFiles.Shot shot){
         long token=++ghostEpoch;
         if(ghost!=null){ghost.close();ghost=null;StudioClient.notice("Ghost shot off");return;}
@@ -50,7 +54,7 @@ public final class AdvancedCapture{
     }
     static void begin(Minecraft mc,boolean panorama){
         if(active()||mc.level==null||mc.player==null||Minecraft26Compat.screenOpen(mc))return;
-        if(!panorama&&FabricLoader.getInstance().isModLoaded("iris")){StudioClient.notice("2x capture unavailable while Iris is installed");return;}
+        if(!panorama&&ModList.get().isLoaded("iris")){StudioClient.notice("2x capture unavailable while Iris is installed");return;}
         var cam=Minecraft26Compat.mainCamera(mc);if(!cam.isInitialized())return;
         if(panorama&&mc.getWindow().getWidth()<mc.getWindow().getHeight()){StudioClient.notice("Panorama requires a landscape viewport");return;}
         var v=cam.position();origin=new Pose(v.x,v.y,v.z,cam.yRot(),cam.xRot());
@@ -59,7 +63,7 @@ public final class AdvancedCapture{
         mode=panorama?1:2;face=settle=0;faces.clear();started=System.nanoTime();
     }
     public static Pose panoramaPose(){return mode==1&&origin!=null?new Pose(origin.x(),origin.y(),origin.z(),Panorama.YAW[face],Panorama.PITCH[face]):null;}
-    public static void beforeFrame(){
+    public static void beforeFrame(RenderFrameEvent.Pre event){
         if(mode!=2||resized)return;Minecraft mc=Minecraft.getInstance();var target=mc.getMainRenderTarget();
         oldW=target.width;oldH=target.height;int max=GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE);
         if(oldW*2>max||oldH*2>max||(long)oldW*oldH*4>16_000_000L){finish(mc);StudioClient.notice("2x capture exceeds 16 MP / GPU limit");return;}

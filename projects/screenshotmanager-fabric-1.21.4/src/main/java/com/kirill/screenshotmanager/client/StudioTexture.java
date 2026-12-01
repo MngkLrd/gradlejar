@@ -25,10 +25,10 @@ final class StudioTexture implements AutoCloseable {
                 for(int x=0;x<width;x++)n.setPixel(x,y,row[x]);
             }
             id=ResourceLocation.fromNamespaceAndPath("screenshotmanager","dynamic/studio_"+ID.incrementAndGet());
-            DynamicTexture t=new DynamicTexture(()->"Screenshot Manager preview",n);owned=true;
+            DynamicTexture t=new DynamicTexture(n);owned=true;
             Minecraft.getInstance().getTextureManager().register(id,t);
         }finally{if(!owned)n.close();}
     }
-    void draw(GuiGraphics g,int x,int y,int w,int h){if(!closed&&w>0&&h>0)g.blit(RenderType::guiTextured,id,x,y,w,h,0f,0f,width,height,width,height);}
+    void draw(GuiGraphics g,int x,int y,int w,int h){if(!closed&&w>0&&h>0)g.blit(RenderType::guiTextured,id,x,y,w,h,0,0,width,height,width,height);}
     public void close(){if(!closed){closed=true;Minecraft.getInstance().getTextureManager().release(id);}}
 }
