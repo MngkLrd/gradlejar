@@ -108,8 +108,8 @@ public final class StudioScreen extends StudioBaseScreen {
         layout();
         if(text!=null)draft=text.getValue();
         text=new EditBox(font,sideX+7,151,Math.max(20,sideW-14),18,Component.literal("Annotation text"));
-        text.setMaxLength(160);text.setHint(Component.literal("Type annotation"));text.setValue(draft);text.setResponder(v->draft=v);
-        addRenderableWidget(text);text.setFocused(false);setFocused(null);
+        text.setMaxLength(160);text.setSuggestion("Type annotation");text.setValue(draft);text.setResponder(v->draft=v);
+        addRenderableWidget(text);setFocused(null);
         hexBox=new EditBox(font,sideX+6,112,Math.max(30,sideW-12),17,Component.literal("HEX color"));
         hexBox.setMaxLength(7);hexBox.setValue(String.format("#%06X",color&0xffffff));hexBox.visible=false;addRenderableWidget(hexBox);
         if(!fontsLoaded){fontsLoaded=true;try{var names=java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();var all=new java.util.LinkedHashSet<String>(java.util.List.of(fonts));all.addAll(java.util.Arrays.asList(names));fonts=all.toArray(String[]::new);}catch(Exception ignored){}}
@@ -277,7 +277,7 @@ public final class StudioScreen extends StudioBaseScreen {
     private boolean needsText(){
         return tool==Tool.TEXT||(doc!=null&&selected>=0&&selected<doc.count()&&ImageDocument.unwrap(doc.snapshot().get(selected)) instanceof WorkspacePhoto.Text)||(doc!=null&&selected>=0&&selected<doc.count()&&ImageDocument.unwrap(doc.snapshot().get(selected)) instanceof AdvancedPhoto.Caption)||(doc!=null&&selected>=0&&selected<doc.count()&&ImageDocument.unwrap(doc.snapshot().get(selected)) instanceof ImageDocument.MarkOperation m&&m.value().tool()==Tool.TEXT);
     }
-    private void clearTextFocus(){text.setFocused(false);if(hexBox!=null)hexBox.setFocused(false);setFocused(null);}
+    private void clearTextFocus(){setFocused(null);}
     private void syncHex(){if(hexBox!=null&&!hexBox.isFocused())hexBox.setValue(String.format("#%06X",color&0xffffff));}
     private void applyHex(){try{color=WorkspacePhoto.hex(hexBox.getValue());clearTextFocus();syncHex();status="Color updated";}catch(IllegalArgumentException e){status="Enter 6 HEX digits, e.g. #FFAA00";}}
     private void slider(GuiGraphics g,String label,int x,int y,int w,int min,int max,int value,int reset,java.util.function.IntConsumer setter){
@@ -300,7 +300,7 @@ public final class StudioScreen extends StudioBaseScreen {
         action(g,optionsPage==0?"Tool settings":"Color / style",sx,y,sw,14,mx,my,false,()->{optionsPage=1-optionsPage;clearTextFocus();});y+=18;
         if(needsText()&&optionsPage==0){
             StudioUi.label(g,font,textPending?"Enter to place":"Click image to place",sx,y,sw,StudioUi.MUTED);
-            text.setX(sx);text.setY(y+12);text.setWidth(sw);y+=34;
+            text.setX(sx);text.y=y+12;text.setWidth(sw);y+=34;
         }
         if(optionsPage==0){
             slider(g,"Size "+thickness+" px",sx,y,sw,1,80,thickness,6,v->thickness=v);y+=27;
@@ -320,7 +320,7 @@ public final class StudioScreen extends StudioBaseScreen {
                 hits.add(new StudioUi.Hit(xx,yy,cell-2,15,()->color=chosen));
             }
             y+=19;
-            hexBox.setX(sx);hexBox.setY(y);hexBox.setWidth(sw-28);
+            hexBox.setX(sx);hexBox.y=y;hexBox.setWidth(sw-28);
             action(g,"Set",sx+sw-26,y,26,17,mx,my,false,this::applyHex);y+=21;
             action(g,"RGB: "+new String[]{"R","G","B"}[editColorChannel],sx,y,sw,13,mx,my,false,()->editColorChannel=(editColorChannel+1)%3);y+=16;
             int shift=(2-editColorChannel)*8;
@@ -730,9 +730,9 @@ public final class StudioScreen extends StudioBaseScreen {
         if(canvas(x,y)&&rendered!=null&&(button==2||(button==0&&tool==Tool.PAN))){panning=true;return true;}
         if((panel==1||panel==2||panel==3)&&button==0&&canvas(x,y))return true;
         if(button==0&&image(x,y)&&!busy){
-            text.setFocused(false);setFocused(null);
+            setFocused(null);
             ax=bx=px(x);ay=by=py(y);points.clear();
-            if(tool==Tool.TEXT){textPending=true;textX=ax;textY=ay;panel=0;optionsPage=0;text.visible=true;setFocused(text);text.setFocused(true);status="Type annotation, Enter to place";return true;}
+            if(tool==Tool.TEXT){textPending=true;textX=ax;textY=ay;panel=0;optionsPage=0;text.visible=true;setFocused(text);status="Type annotation, Enter to place";return true;}
             if(tool==Tool.NUMBER||tool==Tool.FOCUS||tool==Tool.FOCUS_SHADE||tool==Tool.DEPTH_FOCUS||tool==Tool.EYEDROPPER){commitMark();return true;}
             dragging=true;setDragging(true);return true;
         }
