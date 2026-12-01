@@ -72,6 +72,30 @@ class P5Tests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"older than the target runtime"):
                     read_profile("projects/runtime8-build21")
 
+    def test_neoforge_1201_legacy_namespace_and_1211_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"drafts"
+            rows=generate({
+                "id":"neoforgetest","version":"0.1.0","name":"NeoForge Test",
+                "description":"NeoForge generation fixture","mode":"client",
+                "targets":["neoforge-mc1.20.1","neoforge-mc1.21.1"]
+            },out)
+            by_target={row["target"]:row for row in rows}
+            old=out/by_target["neoforge-mc1.20.1"]["directory"]
+            self.assertTrue((old/"src/main/resources/META-INF/mods.toml").is_file())
+            self.assertFalse((old/"src/main/resources/META-INF/neoforge.mods.toml").exists())
+            old_source=next((old/"src/main/java").rglob("EntryPoint.java")).read_text()
+            self.assertIn("net.minecraftforge.fml.common.Mod",old_source)
+            old_meta=(old/"src/main/resources/META-INF/mods.toml").read_text()
+            self.assertIn('modId="forge"',old_meta)
+            new=out/by_target["neoforge-mc1.21.1"]["directory"]
+            self.assertTrue((new/"src/main/resources/META-INF/neoforge.mods.toml").is_file())
+            self.assertFalse((new/"src/main/resources/META-INF/mods.toml").exists())
+            new_source=next((new/"src/main/java").rglob("EntryPoint.java")).read_text()
+            self.assertIn("net.neoforged.fml.common.Mod",new_source)
+            new_meta=(new/"src/main/resources/META-INF/neoforge.mods.toml").read_text()
+            self.assertIn('modId="neoforge"',new_meta)
+
     def test_scenario_no_empty_assertion(self):
         with self.assertRaisesRegex(ValueError,"No gameplay"):
             gen_scenario({"name":"test","operations":[{"type":"wait","seconds":1}]})
