@@ -50,7 +50,7 @@ public final class StudioClient {
     }
     private static KeyMapping key(String name,int code,KeyMapping.Category category){return new KeyMapping("key.screenshotmanager."+name,InputConstants.Type.KEYBOARD,code,category);}
     private static KeyMapping register(String name,int code,KeyMapping.Category category){
-        return KeyBindingHelper.registerKeyMapping(key(name,code,category));
+        return KeyMappingHelper.registerKeyMapping(key(name,code,category));
     }
     private static void keys(){
         KeyMapping.Category category=KeyMapping.Category.register(Identifier.fromNamespaceAndPath("screenshotmanager","main"));

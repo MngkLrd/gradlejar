@@ -2,7 +2,7 @@ package com.kirill.screenshotmanager.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.awt.image.BufferedImage;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** Render-thread only; never stores a full-size source image on the GPU. */
 final class StudioTexture implements AutoCloseable {
     private static final AtomicInteger ID=new AtomicInteger();
-    final Identifier id;
+    final ResourceLocation id;
     final int width,height;
     private boolean closed;
     StudioTexture(BufferedImage img){
