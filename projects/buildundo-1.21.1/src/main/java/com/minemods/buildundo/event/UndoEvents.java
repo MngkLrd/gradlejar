@@ -13,6 +13,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
@@ -25,7 +26,7 @@ public final class UndoEvents {
     private UndoEvents() {
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
         if (event.isCanceled() || event instanceof BlockEvent.EntityMultiPlaceEvent) {
             return;
@@ -77,13 +78,17 @@ public final class UndoEvents {
     }
 
     private static ItemStack findUsedBlockItem(ServerPlayer player, BlockState placedState) {
+        ItemStack match = ItemStack.EMPTY;
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
             if (!stack.isEmpty() && stack.getItem() instanceof BlockItem blockItem
                     && blockItem.getBlock() == placedState.getBlock()) {
-                return stack.copy();
+                if (!match.isEmpty() && !ItemStack.isSameItemSameComponents(match, stack)) {
+                    return ItemStack.EMPTY;
+                }
+                match = stack.copy();
             }
         }
-        return ItemStack.EMPTY;
+        return match;
     }
 }
