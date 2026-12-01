@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+[[mods]]
+modId="screenshotmanager"
+version="0.10.0"
+displayName="Screenshot Manager"
+authors="Kirill"
+description='''In-game screenshot studio with capture, image editing, color grading, film effects and sharing.'''
+[[dependencies.screenshotmanager]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.0,)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.screenshotmanager]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="CLIENT"
+[[mixins]]
+config="screenshotmanager.mixins.json"
