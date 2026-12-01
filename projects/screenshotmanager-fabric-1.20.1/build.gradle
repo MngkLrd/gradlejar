@@ -1,0 +1,28 @@
+plugins {
+    id 'fabric-loom' version '1.11.8'
+}
+group='com.kirill.screenshotmanager'
+version='0.10.0'
+base.archivesName='screenshotmanager-fabric-mc1.20.1'
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:1.20.1"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:0.17.3"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.92.12+1.20.1"
+}
+loom { mods { screenshotmanager { sourceSet sourceSets.main } } }
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.release=17 }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+tasks.register('coreSmoke', JavaExec) {
+    dependsOn testClasses
+    classpath=sourceSets.test.runtimeClasspath
+    mainClass='com.kirill.screenshotmanager.core.CoreSmoke'
+    systemProperty 'java.awt.headless','true'
+}
+tasks.named('check') { dependsOn 'coreSmoke' }
+tasks.named('test', Test) { failOnNoDiscoveredTests=false }

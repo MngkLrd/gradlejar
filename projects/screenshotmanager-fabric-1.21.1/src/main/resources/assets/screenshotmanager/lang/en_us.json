@@ -1,0 +1,23 @@
+{
+  "key.categories.screenshotmanager": "Screenshot Manager",
+  "key.screenshotmanager.edit": "Open latest screenshot",
+  "key.screenshotmanager.gallery": "Open Screenshot Library",
+  "key.screenshotmanager.copy": "Copy latest screenshot",
+  "key.screenshotmanager.capture": "Capture and copy",
+  "key.screenshotmanager.photo": "Toggle Photo Mode",
+  "key.screenshotmanager.clean": "Capture without HUD",
+  "key.screenshotmanager.zoom_in": "Photo Mode zoom in",
+  "key.screenshotmanager.zoom_out": "Photo Mode zoom out",
+  "key.screenshotmanager.record": "Start / stop GIF recording",
+  "key.screenshotmanager.burst": "Burst capture (5 screenshots)",
+  "key.screenshotmanager.keyframe": "Flyby: set start camera",
+  "key.screenshotmanager.director_play": "Flyby: automatic camera approach (Shift: GIF)",
+  "key.screenshotmanager.director_clear": "Flyby: clear start",
+  "key.screenshotmanager.depth_capture": "Capture screenshot with depth (experimental)",
+  "key.screenshotmanager.cutout": "Capture isolated living entity (experimental)",
+  "key.screenshotmanager.ghost": "Ghost shot: toggle latest screenshot overlay",
+  "key.screenshotmanager.roll": "Photo mode: change roll (Shift: reverse)",
+  "key.screenshotmanager.panorama": "Capture 360 panorama (assign a key)",
+  "key.screenshotmanager.super_resolution": "Experimental 2x render capture",
+  "key.screenshotmanager.photo_preset": "Photo mode: next camera preset (Shift: previous)"
+}
