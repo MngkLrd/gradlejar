@@ -83,3 +83,5 @@ tasks.register('coreSmoke', JavaExec) {
 }
 tasks.named('check') { dependsOn 'coreSmoke' }
 tasks.named('test', Test) { failOnNoDiscoveredTests = false }
+
+tasks.named('test', Test) { failOnNoDiscoveredTests = false }
