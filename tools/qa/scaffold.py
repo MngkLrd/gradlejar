@@ -103,6 +103,7 @@ dependencies {{
 tasks.withType(JavaCompile).configureEach {{
     options.encoding = 'UTF-8'
 }}
+"""
 
 
 def forge_legacy_build(slug, archive, package, version, mc, cfg, loader_version, runtime_java, build_java):
