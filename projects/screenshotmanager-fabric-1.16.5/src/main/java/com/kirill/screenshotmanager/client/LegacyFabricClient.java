@@ -30,14 +30,14 @@ public final class LegacyFabricClient implements ClientModInitializer {
         boolean open = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_O) == GLFW.GLFW_PRESS;
         if (open && !wasOpen && client.currentScreen == null) {
             File latest = LegacyImageOps.latest(directory);
-            if (latest != null) client.setScreen(new LegacyPreviewScreen(latest));
+            if (latest != null) client.openScreen(new LegacyPreviewScreen(latest));
         }
         wasOpen = open;
 
         if (captureDelay > 0 && --captureDelay == 0 && client.currentScreen == null) {
             File latest = LegacyImageOps.latest(directory);
             if (latest != null && (previous == null || !latest.equals(previous))) {
-                client.setScreen(new LegacyPreviewScreen(latest));
+                client.openScreen(new LegacyPreviewScreen(latest));
             }
         }
     }
