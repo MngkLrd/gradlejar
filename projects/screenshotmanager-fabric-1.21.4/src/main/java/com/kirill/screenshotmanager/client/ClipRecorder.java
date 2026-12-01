@@ -26,7 +26,7 @@ final class ClipRecorder {
             BufferedImage image=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);int[] row=new int[w];
             for(int y=0;y<h;y++){
                 for(int x=0;x<w;x++){
-                    int c=nativeImage.getPixelRGBA(Math.min(nw-1,x*nw/w),Math.min(nh-1,y*nh/h));
+                    int c=nativeImage.getPixel(Math.min(nw-1,x*nw/w),Math.min(nh-1,y*nh/h));
                     row[x]=0xff000000|(c&0xff00)|((c&255)<<16)|((c>>>16)&255);
                 }
                 image.setRGB(0,y,w,1,row,0,w);

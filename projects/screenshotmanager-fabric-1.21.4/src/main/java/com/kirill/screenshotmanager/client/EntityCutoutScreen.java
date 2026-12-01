@@ -56,9 +56,9 @@ final class EntityCutoutScreen extends StudioBaseScreen {
         g.drawCenteredString(font,"Escape to return",width/2,height/2+18,StudioUi.MUTED);
     }
     private BufferedImage pass(GuiGraphics g,Minecraft mc,int color,int size){
-        g.flush();RenderSystem.depthMask(true);RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT,Minecraft.ON_OSX);
+        g.flush();RenderSystem.depthMask(true);RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT);
         g.fill(0,0,width,height,color);g.flush();
-        RenderSystem.depthMask(true);RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT,Minecraft.ON_OSX);
+        RenderSystem.depthMask(true);RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT);
         InventoryScreen.renderEntityInInventoryFollowsMouse(g,2,2,width-2,height-2,size,0f,width/2f-15,height/2f,subject);
         g.flush();
         try(NativeImage image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){
@@ -68,7 +68,7 @@ final class EntityCutoutScreen extends StudioBaseScreen {
             int[] row=new int[w];
             for(int y=0;y<h;y++){
                 for(int x=0;x<w;x++){
-                    int c=image.getPixelRGBA(Math.min(nw-1,x*nw/w),Math.min(nh-1,y*nh/h));
+                    int c=image.getPixel(Math.min(nw-1,x*nw/w),Math.min(nh-1,y*nh/h));
                     row[x]=0xff000000|(c&0xff00)|((c&255)<<16)|((c>>>16)&255);
                 }out.setRGB(0,y,w,1,row,0,w);
             }return out;
