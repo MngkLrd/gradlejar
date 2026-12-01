@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#worldlogic_fauna:lynx_habitat",
+  "spawners": [
+    {
+      "type": "worldlogic_fauna:lynx",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

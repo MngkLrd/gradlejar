@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic:cold_steppe",
+    "worldlogic:shortgrass_steppe",
+    "worldlogic:temperate_steppe",
+    "minecraft:plains",
+    "minecraft:savanna",
+    "minecraft:windswept_savanna",
+    "minecraft:meadow"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#worldlogic_fauna:european_bison_habitat",
+  "spawners": [
+    {
+      "type": "worldlogic_fauna:european_bison",
+      "weight": 10,
+      "minCount": 2,
+      "maxCount": 4
+    }
+  ]
+}

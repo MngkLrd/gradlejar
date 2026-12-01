@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic:alpine_meadow",
+    "worldlogic:alpine_tundra",
+    "worldlogic:montane_conifer_forest",
+    "minecraft:snowy_slopes",
+    "minecraft:frozen_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:grove"
+  ]
+}

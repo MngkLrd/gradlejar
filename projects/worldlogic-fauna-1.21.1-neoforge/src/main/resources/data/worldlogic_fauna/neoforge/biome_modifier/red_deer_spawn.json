@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#worldlogic_fauna:red_deer_habitat",
+  "spawners": [
+    {
+      "type": "worldlogic_fauna:red_deer",
+      "weight": 18,
+      "minCount": 2,
+      "maxCount": 4
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic:humid_taiga",
+    "worldlogic:dark_conifer_taiga",
+    "worldlogic:continental_taiga",
+    "worldlogic:boreal_peatland",
+    "worldlogic:forest_tundra",
+    "minecraft:taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:swamp"
+  ]
+}

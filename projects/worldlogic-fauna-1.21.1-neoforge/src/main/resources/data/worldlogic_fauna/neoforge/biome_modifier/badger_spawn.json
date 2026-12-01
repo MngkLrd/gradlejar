@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#worldlogic_fauna:badger_habitat",
+  "spawners": [
+    {
+      "type": "worldlogic_fauna:badger",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 2
+    }
+  ]
+}

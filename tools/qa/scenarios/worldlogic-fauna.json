@@ -1,0 +1,495 @@
+{
+  "schema": 1,
+  "name": "Fauna draft entity, Core lifecycle and behavior registration fixture",
+  "steps": [
+    {
+      "command": "forceload add 0 0",
+      "expect": "force loaded"
+    },
+    {
+      "wait": 3
+    },
+    {
+      "name": "Summon red_deer",
+      "command": "summon worldlogic_fauna:red_deer 1 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify red_deer exists",
+      "command": "execute positioned 1 100 1 if entity @e[type=worldlogic_fauna:red_deer,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon brown_bear",
+      "command": "summon worldlogic_fauna:brown_bear 4 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify brown_bear exists",
+      "command": "execute positioned 4 100 1 if entity @e[type=worldlogic_fauna:brown_bear,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon wild_boar",
+      "command": "summon worldlogic_fauna:wild_boar 7 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify wild_boar exists",
+      "command": "execute positioned 7 100 1 if entity @e[type=worldlogic_fauna:wild_boar,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon lynx",
+      "command": "summon worldlogic_fauna:lynx 10 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify lynx exists",
+      "command": "execute positioned 10 100 1 if entity @e[type=worldlogic_fauna:lynx,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon red_squirrel",
+      "command": "summon worldlogic_fauna:red_squirrel 13 100 1 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify red_squirrel exists",
+      "command": "execute positioned 13 100 1 if entity @e[type=worldlogic_fauna:red_squirrel,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon moose",
+      "command": "summon worldlogic_fauna:moose 1 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify moose exists",
+      "command": "execute positioned 1 100 4 if entity @e[type=worldlogic_fauna:moose,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon european_bison",
+      "command": "summon worldlogic_fauna:european_bison 4 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify european_bison exists",
+      "command": "execute positioned 4 100 4 if entity @e[type=worldlogic_fauna:european_bison,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon african_wild_dog",
+      "command": "summon worldlogic_fauna:african_wild_dog 7 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify african_wild_dog exists",
+      "command": "execute positioned 7 100 4 if entity @e[type=worldlogic_fauna:african_wild_dog,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon reindeer",
+      "command": "summon worldlogic_fauna:reindeer 10 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify reindeer exists",
+      "command": "execute positioned 10 100 4 if entity @e[type=worldlogic_fauna:reindeer,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon saiga",
+      "command": "summon worldlogic_fauna:saiga 13 100 4 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify saiga exists",
+      "command": "execute positioned 13 100 4 if entity @e[type=worldlogic_fauna:saiga,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon snow_leopard",
+      "command": "summon worldlogic_fauna:snow_leopard 1 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify snow_leopard exists",
+      "command": "execute positioned 1 100 7 if entity @e[type=worldlogic_fauna:snow_leopard,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon badger",
+      "command": "summon worldlogic_fauna:badger 4 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify badger exists",
+      "command": "execute positioned 4 100 7 if entity @e[type=worldlogic_fauna:badger,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon wolverine",
+      "command": "summon worldlogic_fauna:wolverine 7 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify wolverine exists",
+      "command": "execute positioned 7 100 7 if entity @e[type=worldlogic_fauna:wolverine,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon musk_ox",
+      "command": "summon worldlogic_fauna:musk_ox 10 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify musk_ox exists",
+      "command": "execute positioned 10 100 7 if entity @e[type=worldlogic_fauna:musk_ox,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon lemming",
+      "command": "summon worldlogic_fauna:lemming 13 100 7 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify lemming exists",
+      "command": "execute positioned 13 100 7 if entity @e[type=worldlogic_fauna:lemming,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon wildebeest",
+      "command": "summon worldlogic_fauna:wildebeest 1 100 10 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify wildebeest exists",
+      "command": "execute positioned 1 100 10 if entity @e[type=worldlogic_fauna:wildebeest,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Summon spotted_hyena",
+      "command": "summon worldlogic_fauna:spotted_hyena 4 100 10 {NoAI:1b,NoGravity:1b,Tags:[\"fauna_qa_fixture\"]}",
+      "expect": "Summoned",
+      "assertion": true
+    },
+    {
+      "name": "Verify spotted_hyena exists",
+      "command": "execute positioned 4 100 10 if entity @e[type=worldlogic_fauna:spotted_hyena,tag=fauna_qa_fixture,distance=..1]",
+      "expect": "Test passed",
+      "assertion": true
+    },
+    {
+      "name": "Core registered profiles and lifecycle adapters",
+      "command": "worldlogic_fauna qa integration",
+      "expect": "FAUNA_CORE_INTEGRATION_PASSED",
+      "assertion": true
+    },
+    {
+      "command": "kill @e[tag=fauna_qa_fixture]",
+      "expect": "Killed"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "entity-red_deer",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:red_deer",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon red_deer"
+        },
+        {
+          "backend": "server",
+          "name": "Verify red_deer exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-brown_bear",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:brown_bear",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon brown_bear"
+        },
+        {
+          "backend": "server",
+          "name": "Verify brown_bear exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-wild_boar",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:wild_boar",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon wild_boar"
+        },
+        {
+          "backend": "server",
+          "name": "Verify wild_boar exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-lynx",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:lynx",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon lynx"
+        },
+        {
+          "backend": "server",
+          "name": "Verify lynx exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-red_squirrel",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:red_squirrel",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon red_squirrel"
+        },
+        {
+          "backend": "server",
+          "name": "Verify red_squirrel exists"
+        }
+      ]
+    },
+    {
+      "id": "core-fauna-integration",
+      "kind": "mechanic",
+      "subject": "Core profiles, adapters, sex, behavior settings, juvenile/old/adult presentation, unknown region; explicit interaction profiles; Core clip registration and unspawned action rejection; reject self/cross-species/juvenile mating, self/passive/juvenile melee; juvenile presentation NBT restore and adult attribute restoration; Fauna's Core-mode-to-species-clip mapping; Core animations v1 rev0 clip registration, playback-token priority and unspawned action rejection; recumbent clip registration with four articulated legs and four shins, 16/12 tick fades",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Core registered profiles and lifecycle adapters"
+        }
+      ]
+    },
+    {
+      "id": "entity-moose",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:moose",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon moose"
+        },
+        {
+          "backend": "server",
+          "name": "Verify moose exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-european_bison",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:european_bison",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon european_bison"
+        },
+        {
+          "backend": "server",
+          "name": "Verify european_bison exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-african_wild_dog",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:african_wild_dog",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon african_wild_dog"
+        },
+        {
+          "backend": "server",
+          "name": "Verify african_wild_dog exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-reindeer",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:reindeer",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon reindeer"
+        },
+        {
+          "backend": "server",
+          "name": "Verify reindeer exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-saiga",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:saiga",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon saiga"
+        },
+        {
+          "backend": "server",
+          "name": "Verify saiga exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-snow_leopard",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:snow_leopard",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon snow_leopard"
+        },
+        {
+          "backend": "server",
+          "name": "Verify snow_leopard exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-badger",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:badger",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon badger"
+        },
+        {
+          "backend": "server",
+          "name": "Verify badger exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-wolverine",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:wolverine",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon wolverine"
+        },
+        {
+          "backend": "server",
+          "name": "Verify wolverine exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-musk_ox",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:musk_ox",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon musk_ox"
+        },
+        {
+          "backend": "server",
+          "name": "Verify musk_ox exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-lemming",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:lemming",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon lemming"
+        },
+        {
+          "backend": "server",
+          "name": "Verify lemming exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-wildebeest",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:wildebeest",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon wildebeest"
+        },
+        {
+          "backend": "server",
+          "name": "Verify wildebeest exists"
+        }
+      ]
+    },
+    {
+      "id": "entity-spotted_hyena",
+      "kind": "entity",
+      "subject": "worldlogic_fauna:spotted_hyena",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Summon spotted_hyena"
+        },
+        {
+          "backend": "server",
+          "name": "Verify spotted_hyena exists"
+        }
+      ]
+    }
+  ]
+}

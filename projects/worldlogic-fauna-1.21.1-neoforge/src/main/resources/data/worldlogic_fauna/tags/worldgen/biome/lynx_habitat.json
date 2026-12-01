@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic:mixed_forest",
+    "worldlogic:humid_taiga",
+    "worldlogic:light_conifer_taiga",
+    "worldlogic:dark_conifer_taiga",
+    "worldlogic:montane_conifer_forest",
+    "minecraft:taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:grove"
+  ]
+}

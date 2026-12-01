@@ -1,0 +1,73 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+group = 'dev.minemods.worldlogic.fauna'
+version = project.mod_version
+base.archivesName = 'worldlogic-fauna-neoforge-mc1.21.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods { worldlogic_fauna { sourceSet(sourceSets.main) } }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+tasks.register('speciesContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.minemods.worldlogic.fauna.api.SpeciesContractTest'
+}
+// Contract tests are executable Java main classes wired below, not JUnit-discovered tests.
+tasks.named('test') { enabled = false }
+tasks.named('check') { dependsOn 'speciesContractTest' }
+
+// Compile against an actual compatible Core candidate JAR, not copied API stubs.
+def coreJar = providers.gradleProperty('worldlogicCoreJar').orElse(providers.environmentVariable('WORLDLOGIC_CORE_JAR'))
+dependencies {
+    if (coreJar.isPresent()) {
+        compileOnly files(coreJar.get())
+        testCompileOnly files(coreJar.get())
+        runtimeOnly files(coreJar.get())
+    }
+}
+tasks.named('compileJava') {
+    doFirst {
+        if (!coreJar.isPresent() || !file(coreJar.get()).isFile())
+            throw new GradleException('Set -PworldlogicCoreJar=/path/to/compatible-core-1.5.8.jar (fauna_ecology v1 rev3 and animations v1 rev0 required)')
+    }
+}
+
+tasks.register('motionContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.minemods.worldlogic.fauna.animation.FaunaMotionContractTest'
+}
+tasks.named('check') { dependsOn 'motionContractTest' }
+
+tasks.register('eyeTextureTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.minemods.worldlogic.fauna.client.FaunaEyeTextureTest'
+}
+tasks.named('check') { dependsOn 'eyeTextureTest' }
+
+sourceSets {
+    clientContractTest {
+        java.srcDir 'src/clientContractTest/java'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('geometryContractTest', JavaExec) {
+    dependsOn tasks.named('clientContractTestClasses')
+    classpath = sourceSets.clientContractTest.runtimeClasspath
+    mainClass = 'dev.minemods.worldlogic.fauna.client.FaunaGeometryContractTest'
+}
+tasks.named('check') { dependsOn 'geometryContractTest' }

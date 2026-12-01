@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic_fauna:red_deer",
+    "worldlogic_fauna:red_squirrel",
+    "worldlogic_fauna:reindeer",
+    "worldlogic_fauna:saiga",
+    "worldlogic_fauna:lemming",
+    "worldlogic_fauna:wildebeest",
+    "worldlogic_fauna:musk_ox"
+  ]
+}

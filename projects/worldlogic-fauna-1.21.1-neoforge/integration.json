@@ -1,0 +1,190 @@
+{
+  "schema": 2,
+  "ecosystem": "worldlogic",
+  "module": "worldlogic_fauna",
+  "role": "addon",
+  "core_module": "worldlogic",
+  "parent_module": "worldlogic",
+  "target": {
+    "minecraft": "1.21.1",
+    "loader": "neoforge"
+  },
+  "provides": [
+    {
+      "id": "worldlogic_fauna:species_content",
+      "version": 1,
+      "revision": 7,
+      "domains": [
+        "species_content"
+      ],
+      "entrypoints": [
+        "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
+        "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets",
+        "dev.minemods.worldlogic.fauna.api.FaunaContent",
+        "dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets",
+        "dev.minemods.worldlogic.fauna.api.FaunaInteractionPresets"
+      ],
+      "documentation": "projects/worldlogic-fauna-1.21.1-neoforge/API.md",
+      "source_paths": [
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaContent.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaBehaviorPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaInteractionPresets.java"
+      ],
+      "operations": [
+        {
+          "id": "find",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
+          "semantics": "Return immutable species profile or empty."
+        },
+        {
+          "id": "all",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaSpecies",
+          "semantics": "Return immutable catalog."
+        },
+        {
+          "id": "ecology_preset",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaEcologyPresets",
+          "semantics": "Return immutable species habitat and life-cycle tolerances; no runtime ecology evaluation."
+        },
+        {
+          "id": "behavior_preset",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaBehaviorPresets",
+          "semantics": "Return immutable species activity, foraging, fear and territory/perception settings."
+        },
+        {
+          "id": "interaction_preset",
+          "kind": "query",
+          "entrypoint": "dev.minemods.worldlogic.fauna.api.FaunaInteractionPresets",
+          "semantics": "Return explicit pack, offspring defense and ritual rivalry declarations."
+        }
+      ]
+    }
+  ],
+  "consumes": [
+    {
+      "id": "worldlogic:fauna_ecology",
+      "version": 1,
+      "min_revision": 3,
+      "required": true,
+      "operations": [
+        "register_species",
+        "register_lifecycle",
+        "snapshot",
+        "habitat",
+        "population",
+        "register_behavior",
+        "behavior",
+        "individual",
+        "register_interactions",
+        "interactions"
+      ],
+      "notes": "Verified Core 1.5.8 build from workflow run 46257772120 exposes fauna_ecology v1 rev3; Fauna 0.1.2 compiled and passed dedicated-server QA-4 in run 46376229228.",
+      "fallback": "Required revision 3; fail clearly instead of duplicate AI.",
+      "status": "implemented"
+    },
+    {
+      "id": "worldlogic:capability_discovery",
+      "version": 1,
+      "min_revision": 0,
+      "required": true,
+      "status": "implemented",
+      "fallback": "Required typed discovery; no duplicate registry."
+    },
+    {
+      "id": "worldlogic:animations",
+      "version": 1,
+      "min_revision": 0,
+      "required": true,
+      "operations": [
+        "register_clip",
+        "play",
+        "stop",
+        "playback",
+        "register_rig"
+      ],
+      "status": "implemented",
+      "fallback": "Core v1 rev0 playback remains mandatory; Fauna maps authoritative Core behavior snapshots to clips without duplicating playback, timing, blending or sync.",
+      "notes": "Published Core 1.5.8 animation capability v1 rev0 only. Fauna registers clips with registerClip and requests them through play/stop/playback. Small addon-side mode-to-clip mapping; Core remains the only animation runtime."
+    }
+  ],
+  "features": [
+    {
+      "id": "species_content",
+      "source_paths": [
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaSpecies.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/FaunaMod.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/entity/WildSpeciesEntity.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaEcologyPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/CoreFaunaBridge.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/integration/FaunaIntegrationChecks.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaBehaviorPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/client/FaunaModel.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/api/FaunaInteractionPresets.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/animation/FaunaMotionClips.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/animation/FaunaAnimationBridge.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/client/FaunaClient.java",
+        "projects/worldlogic-fauna-1.21.1-neoforge/src/main/java/dev/minemods/worldlogic/fauna/animation/FaunaRoutineClips.java"
+      ],
+      "provides": [
+        "worldlogic_fauna:species_content"
+      ],
+      "consumes": [
+        "worldlogic:fauna_ecology",
+        "worldlogic:capability_discovery",
+        "worldlogic:animations"
+      ],
+      "integration_review": "Core v1 rev3 owns ecology, social/sex state, perception, fear, behavior modes, lifecycle and interactions. Fauna registers all 17 species profiles and lifecycle adapters; no duplicate ecology, pack-hunting, parental or rivalry simulation. Animations use only the existing Core 1.5.8 API v1 rev0: register 67 species-specific idle/rest/eligible forage/guard/rival clips plus 12 accepted-hit clips. FaunaRoutineController maps authoritative Core BehaviorSnapshot.mode to a species clip and uses Core play/stop/playback; it has no animation clock or playback engine. Core owns playback, priorities, blend and network sync. Recumbent REST has 17 per-species root/leg/shin poses with static offsets calibrated against baked model cuboids; native gait is attenuated from Core playback. No Core source/API change, separate sleep mechanic, hitbox change or damage timing change. Fauna 0.1.2 compiled and passed dedicated-server QA-4 with the verified Core artifact in run 46376229228. Vanilla habitat/tag parity, eye texture, baked geometry and motion contracts passed. Real client visual QA remains pending."
+    }
+  ],
+  "tests": [
+    {
+      "id": "fauna.species.contract",
+      "capabilities": [
+        "worldlogic_fauna:species_content"
+      ],
+      "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/test/java/dev/minemods/worldlogic/fauna/api/SpeciesContractTest.java",
+      "status": "implemented"
+    },
+    {
+      "id": "fauna.core.integration",
+      "capabilities": [
+        "worldlogic:fauna_ecology",
+        "worldlogic_fauna:species_content"
+      ],
+      "ref": "tools/qa/scenarios/worldlogic-fauna.json",
+      "status": "implemented"
+    },
+    {
+      "id": "fauna.animation.clips",
+      "capabilities": [
+        "worldlogic:animations"
+      ],
+      "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/test/java/dev/minemods/worldlogic/fauna/animation/FaunaMotionContractTest.java",
+      "status": "implemented"
+    },
+    {
+      "id": "fauna.eye.texture",
+      "capabilities": [
+        "worldlogic_fauna:species_content"
+      ],
+      "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/test/java/dev/minemods/worldlogic/fauna/client/FaunaEyeTextureTest.java",
+      "status": "implemented"
+    },
+    {
+      "id": "fauna.model.geometry",
+      "capabilities": [
+        "worldlogic_fauna:species_content",
+        "worldlogic:animations"
+      ],
+      "ref": "projects/worldlogic-fauna-1.21.1-neoforge/src/clientContractTest/java/dev/minemods/worldlogic/fauna/client/FaunaGeometryContractTest.java",
+      "status": "implemented"
+    }
+  ]
+}

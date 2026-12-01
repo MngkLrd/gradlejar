@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#worldlogic_fauna:lemming_habitat",
+  "spawners": [
+    {
+      "type": "worldlogic_fauna:lemming",
+      "weight": 14,
+      "minCount": 2,
+      "maxCount": 4
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "worldlogic:dry_savanna",
+    "worldlogic:humid_savanna",
+    "worldlogic:subtropical_grassland",
+    "worldlogic:thorn_scrub",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna"
+  ]
+}
