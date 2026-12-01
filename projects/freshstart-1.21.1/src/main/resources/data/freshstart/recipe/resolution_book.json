@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "GBG",
+    " P "
+  ],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "G": { "item": "minecraft:gold_nugget" },
+    "B": { "item": "minecraft:book" }
+  },
+  "result": {
+    "id": "freshstart:resolution_book",
+    "count": 1
+  }
+}

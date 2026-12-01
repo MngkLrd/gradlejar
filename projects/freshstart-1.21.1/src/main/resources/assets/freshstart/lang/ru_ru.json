@@ -1,0 +1,15 @@
+{
+  "itemGroup.freshstart": "Fresh Start",
+  "item.freshstart.resolution_book": "Журнал новогодних обещаний",
+  "item.freshstart.wish_star": "Звезда надежды",
+  "resolution.freshstart.explorer": "Посетить 5 разных биомов",
+  "resolution.freshstart.miner": "Добыть 24 блока руды",
+  "resolution.freshstart.builder": "Поставить 64 блока",
+  "resolution.freshstart.guardian": "Победить 15 враждебных мобов",
+  "message.freshstart.started": "Твоё новогоднее обещание: %s. Выполни его, чтобы получить Звезду надежды!",
+  "message.freshstart.progress": "%s: %s / %s",
+  "message.freshstart.completed": "Обещание выполнено: %s! Ты получил Звезду надежды.",
+  "message.freshstart.abandoned": "Текущее обещание отменено.",
+  "message.freshstart.no_active": "У тебя нет активного обещания. Используй Журнал новогодних обещаний, чтобы начать.",
+  "message.freshstart.star_used": "Звезда надежды дарит тебе немного удачи."
+}
