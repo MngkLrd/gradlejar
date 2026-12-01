@@ -31,9 +31,9 @@
       "loaders": {
         "forge": {
           "version": "14.23.5.2864",
-          "gradle": "4.10.3",
-          "forge_gradle": "2.3-SNAPSHOT",
-          "mappings": "snapshot_20171003"
+          "gradle": "5.6.4",
+          "forge_gradle": "3.+",
+          "mappings": "20171003-1.12"
         }
       }
     },
