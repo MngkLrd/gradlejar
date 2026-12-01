@@ -63,7 +63,7 @@ def forge_mods_toml(slug, name, description, version, mc, loader, loader_version
     )
 
 
-def forge_112_build(slug, archive, package, mc, loader_version, mappings):
+def forge_112_build(slug, archive, package, version, mc, loader_version, mappings):
     return f"""buildscript {{
     repositories {{
         maven {{ url = 'https://maven.minecraftforge.net' }}
@@ -77,7 +77,7 @@ def forge_112_build(slug, archive, package, mc, loader_version, mappings):
 apply plugin: 'net.minecraftforge.gradle.forge'
 
 group = '{package}'
-version = '0.1.0'
+version = '{version}'
 archivesBaseName = '{archive}'
 sourceCompatibility = targetCompatibility = '1.8'
 
@@ -93,20 +93,21 @@ tasks.withType(JavaCompile).all {{
 """
 
 
-def forge_legacy_build(slug, archive, package, mc, cfg, loader_version, runtime_java, build_java):
+def forge_legacy_build(slug, archive, package, version, mc, cfg, loader_version, runtime_java, build_java):
     forge_gradle = cfg["forge_gradle"]
     mods = f"""mods {{
                     {slug} {{
                         source sourceSets.main
                     }}
                 }}"""
+    java_source = "1.8" if runtime_java == 8 else str(runtime_java)
     return f"""plugins {{
     id 'net.minecraftforge.gradle' version '{forge_gradle}'
     id 'java'
 }}
 
 group = '{package}'
-version = '0.1.0'
+version = '{version}'
 base.archivesName = '{archive}'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of({build_java})
@@ -132,8 +133,8 @@ dependencies {{
 
 tasks.withType(JavaCompile).configureEach {{
     options.encoding = 'UTF-8'
-    sourceCompatibility = '{'1.8' if runtime_java == 8 else runtime_java}'
-    targetCompatibility = '{'1.8' if runtime_java == 8 else runtime_java}'
+    sourceCompatibility = '{java_source}'
+    targetCompatibility = '{java_source}'
     {'options.release = ' + str(runtime_java) if build_java > runtime_java else ''}
 }}
 """
@@ -235,7 +236,7 @@ tasks.withType(JavaCompile).configureEach {{
             )
 
         elif forge_112:
-            build = forge_112_build(slug, archive, package, mc, loader_version,
+            build = forge_112_build(slug, archive, package, version, mc, loader_version,
                                     loader_config["mappings"])
             source = (
                 f"package {package};\n"
@@ -262,7 +263,7 @@ tasks.withType(JavaCompile).configureEach {{
             maven = "https://maven.minecraftforge.net"
 
         elif forge_legacy:
-            build = forge_legacy_build(slug, archive, package, mc, loader_config,
+            build = forge_legacy_build(slug, archive, package, version, mc, loader_config,
                                        loader_version, runtime_java, build_java)
             source = (
                 f"package {package};\n"
