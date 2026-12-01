@@ -102,13 +102,13 @@ public final class StudioClient {
         }
         if(burstRemaining>0&&!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&System.nanoTime()>=burstNext){
             burstRemaining--;burstNext=System.nanoTime()+350_000_000L;
-            Screenshot.grab(mc.gameDirectory,Minecraft26Compat.mainRenderTarget(mc),message->{});
+            Screenshot.grab(mc.gameDirectory,mc.getMainRenderTarget(),message->{});
         }
         if(!cleanPending)return;
         if(Minecraft26Compat.screenOpen(mc)||mc.level==null){restoreClean(mc);return;}
         try{
             grabDepth=depthRequested?pendingDepth:null;
-            Screenshot.grab(mc.gameDirectory,Minecraft26Compat.mainRenderTarget(mc),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
+            Screenshot.grab(mc.gameDirectory,mc.getMainRenderTarget(),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
             if(depthRequested&&grabDepth==null)notice("Depth unavailable: normal screenshot saved");
         }catch(Exception ex){notice("Clean capture failed");}
         finally{restoreClean(mc);}
@@ -182,7 +182,7 @@ public final class StudioClient {
         while(clean.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null)beginClean(mc);}
         while(capture.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null){
             copyUntil=System.currentTimeMillis()+5000;
-            Screenshot.grab(mc.gameDirectory,Minecraft26Compat.mainRenderTarget(mc),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
+            Screenshot.grab(mc.gameDirectory,mc.getMainRenderTarget(),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
         }}
     }
     private static void copy(Shot shot){

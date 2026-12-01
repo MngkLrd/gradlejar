@@ -60,7 +60,7 @@ public final class AdvancedCapture{
     }
     public static Pose panoramaPose(){return mode==1&&origin!=null?new Pose(origin.x(),origin.y(),origin.z(),Panorama.YAW[face],Panorama.PITCH[face]):null;}
     public static void beforeFrame(){
-        if(mode!=2||resized)return;Minecraft mc=Minecraft.getInstance();var target=Minecraft26Compat.mainRenderTarget(mc);
+        if(mode!=2||resized)return;Minecraft mc=Minecraft.getInstance();var target=mc.getMainRenderTarget();
         oldW=target.width;oldH=target.height;int max=GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE);
         if(oldW*2>max||oldH*2>max||(long)oldW*oldH*4>16_000_000L){finish(mc);StudioClient.notice("2x capture exceeds 16 MP / GPU limit");return;}
         try{
@@ -87,7 +87,7 @@ public final class AdvancedCapture{
         if(mode==1)settle=0;
         capturePending=true;
         try{
-            Screenshot.takeScreenshot(Minecraft26Compat.mainRenderTarget(mc),image->mc.execute(()->{
+            Screenshot.takeScreenshot(mc.getMainRenderTarget(),image->mc.execute(()->{
                 try{
                     if(mode==2){var output=read(image,false);finish(mc);save(mc,output,null);}
                     else if(mode==1){faces.add(read(image,true));face++;if(face>=6){var copy=List.copyOf(faces);finish(mc);save(mc,null,copy);}}
@@ -104,7 +104,7 @@ public final class AdvancedCapture{
     private static void finish(Minecraft mc){
         if(mode==0)return;
         try{
-            if(resized){Minecraft26Compat.mainRenderTarget(mc).resize(oldW,oldH);mc.gameRenderer.resize(oldW,oldH);}
+            if(resized){mc.getMainRenderTarget().resize(oldW,oldH);mc.gameRenderer.resize(oldW,oldH);}
         }finally{if(mode==1)mc.options.fov().set(oldFov);resized=false;capturePending=false;mode=0;face=0;faces.clear();world=null;origin=null;Minecraft26Compat.setHudHidden(mc,oldHide);}
     }
     private static void save(Minecraft mc,BufferedImage image,List<BufferedImage> cube){

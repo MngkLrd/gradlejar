@@ -18,7 +18,7 @@ final class ClipRecorder {
         if(now-start>=8_000_000_000L||frames.size()>=80){finish(true);return;}
         if(now<next)return;next=now+100_000_000L;capturePending=true;
         try{
-            Screenshot.takeScreenshot(Minecraft26Compat.mainRenderTarget(mc),nativeImage->mc.execute(()->{
+            Screenshot.takeScreenshot(mc.getMainRenderTarget(),nativeImage->mc.execute(()->{
                 try{
                     if(!recording)return;
                     int nw=nativeImage.getWidth(),nh=nativeImage.getHeight();
