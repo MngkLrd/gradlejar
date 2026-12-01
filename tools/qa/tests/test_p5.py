@@ -39,9 +39,9 @@ class P5Tests(unittest.TestCase):
             },out)
             by_target={row["target"]:row for row in rows}
             p112=by_target["forge-mc1.12.2"]["profile"]
-            self.assertEqual((p112["java"],p112["build_java"],p112["gradle"]),("8","8","4.10.3"))
+            self.assertEqual((p112["java"],p112["build_java"],p112["gradle"]),("8","8","5.6.4"))
             root112=out/by_target["forge-mc1.12.2"]["directory"]
-            self.assertIn("ForgeGradle:2.3-SNAPSHOT",(root112/"build.gradle").read_text())
+            self.assertIn("ForgeGradle:3.+",(root112/"build.gradle").read_text())
             self.assertTrue((root112/"src/main/resources/META-INF/mcmod.info").is_file())
             self.assertFalse((root112/"src/main/resources/META-INF/mods.toml").exists())
             p116=by_target["fabric-mc1.16.5"]["profile"]
