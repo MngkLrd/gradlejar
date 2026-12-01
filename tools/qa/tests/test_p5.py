@@ -66,6 +66,7 @@ class P5Tests(unittest.TestCase):
             with patch("tools.resolve_project.REPO",root):
                 resolved=read_profile("projects/runtime8-build21")
                 self.assertEqual((resolved["java"],resolved["build_java"]),("8","21"))
+                profile["java"]="17"
                 profile["build_java"]="8"
                 (project/"build-profile.json").write_text(json.dumps(profile))
                 with self.assertRaisesRegex(ValueError,"older than the target runtime"):
