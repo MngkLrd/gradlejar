@@ -118,7 +118,7 @@ When porting is explicitly authorized, prefer `python3 -m tools.qa.scaffold` and
 
 Declare shared source roots in build-profile.json and Gradle. Shared inputs invalidate QA evidence. Use the migration catalog and explicit proposal tool for legacy enrollment; never claim unknown evidence is a confirmed bug or remove legacy exemptions without reviewed tests.
 
-For bulk builds use @batch:slug1,slug2. Treat discovered Minecraft releases as candidates, not compatibility claims. Use required player_scenario for protocol-compatible gameplay ports; never label RCON-only tests as actual client actions. The standard eleven release targets remain unchanged; they are not automatically selected during single-target development. Extended targets require explicit review.
+For bulk builds use @batch:slug1,slug2. Treat discovered Minecraft releases as candidates, not compatibility claims. Use required player_scenario for protocol-compatible gameplay ports; never label RCON-only tests as actual client actions. The standard eighteen release targets remain unchanged; they are not automatically selected during single-target development. Extended targets require explicit review.
 
 ## Product QA assignment — mandatory for every new or updated mod
 
