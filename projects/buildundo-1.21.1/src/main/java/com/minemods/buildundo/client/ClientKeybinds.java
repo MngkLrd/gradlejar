@@ -10,18 +10,24 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = BuildUndo.MOD_ID, value = Dist.CLIENT)
 public final class ClientKeybinds {
     private static final KeyMapping UNDO = new KeyMapping(
             "key.buildundo.undo",
+            KeyConflictContext.IN_GAME,
+            KeyModifier.CONTROL,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_Z,
             "key.categories.buildundo"
     );
     private static final KeyMapping REDO = new KeyMapping(
             "key.buildundo.redo",
+            KeyConflictContext.IN_GAME,
+            KeyModifier.CONTROL,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_Y,
             "key.categories.buildundo"
