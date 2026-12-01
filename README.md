@@ -15,7 +15,7 @@ Shared Gradle build infrastructure for real Minecraft mods. The bootstrap projec
 ## Build
 Open [Build Hub Actions](https://github.com/MngkLrd/gradlejar/actions/workflows/build.yml) → **Minecraft Mod Build Hub** → **Run workflow**. Enter a project directory, `.` for FieldKit, or `@slug` to run every enrolled QA port of a mod. Main pushes build affected projects across the complete commit range. Pull requests do not publish.
 
-Common CI compiles genuine Gradle projects using the profile's pinned Java/Gradle, verifies the JAR, evaluates the QA policy and uploads evidence. New gameplay projects require production-server runtime assertions; new client-only projects remain manual-validation candidates. Legacy projects in the explicit snapshot continue with the old static-only pipeline. Independent historical workflows remain outside the v2 gate until migrated.
+Common CI compiles genuine Gradle projects using the profile's pinned build JDK and Gradle, verifies the JAR, evaluates the QA policy and uploads evidence. New gameplay projects require production-server runtime assertions; new client-only projects remain manual-validation candidates. Legacy projects in the explicit snapshot continue with the old static-only pipeline. Independent historical workflows remain outside the v2 gate until migrated.
 
 Before building changed textures, follow [the mandatory atlas review](docs/art/VISUAL-QA.md#mandatory-atlas-application-r9). The existing Build Hub pre-Gradle lock checks the per-PNG art-review evidence and catalogued official reference hashes. Use current main tooling on your development branch. For a local committed-source preflight, run `python3 -m tools.qa.art_review_lock --projects '["projects/your-project"]' --check` (use an actual project path). This checks evidence, not artistic truth or rendered gameplay.
 
@@ -30,7 +30,7 @@ Before building changed textures, follow [the mandatory atlas review](docs/art/V
 - **QA v2 experimental client**: development-client screenshot and logs, not production-client certification.
 - **QA v2 manual client release**: explicit human approval for a complete client-only cohort, matching every exact candidate SHA-256. See the QA guide.
 
-The standard targets use Java 17/21/25. Loader-specific Gradle files and metadata remain mandatory. The compatibility registry is not a claim that any arbitrary combination works.
+The standard targets use Minecraft runtime Java 8/17/21/25. The build JDK is separate where required; for example, modern Fabric Loom can run on Java 21 while compiling a Java 8 mod. Loader-specific Gradle files and metadata remain mandatory. The compatibility registry is not a claim that any arbitrary combination works.
 
 ## Important
 Successful compilation is not gameplay validation. QA-4 is awarded only to the exact production JAR tested on the dedicated server, with positive assertions and clean shutdown. Manual client testing is still needed. Legacy static-only releases must never be described as runtime tested. No fake Minecraft APIs or manual bytecode name remapping.
