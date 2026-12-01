@@ -63,7 +63,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ steps.profile.outputs.java }}
+          java-version: ${{ steps.profile.outputs.build_java }}
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ steps.profile.outputs.gradle }}
