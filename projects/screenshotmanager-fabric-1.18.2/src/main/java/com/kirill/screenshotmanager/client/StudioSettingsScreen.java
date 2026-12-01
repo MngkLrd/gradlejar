@@ -2,6 +2,7 @@ package com.kirill.screenshotmanager.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,7 +10,7 @@ public final class StudioSettingsScreen extends StudioBaseScreen {
     private final Screen parent;
     private final List<StudioUi.Hit> hits=new ArrayList<>();
     private String status="Changes are saved automatically";
-    public StudioSettingsScreen(Screen parent){super(Component.literal("Screenshot Manager Settings"));this.parent=parent;}
+    public StudioSettingsScreen(Screen parent){super(new TextComponent("Screenshot Manager Settings"));this.parent=parent;}
     private int value(String k,int d,int min,int max){return StudioClient.preferences().number(k,d,min,max);}
     private void set(String k,int v){try{StudioClient.preferences().number(k,v);status="Saved";}catch(Exception e){status="Could not save settings";}}
     private void button(GuiGraphics g,String label,int x,int y,int w,int h,int mx,int my,Runnable run){StudioUi.button(g,font,label,x,y,w,h,mx,my,false);hits.add(new StudioUi.Hit(x,y,w,h,run));}
