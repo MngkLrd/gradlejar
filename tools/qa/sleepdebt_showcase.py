@@ -887,6 +887,12 @@ class Showcase:
             time.sleep(.3)
 
     def capture_camp_interactions(self):
+        # Close any leftover screen and clear both hands. The Field Guide can
+        # remain in the offhand after Patchouli captures; if a block interaction
+        # returns PASS, Minecraft then uses that book and opens Patchouli again.
+        self.close_screen()
+        self.command("/item replace entity @s weapon.offhand with minecraft:air")
+        self.command("/item replace entity @s weapon.mainhand with minecraft:air")
         # Stand one block south of the two-part bedroll and face north.
         # The bedroll collision shape is only 4/16 block high; aim down
         # so the ray trace hits the cloth instead of passing over it.
@@ -912,6 +918,8 @@ class Showcase:
                      ["Camp","Bedroll","Rest"])
         # CampRestSessions is an in-world action-bar session, not a GUI;
         # do not send Escape here or it would open the pause menu.
+        # Move off the bedroll session before starting the next showcase.
+        self.command("/tp @s ~ ~ ~1")
         self.command("/time set day")
         self.command("/setblock ~3 ~ ~2 sleepdebt:incense_burner")
         self.command("/item replace entity @s weapon.mainhand with sleepdebt:incense_bundle")
@@ -923,6 +931,9 @@ class Showcase:
         self.capture("incense_burner_lit",
                      "Clay Incense Burner after inserting an Incense Bundle; lit state and smoke particles",
                      ["Incense","Block"])
+        # If the interaction opened any fallback screen, close it before the
+        # next server command. The offhand Field Guide is already cleared.
+        self.close_screen()
         self.command("/setblock ~6 ~-1 ~3 minecraft:farmland[moisture=7]")
         self.command("/setblock ~6 ~ ~3 sleepdebt:coffee_bush[age=7]")
         self.command("/tp @s ~6 ~ ~1 0 20")
