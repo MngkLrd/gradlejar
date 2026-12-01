@@ -162,7 +162,7 @@ public final class CoreSmoke {
         var workspaceRoot=Files.createTempDirectory("sm-workspace");var workspaceSource=workspaceRoot.resolve("original.png");
         javax.imageio.ImageIO.write(img,"png",workspaceSource.toFile());ProjectStore.save(workspaceSource,blendDoc.snapshot());
         var workspaceOps=ProjectStore.load(workspaceSource);
-        check(workspaceOps.size()==5&&ImageDocument.opacity(workspaceOps.getFirst())==50&&ImageDocument.unwrap(workspaceOps.get(3)) instanceof WorkspacePhoto.Text,"Workspace persistence");
+        check(workspaceOps.size()==5&&ImageDocument.opacity(workspaceOps.get(0))==50&&ImageDocument.unwrap(workspaceOps.get(3)) instanceof WorkspacePhoto.Text,"Workspace persistence");
         check(blendDoc.render(workspaceOps).getRGB(12,12)==blendDoc.render(blendDoc.snapshot()).getRGB(12,12),"Workspace round trip render");
         Files.delete(workspaceSource.resolveSibling("original.png.smproject"));Files.delete(workspaceSource);Files.delete(workspaceRoot);
         var lens=new LensTilt(new int[]{0,14,0,100,0,25,0,0,0});
