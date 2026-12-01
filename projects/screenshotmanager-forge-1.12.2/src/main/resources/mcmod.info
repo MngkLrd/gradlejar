@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "screenshotmanager",
+    "name": "Screenshot Manager",
+    "description": "Classic screenshot preview and clipboard utility.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "clientSideOnly": true
+  }
+]
