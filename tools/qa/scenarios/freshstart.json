@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "Fresh Start resolution progression regression",
+  "name": "Fresh Start resolution progression and creative tab regression",
   "steps": [
     {
       "command": "freshstart selftest book",
@@ -19,6 +19,12 @@
       "expect": "FRESHSTART_REWARD_OK",
       "assertion": true,
       "name": "Goal completion grants and consumes the Star of Hope correctly"
+    },
+    {
+      "command": "freshstart selftest creative_tab",
+      "expect": "FRESHSTART_CREATIVE_TAB_OK",
+      "assertion": true,
+      "name": "Creative tab is registered, has its star icon and displays both mod items"
     }
   ],
   "coverage": [
@@ -52,6 +58,17 @@
         {
           "backend": "server",
           "name": "Goal completion grants and consumes the Star of Hope correctly"
+        }
+      ]
+    },
+    {
+      "id": "creative-tab-items",
+      "kind": "menu",
+      "subject": "The dedicated New Year creative tab is registered, uses the Star of Hope as its icon, and lists the Resolution Journal before the Star of Hope",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Creative tab is registered, has its star icon and displays both mod items"
         }
       ]
     }

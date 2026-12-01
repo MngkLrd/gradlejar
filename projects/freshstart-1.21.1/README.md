@@ -1,6 +1,15 @@
-# Fresh Start 0.1.1
+# Fresh Start 0.1.2
 
 A small New Year-themed progression mod for Minecraft 1.21.1 NeoForge.
+
+## Creative inventory
+
+The mod has its own creative tab. It appears before Spawn Eggs and contains:
+
+- Resolution Journal
+- Star of Hope
+
+The tab is named **Fresh Start** in English and **Новогоднее** in Russian. Its icon is the Star of Hope.
 
 ## How it works
 
@@ -20,12 +29,12 @@ Progress belongs to the player, survives death, and is tracked server-side. The 
 ## Commands
 
 - /freshstart status — show the active resolution.
-- /freshstart selftest all — operator-only server regression test used by CI.
+- /freshstart selftest all — operator-only server regression test, including the creative-tab registration and item list.
 
 ## Compatibility
 
 - Minecraft 1.21.1
-- NeoForge 21.1.262 (NeoForge 21.1.x)
+- NeoForge 21.1.x (CI-tested on 21.1.262)
 - Java 21
 - No external runtime dependencies
 
@@ -33,4 +42,4 @@ Install on the server and every client. In singleplayer, install it in the local
 
 ## Build
 
-Run gradle build. The JAR is written to build/libs/freshstart-neoforge-mc1.21.1-0.1.1.jar.
+Run gradle build. The JAR is written to build/libs/freshstart-neoforge-mc1.21.1-0.1.2.jar.
