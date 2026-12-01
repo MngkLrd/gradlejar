@@ -30,7 +30,7 @@ Before building changed textures, follow [the mandatory atlas review](docs/art/V
 - **QA v2 experimental client**: development-client screenshot and logs, not production-client certification.
 - **QA v2 manual client release**: explicit human approval for a complete client-only cohort, matching every exact candidate SHA-256. See the QA guide.
 
-The standard targets use Minecraft runtime Java 8/17/21/25. The build JDK is separate where required; for example, modern Fabric Loom can run on Java 21 while compiling a Java 8 mod. Loader-specific Gradle files and metadata remain mandatory. The compatibility registry is not a claim that any arbitrary combination works.
+The standard targets use Minecraft runtime Java 8/17/21/25. The build JDK is separate where required; for example, modern Fabric Loom can run on Java 21 while compiling a Java 8 mod.\n\nStandard matrix: 1.12.2 Forge; 1.16.5, 1.18.2 and 1.19.2 Forge/Fabric; 1.20.1 Forge/NeoForge/Fabric; 1.21.1 NeoForge/Fabric; 26.1.2, 26.2 and 26.3 NeoForge/Fabric. Minecraft 1.21.4 Fabric remains an extended, non-standard target. Loader-specific Gradle files and metadata remain mandatory. The compatibility registry is not a claim that any arbitrary combination works.
 
 ## Important
 Successful compilation is not gameplay validation. QA-4 is awarded only to the exact production JAR tested on the dedicated server, with positive assertions and clean shutdown. Manual client testing is still needed. Legacy static-only releases must never be described as runtime tested. No fake Minecraft APIs or manual bytecode name remapping.
