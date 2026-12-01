@@ -17,8 +17,8 @@ class P5Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/"drafts"
             rows=generate({"id":"testmod","version":"0.1.0","name":"Test","description":"Draft","mode":"server"},out)
-            self.assertEqual(len(rows),11)
-            self.assertEqual(len({r["target"] for r in rows}),11)
+            self.assertEqual(len(rows),18)
+            self.assertEqual(len({r["target"] for r in rows}),18)
             for row in rows:
                 p=out/row["directory"]
                 self.assertTrue((p/"build.gradle").is_file())
@@ -27,6 +27,27 @@ class P5Tests(unittest.TestCase):
                     qa_config(row["profile"])
             self.assertEqual(json.loads((out/"scenario-draft.json").read_text())["steps"],[])
             with self.assertRaises(ValueError):generate({"id":"testmod","version":"0.1.0","name":"Test","description":"Draft"},out)
+    def test_legacy_loader_templates_and_java_split(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"drafts"
+            rows=generate({
+                "id":"legacytest","version":"0.1.0","name":"Legacy Test",
+                "description":"Legacy build fixture","mode":"client",
+                "targets":["forge-mc1.12.2","forge-mc1.16.5","fabric-mc1.16.5",
+                           "forge-mc1.18.2","fabric-mc1.19.2"]
+            },out)
+            by_target={row["target"]:row for row in rows}
+            p112=by_target["forge-mc1.12.2"]["profile"]
+            self.assertEqual((p112["java"],p112["build_java"],p112["gradle"]),("8","8","4.10.3"))
+            root112=out/by_target["forge-mc1.12.2"]["directory"]
+            self.assertIn("ForgeGradle:2.3-SNAPSHOT",(root112/"build.gradle").read_text())
+            self.assertTrue((root112/"src/main/resources/META-INF/mcmod.info").is_file())
+            self.assertFalse((root112/"src/main/resources/META-INF/mods.toml").exists())
+            p116=by_target["fabric-mc1.16.5"]["profile"]
+            self.assertEqual((p116["java"],p116["build_java"]),("8","21"))
+            self.assertIn("options.release = 8",(out/by_target["fabric-mc1.16.5"]["directory"]/"build.gradle").read_text())
+            self.assertNotIn("fabric-mc1.12.2",by_target)
+
     def test_scenario_no_empty_assertion(self):
         with self.assertRaisesRegex(ValueError,"No gameplay"):
             gen_scenario({"name":"test","operations":[{"type":"wait","seconds":1}]})
@@ -38,7 +59,7 @@ class P5Tests(unittest.TestCase):
         self.assertEqual(differences(a,b)["idle"],{"effective_tps":-1,"mspt":None,"rss_mib_process_tree":10})
     def test_port_plan_and_duplicate_report(self):
         p=plan("projects/fragileglass-fabric-1.21.1",["all"])
-        self.assertEqual(len(p["targets"]),11)
+        self.assertEqual(len(p["targets"]),18)
         self.assertEqual(p["status"],"plan-only")
         r=duplicates(["projects/fragileglass-fabric-26.2","projects/fragileglass-fabric-26.3"])
         self.assertEqual(r["duplicated_bytes"],0) # shared 26.x source refactor
