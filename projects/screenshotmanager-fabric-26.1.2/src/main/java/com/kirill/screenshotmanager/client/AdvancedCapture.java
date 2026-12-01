@@ -49,18 +49,18 @@ public final class AdvancedCapture{
         ghost.draw(g,(w-dw)/2,(h-dh)/2,dw,dh);
     }
     static void begin(Minecraft mc,boolean panorama){
-        if(active()||mc.level==null||mc.player==null||mc.gui.screen()!=null)return;
+        if(active()||mc.level==null||mc.player==null||Minecraft26Compat.screenOpen(mc))return;
         if(!panorama&&FabricLoader.getInstance().isModLoaded("iris")){StudioClient.notice("2x capture unavailable while Iris is installed");return;}
-        var cam=mc.gameRenderer.mainCamera();if(!cam.isInitialized())return;
+        var cam=Minecraft26Compat.mainCamera(mc);if(!cam.isInitialized())return;
         if(panorama&&mc.getWindow().getWidth()<mc.getWindow().getHeight()){StudioClient.notice("Panorama requires a landscape viewport");return;}
         var v=cam.position();origin=new Pose(v.x,v.y,v.z,cam.yRot(),cam.xRot());
-        world=mc.level;oldHide=mc.gui.hud.isHidden();Minecraft26Compat.setHudHidden(mc,true);
+        world=mc.level;oldHide=Minecraft26Compat.hudHidden(mc);Minecraft26Compat.setHudHidden(mc,true);
         if(panorama){oldFov=mc.options.fov().get();mc.options.fov().set(90);}
         mode=panorama?1:2;face=settle=0;faces.clear();started=System.nanoTime();
     }
     public static Pose panoramaPose(){return mode==1&&origin!=null?new Pose(origin.x(),origin.y(),origin.z(),Panorama.YAW[face],Panorama.PITCH[face]):null;}
     public static void beforeFrame(){
-        if(mode!=2||resized)return;Minecraft mc=Minecraft.getInstance();var target=mc.gameRenderer.mainRenderTarget();
+        if(mode!=2||resized)return;Minecraft mc=Minecraft.getInstance();var target=Minecraft26Compat.mainRenderTarget(mc);
         oldW=target.width;oldH=target.height;int max=GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE);
         if(oldW*2>max||oldH*2>max||(long)oldW*oldH*4>16_000_000L){finish(mc);StudioClient.notice("2x capture exceeds 16 MP / GPU limit");return;}
         try{
@@ -80,14 +80,14 @@ public final class AdvancedCapture{
     }
     static boolean afterFrame(Minecraft mc){
         if(!active())return false;
-        if(mc.level!=world||mc.gui.screen()!=null){finish(mc);return true;}
+        if(mc.level!=world||Minecraft26Compat.screenOpen(mc)){finish(mc);return true;}
         if(capturePending)return true;
         if(mode==2&&!resized){finish(mc);return true;}
         if(mode==1&&++settle<3)return true;
         if(mode==1)settle=0;
         capturePending=true;
         try{
-            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(),image->mc.execute(()->{
+            Screenshot.takeScreenshot(Minecraft26Compat.mainRenderTarget(mc),image->mc.execute(()->{
                 try{
                     if(mode==2){var output=read(image,false);finish(mc);save(mc,output,null);}
                     else if(mode==1){faces.add(read(image,true));face++;if(face>=6){var copy=List.copyOf(faces);finish(mc);save(mc,null,copy);}}
@@ -99,12 +99,12 @@ public final class AdvancedCapture{
     }
     static void check(Minecraft mc){
         if(mc.level==null&&ghost!=null){ghost.close();ghost=null;ghostEpoch++;}
-        if(active()&&(mc.level!=world||mc.gui.screen()!=null||System.nanoTime()-started>12_000_000_000L))finish(mc);
+        if(active()&&(mc.level!=world||Minecraft26Compat.screenOpen(mc)||System.nanoTime()-started>12_000_000_000L))finish(mc);
     }
     private static void finish(Minecraft mc){
         if(mode==0)return;
         try{
-            if(resized){mc.gameRenderer.mainRenderTarget().resize(oldW,oldH);mc.gameRenderer.resize(oldW,oldH);}
+            if(resized){Minecraft26Compat.mainRenderTarget(mc).resize(oldW,oldH);mc.gameRenderer.resize(oldW,oldH);}
         }finally{if(mode==1)mc.options.fov().set(oldFov);resized=false;capturePending=false;mode=0;face=0;faces.clear();world=null;origin=null;Minecraft26Compat.setHudHidden(mc,oldHide);}
     }
     private static void save(Minecraft mc,BufferedImage image,List<BufferedImage> cube){

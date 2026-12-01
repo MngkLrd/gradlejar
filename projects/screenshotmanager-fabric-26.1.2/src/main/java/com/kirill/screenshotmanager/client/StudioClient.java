@@ -50,7 +50,7 @@ public final class StudioClient {
     }
     private static KeyMapping key(String name,int code,KeyMapping.Category category){return new KeyMapping("key.screenshotmanager."+name,InputConstants.Type.KEYSYM,code,category);}
     private static KeyMapping register(String name,int code,KeyMapping.Category category){
-        return KeyBindingHelper.registerKeyMapping(key(name,code,category));
+        return KeyMappingHelper.registerKeyMapping(key(name,code,category));
     }
     private static void keys(){
         KeyMapping.Category category=KeyMapping.Category.register(Identifier.fromNamespaceAndPath("screenshotmanager","main"));
@@ -87,8 +87,8 @@ public final class StudioClient {
         if(photoMode){photoMode=false;photoPreset=-1;mc.options.fov().set(savedFov);AdvancedCapture.resetRoll();}
     }
     private static void beginClean(Minecraft mc){
-        if(cleanPending||mc.level==null||mc.gui.screen()!=null)return;
-        oldHide=mc.gui.hud.isHidden();Minecraft26Compat.setHudHidden(mc,true);cleanPending=true;cleanStarted=System.currentTimeMillis();
+        if(cleanPending||mc.level==null||Minecraft26Compat.screenOpen(mc))return;
+        oldHide=Minecraft26Compat.hudHidden(mc);Minecraft26Compat.setHudHidden(mc,true);cleanPending=true;cleanStarted=System.currentTimeMillis();
     }
     private static void restoreClean(Minecraft mc){if(cleanPending){Minecraft26Compat.setHudHidden(mc,oldHide);cleanPending=false;}depthRequested=false;depthAttempted=false;pendingDepth=null;grabDepth=null;}
     public static void afterFrame(){
@@ -96,19 +96,19 @@ public final class StudioClient {
         if(AdvancedCapture.afterFrame(mc))return;
         if(Director.afterFrame(mc,recorder))return;
         if(recorder.active()){
-            if(mc.gui.screen()!=null||mc.level==null){recorder.finish(false);return;}
+            if(Minecraft26Compat.screenOpen(mc)||mc.level==null){recorder.finish(false);return;}
             recorder.frame(mc);
             return;
         }
-        if(burstRemaining>0&&mc.gui.screen()==null&&mc.level!=null&&System.nanoTime()>=burstNext){
+        if(burstRemaining>0&&!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&System.nanoTime()>=burstNext){
             burstRemaining--;burstNext=System.nanoTime()+350_000_000L;
-            Screenshot.grab(mc.gameDirectory,mc.gameRenderer.mainRenderTarget(),message->{});
+            Screenshot.grab(mc.gameDirectory,Minecraft26Compat.mainRenderTarget(mc),message->{});
         }
         if(!cleanPending)return;
-        if(mc.gui.screen()!=null||mc.level==null){restoreClean(mc);return;}
+        if(Minecraft26Compat.screenOpen(mc)||mc.level==null){restoreClean(mc);return;}
         try{
             grabDepth=depthRequested?pendingDepth:null;
-            Screenshot.grab(mc.gameDirectory,mc.gameRenderer.mainRenderTarget(),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
+            Screenshot.grab(mc.gameDirectory,Minecraft26Compat.mainRenderTarget(mc),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
             if(depthRequested&&grabDepth==null)notice("Depth unavailable: normal screenshot saved");
         }catch(Exception ex){notice("Clean capture failed");}
         finally{restoreClean(mc);}
@@ -132,13 +132,13 @@ public final class StudioClient {
         Director.checkWorld(mc,recorder);
         while(directorPlay.consumeClick()){
             if(Director.active())Director.stop(mc,recorder,true);
-            else if(mc.gui.screen()==null&&mc.level!=null&&!recorder.active()&&!cleanPending&&burstRemaining==0){
+            else if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&!recorder.active()&&!cleanPending&&burstRemaining==0){
                 boolean export=false;
                 String result=Director.start(mc,recorder,export);if(result!=null)notice(result);
             }
         }
-        while(keyframe.consumeClick()){if(!Director.active()&&!recorder.active()&&mc.gui.screen()==null&&mc.level!=null)notice(Director.add(mc));}
-        while(directorClear.consumeClick()){if(!Director.active()&&mc.gui.screen()==null){Director.clear();notice("Flyby start cleared");}}
+        while(keyframe.consumeClick()){if(!Director.active()&&!recorder.active()&&!Minecraft26Compat.screenOpen(mc)&&mc.level!=null)notice(Director.add(mc));}
+        while(directorClear.consumeClick()){if(!Director.active()&&!Minecraft26Compat.screenOpen(mc)){Director.clear();notice("Flyby start cleared");}}
         if(Director.active()){
             while(record.consumeClick()){}while(burst.consumeClick()){}while(edit.consumeClick()){}while(library.consumeClick()){}while(copy.consumeClick()){}while(capture.consumeClick()){}
             while(photo.consumeClick()){}while(clean.consumeClick()){}while(zoomIn.consumeClick()){}while(zoomOut.consumeClick()){}while(depthKey.consumeClick()){}while(cutoutKey.consumeClick()){}while(panoKey.consumeClick()){}while(superKey.consumeClick()){}while(ghostKey.consumeClick()){}while(rollKey.consumeClick()){}while(presetKey.consumeClick()){}
@@ -146,43 +146,43 @@ public final class StudioClient {
         }
         while(record.consumeClick()){
             if(recorder.active())recorder.finish(true);
-            else if(mc.gui.screen()==null&&mc.level!=null&&!cleanPending&&burstRemaining==0)recorder.start();
+            else if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&!cleanPending&&burstRemaining==0)recorder.start();
         }
-        while(burst.consumeClick()){if(!recorder.active()&&mc.gui.screen()==null&&mc.level!=null&&!cleanPending){burstRemaining=5;burstNext=0;}}
+        while(burst.consumeClick()){if(!recorder.active()&&!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&!cleanPending){burstRemaining=5;burstNext=0;}}
         if(recorder.active()){
             while(edit.consumeClick()){} while(library.consumeClick()){} while(copy.consumeClick()){} while(capture.consumeClick()){}
             while(photo.consumeClick()){} while(clean.consumeClick()){} while(zoomIn.consumeClick()){} while(zoomOut.consumeClick()){}while(depthKey.consumeClick()){}while(cutoutKey.consumeClick()){}while(panoKey.consumeClick()){}while(superKey.consumeClick()){}while(ghostKey.consumeClick()){}while(rollKey.consumeClick()){}while(presetKey.consumeClick()){}
             return;
         }
-        if(mc.level==null||mc.gui.screen()!=null)burstRemaining=0;
-        if(mc.level==null||mc.gui.screen()!=null)stopPhoto(mc);
-        if(cleanPending&&(mc.level==null||mc.gui.screen()!=null||System.currentTimeMillis()-cleanStarted>3000))restoreClean(mc);
-        while(edit.consumeClick()){if(mc.gui.screen()==null){if(latest!=null)mc.gui.setScreen(new StudioScreen(latest,null));else mc.gui.setScreen(new LibraryScreen());}}
-        while(library.consumeClick()){if(mc.gui.screen()==null)mc.gui.setScreen(new LibraryScreen());}
-        while(copy.consumeClick()){if(mc.gui.screen()==null){if(latest!=null)copy(latest);else notice("Take a screenshot with F2 first");}}
-        while(photo.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null){
+        if(mc.level==null||Minecraft26Compat.screenOpen(mc))burstRemaining=0;
+        if(mc.level==null||Minecraft26Compat.screenOpen(mc))stopPhoto(mc);
+        if(cleanPending&&(mc.level==null||Minecraft26Compat.screenOpen(mc)||System.currentTimeMillis()-cleanStarted>3000))restoreClean(mc);
+        while(edit.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)){if(latest!=null)Minecraft26Compat.setScreen(mc, new StudioScreen(latest,null));else Minecraft26Compat.setScreen(mc, new LibraryScreen());}}
+        while(library.consumeClick()){if(!Minecraft26Compat.screenOpen(mc))Minecraft26Compat.setScreen(mc, new LibraryScreen());}
+        while(copy.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)){if(latest!=null)copy(latest);else notice("Take a screenshot with F2 first");}}
+        while(photo.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null){
             if(photoMode)stopPhoto(mc);else{savedFov=mc.options.fov().get();photoMode=true;notice("Photo mode enabled");}
         }}
-        while(presetKey.consumeClick()){if(photoMode&&mc.gui.screen()==null&&mc.level!=null){int step=false?-1:1;photoPreset=Math.floorMod(photoPreset+step,PHOTO_PRESETS.length);var preset=PHOTO_PRESETS[photoPreset];mc.options.fov().set(preset.fov);notice(preset.title+" | FOV "+preset.fov+" | "+preset.hint);}}
-        while(zoomIn.consumeClick()){if(photoMode&&mc.gui.screen()==null)mc.options.fov().set(Math.max(30,mc.options.fov().get()-5));}
-        while(zoomOut.consumeClick()){if(photoMode&&mc.gui.screen()==null)mc.options.fov().set(Math.min(110,mc.options.fov().get()+5));}
-        while(ghostKey.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null)AdvancedCapture.toggleGhost(latest);}
-        while(rollKey.consumeClick()){if(photoMode&&mc.gui.screen()==null)AdvancedCapture.cycleRoll(false);}
-        while(panoKey.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null&&!cleanPending&&burstRemaining==0)AdvancedCapture.begin(mc,true);}
-        while(superKey.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null&&!cleanPending&&burstRemaining==0&&!AdvancedCapture.active())AdvancedCapture.begin(mc,false);}
+        while(presetKey.consumeClick()){if(photoMode&&!Minecraft26Compat.screenOpen(mc)&&mc.level!=null){int step=false?-1:1;photoPreset=Math.floorMod(photoPreset+step,PHOTO_PRESETS.length);var preset=PHOTO_PRESETS[photoPreset];mc.options.fov().set(preset.fov);notice(preset.title+" | FOV "+preset.fov+" | "+preset.hint);}}
+        while(zoomIn.consumeClick()){if(photoMode&&!Minecraft26Compat.screenOpen(mc))mc.options.fov().set(Math.max(30,mc.options.fov().get()-5));}
+        while(zoomOut.consumeClick()){if(photoMode&&!Minecraft26Compat.screenOpen(mc))mc.options.fov().set(Math.min(110,mc.options.fov().get()+5));}
+        while(ghostKey.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null)AdvancedCapture.toggleGhost(latest);}
+        while(rollKey.consumeClick()){if(photoMode&&!Minecraft26Compat.screenOpen(mc))AdvancedCapture.cycleRoll(false);}
+        while(panoKey.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&!cleanPending&&burstRemaining==0)AdvancedCapture.begin(mc,true);}
+        while(superKey.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&!cleanPending&&burstRemaining==0&&!AdvancedCapture.active())AdvancedCapture.begin(mc,false);}
         if(AdvancedCapture.active())return;
         while(cutoutKey.consumeClick()){
-            if(mc.gui.screen()==null&&mc.level!=null&&!cleanPending&&!recorder.active()&&burstRemaining==0){
+            if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&!cleanPending&&!recorder.active()&&burstRemaining==0){
                 if(mc.crosshairPickEntity instanceof net.minecraft.world.entity.LivingEntity target&&target.isAlive()&&!target.isInvisible()){
-                    mc.gui.setScreen(new EntityCutoutScreen(target));
+                    Minecraft26Compat.setScreen(mc, new EntityCutoutScreen(target));
                 }else notice("Aim at a visible living entity");
             }
         }
-        while(depthKey.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null&&!cleanPending&&burstRemaining==0){depthRequested=true;depthAttempted=false;pendingDepth=null;beginClean(mc);}}
-        while(clean.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null)beginClean(mc);}
-        while(capture.consumeClick()){if(mc.gui.screen()==null&&mc.level!=null){
+        while(depthKey.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null&&!cleanPending&&burstRemaining==0){depthRequested=true;depthAttempted=false;pendingDepth=null;beginClean(mc);}}
+        while(clean.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null)beginClean(mc);}
+        while(capture.consumeClick()){if(!Minecraft26Compat.screenOpen(mc)&&mc.level!=null){
             copyUntil=System.currentTimeMillis()+5000;
-            Screenshot.grab(mc.gameDirectory,mc.gameRenderer.mainRenderTarget(),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
+            Screenshot.grab(mc.gameDirectory,Minecraft26Compat.mainRenderTarget(mc),message->mc.execute(()->{if(mc.player!=null)mc.player.sendSystemMessage(message);}));
         }}
     }
     private static void copy(Shot shot){
@@ -192,9 +192,9 @@ public final class StudioClient {
     }
     private static com.kirill.screenshotmanager.core.WorldCapture.Scene sceneSnapshot(Minecraft mc){
         if(mc.level==null||mc.player==null)return null;
-        var cam=mc.gameRenderer.mainCamera();if(!cam.isInitialized())return null;
+        var cam=Minecraft26Compat.mainCamera(mc);if(!cam.isInitialized())return null;
         var p=cam.position();
-        return new com.kirill.screenshotmanager.core.WorldCapture.Scene(mc.level.dimension().toString(),p.x,p.y,p.z,cam.yRot(),cam.xRot(),mc.options.fov().get(),mc.level.getGameTime(),mc.level.isRaining(),mc.level.isThundering(),mc.gui.hud.isHidden(),System.currentTimeMillis());
+        return new com.kirill.screenshotmanager.core.WorldCapture.Scene(mc.level.dimension().toString(),p.x,p.y,p.z,cam.yRot(),cam.xRot(),mc.options.fov().get(),mc.level.getGameTime(),mc.level.isRaining(),mc.level.isThundering(),Minecraft26Compat.hudHidden(mc),System.currentTimeMillis());
     }
     public static void captureLatest(){
         long startedAt=System.currentTimeMillis()-1000L;
@@ -248,7 +248,7 @@ public final class StudioClient {
     }
     private static void hud(GuiGraphicsExtractor g){
         Minecraft mc=Minecraft.getInstance();
-        if(mc.gui.screen()!=null||mc.gui.hud.isHidden()||cleanPending||edit==null||recorder.active()||burstRemaining>0||AdvancedCapture.active())return;
+        if(Minecraft26Compat.screenOpen(mc)||Minecraft26Compat.hudHidden(mc)||cleanPending||edit==null||recorder.active()||burstRemaining>0||AdvancedCapture.active())return;
         int sw=mc.getWindow().getGuiScaledWidth(),sh=mc.getWindow().getGuiScaledHeight();
         AdvancedCapture.drawGhost(g,sw,sh);
         if(photoMode){
