@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import java.awt.image.BufferedImage;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -36,14 +37,19 @@ public final class AdvancedCapture{
         if(shot==null){StudioClient.notice("Take a screenshot first");return;}
         CompletableFuture.supplyAsync(()->{try{return ShotFiles.read(shot.path(),1024);}catch(Exception e){return null;}},ShotFiles.IO).thenAccept(img->Minecraft.getInstance().execute(()->{
             if(token!=ghostEpoch||img==null||Minecraft.getInstance().level==null)return;
-            ghost=new StudioTexture(img);StudioClient.notice("Ghost shot on / G off");
+            ghost=new StudioTexture(fadedGhost(img));StudioClient.notice("Ghost shot on / G off");
         }));
+    }
+    private static BufferedImage fadedGhost(BufferedImage source){
+        BufferedImage out=new BufferedImage(source.getWidth(),source.getHeight(),BufferedImage.TYPE_INT_ARGB);
+        int[] row=new int[source.getWidth()];
+        for(int y=0;y<source.getHeight();y++){source.getRGB(0,y,row.length,1,row,0,row.length);for(int x=0;x<row.length;x++)row[x]=(row[x]&0x00ffffff)|0x55000000;out.setRGB(0,y,row.length,1,row,0,row.length);}
+        return out;
     }
     static void drawGhost(GuiGraphicsExtractor g,int w,int h){
         if(ghost==null||active())return;
-        float[] old=com.mojang.blaze3d.systems.RenderSystem.getShaderColor().clone();
-        try{g.setColor(1f,1f,1f,.34f);double k=Math.min(w/(double)ghost.width,h/(double)ghost.height);int dw=(int)(ghost.width*k),dh=(int)(ghost.height*k);ghost.draw(g,(w-dw)/2,(h-dh)/2,dw,dh);g.flush();}
-        finally{g.setColor(old[0],old[1],old[2],old[3]);}
+        double k=Math.min(w/(double)ghost.width,h/(double)ghost.height);int dw=(int)(ghost.width*k),dh=(int)(ghost.height*k);
+        ghost.draw(g,(w-dw)/2,(h-dh)/2,dw,dh);
     }
     static void begin(Minecraft mc,boolean panorama){
         if(active()||mc.level==null||mc.player==null||mc.gui.screen()!=null)return;
