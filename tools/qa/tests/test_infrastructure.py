@@ -55,12 +55,12 @@ class StaticTests(unittest.TestCase):
                     "modid":"legacyfixture","name":"Legacy Fixture","version":"1.0.0",
                     "mcversion":"1.12.2","description":"fixture"
                 }]))
-                jar.writestr("legacyfixture/Fixture.class",b"\\xca\\xfe\\xba\\xbe"+struct.pack(">HH",0,52))
+                jar.writestr("legacyfixture/Fixture.class",b"\xca\xfe\xba\xbe"+struct.pack(">HH",0,52))
             self.assertEqual(validate_jar(path,profile)["classes"],1)
             with zipfile.ZipFile(path,"w") as jar:
                 jar.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3}}))
                 jar.writestr("META-INF/mcmod.info",json.dumps([{"modid":"wrong","version":"1.0.0","mcversion":"1.12.2"}]))
-                jar.writestr("legacyfixture/Fixture.class",b"\\xca\\xfe\\xba\\xbe"+struct.pack(">HH",0,52))
+                jar.writestr("legacyfixture/Fixture.class",b"\xca\xfe\xba\xbe"+struct.pack(">HH",0,52))
             with self.assertRaisesRegex(ValueError,"mcmod.info ID/version"):
                 validate_jar(path,profile)
 
