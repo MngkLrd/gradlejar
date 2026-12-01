@@ -341,7 +341,7 @@ tasks.withType(JavaCompile).configureEach {{
                 f'displayName={tomlstr(name)}\n'
                 f'description={tomlstr(description)}\n'
             )
-            dependency = loader
+            dependency = "forge" if mc == "1.20.1" else loader
             for dependency_id, version_range in ((dependency, dependency_floor), ("minecraft", f"[{mc}]")):
                 meta += (
                     f'[[dependencies.{slug}]]\n'
