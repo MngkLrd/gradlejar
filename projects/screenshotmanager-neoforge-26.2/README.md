@@ -7,8 +7,8 @@ Client-only port of Screenshot Manager Studio 0.10.0.
 - Java 25
 - Gradle 9.2.1
 
-The port adapts the studio screens to the 26.x render-state extraction API and updates key mapping, texture and client lifecycle integration. All source features remain in the project; the actual camera/render compatibility is subject to the target build and in-game validation.
+Build: `gradle --no-daemon clean build`. Core smoke tests run through `check`.
 
-Build: `gradle --no-daemon clean build`. The core smoke suite runs through `check`.
+Depth capture and entity cutout are currently unavailable on the 26.x GPU render-state pipeline. 2x capture is experimental and requires in-game verification with Iris and supported GPU limits.
 
-This is a client candidate, not a QA-5 release. GUI, camera, depth and high-resolution capture require a real game-client pass before publication.
+This is a client candidate, not a QA-5 release. Verify editor GUI, camera, screenshot interception, GIF capture, clipboard and rendering in the target game before publication.
