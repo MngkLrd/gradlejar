@@ -4,8 +4,8 @@ A lightweight, vanilla-style undo/redo for ordinary player block placements on M
 
 ## Controls
 
-- **Z**: undo the most recent tracked block placement
-- **Y**: redo the most recently undone placement
+- **Ctrl+Z**: undo the most recent tracked block placement
+- **Ctrl+Y**: redo the most recently undone placement
 - **/buildundo undo**
 - **/buildundo redo**
 - **/buildundo status**
