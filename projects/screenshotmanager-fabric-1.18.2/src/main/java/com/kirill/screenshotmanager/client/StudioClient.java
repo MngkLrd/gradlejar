@@ -69,7 +69,7 @@ public final class StudioClient {
     static void captureSaved(Path path){latest=new Shot(path,System.currentTimeMillis());notice("Capture saved in Edited");}
     static void notice(String s){toast=s;created=System.currentTimeMillis();expires=created+1000L*preferences().number("hud.seconds",5,2,20);}
     private static void stopPhoto(Minecraft mc){
-        if(photoMode){photoMode=false;photoPreset=-1;mc.options.fov().set(savedFov);AdvancedCapture.resetRoll();}
+        if(photoMode){photoMode=false;photoPreset=-1;mc.options.fov=savedFov;AdvancedCapture.resetRoll();}
     }
     private static void beginClean(Minecraft mc){
         if(cleanPending||mc.level==null||mc.screen!=null)return;
@@ -150,11 +150,11 @@ public final class StudioClient {
         while(library.consumeClick()){if(mc.screen==null)mc.setScreen(new LibraryScreen());}
         while(copy.consumeClick()){if(mc.screen==null){if(latest!=null)copy(latest);else notice("Take a screenshot with F2 first");}}
         while(photo.consumeClick()){if(mc.screen==null&&mc.level!=null){
-            if(photoMode)stopPhoto(mc);else{savedFov=mc.options.fov().get();photoMode=true;notice("Photo mode enabled");}
+            if(photoMode)stopPhoto(mc);else{savedFov=(int)mc.options.fov;photoMode=true;notice("Photo mode enabled");}
         }}
-        while(presetKey.consumeClick()){if(photoMode&&mc.screen==null&&mc.level!=null){int step=net.minecraft.client.gui.screens.Screen.hasShiftDown()?-1:1;photoPreset=Math.floorMod(photoPreset+step,PHOTO_PRESETS.length);var preset=PHOTO_PRESETS[photoPreset];mc.options.fov().set(preset.fov);notice(preset.title+" | FOV "+preset.fov+" | "+preset.hint);}}
-        while(zoomIn.consumeClick()){if(photoMode&&mc.screen==null)mc.options.fov().set(Math.max(30,mc.options.fov().get()-5));}
-        while(zoomOut.consumeClick()){if(photoMode&&mc.screen==null)mc.options.fov().set(Math.min(110,mc.options.fov().get()+5));}
+        while(presetKey.consumeClick()){if(photoMode&&mc.screen==null&&mc.level!=null){int step=net.minecraft.client.gui.screens.Screen.hasShiftDown()?-1:1;photoPreset=Math.floorMod(photoPreset+step,PHOTO_PRESETS.length);var preset=PHOTO_PRESETS[photoPreset];mc.options.fov=preset.fov;notice(preset.title+" | FOV "+preset.fov+" | "+preset.hint);}}
+        while(zoomIn.consumeClick()){if(photoMode&&mc.screen==null)mc.options.fov=Math.max(30,mc.options.fov-5);}
+        while(zoomOut.consumeClick()){if(photoMode&&mc.screen==null)mc.options.fov=Math.min(110,mc.options.fov+5);}
         while(ghostKey.consumeClick()){if(mc.screen==null&&mc.level!=null)AdvancedCapture.toggleGhost(latest);}
         while(rollKey.consumeClick()){if(photoMode&&mc.screen==null)AdvancedCapture.cycleRoll(net.minecraft.client.gui.screens.Screen.hasShiftDown());}
         while(panoKey.consumeClick()){if(mc.screen==null&&mc.level!=null&&!cleanPending&&burstRemaining==0)AdvancedCapture.begin(mc,true);}
@@ -183,7 +183,7 @@ public final class StudioClient {
         if(mc.level==null||mc.player==null)return null;
         var cam=mc.gameRenderer.getMainCamera();if(!cam.isInitialized())return null;
         var p=cam.getPosition();
-        return new com.kirill.screenshotmanager.core.WorldCapture.Scene(mc.level.dimension().location().toString(),p.x,p.y,p.z,cam.getYRot(),cam.getXRot(),mc.options.fov().get(),mc.level.getDayTime(),mc.level.isRaining(),mc.level.isThundering(),mc.options.hideGui,System.currentTimeMillis());
+        return new com.kirill.screenshotmanager.core.WorldCapture.Scene(mc.level.dimension().location().toString(),p.x,p.y,p.z,cam.getYRot(),cam.getXRot(),(int)mc.options.fov,mc.level.getDayTime(),mc.level.isRaining(),mc.level.isThundering(),mc.options.hideGui,System.currentTimeMillis());
     }
     public static void captureLatest(){
         long startedAt=System.currentTimeMillis()-1000L;
@@ -247,7 +247,7 @@ public final class StudioClient {
                     StudioUi.box(g,0,sh*i/3,sw,1,0x55ffffff);
                 }
             }
-            String info="PHOTO  |  FOV "+mc.options.fov().get()+"  |  "+zoomIn.getTranslatedKeyMessage().getString()+"/"+zoomOut.getTranslatedKeyMessage().getString()+" Zoom  |  "+clean.getTranslatedKeyMessage().getString()+" Clean shot  |  "+photo.getTranslatedKeyMessage().getString()+" Exit | Roll "+AdvancedCapture.roll()+" deg | "+presetKey.getTranslatedKeyMessage().getString()+" Preset";
+            String info="PHOTO  |  FOV "+(int)mc.options.fov+"  |  "+zoomIn.getTranslatedKeyMessage().getString()+"/"+zoomOut.getTranslatedKeyMessage().getString()+" Zoom  |  "+clean.getTranslatedKeyMessage().getString()+" Clean shot  |  "+photo.getTranslatedKeyMessage().getString()+" Exit | Roll "+AdvancedCapture.roll()+" deg | "+presetKey.getTranslatedKeyMessage().getString()+" Preset";
             StudioUi.box(g,0,0,sw,14,0xc8182028);
             StudioUi.label(g,mc.font,info,5,3,sw-10,StudioUi.TEXT);
         }
