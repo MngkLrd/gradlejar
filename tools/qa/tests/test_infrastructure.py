@@ -45,6 +45,25 @@ class StaticTests(unittest.TestCase):
                 with self.subTest(bad=bad):
                     self.jar(path,bad)
                     with self.assertRaises(ValueError):validate_jar(path,p)
+    def test_legacy_forge_112_mcmod_info_and_java8(self):
+        profile={"slug":"legacyfixture","version":"1.0.0","minecraft":"1.12.2","loader":"forge"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"legacyfixture-forge-mc1.12.2-1.0.0.jar"
+            with zipfile.ZipFile(path,"w") as jar:
+                jar.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3,"description":"fixture"}}))
+                jar.writestr("META-INF/mcmod.info",json.dumps([{
+                    "modid":"legacyfixture","name":"Legacy Fixture","version":"1.0.0",
+                    "mcversion":"1.12.2","description":"fixture"
+                }]))
+                jar.writestr("legacyfixture/Fixture.class",b"\\xca\\xfe\\xba\\xbe"+struct.pack(">HH",0,52))
+            self.assertEqual(validate_jar(path,profile)["classes"],1)
+            with zipfile.ZipFile(path,"w") as jar:
+                jar.writestr("pack.mcmeta",json.dumps({"pack":{"pack_format":3}}))
+                jar.writestr("META-INF/mcmod.info",json.dumps([{"modid":"wrong","version":"1.0.0","mcversion":"1.12.2"}]))
+                jar.writestr("legacyfixture/Fixture.class",b"\\xca\\xfe\\xba\\xbe"+struct.pack(">HH",0,52))
+            with self.assertRaisesRegex(ValueError,"mcmod.info ID/version"):
+                validate_jar(path,profile)
+
     def test_new_profile_cannot_skip_policy(self):
         with self.assertRaisesRegex(ValueError,"New project"):
             qa_config({"project_dir":"projects/never-enrolled-test-fixture"})
