@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -18,9 +19,9 @@ final class MediaLibraryScreen extends StudioBaseScreen{
     private int page,tab;
     private boolean busy,alive;
     private String status="Loading media",name="";
-    MediaLibraryScreen(Screen parent,List<Path> initial){super(Component.literal("Library 2.0"));this.parent=parent;this.initial=initial;}
+    MediaLibraryScreen(Screen parent,List<Path> initial){super(new TextComponent("Library 2.0"));this.parent=parent;this.initial=initial;}
     @Override protected void init(){
-        alive=true;input=new EditBox(font,8,height-53,Math.max(50,width-16),16,Component.literal("Rename selected media"));input.setValue(name);input.setMaxLength(100);input.setSuggestion("New file name");input.setResponder(v->name=v);addRenderableWidget(input);setFocused(null);scan();
+        alive=true;input=new EditBox(font,8,height-53,Math.max(50,width-16),16,new TextComponent("Rename selected media"));input.setValue(name);input.setMaxLength(100);input.setSuggestion("New file name");input.setResponder(v->name=v);addRenderableWidget(input);setFocused(null);scan();
     }
     private void scan(){
         if(busy)return;busy=true;
