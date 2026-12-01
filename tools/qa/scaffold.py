@@ -323,7 +323,7 @@ tasks.withType(JavaCompile).configureEach {{
                 f"{loader_code}\n"
                 f"tasks.withType(JavaCompile).configureEach {{ options.encoding='UTF-8'; options.release={runtime_java} }}\n"
             )
-            annotation = "net.minecraftforge.fml.common.Mod" if loader == "forge" else "net.neoforged.fml.common.Mod"
+            annotation = "net.minecraftforge.fml.common.Mod" if loader == "forge" or mc == "1.20.1" else "net.neoforged.fml.common.Mod"
             source = (
                 f"package {package};\n"
                 f"import {annotation};\n"
@@ -351,7 +351,10 @@ tasks.withType(JavaCompile).configureEach {{
                     'ordering="NONE"\n'
                     'side="BOTH"\n'
                 )
-            write(root / "src/main/resources/META-INF/mods.toml", meta)
+            metadata_path = ("src/main/resources/META-INF/mods.toml"
+                             if loader == "forge" or mc == "1.20.1"
+                             else "src/main/resources/META-INF/neoforge.mods.toml")
+            write(root / metadata_path, meta)
             maven = "https://maven.neoforged.net/releases"
             settings = (
                 "pluginManagement { repositories { "
