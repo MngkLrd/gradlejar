@@ -77,7 +77,7 @@ def forge_112_build(slug, archive, package, mc, loader_version, mappings):
 apply plugin: 'net.minecraftforge.gradle.forge'
 
 group = '{package}'
-version = project.mod_version ?: '0.1.0'
+version = '0.1.0'
 archivesBaseName = '{archive}'
 sourceCompatibility = targetCompatibility = '1.8'
 
@@ -132,8 +132,8 @@ dependencies {{
 
 tasks.withType(JavaCompile).configureEach {{
     options.encoding = 'UTF-8'
-    sourceCompatibility = '{runtime_java}'
-    targetCompatibility = '{runtime_java}'
+    sourceCompatibility = '{'1.8' if runtime_java == 8 else runtime_java}'
+    targetCompatibility = '{'1.8' if runtime_java == 8 else runtime_java}'
     {'options.release = ' + str(runtime_java) if build_java > runtime_java else ''}
 }}
 """
@@ -178,9 +178,9 @@ def generate(spec, out):
 
         if loader == "fabric":
             plugin_id = "net.fabricmc.fabric-loom" if modern else "fabric-loom"
-            dependencies = f"minecraft 'com.mojang:minecraft:{mc}'\\n"
+            dependencies = f"minecraft 'com.mojang:minecraft:{mc}'\n"
             if not modern:
-                dependencies += "mappings loom.officialMojangMappings()\\n"
+                dependencies += "mappings loom.officialMojangMappings()\n"
             dependencies += (
                 f"{'implementation' if modern else 'modImplementation'} "
                 f"'net.fabricmc:fabric-loader:{loader_version}'"
@@ -206,11 +206,11 @@ tasks.withType(JavaCompile).configureEach {{
             entrypoint_type = "ClientModInitializer" if mode == "client" else "ModInitializer"
             entrypoint_method = "onInitializeClient" if mode == "client" else "onInitialize"
             source = (
-                f"package {package};\\n"
-                f"import net.fabricmc.api.{entrypoint_type};\\n"
-                f"public final class EntryPoint implements {entrypoint_type} {{\\n"
-                f"    @Override public void {entrypoint_method}() {{}}\\n"
-                f"}}\\n"
+                f"package {package};\n"
+                f"import net.fabricmc.api.{entrypoint_type};\n"
+                f"public final class EntryPoint implements {entrypoint_type} {{\n"
+                f"    @Override public void {entrypoint_method}() {{}}\n"
+                f"}}\n"
             )
             write_json(root / "src/main/resources/fabric.mod.json", {
                 "schemaVersion": 1,
@@ -238,11 +238,11 @@ tasks.withType(JavaCompile).configureEach {{
             build = forge_112_build(slug, archive, package, mc, loader_version,
                                     loader_config["mappings"])
             source = (
-                f"package {package};\\n"
-                "import net.minecraftforge.fml.common.Mod;\\n"
-                f"@Mod(modid = \\"{slug}\\", name = \\"{name}\\", version = \\"{version}\\", "
-                f"acceptedMinecraftVersions = \\"[{mc}]\\")\\n"
-                "public final class EntryPoint { public EntryPoint() {} }\\n"
+                f"package {package};\n"
+                "import net.minecraftforge.fml.common.Mod;\n"
+                f"@Mod(modid = \"{slug}\", name = \"{name}\", version = \"{version}\", "
+                f"acceptedMinecraftVersions = \"[{mc}]\")\n"
+                "public final class EntryPoint { public EntryPoint() {} }\n"
             )
             write_json(root / "src/main/resources/META-INF/mcmod.info", [{
                 "modid": slug,
@@ -258,17 +258,17 @@ tasks.withType(JavaCompile).configureEach {{
                 "screenshots": [],
                 "dependencies": []
             }])
-            settings = f"rootProject.name = '{archive}'\\n"
+            settings = f"rootProject.name = '{archive}'\n"
             maven = "https://maven.minecraftforge.net"
 
         elif forge_legacy:
             build = forge_legacy_build(slug, archive, package, mc, loader_config,
                                        loader_version, runtime_java, build_java)
             source = (
-                f"package {package};\\n"
-                "import net.minecraftforge.fml.common.Mod;\\n"
-                f"@Mod(\\"{slug}\\")\\n"
-                "public final class EntryPoint { public EntryPoint() {} }\\n"
+                f"package {package};\n"
+                "import net.minecraftforge.fml.common.Mod;\n"
+                f"@Mod(\"{slug}\")\n"
+                "public final class EntryPoint { public EntryPoint() {} }\n"
             )
             loader_floor = {"1.16.5": "[36,)", "1.18.2": "[40,)", "1.19.2": "[43,)"}
             write(root / "src/main/resources/META-INF/mods.toml",
@@ -301,41 +301,41 @@ tasks.withType(JavaCompile).configureEach {{
                     "mods { " + slug + " { sourceSet(sourceSets.main) } } }"
                 )
             build = (
-                f"plugins {{ {plugin} }}\\n"
-                f"group='{package}'\\n"
-                f"version='{version}'\\n"
-                f"base.archivesName='{archive}'\\n"
-                f"java.toolchain.languageVersion=JavaLanguageVersion.of({build_java})\\n"
-                f"{loader_code}\\n"
-                f"tasks.withType(JavaCompile).configureEach {{ options.encoding='UTF-8'; options.release={runtime_java} }}\\n"
+                f"plugins {{ {plugin} }}\n"
+                f"group='{package}'\n"
+                f"version='{version}'\n"
+                f"base.archivesName='{archive}'\n"
+                f"java.toolchain.languageVersion=JavaLanguageVersion.of({build_java})\n"
+                f"{loader_code}\n"
+                f"tasks.withType(JavaCompile).configureEach {{ options.encoding='UTF-8'; options.release={runtime_java} }}\n"
             )
             annotation = "net.minecraftforge.fml.common.Mod" if loader == "forge" else "net.neoforged.fml.common.Mod"
             source = (
-                f"package {package};\\n"
-                f"import {annotation};\\n"
-                f"@Mod(\\"{slug}\\")\\n"
-                f"public final class EntryPoint {{ public EntryPoint() {{}} }}\\n"
+                f"package {package};\n"
+                f"import {annotation};\n"
+                f"@Mod(\"{slug}\")\n"
+                f"public final class EntryPoint {{ public EntryPoint() {{}} }}\n"
             )
             dependency_floor = "[47,)" if mc == "1.20.1" else "[1,)"
             meta = (
-                'modLoader="javafml"\\n'
-                f'loaderVersion="{dependency_floor}"\\n'
-                'license="All Rights Reserved"\\n'
-                '[[mods]]\\n'
-                f'modId="{slug}"\\n'
-                f'version="{version}"\\n'
-                f'displayName={tomlstr(name)}\\n'
-                f'description={tomlstr(description)}\\n'
+                'modLoader="javafml"\n'
+                f'loaderVersion="{dependency_floor}"\n'
+                'license="All Rights Reserved"\n'
+                '[[mods]]\n'
+                f'modId="{slug}"\n'
+                f'version="{version}"\n'
+                f'displayName={tomlstr(name)}\n'
+                f'description={tomlstr(description)}\n'
             )
             dependency = loader
             for dependency_id, version_range in ((dependency, dependency_floor), ("minecraft", f"[{mc}]")):
                 meta += (
-                    f'[[dependencies.{slug}]]\\n'
-                    f'modId="{dependency_id}"\\n'
-                    'mandatory=true\\n'
-                    f'versionRange="{version_range}"\\n'
-                    'ordering="NONE"\\n'
-                    'side="BOTH"\\n'
+                    f'[[dependencies.{slug}]]\n'
+                    f'modId="{dependency_id}"\n'
+                    'mandatory=true\n'
+                    f'versionRange="{version_range}"\n'
+                    'ordering="NONE"\n'
+                    'side="BOTH"\n'
                 )
             write(root / "src/main/resources/META-INF/mods.toml", meta)
             maven = "https://maven.neoforged.net/releases"
@@ -348,7 +348,7 @@ tasks.withType(JavaCompile).configureEach {{
 
         write(root / "build.gradle", build)
         write(root / "settings.gradle", settings)
-        write(root / "gradle.properties", "org.gradle.jvmargs=-Xmx2G\\norg.gradle.daemon=false\\n")
+        write(root / "gradle.properties", "org.gradle.jvmargs=-Xmx2G\norg.gradle.daemon=false\n")
         write(root / ("src/main/java/" + package.replace(".", "/") + "/EntryPoint.java"), source)
 
         pack = {"description": name}
@@ -379,10 +379,10 @@ tasks.withType(JavaCompile).configureEach {{
             profile["qa"]["scenario"] = f"tools/qa/scenarios/{slug}.json"
         write_json(root / "build-profile.json", profile)
         write(root / "README.md",
-              f"# {name} — DRAFT\\nMinecraft {mc}, {loader}, runtime Java {runtime_java}, "
-              f"build JDK {build_java}, Gradle {loader_config['gradle']}.\\n"
+              f"# {name} — DRAFT\nMinecraft {mc}, {loader}, runtime Java {runtime_java}, "
+              f"build JDK {build_java}, Gradle {loader_config['gradle']}.\n"
               "Run gradle clean build. This empty entrypoint is a scaffold, NOT the implemented mod. "
-              "Implement features, add real resources and regression assertions; remove draft only after review.\\n")
+              "Implement features, add real resources and regression assertions; remove draft only after review.\n")
         result.append({
             "target": loader + "-mc" + mc,
             "directory": root.name,
