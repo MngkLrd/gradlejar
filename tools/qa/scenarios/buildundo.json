@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "Build Undo placement history regression",
+  "steps": [
+    {
+      "command": "buildundo selftest",
+      "expect": "BUILD_UNDO_SELFTEST_OK",
+      "assertion": true,
+      "name": "Placement undo, redo, and conflict guard"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "placement-history",
+      "kind": "mechanic",
+      "subject": "A player's ordinary block placement can be undone and redone without item duplication or overwriting later changes",
+      "checks": [
+        {
+          "backend": "server",
+          "name": "Placement undo, redo, and conflict guard"
+        }
+      ]
+    }
+  ]
+}
