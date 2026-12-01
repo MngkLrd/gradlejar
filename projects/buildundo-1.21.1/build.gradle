@@ -86,3 +86,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
 }
+
+tasks.named('jar', org.gradle.jvm.tasks.Jar).configure {
+    archiveFileName.set("${project.mod_id}-neoforge-mc${project.minecraft_version}-${project.mod_version}.jar")
+}
