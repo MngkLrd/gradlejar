@@ -10,11 +10,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.ScreenshotEvent;
 import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.glfw.GLFW;
@@ -232,7 +231,8 @@ public final class StudioClient {
             }));
         });
     }
-    private static void hud(RenderGuiEvent.Post e){
+    private static void hud(RenderGameOverlayEvent.Post e){
+        if(e.getType()!=RenderGameOverlayEvent.ElementType.ALL)return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.screen!=null||mc.options.hideGui||cleanPending||edit==null||recorder.active()||burstRemaining>0||AdvancedCapture.active())return;
         GuiGraphics g=e.getGuiGraphics();

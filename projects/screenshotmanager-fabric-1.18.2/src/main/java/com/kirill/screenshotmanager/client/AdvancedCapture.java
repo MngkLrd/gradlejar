@@ -4,7 +4,6 @@ import com.kirill.screenshotmanager.core.CameraTrack.Pose;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.fabricmc.loader.api.FabricLoader;
 import org.lwjgl.opengl.GL11;

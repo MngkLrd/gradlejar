@@ -4,9 +4,8 @@ import com.kirill.screenshotmanager.core.CameraTrack.Pose;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.fml.ModList;
 import org.lwjgl.opengl.GL11;
 import java.awt.image.BufferedImage;
@@ -27,8 +26,8 @@ public final class AdvancedCapture{
     static int roll(){return roll;}
     static void resetRoll(){roll=0;}
     static void cycleRoll(boolean reverse){roll+=reverse?-5:5;if(roll>45)roll=-45;if(roll<-45)roll=45;StudioClient.notice("Camera roll "+roll+" degrees");}
-    static void angles(ViewportEvent.ComputeCameraAngles e){if(mode==1)e.setRoll(0);else if(roll!=0)e.setRoll(e.getRoll()+roll);}
-    static void fov(ViewportEvent.ComputeFov e){if(mode==1)e.setFOV(90);}
+    static void angles(EntityViewRenderEvent.CameraSetup e){if(mode==1)e.setRoll(0);else if(roll!=0)e.setRoll(e.getRoll()+roll);}
+    static void fov(EntityViewRenderEvent.FieldOfView e){if(mode==1)e.setFOV(90);}
     static void toggleGhost(ShotFiles.Shot shot){
         long token=++ghostEpoch;
         if(ghost!=null){ghost.close();ghost=null;StudioClient.notice("Ghost shot off");return;}
