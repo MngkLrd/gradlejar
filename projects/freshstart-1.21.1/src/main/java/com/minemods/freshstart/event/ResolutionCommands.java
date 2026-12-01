@@ -23,6 +23,7 @@ public final class ResolutionCommands {
                                 .then(Commands.literal("book").executes(context -> run(context.getSource(), "book")))
                                 .then(Commands.literal("progress").executes(context -> run(context.getSource(), "progress")))
                                 .then(Commands.literal("reward").executes(context -> run(context.getSource(), "reward")))
+                                .then(Commands.literal("creative_tab").executes(context -> run(context.getSource(), "creative_tab")))
                                 .then(Commands.literal("all").executes(context -> run(context.getSource(), "all"))))
         );
     }
@@ -45,10 +46,12 @@ public final class ResolutionCommands {
                 case "book" -> ResolutionSelfTest.runBook(source.getServer());
                 case "progress" -> ResolutionSelfTest.runProgress(source.getServer());
                 case "reward" -> ResolutionSelfTest.runReward(source.getServer());
+                case "creative_tab" -> ResolutionSelfTest.runCreativeTab(source.getServer());
                 case "all" -> {
                     ResolutionSelfTest.runBook(source.getServer());
                     ResolutionSelfTest.runProgress(source.getServer());
                     ResolutionSelfTest.runReward(source.getServer());
+                    ResolutionSelfTest.runCreativeTab(source.getServer());
                 }
                 default -> throw new IllegalArgumentException("Unknown test: " + test);
             }
@@ -56,6 +59,7 @@ public final class ResolutionCommands {
                 case "book" -> "FRESHSTART_BOOK_OK";
                 case "progress" -> "FRESHSTART_PROGRESS_OK";
                 case "reward" -> "FRESHSTART_REWARD_OK";
+                case "creative_tab" -> "FRESHSTART_CREATIVE_TAB_OK";
                 default -> "FRESHSTART_SELFTEST_OK";
             };
             source.sendSuccess(() -> Component.literal(marker + ": " + test + " checks passed"), false);

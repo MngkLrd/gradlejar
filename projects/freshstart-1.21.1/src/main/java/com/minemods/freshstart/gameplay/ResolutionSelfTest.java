@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.minemods.freshstart.event.ResolutionEvents;
 import com.minemods.freshstart.item.ResolutionBookItem;
 import com.minemods.freshstart.item.WishStarItem;
+import com.minemods.freshstart.registry.ModCreativeTabs;
 import com.minemods.freshstart.registry.ModItems;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -12,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -114,6 +117,33 @@ public final class ResolutionSelfTest {
         } finally {
             clean(player);
         }
+    }
+
+    public static void runCreativeTab(MinecraftServer server) {
+        CreativeModeTab tab = ModCreativeTabs.MAIN.get();
+        require(tab.getIconItem().is(ModItems.WISH_STAR.get()),
+                "Creative tab icon is not the Star of Hope");
+
+        tab.buildContents(new CreativeModeTab.ItemDisplayParameters(
+                FeatureFlags.DEFAULT_FLAGS, false, server.registryAccess()));
+
+        int journalIndex = -1;
+        int starIndex = -1;
+        int index = 0;
+        for (ItemStack entry : tab.getDisplayItems()) {
+            if (entry.is(ModItems.RESOLUTION_BOOK.get())) {
+                journalIndex = index;
+            }
+            if (entry.is(ModItems.WISH_STAR.get())) {
+                starIndex = index;
+            }
+            index++;
+        }
+
+        require(journalIndex >= 0, "Creative tab is missing the Resolution Journal");
+        require(starIndex >= 0, "Creative tab is missing the Star of Hope");
+        require(journalIndex < starIndex, "Creative tab item order is incorrect");
+        require(tab.hasAnyItems(), "Creative tab has no visible items");
     }
 
     private static FakePlayer fake(ServerLevel level, String name) {

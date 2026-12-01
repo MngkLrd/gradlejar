@@ -4,6 +4,7 @@ import com.minemods.freshstart.FreshStart;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -16,7 +17,8 @@ public final class ModCreativeTabs {
             "main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.freshstart"))
-                    .icon(() -> new ItemStack(ModItems.RESOLUTION_BOOK.get()))
+                    .icon(() -> new ItemStack(ModItems.WISH_STAR.get()))
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.RESOLUTION_BOOK.get());
                         output.accept(ModItems.WISH_STAR.get());
