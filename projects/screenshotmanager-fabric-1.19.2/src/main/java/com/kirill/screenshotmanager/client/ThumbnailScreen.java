@@ -24,8 +24,8 @@ final class ThumbnailScreen extends StudioBaseScreen{
     ThumbnailScreen(ShotFiles.Shot shot,BufferedImage source,Screen parent){super(Component.literal("Thumbnail Studio"));this.shot=shot;this.source=source;this.parent=parent;}
     @Override protected void init(){
         alive=true;side=Math.max(104,Math.min(160,width/3));
-        title=new EditBox(font,width-side+6,55,side-12,17,Component.literal("Title"));title.setMaxLength(100);title.setValue(heading);title.setHint(Component.literal("Title"));title.setResponder(v->{heading=v;dirty=true;});addRenderableWidget(title);
-        subtitle=new EditBox(font,width-side+6,77,side-12,17,Component.literal("Subtitle"));subtitle.setMaxLength(140);subtitle.setValue(sub);subtitle.setHint(Component.literal("Subtitle"));subtitle.setResponder(v->{sub=v;dirty=true;});addRenderableWidget(subtitle);
+        title=new EditBox(font,width-side+6,55,side-12,17,Component.literal("Title"));title.setMaxLength(100);title.setValue(heading);title.setSuggestion("Title");title.setResponder(v->{heading=v;dirty=true;});addRenderableWidget(title);
+        subtitle=new EditBox(font,width-side+6,77,side-12,17,Component.literal("Subtitle"));subtitle.setMaxLength(140);subtitle.setValue(sub);subtitle.setSuggestion("Subtitle");subtitle.setResponder(v->{sub=v;dirty=true;});addRenderableWidget(subtitle);
         setFocused(null);dirty=true;
     }
     private ThumbnailComposer.Settings settings(){return new ThumbnailComposer.Settings(format,layout,heading,sub,color,tx,ty,size,guides);}
@@ -76,7 +76,7 @@ final class ThumbnailScreen extends StudioBaseScreen{
     }
     @Override public boolean mouseClicked(double x,double y,int button){
         if(button==0&&(title.isMouseOver(x,y)||subtitle.isMouseOver(x,y)))return super.mouseClicked(x,y,button);
-        setFocused(null);title.setFocused(false);subtitle.setFocused(false);
+        setFocused(null);
         if(button==0){for(var slider:sliders)if(slider.contains(x,y)){active=slider;slider.update(x);setDragging(true);return true;}
             for(var hit:List.copyOf(hits))if(hit.contains(x,y)){hit.action().run();return true;}
             if(preview!=null&&x>=bx&&x<bx+bw&&y>=by&&y<by+bh){tx=Math.max(3,Math.min(75,(int)((x-bx)*100/bw)));ty=Math.max(10,Math.min(88,(int)((y-by)*100/bh)));dirty=true;return true;}}
