@@ -1,0 +1,27 @@
+{
+  "name": "Insulation without a fire",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:straw_insulation",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:straw_insulation",
+      "link_recipe": true,
+      "text": "Clad your wall from the OUTSIDE. Do not trade furniture space for insulation. Clay and straw reduce loss only through covered faces."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Clay needs no firing and does not burn. Straw insulates better but burns like hay. Break the wall or cladding and lose its effect. A house fire is not a heating plan."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:clay_insulation"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:straw_insulation"
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

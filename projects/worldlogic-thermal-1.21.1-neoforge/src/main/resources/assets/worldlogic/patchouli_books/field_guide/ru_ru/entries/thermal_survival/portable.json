@@ -1,0 +1,44 @@
+{
+  "name": "Карманный климат",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:hot_stone",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:hot_stone",
+      "link_recipe": true,
+      "text": "ПКМ грелкой, горячим камнем или термосом по активному теплу. Держи в хотбаре. Угольная грелка требует уголь во второй руке. В рюкзаке это просто сувенир."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Первая защита",
+      "text": "Два растительных пучка дают веер. ПКМ в воздухе, держи в хотбаре, повторяй после разрядки. В тени и без бега эффект полезнее. Вода и отдых всё ещё нужны."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_hand_fan"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Охлаждай подходящую грелку на льду или снегу. Мокрая ткань использует воду в котле. Заряд расходуется. Работает сильнейший предмет: десять вееров не превратят тебя в кондиционер."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:hot_stone"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:charcoal_warmer"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:hand_fan"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:wet_cloth"
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

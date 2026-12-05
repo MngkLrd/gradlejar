@@ -1,0 +1,75 @@
+{
+  "name": "Текстильный завод на камне",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:raw_fiber_bundle",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:raw_fiber_bundle",
+      "link_recipe": true,
+      "text": "ПКМ пустой рукой по траве, мерзлой траве или сухому кусту. Подними пучок и нажми им ПКМ по верхней грани камня. Добро пожаловать на завод из одного камня."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Рабочая поверхность",
+      "multiblock": {
+        "pattern": [
+          [
+            "W"
+          ],
+          [
+            "0"
+          ]
+        ],
+        "mapping": {
+          "0": "minecraft:stone",
+          "W": "worldlogic_thermal:fiber_workpiece"
+        }
+      },
+      "enable_visualize": false,
+      "text": "Вот твой станок. Он бесплатный, серый и даже не требует электричества. Пучок превращается в рабочий блок после ПКМ по камню."
+    },
+    {
+      "type": "patchouli:image",
+      "title": "Очистка: 64 ячейки",
+      "images": [
+        "worldlogic_thermal:textures/gui/guide/fiber_stage_0.png",
+        "worldlogic_thermal:textures/gui/guide/fiber_stage_1.png",
+        "worldlogic_thermal:textures/gui/guide/fiber_stage_2.png"
+      ],
+      "border": false,
+      "text": "Листай кадры. Зелёное — не готово, золотое — очищено. ЛКМ по клетке; скребок очищает крест. Не пытайся победить камень, бей по волокну."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ручная работа",
+      "text": "Очисти 64 клетки рукой или скребком. Shift + ЛКМ забирает работу с прогрессом. Всё золотое? Ещё один ЛКМ даст 4 волокна. Поздравляю, ты трудоустроен."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:plant_thread"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:woven_fiber"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "В инвентаре 2 волокна = нить, 3 нити = полотно. Веретено даёт 4 нити из 2 волокон, станок — 2 полотна из 3 нитей. Технология экономит время, а не твою душу."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:stone_scraper"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:spindle"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:textile_loom"
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

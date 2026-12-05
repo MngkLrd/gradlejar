@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "worldlogic_thermal:raw_fiber_bundle"
+    },
+    {
+      "item": "worldlogic_thermal:raw_fiber_bundle"
+    },
+    {
+      "item": "worldlogic_thermal:dry_fiber"
+    },
+    {
+      "item": "worldlogic_thermal:dry_fiber"
+    }
+  ],
+  "result": {
+    "id": "worldlogic_thermal:grass_boots",
+    "count": 1
+  }
+}

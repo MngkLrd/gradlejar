@@ -1,0 +1,43 @@
+{
+  "name": "Hide, wool and needle",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:felting_board",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:felting_board",
+      "link_recipe": true,
+      "text": "Wool in offhand, comb in main hand, right-click: one block gives two portions. Four portions on a board make two felt in ten seconds. The sheep need not approve your collection."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Put leather on the frame; collect hide after ten seconds. Dry charged wet cloth on the rack for 30 seconds. Collect with an empty hand. Surprise: drying wet things helps."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Needle in main hand, damaged garment in offhand, thread in inventory. Right-click restores up to one quarter of max durability. Do not throw away a coat after one adventure."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:wool_comb"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:felting_board"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:hide_frame"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:drying_rack"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:bone_needle"
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

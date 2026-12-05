@@ -1,0 +1,53 @@
+{
+  "name": "Canopy: economy resort",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:leaf_canopy",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:leaf_canopy",
+      "link_recipe": true,
+      "text": "Four portions of leaves, needles or litter make two panels. No leaves? Three plant bundles and a stick also make two. A resort in your inventory."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place panels overhead. They provide shade and reduce rain wetting and wind, but open sides leak cold. Two tall walls add wind protection. Try not to set the roof on fire."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:leaf_canopy"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_fiber_canopy"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Canopy by a tree",
+      "enable_visualize": true,
+      "multiblock": {
+        "pattern": [
+          [
+            "LC",
+            "CC"
+          ],
+          [
+            "0_",
+            "__"
+          ],
+          [
+            "L_",
+            "__"
+          ]
+        ],
+        "mapping": {
+          "C": "worldlogic_thermal:leaf_canopy",
+          "L": "#minecraft:logs"
+        }
+      },
+      "text": "Attach the canopy by a trunk. Great nature views, zero stars for airtightness. Body heat needs an enclosed room."
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Одежда, чтобы дожить",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:straw_cape",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:straw_cape",
+      "link_recipe": true,
+      "text": "Четыре сырых пучка в сетке 2×2 — аварийная накидка. Не высокая мода, зато тебе теплее. Она уступает полноценной одежде и хуже работает мокрой."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_straw_cape"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "В жаре возьми три пучка на шляпу. От холода защити ноги: два сырых пучка и два очищенных волокна дают травяную обувь. Затем переходи к полотну и полной одежде."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_sun_hat"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_grass_boots"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:grass_hood"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:grass_coat"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:grass_leggings"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:grass_boots"
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

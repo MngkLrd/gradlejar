@@ -1,0 +1,44 @@
+{
+  "name": "Fire without industry",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:clay_hearth",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:clay_hearth",
+      "link_recipe": true,
+      "text": "Meet the hearth. Four cobblestone in the 2×2 grid, no furnace or brick factory. Place it on a safe surface. The old brick recipe still works."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:primitive_hearth"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "First minutes",
+      "text": "Two raw bundles or dry fibers in main hand, a stick in offhand. Right-click a cold hearth. Enjoy 90 seconds of warmth. Coal lasts longer later. Do not feed an active hearth."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Heat works nearby and within line of sight. No fuel? Seal yourself in an igloo. A chimney increases ventilation; a closed damper reduces it. Heat does not teleport through walls."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:clay_hearth"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:stone_stove"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:chimney"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:thermal_damper"
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "Шкура, шерсть и игла",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:felting_board",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:felting_board",
+      "link_recipe": true,
+      "text": "Шерсть во второй руке, гребень в основной, ПКМ: один блок даёт две порции. Четыре порции на доску — два войлока через 10 секунд. Овца не обязана одобрять твою коллекцию."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Кожу положи на раму. Через 10 секунд забери шкуру. Мокрую заряженную ткань положи на сушилку: 30 секунд. Готовое забирай пустой рукой. Сюрприз: сушить мокрое полезно."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Игла в основной руке, повреждённая одежда во второй, нить в инвентаре. ПКМ вернёт до четверти максимальной прочности. Не выбрасывай пальто после одного приключения."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:wool_comb"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:felting_board"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:hide_frame"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:drying_rack"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:bone_needle"
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

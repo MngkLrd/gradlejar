@@ -1,0 +1,30 @@
+{
+  "name": "First minutes: stay alive",
+  "category": "worldlogic:thermal_survival",
+  "icon": "minecraft:compass",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:snowball",
+      "link_recipe": true,
+      "text": "Congratulations! You are alive. For now. Before founding an industrial empire, check Body and Weather. Deal with what can kill you first."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Polar desert",
+      "text": "Snow everywhere, no trees? Enjoy your one-way Arctic vacation. Sneak + empty-hand right-click snow; four snowballs make a block. Gather 16 blocks or use a drift. Seal yourself inside."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Forest and tundra",
+      "text": "Grass? Empty-hand right-click. Four bundles make a cape. Four leaf inputs make two panels. Hide behind two tall walls in the wind. Your house can look awful. You just need to be alive."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Heat and water",
+      "text": "Desert? Stop sprinting: you are not a rotisserie chicken. Gather grass or dead bushes: three bundles for a hat, two for a fan. Rest in shade, find water. Check for cold after sunset."
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

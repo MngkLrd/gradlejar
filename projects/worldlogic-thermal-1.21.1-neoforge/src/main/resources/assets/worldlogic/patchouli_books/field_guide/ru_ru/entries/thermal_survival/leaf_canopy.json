@@ -1,0 +1,53 @@
+{
+  "name": "Навес: курорт экономкласса",
+  "category": "worldlogic:thermal_survival",
+  "icon": "worldlogic_thermal:leaf_canopy",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "worldlogic_thermal:leaf_canopy",
+      "link_recipe": true,
+      "text": "Четыре порции листьев, хвои или лесной подстилки дают два навеса. Нет листвы? Три пучка травы и палка тоже дадут два. Курорт своими руками."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Поставь панели над головой. Они дают тень, уменьшают промокание и ветер, но открытые бока пропускают холод. Две высокие стены дополнительно защитят от ветра. Не поджигай крышу."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:leaf_canopy"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "worldlogic_thermal:emergency_fiber_canopy"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Навес у дерева",
+      "enable_visualize": true,
+      "multiblock": {
+        "pattern": [
+          [
+            "LC",
+            "CC"
+          ],
+          [
+            "0_",
+            "__"
+          ],
+          [
+            "L_",
+            "__"
+          ]
+        ],
+        "mapping": {
+          "C": "worldlogic_thermal:leaf_canopy",
+          "L": "#minecraft:logs"
+        }
+      },
+      "text": "Закрепи навес у ствола. Прекрасный вид на природу, ноль звёзд за герметичность. Для тепла тела нужна закрытая комната."
+    }
+  ],
+  "flag": "mod:worldlogic_thermal"
+}

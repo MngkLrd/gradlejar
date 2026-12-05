@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "worldlogic_thermal:raw_fiber_bundle"
+    },
+    {
+      "item": "worldlogic_thermal:raw_fiber_bundle"
+    },
+    {
+      "item": "worldlogic_thermal:raw_fiber_bundle"
+    },
+    {
+      "item": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "worldlogic_thermal:leaf_canopy",
+    "count": 2
+  }
+}
